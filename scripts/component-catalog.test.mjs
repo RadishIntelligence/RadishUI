@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { componentCatalog, componentGroups, filterComponents, findComponent, groupLabel } from '../apps/docs/src/component-catalog.ts';
 import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
@@ -18,7 +18,35 @@ test('component catalog has unique, routable ids and known groups', () => {
     assert.ok(componentGroups.some(group => group.id === component.group), component.id);
     assert.ok(component.summary.trim().length > 0, component.id);
     assert.ok(component.summaryEn.trim().length > 0, `${component.id} 缺少英文摘要`);
+    assert.ok(component.status === 'stable' || component.status === 'preview', component.id);
     assert.equal(findComponent(component.id), component);
+  }
+});
+
+test('component status follows real-page adoption', () => {
+  assert.deepEqual(componentCatalog.filter(component => component.status === 'preview').map(component => component.id),
+    ['input-otp', 'accordion', 'skeleton']);
+  // Component pages are documentation, not adoption: exclude the example source and the
+  // detail-page template so only the real site pages (workbench, document, foundations,
+  // chrome) decide whether a component is internally stable.
+  const sourceDir = new URL('../apps/docs/src/', import.meta.url);
+  const documentationOnly = new Set(['component-pilot-examples.tsx', 'ComponentDetailPage.tsx']);
+  const pageImports = new Set();
+  for (const file of readdirSync(sourceDir)) {
+    if (!file.endsWith('.tsx') || documentationOnly.has(file)) continue;
+    const source = readFileSync(new URL(file, sourceDir), 'utf8');
+    for (const match of source.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'@radish-ui\/react'/g)) {
+      for (const imported of match[1].split(',')) {
+        const name = imported.replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim();
+        if (name) pageImports.add(name);
+      }
+    }
+  }
+  for (const component of componentCatalog) {
+    const adopted = pageImports.has(component.name);
+    assert.equal(adopted, component.status === 'stable', component.status === 'stable'
+      ? `${component.id} 标为内部稳定，但没有站内真实页面导入`
+      : `${component.id} 标为预览，但已被站内真实页面导入`);
   }
 });
 

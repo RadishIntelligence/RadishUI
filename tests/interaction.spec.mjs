@@ -412,6 +412,24 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await expect(page.locator('.resource-table tbody tr').first()).toBeVisible();
 });
 
+test('组件状态标注区分内部稳定与预览', async ({ page }) => {
+  await page.goto('/#/catalog');
+  const previewCard = page.locator('a.catalog-card[href="#/components/accordion"]');
+  await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
+  await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
+  await expect(page.locator('.catalog-footnote')).toContainText('32 个条目已由站内真实页面采用');
+  await expect(page.locator('.catalog-footnote')).toContainText('3 个条目仅有组件页示例');
+  const stable = await openComponent(page, 'button');
+  await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
+  await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
+  const preview = await openComponent(page, 'accordion');
+  await expect(preview.locator('.component-doc__status')).toHaveText('预览');
+  await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
+  await page.goto('/#/changelog');
+  await expect(page.locator('.changelog-version')).toContainText('32 个内部稳定');
+  await expect(page.locator('.changelog-version')).toContainText('3 个预览');
+});
+
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
   const root = await openComponent(page, 'input-number');
   const basic = example(root, 'basic');
@@ -600,6 +618,13 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(buttonCard.locator('.catalog-card__group')).toHaveText('Actions');
   expect(await buttonCard.locator('.catalog-card__summary').innerText(), 'Button 摘要仍是中文').not.toMatch(chinese);
   await expect(page.locator('.catalog-group__head h2').first()).toHaveText('Actions');
+  const accordionCard = page.locator('a.catalog-card[href="#/components/accordion"]');
+  await expect(accordionCard.locator('.catalog-card__status')).toHaveText('Preview');
+
+  await page.goto('/#/components/accordion');
+  const accordion = page.locator('[data-component="accordion"]');
+  await expect(accordion.locator('.component-doc__status')).toHaveText('Preview');
+  await expect(accordion.locator('.component-doc__status-note')).toContainText('component-page examples');
 
   await page.goto('/#/components/button');
   const root = page.locator('[data-component="button"]');
