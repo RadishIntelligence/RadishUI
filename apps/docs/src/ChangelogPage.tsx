@@ -8,6 +8,8 @@ import './changelog.css';
 export function ChangelogPage({ t }: { t: Translate }) {
   const primitiveCount = componentCatalog.filter(entry => entry.group === 'primitives').length;
   const componentCount = componentCatalog.length - primitiveCount;
+  const previewCount = componentCatalog.filter(entry => entry.status === 'preview').length;
+  const stableCount = componentCatalog.length - previewCount;
   return <section className="changelog-page">
     <PageHeader title={t('变更记录', 'Changelog')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
     <p className="changelog-intro">{t('共享组件与展示站的可追溯变更。条目来自开发记录；正式版本、Git tag 与 Release 在发行任务中另行创建。',
@@ -18,8 +20,8 @@ export function ChangelogPage({ t }: { t: Translate }) {
         <strong>v{siteVersion}</strong>
         <StatusBadge tone="info">{t('内部预览 · 未发布', 'Internal preview · unreleased')}</StatusBadge>
       </div>
-      <p>{t(`目录 ${componentCatalog.length} 个条目（${componentCount} 个组件与 ${primitiveCount} 个页面原语），全部为内部稳定；React 19 内部预览，包未发布 npm。`,
-        `The catalog has ${componentCatalog.length} entries (${componentCount} components and ${primitiveCount} page primitives), all internally stable; the React 19 package is an internal preview and is not published to npm.`)}</p>
+      <p>{t(`目录 ${componentCatalog.length} 个条目（${componentCount} 个组件与 ${primitiveCount} 个页面原语）：${stableCount} 个内部稳定，${previewCount} 个预览（仅有组件页示例）；React 19 内部预览，包未发布 npm。`,
+        `The catalog has ${componentCatalog.length} entries (${componentCount} components and ${primitiveCount} page primitives): ${stableCount} internally stable and ${previewCount} preview (component-page examples only); the React 19 package is an internal preview and is not published to npm.`)}</p>
     </Card>
     <ol className="changelog-list">
       {changelog.map(entry => <li key={`${entry.date}-${entry.title.en}`}>

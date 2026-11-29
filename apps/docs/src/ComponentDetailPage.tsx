@@ -183,11 +183,18 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
       actions={<div className="component-doc__actions">
         <IconButton className="component-doc__outline-trigger" label={t('本页内容', 'On this page')} title={t('本页内容', 'On this page')}
           aria-haspopup="dialog" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(true)}><ListTree /></IconButton>
-        <StatusBadge tone="info">{t('内部稳定', 'Internal stable')}</StatusBadge>
+        <StatusBadge className={`component-doc__status${entry.status === 'preview' ? ' is-preview' : ''}`}
+          tone={entry.status === 'preview' ? 'neutral' : 'info'}>
+          {entry.status === 'preview' ? t('预览', 'Preview') : t('内部稳定', 'Internal stable')}
+        </StatusBadge>
       </div>} />
     <div className="component-doc__layout">
       <div className="component-doc__main">
         <p className="component-doc__summary">{locale === 'en' ? entry.summaryEn : entry.summary}</p>
+        {entry.status === 'preview' && <p className="component-doc__status-note">
+          {t('预览：该组件目前仅有组件页示例，尚无真实页面采用；行为与视觉仍可能调整。',
+            'Preview: this component currently exists only in component-page examples and has no real-page adoption yet; behavior and visuals may still change.')}
+        </p>}
 
         <section className="doc-section" aria-labelledby="doc-import">
           <h2 id="doc-import">{t('导入', 'Import')}</h2>

@@ -9,6 +9,10 @@ export interface ComponentEntry {
   summary: string;
   /** 英文摘要，与 `summary` 同源维护；英文切换下由目录、组件页与搜索展示。 */
   summaryEn: string;
+  /**
+   * 生命周期来源：`stable` 已被工作台或站内真实页面采用；`preview` 只有组件页示例。
+   * `test:catalog` 扫描站内真实页面的导入，保持状态与实际承载一致。
+   */
   status: ComponentStatus;
   detail: boolean;
 }
@@ -64,7 +68,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Multiline text input supporting read-only, disabled, and field errors; vertical resize is preserved.',
   },
   {
-    id: 'input-otp', name: 'InputOTP', group: 'fields', status: 'stable', detail: true,
+    id: 'input-otp', name: 'InputOTP', group: 'fields', status: 'preview', detail: true,
     summary: '六位验证码输入，自动前进、粘贴与逐格错误关联；Enter 回调可接管提交。',
     summaryEn: 'Six-digit verification code input with automatic advance, paste handling, and per-cell error association; an Enter callback can take over submission.',
   },
@@ -134,7 +138,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Confirmation built on Dialog; initial focus is on cancel, and loading blocks dismissal.',
   },
   {
-    id: 'accordion', name: 'Accordion', group: 'feedback', status: 'stable', detail: true,
+    id: 'accordion', name: 'Accordion', group: 'feedback', status: 'preview', detail: true,
     summary: '单选 / 多选折叠面板；标题按钮与内容区域由 Radix 维护。',
     summaryEn: 'Single- or multiple-open accordion; Radix maintains the trigger buttons and content regions.',
   },
@@ -159,7 +163,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Empty-result or first-use state: icon, title, description, and action; start or center alignment, and it can fill the list area.',
   },
   {
-    id: 'skeleton', name: 'Skeleton', group: 'feedback', status: 'stable', detail: true,
+    id: 'skeleton', name: 'Skeleton', group: 'feedback', status: 'preview', detail: true,
     summary: '静态占位，aria-hidden；由外层 aria-busy / status 说明加载中。',
     summaryEn: 'Static placeholder with aria-hidden; the surrounding aria-busy / status communicates loading.',
   },

@@ -14,7 +14,11 @@
 .catalog-card:hover { border-color: var(--rd-border-control); background: var(--rd-bg-muted); }
 .catalog-card:focus-visible { outline: 1px solid var(--rd-focus-ring); outline-offset: 3px; }
 .catalog-card__group { color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); }
+.catalog-card__title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .catalog-card__name { font-size: var(--rd-font-size-base); }
+.catalog-card__status { flex-shrink: 0; }
+/* The neutral lifecycle badge needs an outline to read as a chip on the white card surface. */
+.catalog-card__status, .component-doc__status.is-preview { border: 1px solid var(--rd-border-control); }
 .catalog-card__summary { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); line-height: 1.7; }
 .catalog-card__meta { display: flex; justify-content: space-between; gap: var(--rd-space-2); margin-top: auto; padding-top: var(--rd-space-2); color: var(--rd-text-action); font-size: var(--rd-font-size-xs); }
 .catalog-footnote { margin-top: var(--rd-space-6); color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); line-height: 1.7; }
@@ -28,6 +32,7 @@
 .component-doc__outline-trigger { display: none; }
 .component-doc__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--rd-space-2); }
 .component-doc__summary { max-width: 760px; margin: 0 0 var(--rd-space-5); color: var(--rd-text-secondary); font-size: var(--rd-font-size-sm); line-height: 1.8; }
+.component-doc__status-note { max-width: 760px; margin: 0; color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); line-height: 1.7; }
 .component-doc__note { margin-top: var(--rd-space-2); color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); line-height: 1.7; }
 .doc-section { margin-top: var(--rd-space-5); padding-top: var(--rd-space-5); border-top: 1px solid var(--rd-border-soft); }
 .doc-section h2 { margin-bottom: var(--rd-space-3); font-size: 1.125rem; font-weight: 600; }

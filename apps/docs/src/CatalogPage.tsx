@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { Button, Empty, Input } from '@radish-ui/react';
+import { Button, Empty, Input, StatusBadge } from '@radish-ui/react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { componentCatalog, componentGroups, filterComponents, groupLabel, type ComponentEntry } from './component-catalog';
@@ -10,7 +10,10 @@ function ComponentCard({ entry, t, locale }: { entry: ComponentEntry; t: Transla
   const href = entry.detail ? `#/components/${entry.id}` : '#/components';
   return <a className="catalog-card" href={href}>
     <span className="catalog-card__group">{groupLabel(entry.group, locale)}</span>
-    <strong className="catalog-card__name">{entry.name}</strong>
+    <span className="catalog-card__title">
+      <strong className="catalog-card__name">{entry.name}</strong>
+      {entry.status === 'preview' && <StatusBadge className="catalog-card__status">{t('预览', 'Preview')}</StatusBadge>}
+    </span>
     <span className="catalog-card__summary">{locale === 'en' ? entry.summaryEn : entry.summary}</span>
     <span className="catalog-card__meta">
       {entry.detail ? t('独立文档页', 'Dedicated page') : t('在组件用法中查看', 'In the component reference')}
@@ -24,6 +27,8 @@ export function CatalogPage({ t, locale }: { t: Translate; locale: Locale }) {
   const detailCount = componentCatalog.filter(component => component.detail).length;
   const primitiveCount = componentCatalog.filter(component => component.group === 'primitives').length;
   const componentCount = componentCatalog.length - primitiveCount;
+  const previewCount = componentCatalog.filter(component => component.status === 'preview').length;
+  const stableCount = componentCatalog.length - previewCount;
   const entries = useMemo(() => filterComponents(query), [query]);
   const groups = useMemo(() => componentGroups
     .map(group => ({ ...group, entries: entries.filter(entry => entry.group === group.id) }))
@@ -59,8 +64,8 @@ export function CatalogPage({ t, locale }: { t: Translate; locale: Locale }) {
       </div>
     </section>)}
     <p className="catalog-footnote">
-      {t(`目录共 ${componentCatalog.length} 个条目：${componentCount} 个组件与 ${primitiveCount} 个页面原语；全部为当前内部稳定范围，发行状态另见版本策略。`,
-        `${componentCatalog.length} entries: ${componentCount} components and ${primitiveCount} page primitives; all are in the current internal stable scope.`)}
+      {t(`目录共 ${componentCatalog.length} 个条目：${componentCount} 个组件与 ${primitiveCount} 个页面原语；${stableCount} 个条目已由站内真实页面采用（内部稳定），${previewCount} 个条目仅有组件页示例（预览）。发行状态另见版本策略。`,
+        `${componentCatalog.length} entries: ${componentCount} components and ${primitiveCount} page primitives; ${stableCount} entries are adopted by real site pages (internally stable), and ${previewCount} exist only in component-page examples (preview). Release status is covered by the version policy.`)}
     </p>
   </section>;
 }
