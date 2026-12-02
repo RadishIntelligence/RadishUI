@@ -17,7 +17,7 @@ const required = [
   'docs/deployment/hosting.md', 'docs/features/bootstrap.md',
   '.github/PULL_REQUEST_TEMPLATE.md', '.github/ISSUE_TEMPLATE/config.yml',
   '.github/ISSUE_TEMPLATE/bug-report.yml', '.github/ISSUE_TEMPLATE/change-proposal.yml',
-  '.github/workflows/pr-check.yml', '.github/repository-settings.json',
+  '.github/workflows/pr-check.yml', '.github/workflows/release.yml', '.github/repository-settings.json',
   '.github/rulesets/master-protection.json', '.github/rulesets/README.md',
   '.github/rulesets/shared-branch-protection.json', '.github/rulesets/dev-access.json', '.github/rulesets/master-access.json',
   'scripts/check-repo.test.mjs',
@@ -132,6 +132,25 @@ export function checkWorkflow(source) {
   ]) assert(aggregate.includes(line), `聚合合同缺少 ${line.trim()}`);
 }
 
+export function checkReleaseWorkflow(source) {
+  assert(source.startsWith('name: Release\n'));
+  assert(source.includes('\non:\n  workflow_dispatch:\n'), '发布工作流必须只手动触发');
+  assert(!/^\s*(push|pull_request|pull_request_target|workflow_run|schedule|release|tags):/m.test(source), '不允许扩大发布触发');
+  assert(source.includes('\npermissions:\n  contents: read\n  packages: write\n'), '发布权限必须为 contents: read / packages: write');
+  assert(source.includes('\n    environment: npm-release\n'), '发布必须使用 npm-release 环境');
+  const uses = [...source.matchAll(/uses: ([^\s#]+)/g)].map((match) => match[1]);
+  assert.equal(uses.length, 2);
+  assert(uses.every((value) => /^actions\/(checkout|setup-node)@[a-f0-9]{40}$/.test(value)), '发布会话 Actions 必须固定完整 SHA');
+  for (const line of [
+    'npm ci', 'npm run check', 'npm run test:interaction',
+    'npm run release:check -- --publish --expect-version',
+    'NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
+    'npm publish --workspace @radishintelligence/radish-ui-tokens',
+    'npm publish --workspace @radishintelligence/radish-ui-react',
+    'default: true',
+  ]) assert(source.includes(line), `发布合同缺少 ${line}`);
+}
+
 // 已核准的设计历史。只匹配 Git 返回的完整对象 ID。
 const historicalCommitExceptions = new Set([
   'c6eba89d20e40f45fa4525da1f104b6d395232ea',
@@ -205,6 +224,7 @@ function main() {
     masterAccess: JSON.parse(read('.github/rulesets/master-access.json')),
   });
   checkWorkflow(read('.github/workflows/pr-check.yml'));
+  checkReleaseWorkflow(read('.github/workflows/release.yml'));
   assert.deepEqual(JSON.parse(read('.github/repository-settings.json')), {
     default_branch: 'master', allow_merge_commit: true, allow_rebase_merge: true,
     allow_squash_merge: false, delete_branch_on_merge: false,

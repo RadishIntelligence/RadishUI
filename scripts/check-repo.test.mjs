@@ -4,10 +4,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { checkCommit, checkHistory, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, markdownTargets, workflowJobs } from './check-repo.mjs';
+import { checkCommit, checkHistory, checkReleaseWorkflow, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, markdownTargets, workflowJobs } from './check-repo.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const workflow = read('.github/workflows/pr-check.yml');
+const releaseWorkflow = read('.github/workflows/release.yml');
 const ruleset = () => JSON.parse(read('.github/rulesets/master-protection.json'));
 
 test('文本拒绝 BOM、CRLF、缺少换行、空白、冲突和损坏 JSON', () => {
@@ -80,6 +81,19 @@ test('工作流合同拒绝组件遗漏、条件跳过、触发漂移和未固�
     workflow.replace(/actions\/checkout@[a-f0-9]{40}/g, 'actions/checkout@v5'),
     workflow.replace('WEB_BUILD_RESULT: ${{ needs.web-build.result }}', 'WEB_BUILD_RESULT: success'),
   ]) assert.throws(() => checkWorkflow(changed));
+});
+
+test('发布工作流只允许手动、环境审批并锁定双包发布', () => {
+  checkReleaseWorkflow(releaseWorkflow);
+  for (const changed of [
+    releaseWorkflow.replace('  workflow_dispatch:', '  push:\n  workflow_dispatch:'),
+    releaseWorkflow.replace('  packages: write', '  packages: read'),
+    releaseWorkflow.replace('    environment: npm-release\n', ''),
+    releaseWorkflow.replace('NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}', 'NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}'),
+    releaseWorkflow.replace(/actions\/checkout@[a-f0-9]{40}/g, 'actions/checkout@v5'),
+    releaseWorkflow.replace('npm run release:check', 'true'),
+    releaseWorkflow.replace('default: true', 'default: false'),
+  ]) assert.throws(() => checkReleaseWorkflow(changed));
 });
 
 test('真实聚合 shell 仅接受两个组件均成功，拒绝失败、取消、跳过和缺失结果', () => {

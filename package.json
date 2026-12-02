@@ -32,7 +32,8 @@
     "search:generate": "node scripts/generate-search.mjs",
     "test:interaction": "npm run build --workspace @radishintelligence/radish-ui-docs && playwright test --config playwright.config.mjs",
     "build:packages": "npm run build --workspace @radishintelligence/radish-ui-react",
-    "pack:verify": "npm run build:packages && npm pack --dry-run --workspace @radishintelligence/radish-ui-react && npm pack --dry-run --workspace @radishintelligence/radish-ui-tokens"
+    "pack:verify": "npm run build:packages && npm pack --dry-run --workspace @radishintelligence/radish-ui-react && npm pack --dry-run --workspace @radishintelligence/radish-ui-tokens",
+    "release:check": "node scripts/check-release.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
