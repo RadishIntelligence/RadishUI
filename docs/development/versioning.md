@@ -34,4 +34,4 @@ npm 不接受带 `v` 的 `v26.11.1`，也不接受四段的 `26.11.1.0813`；后
 - 展示站 `#/changelog` 与 `apps/docs/src/changelog.ts` 维护内部版本与变更记录；`siteVersion` 与根 `package.json` 的一致性由 `test:workbench` 校验。该页只作内部预览展示，不代表已发布；条目与版本仍在发行任务中另行确认。
 - 不为普通开发提交创建 tag；tag / Release 只在发行任务中创建，并另行授权。
 - `dev` → `master` 的晋级只在发版或所有者主动要求时执行；日常开发不频繁合并主线，发版任务中再确认推送、PR 检查与部署的范围。
-- 首个正式发行须按[根 LICENSE](../../LICENSE)取得相应授权，并完成 P4 的公共包名、构建 / 类型导出、支持矩阵、回滚和发布门禁；评估与待决策项见[发行准备评估](../features/release-readiness.md)。2026-12-02 所有者确认首个公开版本计划为 `26.12.1`（tag `v26.12.1-release`，受限 registry，未发布）；版本提升与 tag 在正式发行批次执行。
+- 首个正式发行须按[根 LICENSE](../../LICENSE)取得相应授权，并完成 P4 的公共包名、构建 / 类型导出、支持矩阵、回滚和发布门禁；评估与待决策项见[发行准备评估](../features/release-readiness.md)。2026-12-02 所有者确认首个公开版本计划为 `26.12.1`（tag `v26.12.1-release`，受限 registry，未发布）；版本提升与 tag 在正式发行批次执行。发布工作流 `.github/workflows/release.yml` 仅手动触发，使用 `npm-release` Environment 与 `GITHUB_TOKEN` 的 `packages: write`；实际 dispatch、发布、tag 与 Release 仍需所有者授权。

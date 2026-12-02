@@ -79,8 +79,9 @@ git rev-list --left-right --count origin/master...origin/dev
 | `npm run build` | 全部本地检查与展示站静态构建 |
 | `npm run build:packages` | 构建 `@radishintelligence/radish-ui-react` 的 ESM、声明与 `styles.css` 产物 |
 | `npm run pack:verify` | 构建并检查两份 `npm pack` 内容（dry-run，不发布） |
+| `npm run release:check` | 构建并校验两份包的 tarball 内容、导出、包元数据与产物依赖；`--publish` 追加 private 移除、干净工作区与版本匹配前置 |
 
-`PR Checks` 对 `dev` / `master` 的 PR 和手动调度生效，不监听普通 push / tag，不以 paths 过滤跳过文档 PR。PR 默认检出 GitHub 的合并候选，构建目标分支与本次改动的组合；提交信息检查单独使用真实 base / head SHA，排除 GitHub 临时合并提交。
+`PR Checks` 对 `dev` / `master` 的 PR 和手动调度生效，不监听普通 push / tag，不以 paths 过滤跳过文档 PR。PR 默认检出 GitHub 的合并候选，构建目标分支与本次改动的组合；提交信息检查单独使用真实 base / head SHA，排除 GitHub 临时合并提交。`Release` 工作流只手动触发，使用 `npm-release` Environment 与 `GITHUB_TOKEN` 的 `packages: write`；合同由 `check-repo` 校验，实际 dispatch、发布、tag 与 Release 另需所有者授权。
 
 - `Repo Hygiene`：无需 npm 第三方依赖，运行仓库检查与检查器测试。
 - `Web Build`：Node 24，`npm ci` 后执行工作面模型测试、token / 第三方声明、类型检查、展示站构建与浏览器交互断言。交互断言使用 runner 已安装的 Google Chrome（Playwright `channel: chrome`），不下载或缓存浏览器二进制；只支持当前 React 工程，不推断其他平台可用。工作流文件存在或已推送不代表本批已在远端执行，真实 run 证据另记。

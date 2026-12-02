@@ -32,7 +32,7 @@ npm run dev
 npm run build
 ```
 
-构建包含仓库与治理自测、工作面模型测试、token / 第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建；发布前用 `npm run pack:verify` 检查两份 tarball 内容（dry-run，不发布）。修改 token 后执行 `npm run tokens:generate`；调整运行时依赖后执行 `npm run notices:generate`，分别保留来源与生成产物。
+构建包含仓库与治理自测、工作面模型测试、token / 第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建；发布前用 `npm run pack:verify` 检查两份 tarball 内容，并用 `npm run release:check` 校验包契约（dry-run，不发布）。修改 token 后执行 `npm run tokens:generate`；调整运行时依赖后执行 `npm run notices:generate`，分别保留来源与生成产物。
 
 ## 协作与接入
 

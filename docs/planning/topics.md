@@ -62,4 +62,4 @@ F-02 协调 R1–R3 的方案与来源；本仓代表页实现、组合与后续
 | G-02 展示站托管 | [部署说明](../deployment/hosting.md) | E-01 / E-02；本地范例不自动部署，不承担组件包发布 |
 | G-03 初始工程集成验收 | [初始化范围与历史验收](../features/bootstrap.md) | F-01、C-01、E-01；保留已完成基线身份 |
 
-正式包发行在 P4 的前置决策成立后再形成子专题；2026-12-02 的[发行准备评估](../features/release-readiness.md)只提供渠道 / 包名 / 支持矩阵 / 门禁 / 回滚选项，不构成发行授权；同日所有者确认受限 registry（优先 GitHub Packages）、包名 `@radishintelligence/radish-ui-*`、首版 `26.12.1` 与保守支持矩阵；P4-B 已完成包名迁移 + ESM / 声明 / 样式构建 + tarball 消费者 smoke，registry 认证 / 回滚 / 发布门禁待 P4-C。完成条件按当前交付载体判断：本地基线、真实 CI、远端规则和部署分别有结果，版本发布需另行满足许可、兼容与回滚要求。其他组织成员开始协作不代表服务端保护已自动开启。
+正式包发行在 P4 的前置决策成立后再形成子专题；2026-12-02 的[发行准备评估](../features/release-readiness.md)只提供渠道 / 包名 / 支持矩阵 / 门禁 / 回滚选项，不构成发行授权；同日所有者确认受限 registry（优先 GitHub Packages）、包名 `@radishintelligence/radish-ui-*`、首版 `26.12.1` 与保守支持矩阵；P4-B 已完成包名迁移 + ESM / 声明 / 样式构建 + tarball 消费者 smoke；P4-C 已交付 `release:check`、`release.yml` 与发布手册，registry 认证安装 / `next` 发布待所有者配置 `npm-release`、推送 / 合并工作流并授权。完成条件按当前交付载体判断：本地基线、真实 CI、远端规则和部署分别有结果，版本发布需另行满足许可、兼容与回滚要求。其他组织成员开始协作不代表服务端保护已自动开启。
