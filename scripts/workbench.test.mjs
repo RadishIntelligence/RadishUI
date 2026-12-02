@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { changelog, siteVersion } from '../apps/docs/src/changelog.ts';
+import { changelog } from '../apps/docs/src/changelog.ts';
+import { siteVersion } from '../apps/docs/src/site-version.ts';
 import { componentCatalog } from '../apps/docs/src/component-catalog.ts';
 import { iconReference, iconReferenceGroups } from '../apps/docs/src/icon-reference.ts';
 import { siteSearchEntries } from '../apps/docs/src/site-search.generated.ts';

@@ -1,7 +1,8 @@
 import { Card, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';
-import { changelog, changelogKindLabels, siteVersion } from './changelog';
+import { changelog, changelogKindLabels } from './changelog';
+import { siteVersion } from './site-version';
 import { componentCatalog } from './component-catalog';
 import './changelog.css';
 
@@ -37,7 +38,7 @@ export function ChangelogPage({ t }: { t: Translate }) {
         </Card>
       </li>)}
     </ol>
-    <p className="changelog-note">{t('版本格式遵循家族日历版本 vYY.M.RELEASE。当前 26.11.1 为内部预览，不是公开发布，也不代表已创建 tag；兼容性承诺仍按设计系统契约记录。',
-      'Versions follow the family calendar format vYY.M.RELEASE. The current 26.11.1 is an internal preview, not a public release, and no tag has been created; compatibility promises still follow the design system contract.')}</p>
+    <p className="changelog-note">{t(`版本格式遵循家族日历版本 vYY.M.RELEASE。当前 ${siteVersion} 为发行批次版本，尚未发布，也不代表已创建 tag；兼容性承诺仍按设计系统契约记录。`,
+      `Versions follow the family calendar format vYY.M.RELEASE. The current ${siteVersion} is the release-batch version, not yet published, and no tag has been created; compatibility promises still follow the design system contract.`)}</p>
   </section>;
 }

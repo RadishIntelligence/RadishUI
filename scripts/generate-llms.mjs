@@ -23,7 +23,7 @@ function header(locale) {
     return [
       '# RadishUI',
       '',
-      '> RadishUI is the React design system and component documentation site from RadishIntelligence. It is a private workspace and is not published to npm; import paths are only valid inside this repository and for internal adoption.',
+      '> RadishUI is the React design system and component documentation site from RadishIntelligence. The packages are prepared for a restricted-registry release batch and are not published yet; import paths are only valid inside this repository and for internal adoption.',
       '',
       `- Version: ${pkg.version}`,
       `- Entries: ${componentCatalog.length} (${componentCount} components + ${primitiveCount} page primitives)`,
@@ -37,7 +37,7 @@ function header(locale) {
   return [
     '# RadishUI',
     '',
-    '> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。当前为 private workspace，尚未发布 npm；导入路径仅在本仓与内部接入中有效。',
+    '> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。包已按受限 registry 发行批次准备，但尚未发布；导入路径仅在本仓与内部接入中有效。',
     '',
     `- 版本：${pkg.version}`,
     `- 条目：${componentCatalog.length} 个（${componentCount} 个组件 + ${primitiveCount} 个页面原语）`,

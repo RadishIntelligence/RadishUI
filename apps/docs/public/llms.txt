@@ -1,8 +1,8 @@
 # RadishUI
 
-> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。当前为 private workspace，尚未发布 npm；导入路径仅在本仓与内部接入中有效。
+> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。包已按受限 registry 发行批次准备，但尚未发布；导入路径仅在本仓与内部接入中有效。
 
-- 版本：26.11.1
+- 版本：26.12.1
 - 条目：35 个（31 个组件 + 4 个页面原语）
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt

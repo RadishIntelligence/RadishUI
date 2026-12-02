@@ -1,6 +1,7 @@
 import { Card, StatusBadge } from '@radishintelligence/radish-ui-react';
 import { ArrowRight, ArrowUpRight, FileText, FolderOpen, Layers, Palette, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Translate } from './model';
+import { siteVersion } from './site-version';
 import './site-pages.css';
 
 const swatches = [
@@ -22,7 +23,7 @@ export function OverviewPage({ t }: { t: Translate }) {
   return <section className="overview-page">
     <div className="overview-hero">
       <div className="overview-copy">
-        <div className="overview-badge"><StatusBadge tone="info">{t('工程预览 · 26.11.1', 'Engineering preview · 26.11.1')}</StatusBadge></div>
+        <div className="overview-badge"><StatusBadge tone="info">{t(`工程预览 · ${siteVersion}`, `Engineering preview · ${siteVersion}`)}</StatusBadge></div>
         <h1>{t('共同的设计，', 'Shared design,')}<br /><span>{t('落在每个细节。', 'in every detail.')}</span></h1>
         <p>{t('Radish 家族的共享设计系统。从视觉基础到真实组件，让每个产品拥有熟悉而连贯的体验。', 'The shared design system for the Radish family. From visual foundations to real components, every product should feel familiar and coherent.')}</p>
         <div className="overview-actions">
@@ -45,6 +46,6 @@ export function OverviewPage({ t }: { t: Translate }) {
       <Icon size={20} aria-hidden="true" /><div><h3>{title}</h3><p>{text}</p></div><ArrowUpRight size={16} aria-hidden="true" />
     </a>)}</div>
     <div className="overview-footer-spacer" aria-hidden="true" />
-    <footer className="overview-footer"><span>{t('工程预览 · v26.11.1', 'Engineering preview · v26.11.1')}</span><span>{t('F-02.4 第二版 + 运行修订 · 2026-11-16', 'F-02.4 revision 2 + runtime revisions · 2026-11-16')}</span><a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a></footer>
+    <footer className="overview-footer"><span>{t(`工程预览 · v${siteVersion}`, `Engineering preview · v${siteVersion}`)}</span><span>{t('F-02.4 第二版 + 运行修订 · 2026-11-16', 'F-02.4 revision 2 + runtime revisions · 2026-11-16')}</span><a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a></footer>
   </section>;
 }

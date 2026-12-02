@@ -277,7 +277,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(4);
-  await expect(page.locator('.search-count')).toHaveText('共 89 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 90 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('3 个结果');
@@ -319,10 +319,10 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
 test('变更记录页展示内部版本并链接到组件页', async ({ page }) => {
   await page.goto('/#/changelog');
   await expect(page.getByRole('heading', { level: 1, name: '变更记录' })).toBeVisible();
-  await expect(page.locator('.changelog-version')).toContainText('v26.11.1');
+  await expect(page.locator('.changelog-version')).toContainText('v26.12.1');
   const entries = page.locator('.changelog-entry');
-  await expect(entries).toHaveCount(7);
-  await expect(entries.first()).toContainText('2026-11-25');
+  await expect(entries).toHaveCount(8);
+  await expect(entries.first()).toContainText('2026-12-02');
   const componentLink = page.locator('.changelog-entry a[href="#/components/description-list"]').first();
   await expect(componentLink).toBeVisible();
   await componentLink.click();
@@ -333,7 +333,7 @@ test('变更记录页展示内部版本并链接到组件页', async ({ page }) 
   await expect(page.locator('.changelog-page')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   expect(overflow, '变更记录页在 390 下横向溢出').toBe(false);
-  await expect(page.locator('.changelog-entry')).toHaveCount(7);
+  await expect(page.locator('.changelog-entry')).toHaveCount(8);
 });
 
 test('图标参考页可搜索、复制导入且窄屏无溢出', async ({ page }) => {
@@ -648,7 +648,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.doc-copy').first()).toHaveText('Copy');
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('89 entries');
+  await expect(page.locator('.search-count')).toHaveText('90 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(5);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();

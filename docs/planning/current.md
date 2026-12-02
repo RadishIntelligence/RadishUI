@@ -88,6 +88,8 @@
 
 2026-12-02 P4-C 发布门禁：新增 `scripts/check-release.mjs` 与根 `release:check`（构建、tarball 内容、包元数据 / exports / types / 外部依赖 / tokens CSS 校验；`--publish` 要求 private 移除、干净树与 `--expect-version`），新增 `.github/workflows/release.yml`（仅 `workflow_dispatch`、`npm-release` Environment、`GITHUB_TOKEN` packages:write、tokens → react、`dry_run` 默认 true）与 `check-repo` 发布工作流合同 / 测试。`npm run release:check` 通过（React 21 文件 / 31,152 B，tokens 5 / 4,226 B），`npm run check`、`test:repo` 11 项通过；本机 GH token 无 `write:packages`、无 npm GitHub Packages 认证，未执行 registry 安装、`next` 发布、tag / Release；`private: true` 与版本 `26.11.1` 未改。
 
+2026-12-02 P4-C 26.12.1 发行批次准备：按[发行准备评估第 8 节](../features/release-readiness.md#p4c-release-gates-2026-12-02)的发布顺序第 1–2 步，在本地把根、`@radishintelligence/radish-ui-react`、`@radishintelligence/radish-ui-tokens` 与 `@radishintelligence/radish-ui-docs` 提升到 `26.12.1`，`package-lock.json` 与 React 包对 tokens 的版本依赖同步；`react` / `tokens` 移除 `private: true`，展示站包保持 private。`siteVersion` 拆到独立 `apps/docs/src/site-version.ts`，首页、平台页与变更记录页统一读取，避免变更记录数据进入主入口；`changelog.ts` 新增 2026-12-02 发行批次条目（8 条、日期倒序），站点搜索索引 90 条，`llms.txt` / `llms-en.txt` 头部改为「已按受限 registry 发行批次准备，尚未发布」。`npm run check`（`test:repo` 11、`test:workbench` 18、`test:catalog` 14）、`npm run test:interaction` 31 项、`npm run build` 通过（主入口 432.61 kB / gzip 135.79 kB，变更记录页懒加载 14.16 kB）；`npm run release:check -- --publish --expect-version 26.12.1` 在提交后的干净工作区运行。未推送、未运行 PR Checks、未合并、未配置 `npm-release`、未认证 registry、未 dispatch、未 npm publish、未创建 tag / Release。
+
 长期阶段和专题归属见[整体规划](roadmap.md)与[专题地图](topics.md)。本轮证据见[本周开发记录](../devlogs/2026-W49.md)，晋级历史见[上周收尾记录](../devlogs/2026-W45.md#2026-11-08-收尾提交回顾与文档复核)。
 
 ## 接下来的事项
@@ -106,7 +108,7 @@
 
 10. **下一步建议（2026-12-02 更新）**：
     1. 所有者复审 P5-⑤ 状态标注、跨端复验与 P5-⑥ `llms.txt` 双语：目录卡「预览」徽标、预览组件页说明、目录页脚与变更记录计数、英文 `Preview`、Safari / Firefox 证据，以及 `llms-en.txt` 的英文正文、互链与示例代码边界；措辞或视觉问题按批修正。
-    2. 下一阶段：B. P4 发行准备——评估、P4-B（包名迁移 + 库构建 + `npm pack` / 消费者 smoke）与 P4-C 门禁 / 工作流（`release:check`、`release.yml`）已完成；执行 P4-C 的 registry 认证安装 / `next` 发布需所有者配置 `npm-release`、推送工作流到默认分支并授权，不执行正式发行（[评估](../features/release-readiness.md)）。C. 暂停扩展仍可选。A（组件状态）已于 2026-11-29 完成，P5-⑥ 双语文档已于 2026-12-02 完成；弃用徽标仍等真实数据。
+    2. 下一阶段：B. P4 发行准备——评估、P4-B（包名迁移 + 库构建 + `npm pack` / 消费者 smoke）与 P4-C 门禁 / 工作流（`release:check`、`release.yml`）已完成；26.12.1 发行批次的版本提升、`private` 移除与本地门禁已准备（见 2026-12-02 记录）。剩余发布前置：推送 `dev` / 按停止线合并到 `master` 使工作流在默认分支可见、配置 `npm-release` Environment、registry 认证、dispatch（先 `dry_run: true`，再 `next`）、消费者认证安装与回滚验证、`latest` 指向与 `v26.12.1-release` tag / Release；均需所有者逐项授权（[评估](../features/release-readiness.md)）。C. 暂停扩展仍可选。A（组件状态）已于 2026-11-29 完成，P5-⑥ 双语文档已于 2026-12-02 完成；弃用徽标仍等真实数据。
     3. 辅助技术剩余（真实屏幕阅读器 VoiceOver / NVDA、Windows 真实高对比、实体设备、真实 200%）需要环境 / 人工参与；不阻塞当前工作，但影响跨平台支持判定。
     4. 暂缓项维持：外部采用 / Flutter / 组件包发行 / tag / Release / 部署需另行授权；推送、PR Checks、合并与部署不属默认动作，`dev` → `master` 只在发版或你主动要求时合并。
 
@@ -129,6 +131,7 @@
 - 2026-12-02 P4 发行准备评估完成（仅文档），同日确认受限 registry（优先 GitHub Packages）/ `@radishintelligence/radish-ui-*` / 首版 `26.12.1` / 保守支持矩阵；未发布 npm、未改 `private` / 版本 / tag / CI / 产品仓；评估见[发行准备评估](../features/release-readiness.md)，构建导出已由 P4-B 完成，registry 认证与回滚细则已由 P4-C 门禁 / 手册覆盖，实际发布待授权。
 - 2026-12-02 P4-B 包名迁移 + 构建与包产物完成（实现 / 测试 / 文档）：`@radish-ui/*` → `@radishintelligence/radish-ui-*`；ESM `dist/index.js` + 声明 + `styles.css`（引入 tokens CSS）、包元数据与 README / LICENSE；`npm pack` 21 / 5 个文件，tarball 消费者 type-check / Vite build smoke 通过；未发布 registry、未创建 tag / Release；registry 认证与回滚由 P4-C 门禁 / 手册覆盖；实际发布待授权。
 - 2026-12-02 P4-C 发布门禁完成（实现 / 测试 / 文档）：`scripts/check-release.mjs` / `release:check` 与 `.github/workflows/release.yml`、`check-repo` 发布工作流合同 / 测试；未推送工作流、未配置 `npm-release`、未执行 registry 认证安装或 `next` 发布；`private: true` 与版本 `26.11.1` 未改。
+- 2026-12-02 26.12.1 发行批次准备（本地）：四个 workspace 与 lockfile 升到 `26.12.1`，`react` / `tokens` 移除 `private`（`docs` 保持），`siteVersion` / 变更记录 / 搜索索引 / `llms.txt` 同步；`release:check --publish` 在提交后的干净工作区运行。未推送、未运行 PR Checks、未合并、未配置 `npm-release`、未认证 registry、未 dispatch、未发布、未创建 tag / Release。
 - 组件站 1.0 已内部收口，但新的兄弟项目试点 / 外部采用 / Flutter / 发行仍需所有者单独确认，不因收口自动恢复；About 采用只作已闭环记录，不触发其他页面 / 产品接入。
 - 不引入跨框架行为层与 Agent 运行时桥接（`@ui-sdk/*`、Agent Bridge / WebMCP）。重评触发点见[组件站 1.0](../features/component-site-1.md#contract-and-behavior-2026-11-18)。Playwright 已于 2026-11-22 经所有者确认入仓（只用预装 Chrome）；新增其他测试依赖（jsdom / happy-dom 等）仍需单独确认。
 - React 18 / Flutter 支持、组件包发行、字体策略、全站 token 与 family-ui 资料迁移不随试点自动进入，也不作为本次有限采用的前置条件。未覆盖平台与辅助技术如实记录；影响所选关键路径的缺陷仍需处理。

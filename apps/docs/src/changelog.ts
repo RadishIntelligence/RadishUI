@@ -23,14 +23,22 @@ export interface ChangelogEntry {
   items: readonly ChangelogItem[];
 }
 
-/** 展示站显示的内部版本；与根 package.json 的 version 一致，由 `test:workbench` 校验。 */
-export const siteVersion = '26.11.1';
-
 /**
  * 组件站与共享组件的内部变更记录。正式版本、Git tag 与 Release 在 P4 发行任务中另行创建；
  * 本文件只记录已进入展示站或共享包的变更，条目来源是 docs/devlogs/，不代替版本策略。
  */
 export const changelog: readonly ChangelogEntry[] = [
+  {
+    date: '2026-12-02',
+    kind: 'engineering',
+    title: { zh: '26.12.1 发行批次准备', en: '26.12.1 release batch preparation' },
+    items: [
+      { zh: '根、React、tokens 与展示站四个 workspace 版本提升到 26.12.1，package-lock.json 同步；展示站版本与变更记录同步更新。', en: 'Raised the root, React, tokens, and docs workspaces to version 26.12.1 and synced package-lock.json; the site version and changelog follow.' },
+      { zh: '@radishintelligence/radish-ui-react 与 @radishintelligence/radish-ui-tokens 移除 private: true，进入受限 registry 发行批次；展示站包保持 private。', en: 'Removed private: true from @radishintelligence/radish-ui-react and @radishintelligence/radish-ui-tokens for the restricted-registry release batch; the docs package stays private.', href: '#/platforms' },
+      { zh: '发行批次在提交后的干净工作区运行 npm run release:check -- --publish --expect-version 26.12.1，校验 tarball 内容、类型声明、tokens CSS 与包元数据。', en: 'The release batch runs npm run release:check -- --publish --expect-version 26.12.1 on a clean tree after the commit, covering tarball contents, type declarations, tokens CSS, and package metadata.' },
+      { zh: '本批只准备本地发行：未推送、未发布 registry、未创建 tag / Release，26.12.1 尚不是已发布版本。', en: 'This batch only prepares the release locally: nothing is pushed or published to the registry, no tag / Release exists, and 26.12.1 is not a published version yet.' },
+    ],
+  },
   {
     date: '2026-11-25',
     kind: 'site',
