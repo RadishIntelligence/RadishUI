@@ -11,7 +11,7 @@
 - `package.json` 的 `version` 只写 `26.12.1`，不带 `v`；`v26.12.1` 用于文档、Git tag、Release 和展示。
 - 所有 workspace 包固定同一版本：根、`@radishintelligence/radish-ui-react`、`@radishintelligence/radish-ui-tokens`、`@radishintelligence/radish-ui-docs`。
 - Git tag 使用 `v26.12.1-dev` / `-test` / `-release`；构建扩展 `v26.12.1.DDXX` 只用于 tag / 构建标识，不写入 npm version。
-- `private: true`：展示站包保持；`@radishintelligence/radish-ui-react` 与 `-tokens` 已在 `26.12.1` 发行批次移除，但尚未发布。`26.12.1` 是发行批次版本，不是已发布版本，也不代表已创建 tag。
+- 根 workspace 和展示站包保留 `private: true`。`@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 已通过受限 GitHub Packages 发布 `26.12.1`，两包的 `latest` 指向该版本。
 - 版本号用于识别发布，不替代 API / token 的兼容性承诺；破坏性变更仍按[设计系统契约](design-system.md)记录迁移。
 - family `v26.7.3` 是设计来源版本，不是 RadishUI 的包版本。
 
@@ -34,4 +34,4 @@ npm 不接受带 `v` 的 `v26.12.1`，也不接受四段的 `26.12.1.0813`；后
 - 展示站 `#/changelog` 与 `apps/docs/src/changelog.ts` 维护内部版本与变更记录；`siteVersion` 与根 `package.json` 的一致性由 `test:workbench` 校验。该页只作内部预览展示，不代表已发布；条目与版本仍在发行任务中另行确认。
 - 不为普通开发提交创建 tag；tag / Release 只在发行任务中创建，并另行授权。
 - `dev` → `master` 的晋级只在发版或所有者主动要求时执行；日常开发不频繁合并主线，发版任务中再确认推送、PR 检查与部署的范围。
-- 首个正式发行须按[根 LICENSE](../../LICENSE)取得相应授权，并完成 P4 的公共包名、构建 / 类型导出、支持矩阵、回滚和发布门禁；评估与待决策项见[发行准备评估](../features/release-readiness.md)。2026-12-02 所有者确认首个公开版本计划为 `26.12.1`（tag `v26.12.1-release`，受限 registry，未发布）；版本提升与 tag 在正式发行批次执行。发布工作流 `.github/workflows/release.yml` 仅手动触发，使用 `npm-release` Environment 与 `GITHUB_TOKEN` 的 `packages: write`；实际 dispatch、发布、tag 与 Release 仍需所有者授权。
+- 正式发行须按[根 LICENSE](../../LICENSE)取得相应授权，并完成构建与类型导出、支持矩阵、回滚和发布门禁。首个正式版本 `26.12.1` 于 2026-12-02 发布，Git tag 为 `v26.12.1-release`。发布工作流 `.github/workflows/release.yml` 由手动触发，`npm-release` Environment 由所有者人工审批，发布使用 `GITHUB_TOKEN` 的 `packages: write`。后续调度、包发布、tag 和 Release 仍需所有者授权。[发行手册](../features/release-readiness.md#p4c-release-gates-2026-12-02) · [首版发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)

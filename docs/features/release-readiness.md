@@ -1,6 +1,6 @@
 # P4 发行准备评估
 
-状态：评估完成（2026-12-02）。`26.12.1` 已进入所有者授权的发版流程，`npm-release` 已配置，发布和验收进度见[当前规划](../planning/current.md)。
+状态：首版 `26.12.1` 于 2026-12-02 完成受限 GitHub Packages 发布。React 与 tokens 的 `next` 和 `latest` 均指向 `26.12.1`，认证消费验收已通过。[发行记录](../devlogs/2026-W49.md#26121-发行执行) · [首版发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 归属：[G 工程协作与交付](../planning/topics.md#engineering)；正式发行子专题在包名、渠道与支持矩阵决策成立后另立，不在本页预建执行授权。
 
 ## 0. 已确认决策（2026-12-02）
@@ -137,10 +137,10 @@ P4-B 已采用以下方案（不新增构建依赖）：
 3. **首个公开版本**：已确认 `26.12.1` + `v26.12.1-release`，先 `next` 再 `latest`。
 4. **支持矩阵**：已确认保守矩阵；Next / RSC、React 18、CJS 不纳入首版。
 5. **构建导出**：已采用 Vite library mode + `tsc` 声明 + tokens CSS 由 `styles.css` 导入（P4-B 实现）。
-6. **发布审批**：待确认受限 registry 主机、GitHub Environment + 所有者审批、`GITHUB_TOKEN` / PAT 方案与触发人。
+6. **发布审批**：暂时沿用手动触发与所有者人工评审。`npm-release` 仅允许 `master` 分支上的运行，由所有者审批。工作流通过 `GITHUB_TOKEN` 发布到 GitHub Packages。
 7. **回滚**：待确认 deprecate + 补丁优先、72 小时 unpublish 仅作例外。
 
-## 7. 建议的下一步
+## 7. 发行前安排（历史）
 
 - P4-B 已完成的 1–5 项见第 0 节与 4.3；P4-C 已交付 `release:check`、`release.yml` 与操作手册（见第 8 节）；6–7 项仍需 registry 主机 / 认证 / Environment / 回滚确认。
 - 下一步是 P4-C 执行：所有者配置 `npm-release` Environment、将工作流置于默认分支并授权；在受限 registry 认证安装 `next` 并验证消费与回滚；不执行正式发行。
@@ -165,7 +165,7 @@ P4-B 已采用以下方案（不新增构建依赖）：
   4. 等待 `next` 运行中的 `Registry Consumer` 成功。流水线使用仓库的 `GITHUB_TOKEN`；外部获授权的消费者配置 `@radishintelligence:registry=https://npm.pkg.github.com`，通过持有 `read:packages` 的 classic PAT 安装 `@radishintelligence/radish-ui-react@next`，并保留变更前的锁文件。
   5. 用相同版本、`dist_tag: latest` 和 `dry_run: false` 调度提升双包的 dist-tag。`Registry Consumer` 通过后，在发版提交上创建 `v26.12.1-release` tag 和 GitHub Release。
 - 回滚：`npm deprecate` 问题版本 + 发布补丁；已有上一稳定版时，`npm dist-tag` 指回上一稳定版。首次采用前没有包版本可降级，消费者还原接入提交及锁文件并执行 `npm ci`。删除已发布版本须另行取得所有者授权，并核对 GitHub Packages 当时的删除条件。版本号不重用。
-- 授权边界：本页与工作流不构成发布授权；推送、合并、Environment 配置、dispatch、tag / Release 都需所有者逐项确认。当前工作流只在本地，尚未推送。
+- 后续发行的推送、合并、Environment 配置、调度、tag 与 Release 均须按本次任务的具体授权执行。
 
 ## 9. 证据与引用
 
