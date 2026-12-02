@@ -5,7 +5,7 @@ import ts from 'typescript';
 import { componentCatalog, componentGroups, filterComponents, findComponent, groupLabel } from '../apps/docs/src/component-catalog.ts';
 import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
 import { behaviorSources, behaviorTopics } from '../apps/docs/src/component-api-types.ts';
-import { buildLlmsText } from './generate-llms.mjs';
+import { buildLlmsText, buildLlmsTextEn } from './generate-llms.mjs';
 import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
 import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources } from './generate-code.mjs';
 
@@ -253,9 +253,16 @@ test('highlighted code covers every import and example with escaped token markup
   assert.deepEqual([...roles].filter(role => !['c', 'k', 's', 't'].includes(role)), []);
 });
 
-test('llms.txt matches generated component contracts', () => {
-  const file = new URL('../apps/docs/public/llms.txt', import.meta.url);
-  assert.equal(readFileSync(file, 'utf8'), buildLlmsText());
+test('llms.txt and llms-en.txt match generated component contracts', () => {
+  for (const [file, build] of [['llms.txt', buildLlmsText], ['llms-en.txt', buildLlmsTextEn]]) {
+    const target = new URL(`../apps/docs/public/${file}`, import.meta.url);
+    assert.equal(readFileSync(target, 'utf8'), build(), file);
+  }
+  const english = buildLlmsTextEn();
+  for (const component of componentCatalog) assert.ok(english.includes(component.summaryEn), `${component.id} 缺少英文摘要`);
+  // Default values are source literals (some are Chinese demo defaults); strip code spans
+  // before checking that the prose itself has no Chinese.
+  assert.equal(/[一-鿿]/.test(english.replace(/`[^`]*`/g, '')), false, 'llms-en.txt 的说明仍含中文');
 });
 
 test('catalog search filters names, summaries and group labels in both locales', () => {
