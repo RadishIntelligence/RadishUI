@@ -1,4 +1,4 @@
-import { Button, Card, FormField, Input, Section, StatusBadge, Tag } from '@radish-ui/react';
+import { Button, Card, FormField, Input, Section, StatusBadge, Tag } from '@radishintelligence/react';
 import { Check, FileText, Palette, Search, ShieldCheck, SlidersHorizontal, SunMoon } from 'lucide-react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';
@@ -35,7 +35,7 @@ export function FoundationsPage({ t }: { t: Translate }) {
       <div className="foundation-type-grid">
         <Card className="foundation-type-card"><span className="foundation-meta">Display / title</span><p className="foundation-type-title">{t('让界面回到内容本身', 'Let the interface return to content')}</p><code>--rd-font-size-title</code></Card>
         <Card className="foundation-type-card"><span className="foundation-meta">Body</span><p className="foundation-type-body">{t('中文与 English 自然并排，正文随可用宽度编排，保留清楚的阅读节奏。', 'Chinese and English sit together naturally; body text follows the available width and keeps a clear reading rhythm.')}</p><code>--rd-font-size-body</code></Card>
-        <Card className="foundation-type-card"><span className="foundation-meta">UI / small</span><p className="foundation-type-ui">{t('按钮、标签、表格和设置字段使用稳定的界面字号。', 'Buttons, labels, tables, and settings use a stable UI size.')}</p><code>--rd-font-size-sm</code></Card>
+        <Card className="foundation-type-card"><span className="foundation-meta">UI / small</span><p className="foundation-type">{t('按钮、标签、表格和设置字段使用稳定的界面字号。', 'Buttons, labels, tables, and settings use a stable UI size.')}</p><code>--rd-font-size-sm</code></Card>
         <Card className="foundation-type-card"><span className="foundation-meta">Mono</span><p className="foundation-type-mono">v26.11.1 · #/foundations · 16 / 18 / 20</p><code>--rd-font-mono</code></Card>
       </div>
       <div className="foundation-font-stack"><div><strong>Sans</strong><code>Inter Variable, Inter, system CJK</code></div><div><strong>Mono</strong><code>JetBrains Mono Variable, system mono</code></div></div>

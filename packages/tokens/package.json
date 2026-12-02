@@ -1,17 +1,38 @@
 {
-  "name": "@radish-ui/tokens",
+  "name": "@radishintelligence/tokens",
   "version": "26.11.1",
   "private": true,
   "type": "module",
+  "description": "RadishUI semantic tokens: JSON source and generated CSS.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RadishIntelligence/RadishUI.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://ui.radishx.com",
+  "bugs": {
+    "url": "https://github.com/RadishIntelligence/RadishUI/issues"
+  },
   "files": [
     "dist/tokens.css",
-    "src/tokens.json"
+    "src/tokens.json",
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     "./tokens.css": "./dist/tokens.css",
-    "./json": "./src/tokens.json"
+    "./json": "./src/tokens.json",
+    "./package.json": "./package.json"
   },
   "sideEffects": [
     "**/*.css"
-  ]
+  ],
+  "scripts": {
+    "prepack": "node ../../scripts/generate-tokens.mjs --check"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  }
 }

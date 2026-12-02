@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { Input } from '@radish-ui/react';
+import { Input } from '@radishintelligence/react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { CopyButton } from './CopyButton';

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { Button, Checkbox, FormField, InlineAlert, InputNumber, RadioGroup, Switch, Tabs, TabsContent, TabsList } from '@radish-ui/react';
+import { Button, Checkbox, FormField, InlineAlert, InputNumber, RadioGroup, Switch, Tabs, TabsContent, TabsList } from '@radishintelligence/react';
 import { Check } from 'lucide-react';
 import { defaultPreferences, type Preferences, type Translate } from './model';
 import { PageHeader } from './PageHeader';

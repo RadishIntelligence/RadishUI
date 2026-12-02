@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Copy, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Accordion, Avatar, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, RadioGroup, Section, Select, Skeleton, StatusBadge, Switch, Table, TableOfContents, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Toast, ToggleGroup, Tooltip, Upload, type UploadFile } from '@radish-ui/react';
+import { Accordion, Avatar, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, RadioGroup, Section, Select, Skeleton, StatusBadge, Switch, Table, TableOfContents, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Toast, ToggleGroup, Tooltip, Upload, type UploadFile } from '@radishintelligence/react';
 
 export interface PilotExample {
   id: string;
@@ -1896,7 +1896,7 @@ function add() {
       description: '点击或拖入文件后显示名称与大小；删除后焦点回到下一个删除按钮，没有剩余文件时回到选择器。',
       descriptionEn: 'Choosing or dropping files lists names and sizes; after removal focus moves to the next remove button, or back to the picker when none remain.',
       code: `import { useState } from 'react';
-import { Upload, type UploadFile } from '@radish-ui/react';
+import { Upload, type UploadFile } from '@radishintelligence/react';
 
 const [files, setFiles] = useState<UploadFile[]>([]);
 function add(selected: readonly File[]) {

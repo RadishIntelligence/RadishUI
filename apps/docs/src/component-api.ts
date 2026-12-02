@@ -10,7 +10,7 @@ import type { AuthoredPilotDoc } from './component-api-types';
  */
 export const authoredDocs: Record<string, AuthoredPilotDoc> = {
   button: {
-    importCode: "import { Button } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Button } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'variant' },
       { name: 'size' },
@@ -25,7 +25,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['icon-button', 'dialog'],
   },
   form: {
-    importCode: "import { Form, FormField, Input } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Form, FormField, Input } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'validate' },
       { name: 'onValidSubmit' },
@@ -37,7 +37,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['form-field', 'input'],
   },
   'form-field': {
-    importCode: "import { FormField, Input } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { FormField, Input } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'label' },
       { name: 'hint' },
@@ -50,7 +50,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['input', 'textarea', 'select'],
   },
   input: {
-    importCode: "import { FormField, Input } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { FormField, Input } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'value', type: 'string', required: false, description: '受控值；与 defaultValue 二选一。' },
       { name: 'defaultValue', type: 'string', required: false, description: '非受控初始值。' },
@@ -67,7 +67,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['form-field', 'textarea', 'input-otp'],
   },
   'input-number': {
-    importCode: "import { FormField, InputNumber } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { FormField, InputNumber } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'value' },
       { name: 'onValueChange' },
@@ -89,7 +89,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['form-field', 'input', 'pagination'],
   },
   textarea: {
-    importCode: "import { FormField, Textarea } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { FormField, Textarea } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'value', type: 'string', required: false, description: '受控值；与 defaultValue 二选一。' },
       { name: 'defaultValue', type: 'string', required: false, description: '非受控初始值。' },
@@ -106,7 +106,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['form-field', 'input'],
   },
   select: {
-    importCode: "import { FormField, Select } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { FormField, Select } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'value' },
       { name: 'onValueChange' },
@@ -124,7 +124,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['form-field', 'radio-group'],
   },
   tabs: {
-    importCode: "import { Tabs, TabsContent, TabsList } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Tabs, TabsContent, TabsList } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { component: 'Tabs', name: 'value', type: 'string', required: false, description: '受控当前标签；与 defaultValue 二选一。' },
       { component: 'Tabs', name: 'defaultValue', type: 'string', required: false, description: '非受控初始标签。' },
@@ -141,7 +141,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['toggle-group', 'accordion'],
   },
   'input-otp': {
-    importCode: "import { InputOTP } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { InputOTP } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'value' },
       { name: 'onValueChange' },
@@ -161,7 +161,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['input', 'form-field'],
   },
   'tag-input': {
-    importCode: "import { FormField, TagInput } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { FormField, TagInput } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'value' },
       { name: 'onValueChange' },
@@ -176,7 +176,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['tag', 'form-field', 'input'],
   },
   upload: {
-    importCode: "import { Upload } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Upload } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'files' },
       { name: 'onFilesSelected' },
@@ -193,7 +193,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['form-field', 'button'],
   },
   'radio-group': {
-    importCode: "import { FormField, RadioGroup } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { FormField, RadioGroup } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'value' },
       { name: 'onValueChange' },
@@ -209,7 +209,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['form-field', 'checkbox', 'select'],
   },
   checkbox: {
-    importCode: "import { Checkbox } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Checkbox } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'checked', type: 'boolean', required: false, description: '受控选中状态；与 defaultChecked 二选一。' },
       { name: 'defaultChecked', type: 'boolean', required: false, description: '非受控初始状态。' },
@@ -225,7 +225,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['radio-group', 'switch', 'form-field'],
   },
   switch: {
-    importCode: "import { Switch } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Switch } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'checked', type: 'boolean', required: false, description: '受控开关状态；与 defaultChecked 二选一。' },
       { name: 'defaultChecked', type: 'boolean', required: false, description: '非受控初始状态。' },
@@ -241,7 +241,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['checkbox', 'radio-group'],
   },
   dialog: {
-    importCode: "import { Dialog } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Dialog } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'open' },
       { name: 'onOpenChange' },
@@ -258,7 +258,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['confirm-dialog', 'drawer'],
   },
   drawer: {
-    importCode: "import { Drawer } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Drawer } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'open' },
       { name: 'onOpenChange' },
@@ -276,7 +276,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['dialog', 'confirm-dialog'],
   },
   'confirm-dialog': {
-    importCode: "import { ConfirmDialog } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { ConfirmDialog } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'open' },
       { name: 'onOpenChange' },
@@ -293,7 +293,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['dialog', 'button'],
   },
   menu: {
-    importCode: "import { Menu } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Menu } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { component: 'Menu', name: 'trigger' },
       { component: 'Menu', name: 'items' },
@@ -311,7 +311,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['dialog', 'tooltip'],
   },
   accordion: {
-    importCode: "import { Accordion } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Accordion } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'type', type: "'single' | 'multiple'", defaultValue: "'single'", required: false, description: '单开或多开。' },
       { name: 'items', type: 'readonly { value; label; content; disabled? }[]', required: true, description: '标题与内容定义；禁用项不可展开。' },
@@ -325,7 +325,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['tabs', 'menu'],
   },
   'inline-alert': {
-    importCode: "import { InlineAlert } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { InlineAlert } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'tone' },
       { name: 'title' },
@@ -335,7 +335,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['toast', 'tooltip', 'input'],
   },
   empty: {
-    importCode: "import { Button, Empty } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Button, Empty } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'title' },
       { name: 'description' },
@@ -349,7 +349,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['inline-alert', 'skeleton'],
   },
   skeleton: {
-    importCode: "import { Skeleton } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Skeleton } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'width' },
       { name: 'height' },
@@ -361,7 +361,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['avatar', 'inline-alert'],
   },
   toast: {
-    importCode: "import { Toast } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Toast } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'open' },
       { name: 'onOpenChange' },
@@ -372,7 +372,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['inline-alert', 'button'],
   },
   tooltip: {
-    importCode: "import { Tooltip } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Tooltip } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'content' },
       { name: 'children' },
@@ -380,7 +380,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['menu', 'inline-alert'],
   },
   'icon-button': {
-    importCode: "import { IconButton } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { IconButton } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'label' },
       { name: 'children' },
@@ -396,7 +396,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['button', 'tooltip'],
   },
   avatar: {
-    importCode: "import { Avatar } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Avatar } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'name' },
       { name: 'src' },
@@ -410,7 +410,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['tag', 'skeleton'],
   },
   tag: {
-    importCode: "import { Tag } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Tag } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'children' },
       { name: 'className', type: 'string', required: false, description: '附加类名。' },
@@ -419,7 +419,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['status-badge', 'tag-input'],
   },
   'status-badge': {
-    importCode: "import { StatusBadge } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { StatusBadge } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'tone' },
       { name: 'children' },
@@ -428,7 +428,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['tag', 'inline-alert'],
   },
   'toggle-group': {
-    importCode: "import { ToggleGroup } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { ToggleGroup } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'type', type: "'single' | 'multiple'", defaultValue: "'single'", required: false, description: '单选或多选。' },
       { name: 'value', type: 'string | string[]', required: true, description: '受控当前值；类型随 type 变化。' },
@@ -442,7 +442,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['tabs', 'radio-group'],
   },
   pagination: {
-    importCode: "import { Pagination } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Pagination } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'page' },
       { name: 'pageCount' },
@@ -457,7 +457,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['table-of-contents', 'select'],
   },
   'table-of-contents': {
-    importCode: "import { TableOfContents } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { TableOfContents } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'label' },
       { name: 'items' },
@@ -469,7 +469,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['pagination', 'tabs'],
   },
   card: {
-    importCode: "import { Card } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Card } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'tone' },
       { name: 'padding' },
@@ -481,7 +481,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['section', 'table'],
   },
   section: {
-    importCode: "import { Section } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Section } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'title' },
       { name: 'eyebrow' },
@@ -494,7 +494,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['card', 'table'],
   },
   'description-list': {
-    importCode: "import { DescriptionList } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { DescriptionList } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'items' },
       { name: 'className', type: 'string', required: false, description: '附加类名；分组间距与分隔线由页面组合。' },
@@ -503,7 +503,7 @@ export const authoredDocs: Record<string, AuthoredPilotDoc> = {
     related: ['card', 'section', 'table'],
   },
   table: {
-    importCode: "import { Table } from '@radish-ui/react';\nimport '@radish-ui/react/styles.css';",
+    importCode: "import { Table } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
     api: [
       { name: 'label' },
       { name: 'stickyHeader' },

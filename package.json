@@ -12,9 +12,9 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "npm run dev --workspace @radish-ui/docs",
-    "build": "npm run check && npm run build --workspace @radish-ui/docs",
-    "preview": "npm run preview --workspace @radish-ui/docs",
+    "dev": "npm run dev --workspace @radishintelligence/docs",
+    "build": "npm run check && npm run build --workspace @radishintelligence/docs",
+    "preview": "npm run preview --workspace @radishintelligence/docs",
     "check": "npm run check:repo && npm run test:repo && npm run test:workbench && npm run test:catalog && npm run check:tokens && npm run check:search && npm run check:notices && npm run type-check",
     "check:repo": "node scripts/check-repo.mjs",
     "test:repo": "node --test scripts/check-repo.test.mjs",
@@ -30,7 +30,9 @@
     "type-check": "tsc --noEmit",
     "code:generate": "node scripts/generate-code.mjs",
     "search:generate": "node scripts/generate-search.mjs",
-    "test:interaction": "npm run build --workspace @radish-ui/docs && playwright test --config playwright.config.mjs"
+    "test:interaction": "npm run build --workspace @radishintelligence/docs && playwright test --config playwright.config.mjs",
+    "build:packages": "npm run build --workspace @radishintelligence/react",
+    "pack:verify": "npm run build:packages && npm pack --dry-run --workspace @radishintelligence/react && npm pack --dry-run --workspace @radishintelligence/tokens"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

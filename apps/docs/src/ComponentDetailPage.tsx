@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Card, Drawer, IconButton, StatusBadge, TableOfContents } from '@radish-ui/react';
+import { Card, Drawer, IconButton, StatusBadge, TableOfContents } from '@radishintelligence/react';
 import { ListTree } from 'lucide-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';

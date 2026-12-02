@@ -35,7 +35,7 @@ test('component status follows real-page adoption', () => {
   for (const file of readdirSync(sourceDir)) {
     if (!file.endsWith('.tsx') || documentationOnly.has(file)) continue;
     const source = readFileSync(new URL(file, sourceDir), 'utf8');
-    for (const match of source.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'@radish-ui\/react'/g)) {
+    for (const match of source.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'@radishintelligence\/react'/g)) {
       for (const imported of match[1].split(',')) {
         const name = imported.replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim();
         if (name) pageImports.add(name);
@@ -81,7 +81,7 @@ test('pilot entries have API rows and a dedicated page', () => {
     assert.ok(doc.api.length >= 2, component.id);
     assert.ok(doc.behavior.length >= 3, component.id);
     assert.ok(doc.related.every(id => findComponent(id)), component.id);
-    assert.match(doc.importCode, new RegExp(`from '@radish-ui/react'`), component.id);
+    assert.match(doc.importCode, new RegExp(`from '@radishintelligence/react'`), component.id);
   }
   for (const id of Object.keys(pilotDocs)) assert.equal(findComponent(id)?.detail, true, id);
 });

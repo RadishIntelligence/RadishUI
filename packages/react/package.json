@@ -1,21 +1,52 @@
 {
-  "name": "@radish-ui/react",
+  "name": "@radishintelligence/react",
   "version": "26.11.1",
   "private": true,
   "type": "module",
+  "description": "RadishUI React components and styles.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RadishIntelligence/RadishUI.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://ui.radishx.com",
+  "bugs": {
+    "url": "https://github.com/RadishIntelligence/RadishUI/issues"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./styles.css": "./src/styles.css"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "vite build --config vite.config.ts && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "prepack": "npm run build"
   },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
-  "sideEffects": [
-    "**/*.css"
-  ],
   "dependencies": {
+    "@radishintelligence/tokens": "26.11.1",
     "lucide-react": "1.68.0",
     "radix-ui": "1.8.1"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
   }
 }

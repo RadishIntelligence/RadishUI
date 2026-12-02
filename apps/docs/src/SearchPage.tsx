@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowRight, Boxes, History, PanelsTopLeft, Search, Shapes } from 'lucide-react';
-import { Input } from '@radish-ui/react';
+import { Input } from '@radishintelligence/react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { searchMatchDetail, searchSite, siteSearchKindLabels, siteSearchKindOrder, type SiteSearchKind } from './site-search';

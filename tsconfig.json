@@ -9,7 +9,12 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@radishintelligence/react": ["./packages/react/src/index.ts"],
+      "@radishintelligence/react/styles.css": ["./packages/react/src/styles.css"],
+      "@radishintelligence/tokens/tokens.css": ["./packages/tokens/dist/tokens.css"]
+    }
   },
-  "include": ["apps/docs/src", "apps/docs/vite.config.ts", "packages/react/src"]
+  "include": ["apps/docs/src", "apps/docs/vite.config.ts", "packages/react/src", "packages/react/vite.config.ts"]
 }

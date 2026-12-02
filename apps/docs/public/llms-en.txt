@@ -18,8 +18,8 @@ This file is generated from `apps/docs/src/component-catalog.ts`, the props type
 - Import:
 
 ```ts
-import { Button } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Button } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -50,8 +50,8 @@ Related: IconButton, Dialog
 - Import:
 
 ```ts
-import { IconButton } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { IconButton } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -85,8 +85,8 @@ Related: Button, Tooltip
 - Import:
 
 ```ts
-import { FormField, Input } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { FormField, Input } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -115,8 +115,8 @@ Related: Input, Textarea, Select
 - Import:
 
 ```ts
-import { Form, FormField, Input } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Form, FormField, Input } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -144,8 +144,8 @@ Related: FormField, Input
 - Import:
 
 ```ts
-import { FormField, Input } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { FormField, Input } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -178,8 +178,8 @@ Related: FormField, Textarea, InputOTP
 - Import:
 
 ```ts
-import { FormField, InputNumber } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { FormField, InputNumber } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -219,8 +219,8 @@ Related: FormField, Input, Pagination
 - Import:
 
 ```ts
-import { FormField, Textarea } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { FormField, Textarea } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -253,8 +253,8 @@ Related: FormField, Input
 - Import:
 
 ```ts
-import { InputOTP } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { InputOTP } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -291,8 +291,8 @@ Related: Input, FormField
 - Import:
 
 ```ts
-import { FormField, Select } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { FormField, Select } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -326,8 +326,8 @@ Related: FormField, RadioGroup
 - Import:
 
 ```ts
-import { FormField, TagInput } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { FormField, TagInput } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -359,8 +359,8 @@ Related: Tag, FormField, Input
 - Import:
 
 ```ts
-import { Upload } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Upload } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -395,8 +395,8 @@ Related: FormField, Button
 - Import:
 
 ```ts
-import { FormField, RadioGroup } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { FormField, RadioGroup } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -429,8 +429,8 @@ Related: FormField, Checkbox, Select
 - Import:
 
 ```ts
-import { Avatar } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Avatar } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -460,8 +460,8 @@ Related: Tag, Skeleton
 - Import:
 
 ```ts
-import { Tag } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Tag } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -486,8 +486,8 @@ Related: StatusBadge, TagInput
 - Import:
 
 ```ts
-import { ToggleGroup } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { ToggleGroup } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -520,8 +520,8 @@ Related: Tabs, RadioGroup
 - Import:
 
 ```ts
-import { Checkbox } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Checkbox } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -553,8 +553,8 @@ Related: RadioGroup, Switch, FormField
 - Import:
 
 ```ts
-import { Switch } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Switch } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -587,8 +587,8 @@ Related: Checkbox, RadioGroup
 - Import:
 
 ```ts
-import { Tabs, TabsContent, TabsList } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Tabs, TabsContent, TabsList } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -622,8 +622,8 @@ Related: ToggleGroup, Accordion
 - Import:
 
 ```ts
-import { StatusBadge } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { StatusBadge } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -650,8 +650,8 @@ Related: Tag, InlineAlert
 - Import:
 
 ```ts
-import { Dialog } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Dialog } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -686,8 +686,8 @@ Related: ConfirmDialog, Drawer
 - Import:
 
 ```ts
-import { ConfirmDialog } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { ConfirmDialog } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -721,8 +721,8 @@ Related: Dialog, Button
 - Import:
 
 ```ts
-import { Accordion } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Accordion } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -753,8 +753,8 @@ Related: Tabs, Menu
 - Import:
 
 ```ts
-import { Drawer } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Drawer } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -790,8 +790,8 @@ Related: Dialog, ConfirmDialog
 - Import:
 
 ```ts
-import { Menu } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Menu } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -827,8 +827,8 @@ Related: Dialog, Tooltip
 - Import:
 
 ```ts
-import { InlineAlert } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { InlineAlert } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -853,8 +853,8 @@ Related: Toast, Tooltip, Input
 - Import:
 
 ```ts
-import { Button, Empty } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Button, Empty } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -884,8 +884,8 @@ Related: InlineAlert, Skeleton
 - Import:
 
 ```ts
-import { Skeleton } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Skeleton } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -914,8 +914,8 @@ Related: Avatar, InlineAlert
 - Import:
 
 ```ts
-import { Toast } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Toast } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -943,8 +943,8 @@ Related: InlineAlert, Button
 - Import:
 
 ```ts
-import { Tooltip } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Tooltip } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -970,8 +970,8 @@ Related: Menu, InlineAlert
 - Import:
 
 ```ts
-import { Pagination } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Pagination } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -1003,8 +1003,8 @@ Related: TableOfContents, Select
 - Import:
 
 ```ts
-import { TableOfContents } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { TableOfContents } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -1034,8 +1034,8 @@ Related: Pagination, Tabs
 - Import:
 
 ```ts
-import { Card } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Card } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -1063,8 +1063,8 @@ Related: Section, Table
 - Import:
 
 ```ts
-import { Section } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Section } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -1093,8 +1093,8 @@ Related: Card, Table
 - Import:
 
 ```ts
-import { DescriptionList } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { DescriptionList } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:
@@ -1120,8 +1120,8 @@ Related: Card, Section, Table
 - Import:
 
 ```ts
-import { Table } from '@radish-ui/react';
-import '@radish-ui/react/styles.css';
+import { Table } from '@radishintelligence/react';
+import '@radishintelligence/react/styles.css';
 ```
 
 Props:

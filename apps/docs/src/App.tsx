@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Button, ConfirmDialog, Dialog, InlineAlert, Toast } from '@radish-ui/react';
+import { Button, ConfirmDialog, Dialog, InlineAlert, Toast } from '@radishintelligence/react';
 import { Shell } from './Shell';
 import { SettingsPage } from './SettingsPage';
 import { ResourcesPage } from './ResourcesPage';
