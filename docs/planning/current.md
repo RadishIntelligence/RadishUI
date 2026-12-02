@@ -108,7 +108,7 @@
 
 10. **下一步建议（2026-12-02 更新）**：
     1. 所有者复审 P5-⑤ 状态标注、跨端复验与 P5-⑥ `llms.txt` 双语：目录卡「预览」徽标、预览组件页说明、目录页脚与变更记录计数、英文 `Preview`、Safari / Firefox 证据，以及 `llms-en.txt` 的英文正文、互链与示例代码边界；措辞或视觉问题按批修正。
-    2. 下一阶段：B. P4 发行准备——评估、P4-B（包名迁移 + 库构建 + `npm pack` / 消费者 smoke）与 P4-C 门禁 / 工作流（`release:check`、`release.yml`）已完成；26.12.1 发行批次的版本提升、`private` 移除与本地门禁已准备（见 2026-12-02 记录）。剩余发布前置：推送 `dev` / 按停止线合并到 `master` 使工作流在默认分支可见、配置 `npm-release` Environment、registry 认证、dispatch（先 `dry_run: true`，再 `next`）、消费者认证安装与回滚验证、`latest` 指向与 `v26.12.1-release` tag / Release；均需所有者逐项授权（[评估](../features/release-readiness.md)）。C. 暂停扩展仍可选。A（组件状态）已于 2026-11-29 完成，P5-⑥ 双语文档已于 2026-12-02 完成；弃用徽标仍等真实数据。
+    2. 发行 `26.12.1` 已获得所有者本次授权，`npm-release` 环境已配置为仅 `master` 可用并由所有者审批。按[发行手册](../features/release-readiness.md#p4c-release-gates-2026-12-02)完成主线晋级、dry run、`next` 及认证消费验收、`latest` 和 `v26.12.1-release`。结果见[本周发行记录](../devlogs/2026-W49.md#26121-发行执行)。P5 弃用徽标仍等真实数据。
     3. 辅助技术剩余（真实屏幕阅读器 VoiceOver / NVDA、Windows 真实高对比、实体设备、真实 200%）需要环境 / 人工参与；不阻塞当前工作，但影响跨平台支持判定。
     4. 暂缓项维持：外部采用 / Flutter / 组件包发行 / tag / Release / 部署需另行授权；推送、PR Checks、合并与部署不属默认动作，`dev` → `master` 只在发版或你主动要求时合并。
 

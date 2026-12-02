@@ -1,6 +1,6 @@
 # P4 发行准备评估
 
-状态：评估完成（2026-12-02）；渠道、包名、首版版本与支持矩阵已确认，P4-B 构建与 P4-C 门禁 / 工作流已交付；registry 发布待所有者授权与环境配置。本页不构成发行授权，不执行 npm 发布、不创建 tag / Release。
+状态：评估完成（2026-12-02）。`26.12.1` 已进入所有者授权的发版流程，`npm-release` 已配置，发布和验收进度见[当前规划](../planning/current.md)。
 归属：[G 工程协作与交付](../planning/topics.md#engineering)；正式发行子专题在包名、渠道与支持矩阵决策成立后另立，不在本页预建执行授权。
 
 ## 0. 已确认决策（2026-12-02）
@@ -150,20 +150,21 @@ P4-B 已采用以下方案（不新增构建依赖）：
 
 ## 8. P4-C 发布门禁与操作手册（2026-12-02）
 
+- 发行环境仅允许 `master` 上的运行，由所有者 `laugh0608` 审批。仓库允许 Actions，发布和消费者检查分别使用仓库 `GITHUB_TOKEN` 的 `packages: write` 与 `packages: read`。
 - 本批只交付门禁、手动发布工作流与操作手册；未执行 registry 认证安装、`next` 发布、tag / Release。当前 GH CLI 登录 token 的 scope 不含 `write:packages`，本机也没有 npm GitHub Packages 认证；实际发布需在 GitHub Actions 的 `npm-release` 环境由所有者触发。
 - 2026-12-02 发行批次准备（本地）：版本提升到 `26.12.1`（四个 workspace 与 lockfile 同步），`@radishintelligence/radish-ui-react` / `-tokens` 移除 `private: true`（展示站包保持）；门禁 `npm run release:check -- --publish --expect-version 26.12.1` 在提交 `de99385` 的干净工作区通过（React 21 文件 / 31,141 B，tokens 5 文件 / 4,216 B）。未推送、未配置 `npm-release`、未认证 registry、未 dispatch、未发布，未创建 tag / Release。
 - 本地门禁：
   - `npm run release:check`：构建 React 包、检查 tokens CSS、`npm pack --dry-run --json --ignore-scripts` 内容；校验包名 / 版本 / license / exports / types / files / `publishConfig` / `dist/index.js` 外部依赖 / styles 的 tokens 导入；发行前要求 `private: true`。
   - `npm run release:check -- --publish --expect-version 26.12.1`：发行批次门禁；要求 `private` 已移除、工作区干净、版本与 `--expect-version` 一致。
   - `npm run check`、`npm run test:interaction`、`npm run pack:verify`：与 PR 门禁相同的基线。
-- 发布工作流：`.github/workflows/release.yml`，仅 `workflow_dispatch`；`npm-release` Environment（所有者需配置 required reviewers）；输入 `version` / `dist_tag`（next / latest）/ `dry_run`（默认 true）；使用 `GITHUB_TOKEN`（`packages: write`）与 setup-node 的 `@radishintelligence` registry scope；先发布 tokens，再发布 react；不自动创建 tag / Release。`check-repo` 已加入发布工作流合同与测试。
+- 发布工作流：`.github/workflows/release.yml`，仅 `workflow_dispatch`；`npm-release` Environment 由所有者审批；输入 `version` / `dist_tag`（`next` / `latest`）/ `dry_run`（默认 `true`）。使用 `GITHUB_TOKEN`（`packages: write`）先发布 tokens，再发布 React。`latest` 入口要求双包的 `next` 已指向目标版本，并用 `npm dist-tag add` 提升原版本。正式运行后，独立的 `packages: read` job 在临时目录认证安装对应 dist-tag，校验包版本、类型、CSS、构建与消费者回滚。Git tag 和 GitHub Release 另行创建。`check-repo` 校验两项任务的合同。
 - 发布顺序（发行批次）：
   1. 版本提升到 `26.12.1`，四个 workspace 版本 + lockfile 同步；移除两包 `private: true`；提交。
   2. `npm run release:check -- --publish --expect-version 26.12.1`、`npm run check`、`npm run test:interaction`。
   3. 推送 / 合并到 `master`（按停止线单独授权；工作流需在默认分支可见），在 Actions 手动 dispatch，先 `dry_run: true` 验证，再 `dry_run: false`、`dist_tag: next`。
-  4. 消费者认证安装并构建：`npm config set @radishintelligence:registry https://npm.pkg.github.com`、`npm login --registry https://npm.pkg.github.com`、`npm install @radishintelligence/radish-ui-react@next`；验证导入、类型、CSS、构建与回滚。
-  5. 验证后将 `latest` 指向同一版本（`npm dist-tag add ... latest` 或第二次 dispatch 的 dist-tag）；创建 `v26.12.1-release` tag 与 GitHub Release（所有者动作）。
-- 回滚：`npm deprecate` 问题版本 + 发布补丁；`npm dist-tag` 指回上一稳定版；72 小时内且无依赖者才考虑 unpublish，需所有者确认；不重用版本号。产品按固定版本 / lockfile 回滚。
+  4. 等待 `next` 运行中的 `Registry Consumer` 成功。流水线使用仓库的 `GITHUB_TOKEN`；外部获授权的消费者配置 `@radishintelligence:registry=https://npm.pkg.github.com`，通过持有 `read:packages` 的 classic PAT 安装 `@radishintelligence/radish-ui-react@next`，并保留变更前的锁文件。
+  5. 用相同版本、`dist_tag: latest` 和 `dry_run: false` 调度提升双包的 dist-tag。`Registry Consumer` 通过后，在发版提交上创建 `v26.12.1-release` tag 和 GitHub Release。
+- 回滚：`npm deprecate` 问题版本 + 发布补丁；已有上一稳定版时，`npm dist-tag` 指回上一稳定版。首次采用前没有包版本可降级，消费者还原接入提交及锁文件并执行 `npm ci`。删除已发布版本须另行取得所有者授权，并核对 GitHub Packages 当时的删除条件。版本号不重用。
 - 授权边界：本页与工作流不构成发布授权；推送、合并、Environment 配置、dispatch、tag / Release 都需所有者逐项确认。当前工作流只在本地，尚未推送。
 
 ## 9. 证据与引用

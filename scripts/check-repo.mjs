@@ -137,18 +137,29 @@ export function checkReleaseWorkflow(source) {
   assert(source.includes('\non:\n  workflow_dispatch:\n'), '发布工作流必须只手动触发');
   assert(!/^\s*(push|pull_request|pull_request_target|workflow_run|schedule|release|tags):/m.test(source), '不允许扩大发布触发');
   assert(source.includes('\npermissions:\n  contents: read\n  packages: write\n'), '发布权限必须为 contents: read / packages: write');
-  assert(source.includes('\n    environment: npm-release\n'), '发布必须使用 npm-release 环境');
+  const jobs = workflowJobs(source);
+  assert.deepEqual(Object.keys(jobs), ['publish', 'consumer']);
+  assert(jobs.publish.includes('\n    environment: npm-release\n'), '发布必须使用 npm-release 环境');
   const uses = [...source.matchAll(/uses: ([^\s#]+)/g)].map((match) => match[1]);
-  assert.equal(uses.length, 2);
+  assert.equal(uses.length, 4);
   assert(uses.every((value) => /^actions\/(checkout|setup-node)@[a-f0-9]{40}$/.test(value)), '发布会话 Actions 必须固定完整 SHA');
+  assert(source.includes('default: true'), '发布工作流必须默认使用 dry run');
+  const auth = 'NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}';
+  assert.equal(jobs.publish.split(auth).length - 1, 2, '发布和提升必须各自使用 GITHUB_TOKEN');
   for (const line of [
     'npm ci', 'npm run check', 'npm run test:interaction',
-    'npm run release:check -- --publish --expect-version',
-    'NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
+    'npm run release:check -- --publish --expect-version "$RELEASE_VERSION"',
+    "if: inputs.dist_tag == 'next'",
+    "if: inputs.dist_tag == 'latest'",
     'npm publish --workspace @radishintelligence/radish-ui-tokens',
     'npm publish --workspace @radishintelligence/radish-ui-react',
-    'default: true',
-  ]) assert(source.includes(line), `发布合同缺少 ${line}`);
+    'npm dist-tag add "$package@$RELEASE_VERSION" latest',
+  ]) assert(jobs.publish.includes(line), `发布合同缺少 ${line}`);
+  for (const line of [
+    'if: ${{ !inputs.dry_run }}', 'needs: publish', 'packages: read',
+    auth,
+    'node scripts/check-registry-consumer.mjs "$DIST_TAG" "$RELEASE_VERSION"',
+  ]) assert(jobs.consumer.includes(line), `消费者检查缺少 ${line}`);
 }
 
 // 已核准的设计历史。只匹配 Git 返回的完整对象 ID。

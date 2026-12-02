@@ -93,6 +93,9 @@ test('发布工作流只允许手动、环境审批并锁定双包发布', () =>
     releaseWorkflow.replace(/actions\/checkout@[a-f0-9]{40}/g, 'actions/checkout@v5'),
     releaseWorkflow.replace('npm run release:check', 'true'),
     releaseWorkflow.replace('default: true', 'default: false'),
+    releaseWorkflow.replace('npm dist-tag add', 'npm publish'),
+    releaseWorkflow.replace('needs: publish', 'needs: []'),
+    releaseWorkflow.replace('packages: read', 'packages: write'),
   ]) assert.throws(() => checkReleaseWorkflow(changed));
 });
 
