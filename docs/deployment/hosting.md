@@ -48,7 +48,7 @@ GitHub 对该源码提交的 Vercel 状态为 `success`。独立 HTTP 检查页�
 
 ```bash
 npm run check
-npm run build --workspace @radishintelligence/docs -- --mode github-pages
+npm run build --workspace @radishintelligence/radish-ui-docs -- --mode github-pages
 ```
 
 该模式使用 `/RadishUI/` 作为资源基路径。自定义域名时应改用根路径。当前未配置 Pages 发布工作流，也未启用 Pages 服务；备选说明不代表已部署。

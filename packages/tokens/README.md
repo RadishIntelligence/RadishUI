@@ -1,20 +1,20 @@
-# @radishintelligence/tokens
+# @radishintelligence/radish-ui-tokens
 
 RadishUI 的语义 token：`src/tokens.json` 是机器来源，`dist/tokens.css` 由根脚本生成。当前是 private workspace 内部预览，只计划发布到受限 registry（优先 GitHub Packages），尚未发布到公共 npm。
 
 ## 使用
 
 ```ts
-import '@radishintelligence/tokens/tokens.css';
+import '@radishintelligence/radish-ui-tokens/tokens.css';
 ```
 
 需要原始 JSON 时：
 
 ```ts
-import tokens from '@radishintelligence/tokens/json' with { type: 'json' };
+import tokens from '@radishintelligence/radish-ui-tokens/json' with { type: 'json' };
 ```
 
-`@radishintelligence/react/styles.css` 已引入 token CSS；单独使用组件包时不需要再导入一次。
+`@radishintelligence/radish-ui-react/styles.css` 已引入 token CSS；单独使用组件包时不需要再导入一次。
 
 ## 生成与校验
 

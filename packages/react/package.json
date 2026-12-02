@@ -1,5 +1,5 @@
 {
-  "name": "@radishintelligence/react",
+  "name": "@radishintelligence/radish-ui-react",
   "version": "26.11.1",
   "private": true,
   "type": "module",
@@ -41,7 +41,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
-    "@radishintelligence/tokens": "26.11.1",
+    "@radishintelligence/radish-ui-tokens": "26.11.1",
     "lucide-react": "1.68.0",
     "radix-ui": "1.8.1"
   },

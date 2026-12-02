@@ -8,7 +8,7 @@
 | 决策 | 结果 | 影响 |
 | --- | --- | --- |
 | 分发渠道 | **受限 registry**（优先 GitHub Packages） | 不发布到公共 npm；消费者需配置 registry 认证；与 source-available 的授权产品模型一致 |
-| 包名 | **`@radishintelligence/react` / `@radishintelligence/tokens`** | 需从 `@radish-ui/*` 迁移组件页导入、生成物、测试、`apps/docs` 依赖与当前文档；历史试点 / 开发记录保留旧名 |
+| 包名 | **`@radishintelligence/radish-ui-react` / `@radishintelligence/radish-ui-tokens`** | 需从 `@radish-ui/*` 迁移组件页导入、生成物、测试、`apps/docs` 依赖与当前文档；历史试点 / 开发记录保留旧名 |
 | 首个公开版本 | **`26.12.1`**，tag `v26.12.1-release` | 与内部 `26.11.1` 区分；npm dist-tag 先 `next` 再 `latest`；版本提升在正式发行批次执行 |
 | 支持矩阵 | **保守**：React 19 only、ESM、客户端组件、当前稳定 Chrome / Safari / Firefox | 不承诺 Next.js / RSC、CJS、React 18、SSR、实体设备与真实辅助技术 |
 
@@ -22,7 +22,7 @@
 
 ## 2. 当前状态盘点
 
-> 以下盘点记录 2026-12-02 迁移前状态（`@radish-ui/*`）；同日 P4-B 已迁移到 `@radishintelligence/*` 并生成 dist 产物，进展见 4.3 与第 5 节。
+> 以下盘点记录 2026-12-02 迁移前状态（`@radish-ui/*`）；同日 P4-B 已迁移到 `@radishintelligence/radish-ui-*` 并生成 dist 产物，进展见 4.3 与第 5 节。
 
 | 项 | 现状 | 发行影响 |
 | --- | --- | --- |
@@ -66,14 +66,14 @@
 | 选项 | 做法 | 优点 | 代价 |
 | --- | --- | --- | --- |
 | A 公共 npm | `publishConfig.access: public`，包名 `@radish-ui/*`，`license: SEE LICENSE IN LICENSE`，README 说明 source-available 条款 | 标准安装 / 升级 / 回滚体验；与组件页导入路径一致 | 需要所有者按 LICENSE 第 3 节明确授权公开发布；公开可见会带来支持与误用预期；npm scope `@radish-ui` 需先由所有者持有 |
-| B 受限 registry | GitHub Packages 或私有 registry，仅授权产品可安装 | 与“授权产品使用”的许可模型最接近，暴露面小 | GitHub Packages 要求包 scope 与 GitHub 所有者一致，`@radish-ui/*` 需改名为 `@radishintelligence/*` 或另建 registry；消费者需要配置认证 |
+| B 受限 registry | GitHub Packages 或私有 registry，仅授权产品可安装 | 与“授权产品使用”的许可模型最接近，暴露面小 | GitHub Packages 要求包 scope 与 GitHub 所有者一致，`@radish-ui/*` 需改名为 `@radishintelligence/radish-ui-*` 或另建 registry；消费者需要配置认证 |
 | C 签名 tarball | 延续 About 试点：发布 tarball + SHA-256 / integrity 清单 | 无需 registry；与既有试点一致；包名可保持 `@radish-ui/*` | 手动分发、升级与审计成本高；没有标准 `npm install` 体验 |
 
-**2026-12-02 决策：选 B 受限 registry（优先 GitHub Packages）**，不采用公共 npm 或首版 tarball。因此包名统一为 `@radishintelligence/*`，消费者通过 registry 认证安装；公共 npm 的 source-available 公开发布授权不再作为首版路径。受限 registry 的具体主机（GitHub Packages 或自建）与认证在阶段 3 前确认。
+**2026-12-02 决策：选 B 受限 registry（优先 GitHub Packages）**，不采用公共 npm 或首版 tarball。因此包名统一为 `@radishintelligence/radish-ui-*`，消费者通过 registry 认证安装；公共 npm 的 source-available 公开发布授权不再作为首版路径。受限 registry 的具体主机（GitHub Packages 或自建）与认证在阶段 3 前确认。
 
 ### 4.2 包名与 scope
 
-**2026-12-02 决策：统一 `@radishintelligence/react` / `@radishintelligence/tokens`。** 迁移范围包括两个包的 `name`、`apps/docs` 依赖、全部源码导入、`generate-api` / `generate-llms` / `generate-code` 生成物、组件页导入示例、站点搜索 / 文档与测试；历史 About 试点与开发记录保留旧名，不重写历史。改名批次与构建批次可以同批或先后，另行确认；迁移前不删除旧名记录。
+**2026-12-02 决策：统一 `@radishintelligence/radish-ui-react` / `@radishintelligence/radish-ui-tokens`。** 迁移范围包括两个包的 `name`、`apps/docs` 依赖、全部源码导入、`generate-api` / `generate-llms` / `generate-code` 生成物、组件页导入示例、站点搜索 / 文档与测试；历史 About 试点与开发记录保留旧名，不重写历史。改名批次与构建批次可以同批或先后，另行确认；迁移前不删除旧名记录。
 
 ### 4.3 构建与导出
 
@@ -81,8 +81,8 @@ P4-B 已采用以下方案（不新增构建依赖）：
 
 - **JS**：Vite library mode，入口 `packages/react/src/index.ts`，格式 ESM，external `react` / `react-dom` / `radix-ui` / `lucide-react`；输出 `dist/index.js`（51.09 kB / gzip 12.43 kB）。
 - **类型**：新增 `tsconfig.build.json`（`declaration`、`emitDeclarationOnly`、`outDir dist`），输出 `dist/index.d.ts` 与各模块声明。
-- **样式**：`packages/react/src/styles.css` 复制为 `dist/styles.css`；token CSS 仍由 `@radishintelligence/tokens` 提供。
-- **token 接线**：已采用 `@radishintelligence/react/styles.css` 顶部 `@import '@radishintelligence/tokens/tokens.css';`，并把 `@radishintelligence/tokens` 加入组件包依赖，组件页单条 `styles.css` 导入即可工作；展示站移除重复的 tokens 导入，并用 Vite alias + tsconfig paths 在本地消费源码。
+- **样式**：`packages/react/src/styles.css` 复制为 `dist/styles.css`；token CSS 仍由 `@radishintelligence/radish-ui-tokens` 提供。
+- **token 接线**：已采用 `@radishintelligence/radish-ui-react/styles.css` 顶部 `@import '@radishintelligence/radish-ui-tokens/tokens.css';`，并把 `@radishintelligence/radish-ui-tokens` 加入组件包依赖，组件页单条 `styles.css` 导入即可工作；展示站移除重复的 tokens 导入，并用 Vite alias + tsconfig paths 在本地消费源码。
 - **导出**：已采用 `"."` → `{ types, import }`；`"./styles.css"` → `"./dist/styles.css"`；`"./package.json"`；`sideEffects: ["**/*.css"]`；`files` 含 `dist`、`README.md`、`LICENSE`。第三方声明是否随包分发仍待确认。
 - **包元数据**：已采用 `license: "SEE LICENSE IN LICENSE"`、`repository`、`homepage`、`bugs`、`publishConfig`（GitHub Packages）；包内已放 LICENSE 与 README。
 - **ESM / CJS**：已确认首版 ESM-only，与当前源码、Vite 与 React 19 消费方式一致；CJS 不在首版承诺。
@@ -133,7 +133,7 @@ P4-B 已采用以下方案（不新增构建依赖）：
 ## 6. 待所有者决策
 
 1. **分发渠道**：已确认受限 registry（优先 GitHub Packages），不采用公共 npm / 首版 tarball。
-2. **包名**：已确认统一 `@radishintelligence/*`；P4-B 已完成迁移。
+2. **包名**：已确认统一 `@radishintelligence/radish-ui-*`；P4-B 已完成迁移。
 3. **首个公开版本**：已确认 `26.12.1` + `v26.12.1-release`，先 `next` 再 `latest`。
 4. **支持矩阵**：已确认保守矩阵；Next / RSC、React 18、CJS 不纳入首版。
 5. **构建导出**：已采用 Vite library mode + `tsc` 声明 + tokens CSS 由 `styles.css` 导入（P4-B 实现）。

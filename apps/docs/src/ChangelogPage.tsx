@@ -1,4 +1,4 @@
-import { Card, StatusBadge, Tag } from '@radishintelligence/react';
+import { Card, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { changelog, changelogKindLabels, siteVersion } from './changelog';

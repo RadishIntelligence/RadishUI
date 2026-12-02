@@ -1,4 +1,4 @@
-import { Button, Card, FormField, Input, Section, StatusBadge, Tag } from '@radishintelligence/react';
+import { Button, Card, FormField, Input, Section, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
 import { Check, FileText, Palette, Search, ShieldCheck, SlidersHorizontal, SunMoon } from 'lucide-react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';

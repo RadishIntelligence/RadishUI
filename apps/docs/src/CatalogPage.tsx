@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { Button, Empty, Input, StatusBadge } from '@radishintelligence/react';
+import { Button, Empty, Input, StatusBadge } from '@radishintelligence/radish-ui-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { componentCatalog, componentGroups, filterComponents, groupLabel, type ComponentEntry } from './component-catalog';

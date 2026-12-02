@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, Menu, Pagination, Select, Table, Textarea, Tag, TagInput, ToggleGroup, Upload, type FormErrors, type UploadFile } from '@radishintelligence/react';
+import { Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, Menu, Pagination, Select, Table, Textarea, Tag, TagInput, ToggleGroup, Upload, type FormErrors, type UploadFile } from '@radishintelligence/radish-ui-react';
 import { ArrowUpRight, FileText, History, ListChecks, LockKeyhole, MoreHorizontal, Palette, PanelsTopLeft, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { PageHeader } from './PageHeader';
 import { appendResourceTags, attachmentError, filterResources, formatDate, kindLabel, pageCount, resourceAttachmentExtensions, resourceAttachmentLimits, resourceTagError, resourceTagLimits, statusLabel, type Preferences, type Resource, type ResourceAttachment, type ResourceKind, type Translate } from './model';

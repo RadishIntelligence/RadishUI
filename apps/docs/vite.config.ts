@@ -9,11 +9,11 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: [
       {
-        find: '@radishintelligence/react/styles.css',
+        find: '@radishintelligence/radish-ui-react/styles.css',
         replacement: new URL('../../packages/react/src/styles.css', import.meta.url).pathname,
       },
       {
-        find: '@radishintelligence/react',
+        find: '@radishintelligence/radish-ui-react',
         replacement: new URL('../../packages/react/src/index.ts', import.meta.url).pathname,
       },
     ],

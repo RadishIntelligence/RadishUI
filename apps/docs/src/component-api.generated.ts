@@ -3,7 +3,7 @@ import type { PilotDoc } from './component-api-types';
 
 export const pilotDocs: Record<string, PilotDoc> = {
   button: {
-    importCode: "import { Button } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Button } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "variant", type: "'primary' | 'secondary' | 'ghost' | 'danger'", defaultValue: "'primary'", required: false, description: "操作层级；一个区域只保留一个主要操作。", descriptionEn: "Sets the action hierarchy; keep only one primary action per region." },
       { name: "size", type: "'sm' | 'md'", defaultValue: "'md'", required: false, description: "sm 用于工具栏与紧凑行，md 用于页面和表单操作。", descriptionEn: "Use sm for toolbars and compact rows, and md for page and form actions." },
@@ -24,7 +24,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["icon-button", "dialog"],
   },
   form: {
-    importCode: "import { Form, FormField, Input } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Form, FormField, Input } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "validate", type: "() => FormErrors | undefined", required: false, description: "提交前校验；返回以字段 id 为键的错误，全部通过时返回空对象或 undefined。", descriptionEn: "Provides validation before submit and returns errors keyed by field id, or an empty object or undefined when all fields pass." },
       { name: "onValidSubmit", type: "(event: FormEvent<HTMLFormElement>) => void", required: false, description: "校验通过后提交；原生提交已被阻止。", descriptionEn: "Handles submission after validation passes, with native submit already prevented." },
@@ -42,7 +42,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["form-field", "input"],
   },
   "form-field": {
-    importCode: "import { FormField, Input } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { FormField, Input } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "label", type: "ReactNode", required: true, description: "字段标签；通过 htmlFor 关联字段内控件。", descriptionEn: "Renders the field label and associates it with the control inside the field through htmlFor." },
       { name: "hint", type: "ReactNode", required: false, description: "补充说明；error 存在时不显示。", descriptionEn: "Shows a supplementary hint that is hidden when an error is present." },
@@ -61,7 +61,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["input", "textarea", "select"],
   },
   input: {
-    importCode: "import { FormField, Input } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { FormField, Input } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "value", type: "string", required: false, description: "受控值；与 defaultValue 二选一。", descriptionEn: "Sets the controlled value; use it or defaultValue, not both." },
       { name: "defaultValue", type: "string", required: false, description: "非受控初始值。", descriptionEn: "Sets the uncontrolled initial value." },
@@ -84,7 +84,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["form-field", "textarea", "input-otp"],
   },
   "input-number": {
-    importCode: "import { FormField, InputNumber } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { FormField, InputNumber } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "value", type: "number | null", required: true, description: "受控数值；null 显示为空，失焦时回到最近一次有效值。", descriptionEn: "Sets the controlled number; null shows an empty value and reverts to the last valid value on blur." },
       { name: "onValueChange", type: "(value: number | null) => void", required: true, description: "数值变化回调；输入非法文本时不调用，失焦 / 步进时钳制到 min / max 内。", descriptionEn: "Receives number changes, ignores invalid text, and clamps to min / max on blur / step." },
@@ -114,7 +114,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["form-field", "input", "pagination"],
   },
   textarea: {
-    importCode: "import { FormField, Textarea } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { FormField, Textarea } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "value", type: "string", required: false, description: "受控值；与 defaultValue 二选一。", descriptionEn: "Sets the controlled value; use it or defaultValue, not both." },
       { name: "defaultValue", type: "string", required: false, description: "非受控初始值。", descriptionEn: "Sets the uncontrolled initial value." },
@@ -137,7 +137,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["form-field", "input"],
   },
   select: {
-    importCode: "import { FormField, Select } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { FormField, Select } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "value", type: "string", required: true, description: "受控当前值；空字符串表示未选择。", descriptionEn: "Sets the controlled current value, where an empty string means nothing is selected." },
       { name: "onValueChange", type: "(value: string) => void", required: true, description: "选择变化回调；由调用方保存状态。", descriptionEn: "Calls the selection change callback, and the caller stores the state." },
@@ -161,7 +161,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["form-field", "radio-group"],
   },
   tabs: {
-    importCode: "import { Tabs, TabsContent, TabsList } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Tabs, TabsContent, TabsList } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { component: "Tabs", name: "value", type: "string", required: false, description: "受控当前标签；与 defaultValue 二选一。", descriptionEn: "Sets the controlled current tab; use it or defaultValue, not both." },
       { component: "Tabs", name: "defaultValue", type: "string", required: false, description: "非受控初始标签。", descriptionEn: "Sets the uncontrolled initial tab." },
@@ -185,7 +185,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["toggle-group", "accordion"],
   },
   "input-otp": {
-    importCode: "import { InputOTP } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { InputOTP } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "value", type: "string", required: true, description: "受控验证码；按数字字符保存，空位不占位。", descriptionEn: "Sets the controlled verification code, stored as digit characters with empty slots omitted." },
       { name: "onValueChange", type: "(value: string) => void", required: true, description: "输入、删除或粘贴后回传完整数字串。", descriptionEn: "Returns the complete digit string after typing, deleting, or pasting." },
@@ -212,7 +212,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["input", "form-field"],
   },
   "tag-input": {
-    importCode: "import { FormField, TagInput } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { FormField, TagInput } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "value", type: "readonly string[]", required: true, description: "已保存的标签；渲染与删除都以此为准。", descriptionEn: "Sets the saved tags, which drive both rendering and removal." },
       { name: "onValueChange", type: "(value: string[]) => void", required: true, description: "删除标签时回传新数组；添加由 onAdd 处理。", descriptionEn: "Returns the new array when a tag is removed; adding is handled by onAdd." },
@@ -234,7 +234,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["tag", "form-field", "input"],
   },
   upload: {
-    importCode: "import { Upload } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Upload } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "files", type: "readonly UploadFile[]", required: true, description: "已选文件；渲染、进度与删除都以此为准。", descriptionEn: "Sets the selected files; rendering, progress, and removal are all driven by this list." },
       { name: "onFilesSelected", type: "(files: readonly File[]) => void", required: true, description: "选择或拖入文件后回传浏览器 File；校验、去重与数量限制由调用方决定。", descriptionEn: "Receives the browser File objects after selection or drop; validation, deduplication, and limits stay with the caller." },
@@ -257,7 +257,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["form-field", "button"],
   },
   "radio-group": {
-    importCode: "import { FormField, RadioGroup } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { FormField, RadioGroup } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "value", type: "string", required: true, description: "受控当前值。", descriptionEn: "Sets the controlled current value." },
       { name: "onValueChange", type: "(value: string) => void", required: true, description: "选择或方向键移动时回传。", descriptionEn: "Returns a value on selection or arrow key movement." },
@@ -280,7 +280,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["form-field", "checkbox", "select"],
   },
   checkbox: {
-    importCode: "import { Checkbox } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Checkbox } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "checked", type: "boolean", required: false, description: "受控选中状态；与 defaultChecked 二选一。", descriptionEn: "Sets the controlled checked state; use it or defaultChecked, not both." },
       { name: "defaultChecked", type: "boolean", required: false, description: "非受控初始状态。", descriptionEn: "Sets the uncontrolled initial state." },
@@ -302,7 +302,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["radio-group", "switch", "form-field"],
   },
   switch: {
-    importCode: "import { Switch } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Switch } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "checked", type: "boolean", required: false, description: "受控开关状态；与 defaultChecked 二选一。", descriptionEn: "Sets the controlled switch state; use it or defaultChecked, not both." },
       { name: "defaultChecked", type: "boolean", required: false, description: "非受控初始状态。", descriptionEn: "Sets the uncontrolled initial state." },
@@ -325,7 +325,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["checkbox", "radio-group"],
   },
   dialog: {
-    importCode: "import { Dialog } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Dialog } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "open", type: "boolean", required: true, description: "受控打开状态。", descriptionEn: "Sets the controlled open state." },
       { name: "onOpenChange", type: "(open: boolean) => void", required: true, description: "Escape、遮罩与关闭按钮的关闭请求。", descriptionEn: "Receives close requests from Escape, the overlay, and the close button." },
@@ -350,7 +350,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["confirm-dialog", "drawer"],
   },
   drawer: {
-    importCode: "import { Drawer } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Drawer } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "open", type: "boolean", required: true, description: "受控打开状态。", descriptionEn: "Sets the controlled open state." },
       { name: "onOpenChange", type: "(open: boolean) => void", required: true, description: "Escape、遮罩与关闭按钮的关闭请求。", descriptionEn: "Receives close requests from Escape, the overlay, and the close button." },
@@ -376,7 +376,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["dialog", "confirm-dialog"],
   },
   "confirm-dialog": {
-    importCode: "import { ConfirmDialog } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { ConfirmDialog } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "open", type: "boolean", required: true, description: "受控打开状态。", descriptionEn: "Sets the controlled open state." },
       { name: "onOpenChange", type: "(open: boolean) => void", required: true, description: "取消、Escape 与遮罩的关闭请求；loading 时被拦截。", descriptionEn: "Receives close requests from cancel, Escape, and the overlay, which are blocked while loading." },
@@ -400,7 +400,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["dialog", "button"],
   },
   menu: {
-    importCode: "import { Menu } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Menu } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { component: "Menu", name: "trigger", type: "ReactElement", required: true, description: "菜单触发器；需要可聚焦且可访问名称。", descriptionEn: "Renders the menu trigger, which must be focusable and have an accessible name." },
       { component: "Menu", name: "items", type: "readonly MenuItem[]", required: true, description: "菜单项定义；支持分隔、禁用、危险与链接。", descriptionEn: "Provides the menu item definitions, which support separators, disabled, danger, and links." },
@@ -426,7 +426,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["dialog", "tooltip"],
   },
   accordion: {
-    importCode: "import { Accordion } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Accordion } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "type", type: "'single' | 'multiple'", defaultValue: "'single'", required: false, description: "单开或多开。", descriptionEn: "Sets single-open or multiple-open mode." },
       { name: "items", type: "readonly { value; label; content; disabled? }[]", required: true, description: "标题与内容定义；禁用项不可展开。", descriptionEn: "Provides the title and content definitions; disabled items cannot expand." },
@@ -447,7 +447,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["tabs", "menu"],
   },
   "inline-alert": {
-    importCode: "import { InlineAlert } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { InlineAlert } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "tone", type: "'info' | 'success' | 'warning' | 'danger'", defaultValue: "'info'", required: false, description: "状态层级；决定图标、颜色与播报角色。", descriptionEn: "Sets the status level, which determines the icon, color, and announcing role." },
       { name: "title", type: "string", required: false, description: "可选的加粗标题。", descriptionEn: "Renders an optional bold title." },
@@ -462,7 +462,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["toast", "tooltip", "input"],
   },
   empty: {
-    importCode: "import { Button, Empty } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Button, Empty } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "title", type: "ReactNode", required: true, description: "主文案；通常是空结果或首次使用的说明。", descriptionEn: "Sets the main text, usually describing an empty result or first-use state." },
       { name: "description", type: "ReactNode", required: false, description: "补充说明；不替代 title。", descriptionEn: "Sets a supplementary description that does not replace title." },
@@ -482,7 +482,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["inline-alert", "skeleton"],
   },
   skeleton: {
-    importCode: "import { Skeleton } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Skeleton } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "width", type: "string | number", required: false, description: "占位宽度；数字按 px 处理。", descriptionEn: "Sets the placeholder width, where numbers are treated as px." },
       { name: "height", type: "string | number", required: false, description: "占位高度；数字按 px 处理。", descriptionEn: "Sets the placeholder height, where numbers are treated as px." },
@@ -501,7 +501,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["avatar", "inline-alert"],
   },
   toast: {
-    importCode: "import { Toast } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Toast } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "open", type: "boolean", required: true, description: "受控显示状态；挂载后自动计时关闭。", descriptionEn: "Sets the controlled visibility; it closes automatically on a timer after mounting." },
       { name: "onOpenChange", type: "(open: boolean) => void", required: true, description: "关闭请求回调；超时、Esc 与关闭按钮都会触发。", descriptionEn: "Calls the close request callback on timeout, Esc, or the close button." },
@@ -519,7 +519,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["inline-alert", "button"],
   },
   tooltip: {
-    importCode: "import { Tooltip } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Tooltip } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "content", type: "string", required: true, description: "提示文案；不能承载必要说明或错误。", descriptionEn: "Sets the tooltip text, which must not carry essential descriptions or errors." },
       { name: "children", type: "ReactElement", required: true, description: "单个触发器；需可聚焦。", descriptionEn: "Renders the single trigger, which must be focusable." },
@@ -533,7 +533,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["menu", "inline-alert"],
   },
   "icon-button": {
-    importCode: "import { IconButton } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { IconButton } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "label", type: "string", required: true, description: "可访问名称；没有可见文字时必须提供。", descriptionEn: "Sets the accessible name, which is required when there is no visible text." },
       { name: "children", type: "ReactNode", required: true, description: "图标内容；通常为 lucide 图标并设置尺寸。", descriptionEn: "Renders the icon content, usually a lucide icon with a set size." },
@@ -555,7 +555,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["button", "tooltip"],
   },
   avatar: {
-    importCode: "import { Avatar } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Avatar } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "name", type: "string", required: true, description: "可访问名称与首字回退来源。", descriptionEn: "Provides the accessible name and the source of the initial fallback." },
       { name: "src", type: "string", required: false, description: "头像图片；加载失败回退到首字。", descriptionEn: "Sets the avatar image, which falls back to the initial when loading fails." },
@@ -575,7 +575,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["tag", "skeleton"],
   },
   tag: {
-    importCode: "import { Tag } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Tag } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "children", type: "ReactNode", required: true, description: "中性标签文本；状态语义改用 StatusBadge。", descriptionEn: "Renders neutral tag text; use StatusBadge for status semantics." },
       { name: "className", type: "string", defaultValue: "''", required: false, description: "附加类名。", descriptionEn: "Adds a class name." },
@@ -590,7 +590,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["status-badge", "tag-input"],
   },
   "status-badge": {
-    importCode: "import { StatusBadge } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { StatusBadge } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "tone", type: "StatusTone", defaultValue: "'neutral'", required: false, description: "状态语义；由文字与图标共同表达时不要只靠颜色。", descriptionEn: "Sets the status semantics; when text and icons express the status together, do not rely on color alone." },
       { name: "children", type: "ReactNode", required: true, description: "状态文字；图标由调用方提供。", descriptionEn: "Renders the status text, while the icon is provided by the caller." },
@@ -605,7 +605,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["tag", "inline-alert"],
   },
   "toggle-group": {
-    importCode: "import { ToggleGroup } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { ToggleGroup } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "type", type: "'single' | 'multiple'", defaultValue: "'single'", required: false, description: "单选或多选。", descriptionEn: "Sets single-select or multi-select mode." },
       { name: "value", type: "string | string[]", required: true, description: "受控当前值；类型随 type 变化。", descriptionEn: "Sets the controlled current value, whose shape changes with type." },
@@ -628,7 +628,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["tabs", "radio-group"],
   },
   pagination: {
-    importCode: "import { Pagination } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Pagination } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "page", type: "number", required: true, description: "当前页，从 1 开始。", descriptionEn: "Sets the current page, starting at 1." },
       { name: "pageCount", type: "number", required: true, description: "总页数；为 1 时渐进披露为单页。", descriptionEn: "Sets the total page count; when it is 1, the component progressively discloses a single-page view." },
@@ -650,7 +650,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["table-of-contents", "select"],
   },
   "table-of-contents": {
-    importCode: "import { TableOfContents } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { TableOfContents } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "label", type: "string", required: true, description: "目录导航的可访问名称。", descriptionEn: "Sets the accessible name for the page outline navigation." },
       { name: "items", type: "readonly TableOfContentsItem[]", required: true, description: "章节列表；level 控制缩进。", descriptionEn: "Provides the section list, where level controls indentation." },
@@ -668,7 +668,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["pagination", "tabs"],
   },
   card: {
-    importCode: "import { Card } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Card } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "tone", type: "CardTone", defaultValue: "'surface'", required: false, description: "表面角色：内容卡、弱化内嵌或预览画布。", descriptionEn: "Sets the surface role: content card, muted inset, or preview canvas." },
       { name: "padding", type: "CardPadding", defaultValue: "'md'", required: false, description: "内边距：sm 12px、md 16px；none 由内部分区自管。", descriptionEn: "Sets the inner padding, with sm at 12px and md at 16px, while none leaves padding to the inner sections." },
@@ -686,7 +686,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["section", "table"],
   },
   section: {
-    importCode: "import { Section } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Section } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "title", type: "ReactNode", required: true, description: "区块标题；默认生成 id 并关联 aria-labelledby。", descriptionEn: "Sets the section title, which generates an id and is linked through aria-labelledby by default." },
       { name: "eyebrow", type: "ReactNode", required: false, description: "标题上方的短标签，用于流程或分组。", descriptionEn: "Renders a short label above the title for process or grouping." },
@@ -705,7 +705,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["card", "table"],
   },
   "description-list": {
-    importCode: "import { DescriptionList } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { DescriptionList } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "items", type: "readonly DescriptionListItem[]", required: true, description: "标签 / 值条目；按数组顺序渲染为原生 dl 的分组。", descriptionEn: "Provides the label / value entries, rendered in array order as groups of a native dl." },
       { name: "className", type: "string", defaultValue: "''", required: false, description: "附加类名；分组间距与分隔线由页面组合。", descriptionEn: "Adds a class name; group spacing and dividers are composed by the page." },
@@ -721,7 +721,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     related: ["card", "section", "table"],
   },
   table: {
-    importCode: "import { Table } from '@radishintelligence/react';\nimport '@radishintelligence/react/styles.css';",
+    importCode: "import { Table } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
       { name: "label", type: "string", required: true, description: "表格的可访问名称，渲染为视觉隐藏的 caption。", descriptionEn: "Sets the accessible name for the table, rendered as a visually hidden caption." },
       { name: "stickyHeader", type: "boolean", defaultValue: "true", required: false, description: "表头吸顶；页面级滚动退化时关闭。", descriptionEn: "Turns the sticky header on or off; turn it off when page-level scrolling degrades the sticky behavior." },

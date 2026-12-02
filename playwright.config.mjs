@@ -33,7 +33,7 @@ export default defineConfig({
     video: 'off',
   },
   webServer: {
-    command: 'npm run preview --workspace @radishintelligence/docs',
+    command: 'npm run preview --workspace @radishintelligence/radish-ui-docs',
     url: 'http://127.0.0.1:4510',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

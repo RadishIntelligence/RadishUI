@@ -1,4 +1,4 @@
-# @radishintelligence/react
+# @radishintelligence/radish-ui-react
 
 RadishUI 的共享 React 组件与样式。当前是 private workspace 内部预览，只计划发布到受限 registry（优先 GitHub Packages），尚未发布到公共 npm。
 
@@ -6,7 +6,7 @@ RadishUI 的共享 React 组件与样式。当前是 private workspace 内部预
 
 ```bash
 npm config set @radishintelligence:registry https://npm.pkg.github.com
-npm install @radishintelligence/react
+npm install @radishintelligence/radish-ui-react
 ```
 
 需要 React 19；`react` 与 `react-dom` 是 peer dependencies。
@@ -14,14 +14,14 @@ npm install @radishintelligence/react
 ## 使用
 
 ```tsx
-import { Button } from '@radishintelligence/react';
-import '@radishintelligence/react/styles.css';
+import { Button } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
-`styles.css` 会引入 `@radishintelligence/tokens/tokens.css`，`@radishintelligence/tokens` 随依赖安装。需要单独消费 token 时：
+`styles.css` 会引入 `@radishintelligence/radish-ui-tokens/tokens.css`，`@radishintelligence/radish-ui-tokens` 随依赖安装。需要单独消费 token 时：
 
 ```ts
-import '@radishintelligence/tokens/tokens.css';
+import '@radishintelligence/radish-ui-tokens/tokens.css';
 ```
 
 ## 支持范围
@@ -34,8 +34,8 @@ import '@radishintelligence/tokens/tokens.css';
 ## 构建与打包
 
 ```bash
-npm run build --workspace @radishintelligence/react
-npm pack --dry-run --workspace @radishintelligence/react
+npm run build --workspace @radishintelligence/radish-ui-react
+npm pack --dry-run --workspace @radishintelligence/radish-ui-react
 ```
 
 ## 许可与安全

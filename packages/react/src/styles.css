@@ -1,4 +1,4 @@
-@import '@radishintelligence/tokens/tokens.css';
+@import '@radishintelligence/radish-ui-tokens/tokens.css';
 
 .rd-button, .rd-input, .rd-select, .rd-switch, .rd-tab { font-family: var(--rd-font-sans); }
 .rd-button, .rd-select, .rd-switch, .rd-tab, .rd-checkbox { -webkit-tap-highlight-color: transparent; }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Avatar, IconButton, Menu, Tooltip } from '@radishintelligence/react';
+import { Avatar, IconButton, Menu, Tooltip } from '@radishintelligence/radish-ui-react';
 import { BookOpen, Boxes, Check, ChevronDown, Compass, FileText, FolderOpen, History, LifeBuoy, Package, Palette, PanelLeftClose, PanelLeftOpen, Search, Shapes, SlidersHorizontal, Star, SunMoon } from 'lucide-react';
 import type { Page, Translate } from './model';
 

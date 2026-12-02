@@ -1,4 +1,4 @@
-import { Card, StatusBadge } from '@radishintelligence/react';
+import { Card, StatusBadge } from '@radishintelligence/radish-ui-react';
 import { ArrowRight, ArrowUpRight, FileText, FolderOpen, Layers, Palette, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Translate } from './model';
 import './site-pages.css';
