@@ -5,6 +5,7 @@
 - 版本：26.11.1
 - 条目：35 个（31 个组件 + 4 个页面原语）
 - 文档：https://ui.radishx.com
+- English: https://ui.radishx.com/llms-en.txt
 
 本文件由 `apps/docs/src/component-catalog.ts`、`packages/react/src` 的 props 类型 / JSDoc / 解构默认值、`component-api.ts` 的 API 回退与 `component-behavior.ts` 的行为声明生成；运行 `npm run llms:generate` 更新，`npm run test:catalog` 检查漂移。
 
