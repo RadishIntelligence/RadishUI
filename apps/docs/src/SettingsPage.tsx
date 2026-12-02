@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Button, Checkbox, FormField, InlineAlert, RadioGroup, Switch, Tabs, TabsContent, TabsList } from '@radish-ui/react';
-import { Check, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { Button, Checkbox, FormField, InlineAlert, InputNumber, RadioGroup, Switch, Tabs, TabsContent, TabsList } from '@radishintelligence/radish-ui-react';
+import { Check } from 'lucide-react';
 import { defaultPreferences, type Preferences, type Translate } from './model';
 import { PageHeader } from './PageHeader';
 
@@ -11,7 +11,15 @@ export function SettingsPage({ preferences, save, t, onDirtyChange }: SettingsPa
   const [draft, setDraft] = useState(preferences);
   const [tab, setTab] = useState('appearance');
   const [error, setError] = useState<string>();
+  const saveButton = useRef<HTMLButtonElement>(null);
+  const saveStatus = useRef<HTMLSpanElement>(null);
+  const focusSaveStatus = useRef(false);
   const dirty = JSON.stringify(draft) !== JSON.stringify(preferences);
+  useLayoutEffect(() => {
+    if (dirty || !focusSaveStatus.current) return;
+    focusSaveStatus.current = false;
+    saveStatus.current?.focus();
+  }, [dirty]);
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
   useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
   useEffect(() => setDraft(preferences), [preferences]);
@@ -20,9 +28,13 @@ export function SettingsPage({ preferences, save, t, onDirtyChange }: SettingsPa
   }
   function submit(event: FormEvent) {
     event.preventDefault();
-    const failure = save(draft);
+    const pageSize = Number.isFinite(draft.pageSize) ? Math.min(50, Math.max(5, Math.round(draft.pageSize))) : defaultPreferences.pageSize;
+    const failure = save({ ...draft, pageSize });
     setError(failure);
-    if (!failure) onDirtyChange(false);
+    if (!failure) {
+      focusSaveStatus.current = document.activeElement === saveButton.current;
+      onDirtyChange(false);
+    }
   }
   return <section className="settings-page">
     <PageHeader title={t('外观与偏好', 'Appearance & preferences')} />
@@ -54,6 +66,12 @@ export function SettingsPage({ preferences, save, t, onDirtyChange }: SettingsPa
                 { value: 'compact', label: t('紧凑', 'Compact') }, { value: 'standard', label: t('标准', 'Standard') }, { value: 'spacious', label: t('宽松', 'Spacious') },
               ]} />
             </FormField>
+            <FormField className="preference-field" id="resource-page-size" label={t('资源库每页条数', 'Resource page size')}
+              hint={t('5–50 条；资源库分页使用该值。', '5–50 items; the resource library uses this page size.')}>
+              <InputNumber id="resource-page-size" value={draft.pageSize} min={5} max={50} step={5}
+                onValueChange={value => { if (value !== null) change('pageSize', value); }}
+                increaseLabel={t('增加每页条数', 'Increase page size')} decreaseLabel={t('减少每页条数', 'Decrease page size')} />
+            </FormField>
             <FormField className="preference-field" id="reading-font-size" label={t('正文字号', 'Reading font size')} hint={t('仅调整文档正文，界面控件不变。', 'Changes document text only; interface controls stay the same.')}>
               <RadioGroup orientation="horizontal" value={draft.fontSize} onValueChange={value => change('fontSize', value as Preferences['fontSize'])} options={[
                 { value: 'small', label: t('小 · 15 px', 'Small · 15 px') }, { value: 'standard', label: t('标准 · 16 px', 'Standard · 16 px') }, { value: 'large', label: t('大 · 18 px', 'Large · 18 px') },
@@ -79,14 +97,14 @@ export function SettingsPage({ preferences, save, t, onDirtyChange }: SettingsPa
           </TabsContent>
           {error && <div className="settings-feedback"><InlineAlert tone="danger">{error}</InlineAlert></div>}
           <div className="settings-footer">
-            <span className={`dirty-indicator ${dirty ? 'is-dirty' : ''}`} aria-live="polite">{dirty ? t('有未保存的更改', 'Unsaved changes') : t('所有更改已保存', 'All changes saved')}</span>
+            <p className="settings-note">{t('这些偏好只保存在当前浏览器。', 'These preferences are saved in this browser only.')}</p>
+            <span className={`dirty-indicator ${dirty ? 'is-dirty' : ''}`}>
+              <span ref={saveStatus} tabIndex={-1} aria-live="polite">{dirty ? t('有未保存的更改', 'Unsaved changes') : t('所有更改已保存', 'All changes saved')}</span>
+            </span>
             <Button variant="secondary" onClick={() => { setDraft({ ...defaultPreferences }); setError(undefined); }}>{t('恢复默认', 'Restore defaults')}</Button>
-            <Button type="submit" disabled={!dirty}>{t('保存更改', 'Save changes')}</Button>
+            <Button ref={saveButton} type="submit" disabled={!dirty}>{t('保存更改', 'Save changes')}</Button>
           </div>
         </form>
-        <aside className="settings-help"><SlidersHorizontal size={20} aria-hidden="true" />
-          <p>{t('这些偏好只保存在当前浏览器。', 'These preferences are saved in this browser only.')}</p>
-        </aside>
       </div>
     </Tabs>
   </section>;

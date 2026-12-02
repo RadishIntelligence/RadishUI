@@ -1,25 +1,48 @@
-export type Page = 'overview' | 'resources' | 'settings' | 'document' | 'components' | 'foundations' | 'platforms';
+export type Page = 'overview' | 'resources' | 'settings' | 'document' | 'components' | 'foundations' | 'platforms' | 'changelog' | 'icons' | 'search';
 export type Translate = (chinese: string, english: string) => string;
+/** 站点语言；页面级 `t()` 与字符串型英文数据共用同一取值。 */
+export type Locale = 'zh-CN' | 'en';
 export interface Preferences {
   theme: 'light' | 'dark' | 'system';
-  locale: 'zh-CN' | 'en';
+  locale: Locale;
   density: 'compact' | 'standard' | 'spacious';
   fontSize: 'small' | 'standard' | 'large';
   showToc: boolean;
   lineHeight: 'standard' | 'relaxed';
   notifications: boolean;
+  /** 资源库每页条数；5–50 的整数，默认 20。 */
+  pageSize: number;
 }
+export type PreferencesV2 = Omit<Preferences, 'pageSize'>;
 export const defaultPreferences: Preferences = {
   theme: 'system', locale: 'zh-CN', density: 'standard', fontSize: 'standard',
-  showToc: true, lineHeight: 'standard', notifications: true,
+  showToc: true, lineHeight: 'standard', notifications: true, pageSize: 20,
 };
 export type ResourceKind = 'document' | 'spec' | 'checklist' | 'example';
 export type ResourceStatus = 'ready' | 'draft' | 'readonly';
+export interface ResourceAttachment {
+  id: string; name: string; size: number; type: string;
+}
 export interface Resource {
   id: string; name: string; kind: ResourceKind; status: ResourceStatus;
   summary: string; creator: string; updatedAt: string; version: string; tags: string[];
+  /** 本地读取的附件元数据；未选择附件时省略，旧数据保持兼容。 */
+  attachments?: ResourceAttachment[];
 }
 export const resourceTagLimits = { count: 8, length: 40 } as const;
+export const resourceAttachmentLimits = { count: 3, size: 2 * 1024 * 1024, nameLength: 200 } as const;
+export const resourceAttachmentExtensions = ['.md', '.txt', '.pdf'] as const;
+
+/** 附件选择规则；只接收名称与大小，返回稳定错误键，由页面负责文案。 */
+export function attachmentError(file: { name: string; size: number }, current: readonly { name: string }[]): 'count' | 'type' | 'size' | 'duplicate' | undefined {
+  if (current.length >= resourceAttachmentLimits.count) return 'count';
+  if (current.some(item => item.name === file.name)) return 'duplicate';
+  const dot = file.name.lastIndexOf('.');
+  const extension = dot === -1 ? '' : file.name.slice(dot).toLowerCase();
+  if (!(resourceAttachmentExtensions as readonly string[]).includes(extension)) return 'type';
+  if (!Number.isFinite(file.size) || file.size < 0 || file.size > resourceAttachmentLimits.size) return 'size';
+  return undefined;
+}
 export interface Article { title: string; body: string; updatedAt: string }
 export type ArticleBlock = { type: 'heading'; level: 2 | 3; text: string; id: string }
   | { type: 'paragraph' | 'callout'; text: string };
@@ -32,15 +55,23 @@ function hasPreferenceFields(value: Record<string, unknown>) {
     && oneOf(value.fontSize, ['small', 'standard', 'large']) && oneOf(value.lineHeight, ['standard', 'relaxed'])
     && ['showToc', 'notifications'].every(key => typeof value[key] === 'boolean');
 }
-export function isPreferences(value: unknown): value is Preferences {
+export function isPreferencesV2(value: unknown): value is PreferencesV2 {
   return isRecord(value) && hasPreferenceFields(value) && oneOf(value.density, ['compact', 'standard', 'spacious']);
 }
-export interface LegacyPreferences extends Omit<Preferences, 'density'> { density: 'compact' | 'comfortable' | 'spacious' }
+export function isPreferences(value: unknown): value is Preferences {
+  if (!isPreferencesV2(value)) return false;
+  const pageSize = (value as { pageSize?: unknown }).pageSize;
+  return Number.isInteger(pageSize) && (pageSize as number) >= 5 && (pageSize as number) <= 50;
+}
+export interface LegacyPreferences extends Omit<PreferencesV2, 'density'> { density: 'compact' | 'comfortable' | 'spacious' }
 export function isLegacyPreferences(value: unknown): value is LegacyPreferences {
   return isRecord(value) && hasPreferenceFields(value) && oneOf(value.density, ['compact', 'comfortable', 'spacious']);
 }
+export function migratePreferencesV2(value: PreferencesV2): Preferences {
+  return { ...value, pageSize: defaultPreferences.pageSize };
+}
 export function migratePreferences(value: LegacyPreferences): Preferences {
-  return { ...value, density: value.density === 'compact' ? 'standard' : 'spacious' };
+  return { ...value, density: value.density === 'compact' ? 'standard' : 'spacious', pageSize: defaultPreferences.pageSize };
 }
 export function isResource(value: unknown): value is Resource {
   return isRecord(value) && typeof value.id === 'string' && /^[a-zA-Z0-9-]{1,80}$/.test(value.id)
@@ -49,7 +80,20 @@ export function isResource(value: unknown): value is Resource {
     && oneOf(value.status, ['ready', 'draft', 'readonly']) && isDate(value.updatedAt)
     && typeof value.summary === 'string' && value.summary.length <= 1000 && typeof value.creator === 'string' && value.creator.length <= 120
     && typeof value.version === 'string' && value.version.length <= 40 && Array.isArray(value.tags) && value.tags.length <= resourceTagLimits.count
-    && value.tags.every(tag => typeof tag === 'string' && tag.length <= resourceTagLimits.length);
+    && value.tags.every(tag => typeof tag === 'string' && tag.length <= resourceTagLimits.length)
+    && hasValidAttachments(value as unknown as Resource);
+}
+function isAttachment(value: unknown): value is ResourceAttachment {
+  return isRecord(value) && typeof value.id === 'string' && /^[a-zA-Z0-9-]{1,80}$/.test(value.id)
+    && typeof value.name === 'string' && value.name.trim().length > 0 && value.name.length <= resourceAttachmentLimits.nameLength
+    && typeof value.size === 'number' && Number.isFinite(value.size) && value.size >= 0 && value.size <= resourceAttachmentLimits.size
+    && typeof value.type === 'string' && value.type.length <= 120;
+}
+function hasValidAttachments(value: Resource) {
+  if (value.attachments === undefined) return true;
+  return Array.isArray(value.attachments) && value.attachments.length <= resourceAttachmentLimits.count
+    && value.attachments.every(isAttachment)
+    && new Set(value.attachments.map(item => item.name)).size === value.attachments.length;
 }
 export function isResources(value: unknown): value is Resource[] {
   return Array.isArray(value) && value.length <= 500 && value.every(isResource)
@@ -105,11 +149,19 @@ export function parseArticle(body: string): ArticleBlock[] {
   flush();
   return blocks;
 }
-export function parseRoute(hash: string): { page: Page; resourceId?: string; section?: string } {
+export function parseRoute(hash: string): { page: Page; resourceId?: string; section?: string; componentId?: string; componentSection?: string; catalog?: boolean } {
   const parts = hash.replace(/^#\/?/, '').split('/');
-  const page: Page = parts[0] === 'overview' || parts[0] === '' ? 'overview' : parts[0] === 'components' ? 'components' : parts[0] === 'foundations' ? 'foundations' : parts[0] === 'platforms' ? 'platforms' : parts[0] === 'resources' ? 'resources' : parts[0] === 'settings' ? 'settings' : parts[0] === 'document' ? 'document' : 'overview';
-  return { page, resourceId: page === 'document' && parts[1] && /^[a-zA-Z0-9-]+$/.test(parts[1]) ? parts[1] : undefined,
+  const page: Page = parts[0] === 'overview' || parts[0] === '' ? 'overview' : parts[0] === 'components' ? 'components' : parts[0] === 'foundations' ? 'foundations' : parts[0] === 'platforms' ? 'platforms' : parts[0] === 'changelog' ? 'changelog' : parts[0] === 'icons' ? 'icons' : parts[0] === 'search' ? 'search' : parts[0] === 'resources' ? 'resources' : parts[0] === 'settings' ? 'settings' : parts[0] === 'document' ? 'document' : 'overview';
+  // `#/components` used to be the single-page reference; it now resolves to the catalog
+  // route and App rewrites the hash so old links keep working without a second page.
+  if (parts[0] === 'catalog' || (parts[0] === 'components' && !parts[1])) return { page: 'components', resourceId: undefined, section: undefined, catalog: true };
+  const componentId = page === 'components' && parts[1] && /^[a-z0-9-]+$/.test(parts[1]) ? parts[1] : undefined;
+  const route = { page, resourceId: page === 'document' && parts[1] && /^[a-zA-Z0-9-]+$/.test(parts[1]) ? parts[1] : undefined,
     section: page === 'document' && /^section-\d+$/.test(parts[2] ?? '') ? parts[2] : undefined };
+  // Component pages keep the documentation section in the hash so a link to API or
+  // accessibility notes can be shared and restored on reload.
+  const componentSection = componentId && /^doc-[a-z-]+$/.test(parts[2] ?? '') ? parts[2] : undefined;
+  return componentId ? { ...route, componentId, ...(componentSection ? { componentSection } : {}) } : route;
 }
 export function kindLabel(kind: ResourceKind, t: Translate) {
   return { document: t('文档', 'Document'), spec: t('规范', 'Guideline'), checklist: t('清单', 'Checklist'), example: t('范例', 'Example') }[kind];

@@ -17,7 +17,7 @@ const required = [
   'docs/deployment/hosting.md', 'docs/features/bootstrap.md',
   '.github/PULL_REQUEST_TEMPLATE.md', '.github/ISSUE_TEMPLATE/config.yml',
   '.github/ISSUE_TEMPLATE/bug-report.yml', '.github/ISSUE_TEMPLATE/change-proposal.yml',
-  '.github/workflows/pr-check.yml', '.github/repository-settings.json',
+  '.github/workflows/pr-check.yml', '.github/workflows/release.yml', '.github/repository-settings.json',
   '.github/rulesets/master-protection.json', '.github/rulesets/README.md',
   '.github/rulesets/shared-branch-protection.json', '.github/rulesets/dev-access.json', '.github/rulesets/master-access.json',
   'scripts/check-repo.test.mjs',
@@ -119,7 +119,7 @@ export function checkWorkflow(source) {
     'node scripts/check-repo.mjs --base-ref "$PR_BASE_SHA" --head-ref "$PR_HEAD_SHA"',
     'npm run check:repo', 'npm run test:repo',
   ]) assert(jobs['repo-hygiene'].includes(line), `Repo Hygiene 缺少 ${line}`);
-  for (const command of ['npm ci', 'npm run test:workbench', 'npm run check:tokens', 'npm run check:notices', 'npm run type-check', 'npm run build --workspace @radish-ui/docs']) {
+  for (const command of ['npm ci', 'npm run test:workbench', 'npm run test:catalog', 'npm run check:tokens', 'npm run check:notices', 'npm run type-check', 'npm run build --workspace @radishintelligence/radish-ui-docs', 'npm run test:interaction']) {
     assert(jobs['web-build'].includes(`      - run: ${command}\n`), `Web Build 缺少 ${command}`);
   }
   const aggregate = jobs['candidate-quality'];
@@ -130,6 +130,36 @@ export function checkWorkflow(source) {
     '          test "$REPO_HYGIENE_RESULT" = success\n',
     '          test "$WEB_BUILD_RESULT" = success\n',
   ]) assert(aggregate.includes(line), `聚合合同缺少 ${line.trim()}`);
+}
+
+export function checkReleaseWorkflow(source) {
+  assert(source.startsWith('name: Release\n'));
+  assert(source.includes('\non:\n  workflow_dispatch:\n'), '发布工作流必须只手动触发');
+  assert(!/^\s*(push|pull_request|pull_request_target|workflow_run|schedule|release|tags):/m.test(source), '不允许扩大发布触发');
+  assert(source.includes('\npermissions:\n  contents: read\n  packages: write\n'), '发布权限必须为 contents: read / packages: write');
+  const jobs = workflowJobs(source);
+  assert.deepEqual(Object.keys(jobs), ['publish', 'consumer']);
+  assert(jobs.publish.includes('\n    environment: npm-release\n'), '发布必须使用 npm-release 环境');
+  const uses = [...source.matchAll(/uses: ([^\s#]+)/g)].map((match) => match[1]);
+  assert.equal(uses.length, 4);
+  assert(uses.every((value) => /^actions\/(checkout|setup-node)@[a-f0-9]{40}$/.test(value)), '发布会话 Actions 必须固定完整 SHA');
+  assert(source.includes('default: true'), '发布工作流必须默认使用 dry run');
+  const auth = 'NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}';
+  assert.equal(jobs.publish.split(auth).length - 1, 2, '发布和提升必须各自使用 GITHUB_TOKEN');
+  for (const line of [
+    'npm ci', 'npm run check', 'npm run test:interaction',
+    'npm run release:check -- --publish --expect-version "$RELEASE_VERSION"',
+    "if: inputs.dist_tag == 'next'",
+    "if: inputs.dist_tag == 'latest'",
+    'npm publish --workspace @radishintelligence/radish-ui-tokens',
+    'npm publish --workspace @radishintelligence/radish-ui-react',
+    'npm dist-tag add "$package@$RELEASE_VERSION" latest',
+  ]) assert(jobs.publish.includes(line), `发布合同缺少 ${line}`);
+  for (const line of [
+    'if: ${{ !inputs.dry_run }}', 'needs: publish', 'packages: read',
+    auth,
+    'node scripts/check-registry-consumer.mjs "$DIST_TAG" "$RELEASE_VERSION"',
+  ]) assert(jobs.consumer.includes(line), `消费者检查缺少 ${line}`);
 }
 
 // 已核准的设计历史。只匹配 Git 返回的完整对象 ID。
@@ -205,6 +235,7 @@ function main() {
     masterAccess: JSON.parse(read('.github/rulesets/master-access.json')),
   });
   checkWorkflow(read('.github/workflows/pr-check.yml'));
+  checkReleaseWorkflow(read('.github/workflows/release.yml'));
   assert.deepEqual(JSON.parse(read('.github/repository-settings.json')), {
     default_branch: 'master', allow_merge_commit: true, allow_rebase_merge: true,
     allow_squash_merge: false, delete_branch_on_merge: false,
@@ -221,8 +252,8 @@ function main() {
   assert.equal(pkg.scripts['test:repo'], 'node --test scripts/check-repo.test.mjs');
   assert.equal(pkg.scripts['test:workbench'], 'node --test scripts/workbench.test.mjs');
   assert.equal(pkg.scripts['check:notices'], 'node scripts/generate-notices.mjs --check');
-  assert.equal(pkg.scripts.check, 'npm run check:repo && npm run test:repo && npm run test:workbench && npm run check:tokens && npm run check:notices && npm run type-check');
-  assert.equal(pkg.scripts.build, 'npm run check && npm run build --workspace @radish-ui/docs');
+  assert.equal(pkg.scripts.check, 'npm run check:repo && npm run test:repo && npm run test:workbench && npm run test:catalog && npm run check:tokens && npm run check:search && npm run check:notices && npm run type-check');
+  assert.equal(pkg.scripts.build, 'npm run check && npm run build --workspace @radishintelligence/radish-ui-docs');
   const pr = read('.github/PULL_REQUEST_TEMPLATE.md');
   for (const text of ['token / API / 默认视觉 / 平台支持', '未验证范围', '回流负责人和时机', 'origin/master origin/dev', 'Vercel 生产部署']) assert(pr.includes(text), `PR 模板缺少 ${text}`);
   assert(read('.github/ISSUE_TEMPLATE/config.yml').includes('https://github.com/RadishIntelligence/RadishUI/blob/master/SECURITY.md'));

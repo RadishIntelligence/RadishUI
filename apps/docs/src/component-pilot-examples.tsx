@@ -1,0 +1,3230 @@
+import { useRef, useState, type ReactNode } from 'react';
+import { Copy, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Accordion, Avatar, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, RadioGroup, Section, Select, Skeleton, StatusBadge, Switch, Table, TableOfContents, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Toast, ToggleGroup, Tooltip, Upload, type UploadFile } from '@radishintelligence/radish-ui-react';
+
+export interface PilotExample {
+  id: string;
+  /** 中文示例标题；英文切换下由 `titleEn` 替代。 */
+  title: string;
+  titleEn: string;
+  /** 中文示例说明；英文切换下由 `descriptionEn` 替代。 */
+  description: string;
+  descriptionEn: string;
+  code: string;
+  preview: ReactNode;
+}
+
+const avatarImage = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%232B3F55'/%3E%3Ccircle cx='32' cy='23' r='11' fill='%23DCE6F1'/%3E%3Cpath d='M12 62c3-14 11-20 20-20s17 6 20 20' fill='%23DCE6F1'/%3E%3C/svg%3E";
+
+const typeOptions = [
+  { value: 'document', label: '文档' },
+  { value: 'checklist', label: '清单' },
+  { value: 'example', label: '范例' },
+];
+
+const longOptions = [
+  { value: 'document', label: '文档：产品说明、规范与发布记录' },
+  { value: 'checklist', label: '清单：发布前检查与验收步骤' },
+  { value: 'example', label: '范例：可运行的页面与组件示例' },
+  { value: 'unavailable', label: '暂不可选的归档类型', disabled: true },
+];
+
+function ButtonVariants() {
+  return <div className="doc-example-row">
+    <Button>发布资源</Button>
+    <Button variant="secondary">保存草稿</Button>
+    <Button variant="ghost">取消</Button>
+    <Button variant="danger">删除</Button>
+  </div>;
+}
+
+function ButtonSizes() {
+  return <div className="doc-example-row">
+    <Button size="sm">小号操作</Button>
+    <Button>标准操作</Button>
+  </div>;
+}
+
+function ButtonStates() {
+  return <div className="doc-example-row">
+    <Button loading>保存中</Button>
+    <Button disabled>不可用</Button>
+  </div>;
+}
+
+function ButtonFormSubmit() {
+  const [submitted, setSubmitted] = useState('');
+  return <form className="doc-example-stack" onSubmit={event => {
+    event.preventDefault();
+    setSubmitted(String(new FormData(event.currentTarget).get('name') ?? ''));
+  }}>
+    <FormField label="资源名称" hint="提交按钮显式传 type=submit；默认 type=button 不触发表单提交。">
+      <Input name="name" defaultValue="发布检查清单" />
+    </FormField>
+    <div className="doc-example-row">
+      <Button type="submit">保存资源</Button>
+      <Button variant="secondary" onClick={() => setSubmitted('')}>清除结果</Button>
+    </div>
+    <p className="doc-example-note">{submitted ? `已提交：${submitted}` : '尚未提交。'}</p>
+  </form>;
+}
+
+function FormFieldBasic() {
+  return <FormField label="资源名称" hint="显示在资源列表与详情页。">
+    <Input placeholder="例如：发布检查清单" />
+  </FormField>;
+}
+
+function FormFieldError() {
+  return <FormField label="资源名称" required error="名称不能为空。">
+    <Input placeholder="请输入资源名称" />
+  </FormField>;
+}
+
+function FormFieldGroup() {
+  return <div className="doc-example-stack">
+    <FormField label="资源名称" hint="显示在资源列表与详情页。">
+      <Input placeholder="例如：发布检查清单" />
+    </FormField>
+    <FormField label="资源说明" hint="可选，支持多行。">
+      <Textarea rows={3} placeholder="一句话说明用途" />
+    </FormField>
+  </div>;
+}
+
+function FormBasic() {
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+  const [created, setCreated] = useState('');
+  function validate() {
+    const message = name.trim() ? '' : '请输入资源名称。';
+    setError(message);
+    return { 'form-basic-name': message };
+  }
+  return <Form className="doc-example-stack" validate={validate} onValidSubmit={() => setCreated(name.trim())}>
+    <FormField id="form-basic-name" label="资源名称" required hint="提交时校验空值；校验通过才创建。" error={error}>
+      <Input value={name} maxLength={120} onChange={event => { setName(event.target.value); setError(''); }} />
+    </FormField>
+    <div className="doc-example-row">
+      <Button type="submit">创建资源</Button>
+      <Button variant="secondary" onClick={() => { setName(''); setError(''); setCreated(''); }}>重置</Button>
+    </div>
+    <p className="doc-example-note">{created ? `已创建：${created}` : '尚未创建。'}</p>
+  </Form>;
+}
+
+function FormFocusOrder() {
+  const [name, setName] = useState('');
+  const [summary, setSummary] = useState('');
+  const [nameError, setNameError] = useState('');
+  const [summaryError, setSummaryError] = useState('');
+  const [saved, setSaved] = useState(false);
+  function validate() {
+    const nextName = name.trim() ? '' : '请输入资源名称。';
+    const nextSummary = summary.trim() ? '' : '请输入资源说明。';
+    setNameError(nextName);
+    setSummaryError(nextSummary);
+    return { 'form-focus-name': nextName, 'form-focus-summary': nextSummary };
+  }
+  return <Form className="doc-example-stack" validate={validate} onValidSubmit={() => setSaved(true)}>
+    <FormField id="form-focus-name" label="资源名称" required error={nameError}>
+      <Input value={name} onChange={event => { setName(event.target.value); setNameError(''); }} />
+    </FormField>
+    <FormField id="form-focus-summary" label="资源说明" required error={summaryError}>
+      <Input value={summary} onChange={event => { setSummary(event.target.value); setSummaryError(''); }} />
+    </FormField>
+    <div className="doc-example-row"><Button type="submit">保存</Button></div>
+    <p className="doc-example-note">{saved ? '已保存。' : '两个字段都为空时提交，焦点停在 DOM 顺序中的第一个错误字段。'}</p>
+  </Form>;
+}
+
+function FormEvents() {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+  const [invalidCount, setInvalidCount] = useState(0);
+  const [accepted, setAccepted] = useState('');
+  function validate() {
+    const message = email.includes('@') ? '' : '请输入包含 @ 的邮箱。';
+    setError(message);
+    return { 'form-events-email': message };
+  }
+  return <Form className="doc-example-stack" validate={validate}
+    onInvalid={errors => setInvalidCount(Object.values(errors).filter(Boolean).length)}
+    onValidSubmit={() => { setAccepted(email.trim()); setInvalidCount(0); }}>
+    <FormField id="form-events-email" label="联系人邮箱" hint="提交时校验格式。" error={error}>
+      <Input value={email} onChange={event => { setEmail(event.target.value); setError(''); }} />
+    </FormField>
+    <div className="doc-example-row"><Button type="submit">提交</Button></div>
+    <p className="doc-example-note">{invalidCount ? `校验未通过：${invalidCount} 项` : accepted ? `已提交：${accepted}` : 'onInvalid / onValidSubmit 由调用方接管后续处理。'}</p>
+  </Form>;
+}
+
+function InputBasic() {
+  return <FormField label="资源名称" hint="最多 60 个字符。">
+    <Input placeholder="例如：发布检查清单" />
+  </FormField>;
+}
+
+function InputSurface() {
+  return <div className="doc-example-stack">
+    <FormField label="描边表面"><Input placeholder="outline（默认）" /></FormField>
+    <FormField label="填充表面"><Input surface="filled" placeholder="filled" /></FormField>
+  </div>;
+}
+
+function InputStates() {
+  return <div className="doc-example-stack">
+    <FormField label="资源名称" required error="名称不能为空。">
+      <Input placeholder="请输入资源名称" />
+    </FormField>
+    <FormField label="资源 ID">
+      <Input readOnly value="resource-042" />
+    </FormField>
+  </div>;
+}
+
+function InputControlled() {
+  const [name, setName] = useState('发布检查清单');
+  const limit = 20;
+  return <div className="doc-example-stack">
+    <FormField label="资源名称" hint="受控值；最多 20 个字符。">
+      <Input value={name} maxLength={limit} onChange={event => setName(event.target.value)} />
+    </FormField>
+    <p className="doc-example-note">当前长度：{name.length} / {limit}</p>
+  </div>;
+}
+
+function TextareaBasic() {
+  return <FormField label="资源说明" hint="支持多行；保留垂直 resize。">
+    <Textarea rows={4} placeholder="一句话说明用途" />
+  </FormField>;
+}
+
+function TextareaSurface() {
+  return <div className="doc-example-stack">
+    <FormField label="描边表面"><Textarea rows={3} placeholder="outline（默认）" /></FormField>
+    <FormField label="填充表面"><Textarea rows={3} surface="filled" placeholder="filled" /></FormField>
+  </div>;
+}
+
+function TextareaStates() {
+  return <div className="doc-example-stack">
+    <FormField label="资源说明" error="说明不能超过 500 个字符。">
+      <Textarea rows={3} defaultValue="超出长度限制的说明示例。" />
+    </FormField>
+    <FormField label="只读说明">
+      <Textarea rows={3} readOnly value="只读内容保留选择与复制。" />
+    </FormField>
+  </div>;
+}
+
+function TextareaControlled() {
+  const [note, setNote] = useState('一段受控的多行说明。');
+  const limit = 40;
+  return <div className="doc-example-stack">
+    <FormField label="资源说明" hint="受控值；保留垂直 resize。">
+      <Textarea rows={3} value={note} maxLength={limit} onChange={event => setNote(event.target.value)} />
+    </FormField>
+    <p className="doc-example-note">当前长度：{note.length} / {limit}</p>
+  </div>;
+}
+
+function InputOTPBasic() {
+  const [code, setCode] = useState('');
+  return <InputOTP label="验证码" value={code} onValueChange={setCode} hint="6 位数字；粘贴会从当前位填充。" />;
+}
+
+function InputOTPError() {
+  return <InputOTP label="验证码" value="123" onValueChange={() => {}} required error="验证码应为 6 位。" />;
+}
+
+function InputOTPForm() {
+  const [code, setCode] = useState('');
+  const [submitted, setSubmitted] = useState('');
+  return <form className="doc-example-stack" onSubmit={event => { event.preventDefault(); setSubmitted(code); }}>
+    <InputOTP label="验证码" value={code} onValueChange={setCode} name="code" onEnterPress={() => setSubmitted(code)} />
+    <div className="doc-example-row"><Button type="submit">提交验证码</Button></div>
+    <p className="doc-example-note">{submitted ? `已提交：${submitted}` : 'Enter 触发 onEnterPress；提交按钮走表单提交。'}</p>
+  </form>;
+}
+
+function InputOTPLength() {
+  const [code, setCode] = useState('');
+  return <div className="doc-example-stack">
+    <InputOTP label="四位验证码" length={4} value={code} onValueChange={setCode} hint="length 控制位数；输入、删除与粘贴按四位处理。" />
+    <InputOTP label="禁用验证码" length={4} value="1234" onValueChange={() => {}} disabled hint="禁用后不响应输入、删除与粘贴。" />
+  </div>;
+}
+
+function TagInputBasic() {
+  const [tags, setTags] = useState(['发布', '验收']);
+  const [draft, setDraft] = useState('');
+  const add = () => {
+    const next = draft.trim();
+    if (!next) return;
+    if (!tags.includes(next)) setTags([...tags, next]);
+    setDraft('');
+  };
+  return <FormField label="标签" hint="Enter 或按钮添加；空输入 Backspace 删除末项。">
+    <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft} onAdd={add} addLabel="添加" removeLabel={tag => `移除标签 ${tag}`} />
+  </FormField>;
+}
+
+function TagInputDelete() {
+  const [tags, setTags] = useState(['组件', '令牌']);
+  const [draft, setDraft] = useState('');
+  return <FormField label="标签" hint="输入为空时按 Backspace 删除最后一个标签。">
+    <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft} onAdd={() => {}} addLabel="添加" removeLabel={tag => `移除标签 ${tag}`} />
+  </FormField>;
+}
+
+function TagInputDisabled() {
+  return <FormField label="标签" hint="禁用时仍可阅读现有标签。">
+    <TagInput value={['只读示例']} onValueChange={() => {}} draft="" onDraftChange={() => {}} onAdd={() => {}} addLabel="添加" removeLabel={tag => `移除标签 ${tag}`} disabled />
+  </FormField>;
+}
+
+function TagInputLimit() {
+  const [tags, setTags] = useState(['发布', '验收']);
+  const [draft, setDraft] = useState('');
+  const limit = 3;
+  const full = tags.length >= limit;
+  const add = () => {
+    const next = draft.trim();
+    if (!next || tags.includes(next) || full) return;
+    setTags([...tags, next]);
+    setDraft('');
+  };
+  return <FormField label="标签" hint="去重与上限由调用方控制；最多 3 个。" error={full ? '已达上限，先删除一个标签再添加。' : undefined}>
+    <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft} onAdd={add} addLabel="添加" removeLabel={tag => `移除标签 ${tag}`} />
+  </FormField>;
+}
+
+function RadioGroupBasic() {
+  const [value, setValue] = useState('document');
+  return <FormField label="资源类型" hint="方向键移动即选中。">
+    <RadioGroup value={value} onValueChange={setValue} options={[
+      { value: 'document', label: '文档' },
+      { value: 'checklist', label: '清单' },
+      { value: 'example', label: '范例' },
+    ]} />
+  </FormField>;
+}
+
+function RadioGroupHorizontal() {
+  const [value, setValue] = useState('standard');
+  return <FormField label="显示密度">
+    <RadioGroup value={value} onValueChange={setValue} orientation="horizontal" options={[
+      { value: 'compact', label: '紧凑' },
+      { value: 'standard', label: '标准' },
+      { value: 'spacious', label: '宽松' },
+    ]} />
+  </FormField>;
+}
+
+function RadioGroupStates() {
+  const [value, setValue] = useState('');
+  return <FormField label="资源类型" required error="请选择一个类型。">
+    <RadioGroup value={value} onValueChange={setValue} options={[
+      { value: 'document', label: '文档' },
+      { value: 'checklist', label: '清单' },
+      { value: 'archived', label: '已归档（不可选）', disabled: true },
+    ]} />
+  </FormField>;
+}
+
+function RadioGroupForm() {
+  const [value, setValue] = useState('document');
+  const [submitted, setSubmitted] = useState('');
+  return <form className="doc-example-stack" onSubmit={event => {
+    event.preventDefault();
+    setSubmitted(String(new FormData(event.currentTarget).get('type') ?? ''));
+  }}>
+    <FormField label="资源类型" required hint="name 让单选值进入原生表单提交。">
+      <RadioGroup name="type" value={value} onValueChange={setValue} options={typeOptions} />
+    </FormField>
+    <div className="doc-example-row"><Button type="submit" variant="secondary">提交表单</Button></div>
+    <p className="doc-example-note">{submitted ? `已提交：${submitted}` : '尚未提交。'}</p>
+  </form>;
+}
+
+function CheckboxBasic() {
+  const [checked, setChecked] = useState(false);
+  return <Checkbox checked={checked} onChange={event => setChecked(event.target.checked)}>接收发布通知</Checkbox>;
+}
+
+function CheckboxGroup() {
+  const [selected, setSelected] = useState<string[]>(['document']);
+  const toggle = (value: string) => setSelected(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value]);
+  return <div className="doc-example-stack">
+    <Checkbox checked={selected.includes('document')} onChange={() => toggle('document')}>文档</Checkbox>
+    <Checkbox checked={selected.includes('checklist')} onChange={() => toggle('checklist')}>清单</Checkbox>
+    <Checkbox checked={selected.includes('example')} onChange={() => toggle('example')}>范例</Checkbox>
+  </div>;
+}
+
+function CheckboxStates() {
+  return <div className="doc-example-stack">
+    <Checkbox checked onChange={() => {}}>已选中的复选框</Checkbox>
+    <Checkbox disabled>不可用的复选框</Checkbox>
+  </div>;
+}
+
+function CheckboxGroupError() {
+  const options = ['发布记录', '验收步骤', '回滚方案'];
+  const [selected, setSelected] = useState<string[]>([]);
+  const [error, setError] = useState('');
+  return <form className="doc-example-stack" onSubmit={event => {
+    event.preventDefault();
+    setError(selected.length === 0 ? '至少选择一项检查项。' : '');
+  }}>
+    <FormField label="发布检查" required error={error || undefined} hint="组内多个复选框需调用方自行校验。">
+      <div className="doc-example-stack">
+        {options.map(option => <Checkbox key={option} checked={selected.includes(option)}
+          onChange={event => {
+            setSelected(current => event.target.checked ? [...current, option] : current.filter(value => value !== option));
+            if (error) setError('');
+          }}>{option}</Checkbox>)}
+      </div>
+    </FormField>
+    <div className="doc-example-row"><Button type="submit" variant="secondary">提交检查</Button></div>
+    <p className="doc-example-note">{selected.length ? `已选：${selected.join('、')}` : '尚未选择。'}</p>
+  </form>;
+}
+
+function SwitchBasic() {
+  const [enabled, setEnabled] = useState(true);
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <label htmlFor="pref-notifications">接收通知</label>
+      <Switch id="pref-notifications" checked={enabled} onCheckedChange={setEnabled} />
+    </div>
+    <p className="doc-example-note">当前：{enabled ? '开启' : '关闭'}</p>
+  </div>;
+}
+
+function SwitchLabels() {
+  const [enabled, setEnabled] = useState(false);
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <label htmlFor="pref-digest">每日摘要</label>
+      <Switch id="pref-digest" checked={enabled} onCheckedChange={setEnabled} />
+    </div>
+    <p className="doc-example-note">用外部 label 显式关联，开关本身不渲染文字。</p>
+  </div>;
+}
+
+function SwitchStates() {
+  return <div className="doc-example-stack">
+    <div className="doc-example-row"><label htmlFor="switch-on">已开启</label><Switch id="switch-on" defaultChecked /></div>
+    <div className="doc-example-row"><label htmlFor="switch-off">已关闭</label><Switch id="switch-off" /></div>
+    <div className="doc-example-row"><label htmlFor="switch-disabled">不可用</label><Switch id="switch-disabled" disabled /></div>
+  </div>;
+}
+
+function DialogBasic() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>打开对话框</Button></div>
+    <Dialog open={open} onOpenChange={setOpen} title="发布资源" description="发布后资源对当前工作区可见。"
+      footer={<>
+        <Button variant="secondary" onClick={() => setOpen(false)}>取消</Button>
+        <Button onClick={() => setOpen(false)}>发布</Button>
+      </>}>
+      <p>确认发布这条资源？发布后仍可撤回。</p>
+    </Dialog>
+  </>;
+}
+
+function DialogFocus() {
+  const [open, setOpen] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>重命名资源</Button></div>
+    <Dialog open={open} onOpenChange={setOpen} title="重命名资源" initialFocusRef={nameRef}
+      footer={<>
+        <Button variant="secondary" onClick={() => setOpen(false)}>取消</Button>
+        <Button onClick={() => setOpen(false)}>保存</Button>
+      </>}>
+      <FormField label="资源名称"><Input ref={nameRef} defaultValue="发布检查清单" /></FormField>
+    </Dialog>
+  </>;
+}
+
+function DialogLoading() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>查看处理中状态</Button></div>
+    <Dialog open={open} onOpenChange={setOpen} title="正在发布" closeDisabled
+      footer={<Button loading>发布中</Button>}>
+      <p>处理中不能使用头部关闭按钮；完成后才能关闭。</p>
+    </Dialog>
+  </>;
+}
+
+function DialogForm() {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [saved, setSaved] = useState('');
+  const close = () => setOpen(false);
+  return <>
+    <div className="doc-example-row">
+      <Button onClick={() => setOpen(true)}>编辑资源</Button>
+      {saved && <p className="doc-example-note">已保存：{saved}</p>}
+    </div>
+    <Dialog open={open} onOpenChange={setOpen} title="编辑资源" description="表单在对话框内完成；关闭后焦点回到入口。"
+      footer={<>
+        <Button variant="secondary" onClick={close}>取消</Button>
+        <Button disabled={!name.trim()} onClick={() => { setSaved(name.trim()); close(); }}>保存</Button>
+      </>}>
+      <FormField label="资源名称" hint="保存后关闭对话框并回到「编辑资源」。">
+        <Input value={name} onChange={event => setName(event.target.value)} placeholder="例如：发布检查清单" />
+      </FormField>
+    </Dialog>
+  </>;
+}
+
+function DrawerBasic() {
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState('document');
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>打开筛选抽屉</Button></div>
+    <Drawer open={open} onOpenChange={setOpen} title="筛选" description="侧向浮层，适合辅助内容。"
+      footer={<Button onClick={() => setOpen(false)}>应用筛选</Button>}>
+      <FormField label="资源类型">
+        <Select value={kind} onValueChange={setKind} options={[
+          { value: 'document', label: '文档' },
+          { value: 'checklist', label: '清单' },
+          { value: 'example', label: '范例' },
+        ]} />
+      </FormField>
+    </Drawer>
+  </>;
+}
+
+function DrawerLong() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>打开长内容抽屉</Button></div>
+    <Drawer open={open} onOpenChange={setOpen} title="资源详情" footer={<Button onClick={() => setOpen(false)}>关闭</Button>}>
+      <div className="doc-example-stack">
+        <p>正文可滚动，footer 保持可见。</p>
+        <p>这里是较长的说明内容，用于检查抽屉在窄屏与长文本下的滚动与留白。</p>
+        <p>抽屉关闭后焦点回到打开它的按钮。</p>
+      </div>
+    </Drawer>
+  </>;
+}
+
+
+function DrawerBottom() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>打开底部抽屉</Button></div>
+    <Drawer side="bottom" open={open} onOpenChange={setOpen} title="资源详情" description="窄屏用底部抽屉承载详情与操作。"
+      footer={<><Button variant="secondary" onClick={() => setOpen(false)}>取消</Button><Button onClick={() => setOpen(false)}>打开资源</Button></>}>
+      <div className="doc-example-stack">
+        <p>底部编排与侧向抽屉共用同一合同：标题、说明、正文与 footer 结构一致。</p>
+        <p>正文可滚动；窄屏占满宽度，从 481px 起居中显示。</p>
+      </div>
+    </Drawer>
+  </>;
+}
+function DrawerLoading() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>查看处理中抽屉</Button></div>
+    <Drawer open={open} onOpenChange={setOpen} title="正在同步" closeDisabled
+      footer={<Button loading>同步中</Button>}>
+      <p>同步期间禁用头部关闭按钮。</p>
+    </Drawer>
+  </>;
+}
+
+function ConfirmDialogDanger() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>删除资源</Button></div>
+    <ConfirmDialog open={open} onOpenChange={setOpen} title="删除资源" description="删除后不可恢复。"
+      confirmLabel="删除" cancelLabel="取消" tone="danger" onConfirm={() => setOpen(false)}>
+      <p>“发布检查清单”将被永久删除。</p>
+    </ConfirmDialog>
+  </>;
+}
+
+function ConfirmDialogDefault() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>发布资源</Button></div>
+    <ConfirmDialog open={open} onOpenChange={setOpen} title="发布资源" description="发布后对当前工作区可见。"
+      confirmLabel="发布" cancelLabel="取消" onConfirm={() => setOpen(false)}>
+      <p>确认发布这条资源？</p>
+    </ConfirmDialog>
+  </>;
+}
+
+function ConfirmDialogLoading() {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>查看加载状态</Button></div>
+    <ConfirmDialog open={open} onOpenChange={setOpen} title="发布资源" description="确认中会禁用关闭与取消。"
+      confirmLabel="发布" cancelLabel="取消" loading={loading}
+      onConfirm={() => { setLoading(true); window.setTimeout(() => { setLoading(false); setOpen(false); }, 1200); }}>
+      <p>加载期间不能关闭或取消。</p>
+    </ConfirmDialog>
+  </>;
+}
+
+function MenuBasic() {
+  return <div className="doc-example-row"><Menu trigger={<Button variant="secondary">更多操作</Button>} items={[
+    { id: 'edit', label: '编辑', onSelect: () => {} },
+    { id: 'duplicate', label: '复制', onSelect: () => {} },
+    { id: 'delete', label: '删除', danger: true, separatorBefore: true, onSelect: () => {} },
+  ]} /></div>;
+}
+
+function MenuGrouped() {
+  return <div className="doc-example-row"><Menu trigger={<Button variant="secondary">归档操作</Button>} label="资源" items={[
+    { id: 'open', label: '打开', onSelect: () => {} },
+    { id: 'download', label: '下载', disabled: true },
+    { id: 'archive', label: '归档', separatorBefore: true, onSelect: () => {} },
+  ]} /></div>;
+}
+
+function MenuLinks() {
+  return <div className="doc-example-row"><Menu trigger={<Button variant="secondary">前往</Button>} items={[
+    { id: 'catalog', label: '组件目录', href: '#/catalog' },
+    { id: 'button', label: 'Button 文档', href: '#/components/button' },
+  ]} /></div>;
+}
+
+function AccordionSingle() {
+  return <Accordion type="single" collapsible defaultValue="basics" items={[
+    { value: 'basics', label: '基础说明', content: <p>折叠面板一次只展开一组内容。</p> },
+    { value: 'rules', label: '使用规则', content: <p>标题按钮由键盘操作，内容区域按 DOM 顺序继续 Tab。</p> },
+  ]} />;
+}
+
+function AccordionMultiple() {
+  return <Accordion type="multiple" defaultValue={['tokens', 'a11y']} items={[
+    { value: 'tokens', label: '设计 token', content: <p>颜色、尺度与状态由 token 驱动。</p> },
+    { value: 'a11y', label: '可访问性', content: <p>标题按钮与内容区域由 Radix 维护。</p> },
+  ]} />;
+}
+
+function AccordionDisabled() {
+  const [value, setValue] = useState('overview');
+  return <Accordion type="single" collapsible value={value} onValueChange={setValue} label="资源信息" items={[
+    { value: 'overview', label: '概览', content: <p>受控展开项；由调用方保存当前值。</p> },
+    { value: 'history', label: '历史（不可用）', content: <p>禁用内容。</p>, disabled: true },
+  ]} />;
+}
+
+function InlineAlertTones() {
+  return <div className="doc-example-stack">
+    <InlineAlert tone="info">资源会在保存后同步。</InlineAlert>
+    <InlineAlert tone="success">发布成功。</InlineAlert>
+    <InlineAlert tone="warning">有 2 个标签待确认。</InlineAlert>
+    <InlineAlert tone="danger">保存失败，请重试。</InlineAlert>
+  </div>;
+}
+
+function InlineAlertTitle() {
+  return <InlineAlert tone="warning" title="待处理">有 2 个标签待确认，确认后才能发布。</InlineAlert>;
+}
+
+function InlineAlertLong() {
+  return <InlineAlert tone="danger" title="同步失败">
+    <p>服务器暂时不可用，本地草稿已保留。恢复网络后重试，或稍后再打开此页。</p>
+  </InlineAlert>;
+}
+
+function InlineAlertAction() {
+  const [message, setMessage] = useState('');
+  return <div className="doc-example-stack">
+    <InlineAlert tone="warning" title="待处理">
+      有 2 个标签待确认，确认后才能发布。
+      <div className="doc-example-row" style={{ marginTop: 8 }}>
+        <Button size="sm" variant="secondary" onClick={() => setMessage('已打开标签确认。')}>确认标签</Button>
+        <Button size="sm" variant="ghost" onClick={() => setMessage('已稍后处理。')}>稍后处理</Button>
+      </div>
+    </InlineAlert>
+    <p className="doc-example-note">{message || '提示内可放操作入口，但错误文案本身仍需保留在页面。'}</p>
+  </div>;
+}
+
+function SkeletonBasic() {
+  return <div className="doc-example-stack">
+    <Skeleton width={240} height={16} />
+    <Skeleton width="60%" height={12} />
+  </div>;
+}
+
+function SkeletonText() {
+  return <div className="doc-example-stack">
+    <Skeleton width="100%" height={14} />
+    <Skeleton width="80%" height={14} />
+    <Skeleton width="60%" height={14} />
+  </div>;
+}
+
+function SkeletonCard() {
+  return <div className="doc-example-row" style={{ alignItems: 'stretch' }}>
+    <Skeleton width={40} height={40} />
+    <div className="doc-example-stack" style={{ flex: 1 }}>
+      <Skeleton width="70%" height={14} />
+      <Skeleton width="40%" height={14} />
+    </div>
+  </div>;
+}
+
+function ToastBasic() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>显示通知</Button></div>
+    <Toast open={open} onOpenChange={setOpen} message="资源已保存" />
+  </>;
+}
+
+function ToastLabel() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>显示发布通知</Button></div>
+    <Toast open={open} onOpenChange={setOpen} message="发布完成" label="发布通知" closeLabel="关闭发布通知" />
+  </>;
+}
+
+function ToastManual() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>显示可关闭通知</Button></div>
+    <Toast open={open} onOpenChange={setOpen} message="标签已添加，可在列表继续编辑" closeLabel="关闭标签通知" />
+  </>;
+}
+
+function TooltipBasic() {
+  return <div className="doc-example-row"><Tooltip content="保存当前修改"><Button>保存</Button></Tooltip></div>;
+}
+
+function TooltipIcon() {
+  return <div className="doc-example-row"><Tooltip content="添加资源"><IconButton label="添加资源"><Plus size={16} /></IconButton></Tooltip></div>;
+}
+
+function TooltipLink() {
+  return <div className="doc-example-row"><Tooltip content="返回组件目录"><a className="text-link" href="#/catalog">组件目录</a></Tooltip></div>;
+}
+
+function IconButtonBasic() {
+  return <div className="doc-example-row">
+    <IconButton label="添加资源"><Plus size={16} /></IconButton>
+    <IconButton label="删除资源"><Trash2 size={16} /></IconButton>
+  </div>;
+}
+
+function IconButtonVariants() {
+  return <div className="doc-example-row">
+    <IconButton label="添加资源" variant="secondary"><Plus size={16} /></IconButton>
+    <IconButton label="删除资源" variant="danger"><Trash2 size={16} /></IconButton>
+  </div>;
+}
+
+function IconButtonStates() {
+  return <div className="doc-example-row">
+    <IconButton label="添加资源（处理中）" loading><Plus size={16} /></IconButton>
+    <IconButton label="添加资源（不可用）" disabled><Plus size={16} /></IconButton>
+  </div>;
+}
+
+function IconButtonToolbar() {
+  return <Card tone="muted" padding="sm">
+    <div className="doc-example-row">
+      <IconButton label="复制资源"><Copy size={16} /></IconButton>
+      <IconButton label="编辑资源" variant="secondary"><Pencil size={16} /></IconButton>
+      <IconButton label="删除资源" variant="danger"><Trash2 size={16} /></IconButton>
+    </div>
+  </Card>;
+}
+
+function AvatarFallback() {
+  return <div className="doc-example-row">
+    <Avatar name="林杏" />
+    <Avatar name="Ada Lovelace" />
+  </div>;
+}
+
+function AvatarImage() {
+  return <div className="doc-example-row">
+    <Avatar name="林杏" src={avatarImage} />
+    <Avatar name="林杏" src={avatarImage} shape="square" />
+  </div>;
+}
+
+function AvatarSizes() {
+  return <div className="doc-example-row">
+    <Avatar name="林杏" size="sm" />
+    <Avatar name="林杏" size="md" />
+    <Avatar name="林杏" size="lg" />
+    <Avatar name="装饰头像" decorative size="sm" />
+  </div>;
+}
+
+function TagBasic() {
+  return <div className="doc-example-row">
+    <Tag>组件</Tag>
+    <Tag>令牌</Tag>
+    <Tag>可访问性</Tag>
+  </div>;
+}
+
+function TagLong() {
+  return <div style={{ maxWidth: 220 }}>
+    <Tag>这是一段较长的标签文本，用于检查换行与容器宽度</Tag>
+  </div>;
+}
+
+function TagInline() {
+  return <p>筛选条件：<Tag>文档</Tag> <Tag>清单</Tag>，共 2 项。</p>;
+}
+
+function StatusBadgeTones() {
+  return <div className="doc-example-row">
+    <StatusBadge tone="neutral">草稿</StatusBadge>
+    <StatusBadge tone="info">审核中</StatusBadge>
+    <StatusBadge tone="success">已发布</StatusBadge>
+    <StatusBadge tone="warning">待确认</StatusBadge>
+    <StatusBadge tone="danger">失败</StatusBadge>
+  </div>;
+}
+
+function StatusBadgeList() {
+  return <div className="doc-example-stack">
+    <div className="doc-example-row"><span>发布检查清单</span><StatusBadge tone="success">已发布</StatusBadge></div>
+    <div className="doc-example-row"><span>接口规范</span><StatusBadge tone="info">审核中</StatusBadge></div>
+    <div className="doc-example-row"><span>迁移记录</span><StatusBadge tone="warning">待确认</StatusBadge></div>
+  </div>;
+}
+
+function StatusBadgeCompare() {
+  return <div className="doc-example-row">
+    <Tag>文档</Tag>
+    <StatusBadge tone="success">已发布</StatusBadge>
+    <span className="doc-example-note">Tag 表达分类，StatusBadge 表达状态。</span>
+  </div>;
+}
+
+function ToggleGroupSingle() {
+  const [value, setValue] = useState('list');
+  return <ToggleGroup type="single" label="视图" value={value} onValueChange={setValue} items={[
+    { value: 'list', label: '列表' },
+    { value: 'grid', label: '网格' },
+  ]} />;
+}
+
+function ToggleGroupMultiple() {
+  const [value, setValue] = useState<string[]>(['bold']);
+  return <ToggleGroup type="multiple" label="文本格式" value={value} onValueChange={setValue} items={[
+    { value: 'bold', label: '粗体' },
+    { value: 'italic', label: '斜体' },
+    { value: 'underline', label: '下划线' },
+  ]} />;
+}
+
+function ToggleGroupSizes() {
+  const [value, setValue] = useState('day');
+  return <div className="doc-example-stack">
+    <ToggleGroup type="single" label="范围" size="sm" value={value} onValueChange={setValue} items={[
+      { value: 'day', label: '日' },
+      { value: 'week', label: '周' },
+      { value: 'month', label: '月' },
+      { value: 'year', label: '年', disabled: true },
+    ]} />
+    <p className="doc-example-note">禁用项被方向键跳过。</p>
+  </div>;
+}
+
+function PaginationBasic() {
+  const [page, setPage] = useState(2);
+  const [pageSize, setPageSize] = useState(10);
+  const total = 42;
+  return <Pagination page={page} pageCount={Math.ceil(total / pageSize)} pageSize={pageSize} totalItems={total}
+    onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }} />;
+}
+
+function PaginationSizes() {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+  const total = 42;
+  return <div className="doc-example-stack">
+    <Pagination page={page} pageCount={Math.ceil(total / pageSize)} pageSize={pageSize} totalItems={total}
+      pageSizeOptions={[5, 10, 20]} onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }} />
+    <p className="doc-example-note">当前第 {page} 页，每页 {pageSize} 条。</p>
+  </div>;
+}
+
+function PaginationSingle() {
+  return <Pagination page={1} pageCount={1} pageSize={10} totalItems={8} onPageChange={() => {}} onPageSizeChange={() => {}} />;
+}
+
+function PaginationJump() {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const total = 76;
+  return <div className="doc-example-stack">
+    <Pagination page={page} pageCount={Math.ceil(total / pageSize)} pageSize={pageSize} totalItems={total}
+      onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }} />
+    <p className="doc-example-note">跳页输入非法值时提示 1–总页数之间的整数；按 Enter 提交。</p>
+  </div>;
+}
+
+function TocBasic() {
+  const [current, setCurrent] = useState('import');
+  return <TableOfContents label="页内目录" currentId={current} onNavigate={(id, event) => { event.preventDefault(); setCurrent(id); }} items={[
+    { id: 'import', text: '导入' },
+    { id: 'examples', text: '示例' },
+    { id: 'api', text: 'API' },
+  ]} />;
+}
+
+function TocLevels() {
+  return <TableOfContents label="章节" currentId="api" onNavigate={(_, event) => event.preventDefault()} items={[
+    { id: 'import', text: '导入' },
+    { id: 'examples', text: '示例' },
+    { id: 'api', text: 'API', level: 3 },
+    { id: 'keyboard', text: '键盘与可访问性', level: 3 },
+  ]} />;
+}
+
+function TocNavigate() {
+  const [current, setCurrent] = useState('overview');
+  return <div className="doc-example-stack">
+    <TableOfContents label="目录" currentId={current} onNavigate={(id, event) => { event.preventDefault(); setCurrent(id); }} items={[
+      { id: 'overview', text: '概览' },
+      { id: 'settings', text: '设置' },
+    ]} />
+    <p className="doc-example-note">当前：{current}</p>
+  </div>;
+}
+
+function TocSections() {
+  const [current, setCurrent] = useState('toc-overview');
+  const items = [
+    { id: 'toc-overview', text: '概览' },
+    { id: 'toc-settings', text: '设置' },
+    { id: 'toc-history', text: '历史' },
+  ];
+  return <div className="doc-example-stack">
+    <TableOfContents label="页面章节" currentId={current} onNavigate={(id, event) => { event.preventDefault(); setCurrent(id); }} items={items} />
+    <Section title="概览" id="toc-overview"><p className="doc-example-note">当前项由页面状态驱动，目录不监听滚动。</p></Section>
+    <Section title="设置" id="toc-settings"><p className="doc-example-note">点击目录切换 currentId，aria-current 随更新。</p></Section>
+    <Section title="历史" id="toc-history"><p className="doc-example-note">示例只更新目录状态，不改变站点路由。</p></Section>
+    <p className="doc-example-note">当前：{current}</p>
+  </div>;
+}
+
+function CardBasic() {
+  return <Card>
+    <h3>发布检查清单</h3>
+    <p className="doc-example-note">默认表面与 16px 内边距。</p>
+  </Card>;
+}
+
+function CardTones() {
+  return <div className="doc-example-stack">
+    <Card tone="muted" padding="sm"><p>muted · sm</p></Card>
+    <Card tone="app" padding="sm"><p>app · sm</p></Card>
+    <Card padding="none"><div style={{ padding: 16 }}>none · 由内容自管内边距</div></Card>
+  </div>;
+}
+
+function CardLink() {
+  return <Card asChild padding="sm">
+    <a href="#/catalog">打开组件目录 →</a>
+  </Card>;
+}
+
+function CardActions() {
+  return <Card tone="surface" padding="md">
+    <div className="doc-example-stack">
+      <div>
+        <strong>发布检查清单</strong>
+        <p className="doc-example-note">卡片内容与操作由调用方组合；卡片本身不加 role 或点击。</p>
+      </div>
+      <div className="doc-example-row">
+        <Button size="sm" variant="secondary">查看详情</Button>
+        <Button size="sm">发布</Button>
+      </div>
+    </div>
+  </Card>;
+}
+
+function SectionBasic() {
+  return <Section title="资源信息">
+    <p>区块用于页面分区，标题由组件生成并关联 aria-labelledby。</p>
+  </Section>;
+}
+
+function SectionMeta() {
+  return <Section eyebrow="发布流程" title="检查清单" description="发布前逐项确认。">
+    <p>说明只在该文档区块使用。</p>
+  </Section>;
+}
+
+function SectionSmall() {
+  return <Section title="紧凑区块" size="sm">
+    <p>sm 用于密集参考区，20px 内边距、16px 标题。</p>
+  </Section>;
+}
+
+function DescriptionListBasic() {
+  return <DescriptionList items={[
+    { label: '类型', value: '文档' },
+    { label: '创建者', value: '林杏' },
+    { label: '最近更新', value: '2026-11-23' },
+    { label: '版本', value: 'v12' },
+  ]} />;
+}
+
+function DescriptionListValues() {
+  return <DescriptionList items={[
+    { label: '状态', value: <StatusBadge tone="success">已发布</StatusBadge> },
+    { label: '标签', value: <div className="doc-example-row"><Tag>排版</Tag><Tag>交互</Tag></div> },
+    { label: '创建者', value: '林杏' },
+  ]} />;
+}
+
+function DescriptionListLayout() {
+  return <div style={{ maxWidth: 260 }}>
+    <DescriptionList items={[
+      { label: '资源路径', value: '/docs/guides/component-site/description-list' },
+      { label: '版本', value: '26.11.1+build.20261123' },
+      { label: '说明', value: '值在窄栏中右对齐并按需换行，数字使用等宽数字。' },
+    ]} />
+  </div>;
+}
+
+function TableBasic() {
+  return <Table label="资源列表">
+    <thead><tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">状态</th></tr></thead>
+    <tbody>
+      <tr><td>发布检查清单</td><td>清单</td><td>已发布</td></tr>
+      <tr><td>接口规范</td><td>文档</td><td>审核中</td></tr>
+    </tbody>
+  </Table>;
+}
+
+function TableNoSticky() {
+  return <Table label="资源列表（不吸顶）" stickyHeader={false}>
+    <thead><tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">状态</th></tr></thead>
+    <tbody>
+      <tr><td>迁移记录</td><td>文档</td><td>待确认</td></tr>
+      <tr><td>发布检查清单</td><td>清单</td><td>已发布</td></tr>
+    </tbody>
+  </Table>;
+}
+
+function TableLong() {
+  return <Table label="长内容表格">
+    <thead><tr><th scope="col">名称</th><th scope="col">说明</th></tr></thead>
+    <tbody>
+      <tr><td>发布检查清单</td><td>这是一段较长的说明，用于检查单元格换行与行高。</td></tr>
+      <tr><td>接口规范与迁移记录</td><td>第二行内容。</td></tr>
+    </tbody>
+  </Table>;
+}
+
+function TableActions() {
+  return <div className="doc-example-stack">
+    <Table label="资源操作列表">
+      <thead><tr><th scope="col">资源</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+      <tbody>
+        <tr><td>发布检查清单</td><td><StatusBadge tone="success">已发布</StatusBadge></td>
+          <td><IconButton label="编辑发布检查清单" size="sm" variant="secondary"><Pencil size={14} /></IconButton></td></tr>
+        <tr><td>接口规范</td><td><StatusBadge tone="warning">审核中</StatusBadge></td>
+          <td><IconButton label="编辑接口规范" size="sm" variant="secondary"><Pencil size={14} /></IconButton></td></tr>
+      </tbody>
+    </Table>
+    <p className="doc-example-note">表格只负责结构；行内状态与操作由调用方组合，操作按钮保留独立可访问名称。</p>
+  </div>;
+}
+
+function SelectBasic() {
+  const [type, setType] = useState('');
+  return <div className="doc-example-stack">
+    <FormField label="资源类型" hint="选择后立即生效，当前值会保留在本页。">
+      <Select value={type} onValueChange={setType} options={typeOptions} placeholder="请选择类型" />
+    </FormField>
+    <p className="doc-example-note">当前值：{type || '未选择'}</p>
+  </div>;
+}
+
+function SelectStates() {
+  return <div className="doc-example-stack">
+    <FormField label="资源类型" required error="请选择一个类型。">
+      <Select value="" onValueChange={() => {}} options={typeOptions} placeholder="请选择类型" />
+    </FormField>
+    <FormField label="不可用的选择器">
+      <Select value="document" onValueChange={() => {}} options={typeOptions} disabled />
+    </FormField>
+  </div>;
+}
+
+function SelectLongOptions() {
+  const [type, setType] = useState('document');
+  return <FormField label="资源类型" hint="长名称会在浮层内换行，不撑破页面宽度。">
+    <Select value={type} onValueChange={setType} options={longOptions} />
+  </FormField>;
+}
+
+function SelectSurfaceSize() {
+  const [type, setType] = useState('document');
+  const [filter, setFilter] = useState('document');
+  return <div className="doc-example-stack">
+    <FormField label="资源类型" hint="filled 用于强调或分组背景；表单字段使用 md。">
+      <Select surface="filled" value={type} onValueChange={setType} options={typeOptions} />
+    </FormField>
+    <FormField label="页面筛选" hint="页面 chrome 使用 sm，避免工具栏过高。">
+      <Select surface="filled" size="sm" value={filter} onValueChange={setFilter} options={typeOptions} />
+    </FormField>
+  </div>;
+}
+
+function TabsBasic() {
+  return <Tabs defaultValue="overview">
+    <TabsList label="资源详情分组" items={[
+      { value: 'overview', label: '概览' },
+      { value: 'history', label: '历史' },
+    ]} />
+    <TabsContent value="overview"><p className="doc-example-note">概览：当前资源的摘要与关键状态。</p></TabsContent>
+    <TabsContent value="history"><p className="doc-example-note">历史：只显示合成示例内容。</p></TabsContent>
+  </Tabs>;
+}
+
+function TabsControlled() {
+  const [tab, setTab] = useState('overview');
+  return <div className="doc-example-stack">
+    <Tabs value={tab} onValueChange={setTab}>
+      <TabsList label="受控标签组" items={[
+        { value: 'overview', label: '概览' },
+        { value: 'history', label: '历史' },
+      ]} />
+      <TabsContent value="overview"><p className="doc-example-note">概览面板。</p></TabsContent>
+      <TabsContent value="history"><p className="doc-example-note">历史面板。</p></TabsContent>
+    </Tabs>
+    <p className="doc-example-note">当前标签：{tab}</p>
+  </div>;
+}
+
+function TabsDisabled() {
+  return <Tabs defaultValue="overview">
+    <TabsList label="带禁用项的标签组" items={[
+      { value: 'overview', label: '概览' },
+      { value: 'history', label: '历史' },
+      { value: 'locked', label: '不可用', disabled: true },
+    ]} />
+    <TabsContent value="overview"><p className="doc-example-note">禁用项不会进入方向键与 Tab 顺序。</p></TabsContent>
+    <TabsContent value="history"><p className="doc-example-note">历史面板。</p></TabsContent>
+  </Tabs>;
+}
+
+function TabsSizes() {
+  return <div className="doc-example-stack">
+    <Card tone="muted" padding="sm">
+      <Tabs defaultValue="overview">
+        <TabsList size="sm" label="紧凑标签组" items={[
+          { value: 'overview', label: '概览' },
+          { value: 'history', label: '历史' },
+        ]} />
+        <TabsContent value="overview"><p className="doc-example-note">sm：用于卡片工具栏与紧凑参考区。</p></TabsContent>
+        <TabsContent value="history"><p className="doc-example-note">历史面板。</p></TabsContent>
+      </Tabs>
+    </Card>
+    <Tabs defaultValue="overview">
+      <TabsList size="lg" label="大尺寸标签组" items={[
+        { value: 'overview', label: '概览' },
+        { value: 'history', label: '历史' },
+      ]} />
+      <TabsContent value="overview"><p className="doc-example-note">lg：用于页面级分区，与卡片工具栏分开使用。</p></TabsContent>
+      <TabsContent value="history"><p className="doc-example-note">历史面板。</p></TabsContent>
+    </Tabs>
+  </div>;
+}
+
+function InputNumberBasic() {
+  const [value, setValue] = useState(3);
+  return <div className="doc-example-stack">
+    <InputNumber value={value} onValueChange={next => setValue(next ?? 1)} min={1} max={10}
+      increaseLabel="增加数量" decreaseLabel="减少数量" />
+    <p className="doc-example-note">当前数量：{value}</p>
+  </div>;
+}
+
+function InputNumberStep() {
+  const [value, setValue] = useState(12.5);
+  return <div className="doc-example-stack">
+    <InputNumber value={value} onValueChange={next => setValue(next ?? 0)} min={0} max={100} step={0.5} />
+    <p className="doc-example-note">当前价格：{value.toFixed(1)}</p>
+  </div>;
+}
+
+function InputNumberField() {
+  return <div className="doc-example-stack">
+    <FormField label="每页条数" hint="5–50 条；失焦时越界值钳制到范围内。" error="每页条数需在 5–50 之间。">
+      <InputNumber value={60} min={5} max={50} step={5} onValueChange={() => {}} />
+    </FormField>
+    <FormField label="只读数值">
+      <InputNumber value={20} readOnly onValueChange={() => {}} />
+    </FormField>
+  </div>;
+}
+
+function EmptyBasic() {
+  return <Empty icon={<Search aria-hidden="true" />} title="没有匹配的资源" description="调整筛选条件后重试。"
+    action={<Button variant="secondary">清除筛选</Button>} />;
+}
+
+function EmptyInline() {
+  return <Empty align="start" title="没有匹配的组件。"
+    action={<Button variant="secondary" size="sm">清除搜索</Button>} />;
+}
+
+function EmptyFill() {
+  return <div className="doc-empty-frame">
+    <Empty fill title="还没有资源" description="新建第一份资源后会显示在这里。"
+      action={<Button>新建资源</Button>} />
+  </div>;
+}
+
+function UploadBasic() {
+  const [files, setFiles] = useState<UploadFile[]>([]);
+  function add(selected: readonly File[]) {
+    setFiles(current => [...current, ...selected.map(file => ({ id: crypto.randomUUID(), name: file.name, size: file.size, type: file.type }))]);
+  }
+  return <Upload files={files} onFilesSelected={add}
+    onRemove={file => setFiles(current => current.filter(item => item.id !== file.id))}
+    removeLabel={file => `移除附件 ${file.name}`} prompt="拖入文件，或点击选择" />;
+}
+
+function UploadValidation() {
+  const [files, setFiles] = useState<UploadFile[]>([]);
+  const [error, setError] = useState('');
+  function add(selected: readonly File[]) {
+    let message = '';
+    const next = [...files];
+    for (const file of selected) {
+      if (next.length >= 2) { message = '最多 2 个附件。'; break; }
+      if (!/\.(md|txt|pdf)$/i.test(file.name)) { message = '只支持 .md / .txt / .pdf 文件。'; continue; }
+      if (file.size > 1024 * 1024) { message = '单个附件不能超过 1 MB。'; continue; }
+      next.push({ id: crypto.randomUUID(), name: file.name, size: file.size, type: file.type });
+    }
+    setFiles(next);
+    setError(message);
+  }
+  return <FormField label="附件" hint="最多 2 个 .md / .txt / .pdf 文件，每个不超过 1 MB。" error={error || undefined}>
+    <Upload files={files} onFilesSelected={add}
+      onRemove={file => { setFiles(current => current.filter(item => item.id !== file.id)); setError(''); }}
+      removeLabel={file => `移除附件 ${file.name}`} prompt="拖入文件，或点击选择" accept=".md,.txt,.pdf" />
+  </FormField>;
+}
+
+function UploadProgress() {
+  const reading: UploadFile[] = [
+    { id: 'spec', name: 'spec.md', size: 24 * 1024, type: 'text/markdown', progress: 64 },
+    { id: 'notes', name: 'notes.txt', size: 8 * 1024, type: 'text/plain' },
+  ];
+  const disabled: UploadFile[] = [{ id: 'readme', name: 'readme.md', size: 4 * 1024, type: 'text/markdown' }];
+  return <div className="doc-example-stack">
+    <Upload files={reading} onFilesSelected={() => {}} onRemove={() => {}}
+      removeLabel={file => `移除附件 ${file.name}`} prompt="拖入文件，或点击选择" />
+    <Upload disabled files={disabled} onFilesSelected={() => {}} onRemove={() => {}}
+      removeLabel={file => `移除附件 ${file.name}`} prompt="拖入文件，或点击选择" />
+  </div>;
+}
+
+export const pilotExamples: Record<string, readonly PilotExample[]> = {
+  button: [
+    {
+      id: 'variants',
+      title: '操作层级',
+      titleEn: 'Action hierarchy',
+      description: '一个区域只保留一个主要操作；危险操作使用 danger。',
+      descriptionEn: 'Keep one primary action per area; use danger for destructive actions.',
+      code: `<Button>发布资源</Button>
+<Button variant="secondary">保存草稿</Button>
+<Button variant="ghost">取消</Button>
+<Button variant="danger">删除</Button>`,
+      preview: <ButtonVariants />,
+    },
+    {
+      id: 'sizes',
+      title: '尺寸',
+      titleEn: 'Sizes',
+      description: 'sm 用于工具栏和紧凑行，md 用于页面与表单操作。',
+      descriptionEn: 'Use sm for toolbars and compact rows, and md for page and form actions.',
+      code: `<Button size="sm">小号操作</Button>
+<Button>标准操作</Button>`,
+      preview: <ButtonSizes />,
+    },
+    {
+      id: 'states',
+      title: '加载与禁用',
+      titleEn: 'Loading and disabled states',
+      description: 'loading 保留焦点并拦截重复激活；disabled 使用原生禁用语义。',
+      descriptionEn: 'loading keeps focus and blocks repeated activation; disabled uses native disabled semantics.',
+      code: `<Button loading>保存中</Button>
+<Button disabled>不可用</Button>`,
+      preview: <ButtonStates />,
+    },
+    {
+      id: 'form-submit',
+      title: '表单提交',
+      titleEn: 'Form submission',
+      description: '默认 type=button 不触发表单提交；提交按钮显式传 type=submit。',
+      descriptionEn: 'The default type=button does not trigger form submission; submit buttons pass type=submit explicitly.',
+      code: `import { useState } from 'react';
+
+const [submitted, setSubmitted] = useState('');
+
+<form onSubmit={event => {
+  event.preventDefault();
+  setSubmitted(String(new FormData(event.currentTarget).get('name') ?? ''));
+}}>
+  <FormField label="资源名称" hint="提交按钮显式传 type=submit；默认 type=button 不触发表单提交。">
+    <Input name="name" defaultValue="发布检查清单" />
+  </FormField>
+  <div>
+    <Button type="submit">保存资源</Button>
+    <Button variant="secondary" onClick={() => setSubmitted('')}>清除结果</Button>
+  </div>
+  <p>已提交：{submitted || '尚未提交。'}</p>
+</form>`,
+      preview: <ButtonFormSubmit />,
+    },
+  ],
+  'form-field': [
+    {
+      id: 'basic',
+      title: '标签与说明',
+      titleEn: 'Label and hint',
+      description: '标签通过 htmlFor 关联字段控件；hint 作为补充说明。',
+      descriptionEn: 'The label is associated with the field control through htmlFor; hint adds supporting text.',
+      code: `<FormField label="资源名称" hint="显示在资源列表与详情页。">
+  <Input placeholder="例如：发布检查清单" />
+</FormField>`,
+      preview: <FormFieldBasic />,
+    },
+    {
+      id: 'error',
+      title: '必填与错误',
+      titleEn: 'Required and error states',
+      description: 'required 显示必填标记；error 优先于 hint 并以 alert 播报。',
+      descriptionEn: 'required shows the required marker; error takes precedence over hint and is announced as an alert.',
+      code: `<FormField label="资源名称" required error="名称不能为空。">
+  <Input placeholder="请输入资源名称" />
+</FormField>`,
+      preview: <FormFieldError />,
+    },
+    {
+      id: 'group',
+      title: '成组字段',
+      titleEn: 'Grouped fields',
+      description: '多个 FormField 垂直排列；控件自动继承字段上下文。',
+      descriptionEn: 'Multiple FormField instances stack vertically; controls inherit the field context automatically.',
+      code: `<div>
+  <FormField label="资源名称" hint="显示在资源列表与详情页。">
+    <Input placeholder="例如：发布检查清单" />
+  </FormField>
+  <FormField label="资源说明" hint="可选，支持多行。">
+    <Textarea rows={3} placeholder="一句话说明用途" />
+  </FormField>
+</div>`,
+      preview: <FormFieldGroup />,
+    },
+  ],
+  form: [
+    {
+      id: 'basic',
+      title: '提交前校验',
+      titleEn: 'Validation before submit',
+      description: 'validate 返回以字段 id 为键的错误；校验通过才调用 onValidSubmit。',
+      descriptionEn: 'validate returns errors keyed by field id; onValidSubmit is called only after validation passes.',
+      code: `const [name, setName] = useState('');
+const [error, setError] = useState('');
+
+function validate() {
+  const message = name.trim() ? '' : '请输入资源名称。';
+  setError(message);
+  return { 'form-basic-name': message };
+}
+
+<Form validate={validate} onValidSubmit={() => createResource(name)}>
+  <FormField id="form-basic-name" label="资源名称" required error={error}>
+    <Input value={name} onChange={event => setName(event.target.value)} />
+  </FormField>
+  <Button type="submit">创建资源</Button>
+</Form>`,
+      preview: <FormBasic />,
+    },
+    {
+      id: 'focus-order',
+      title: '首个错误字段聚焦',
+      titleEn: 'First-error focus',
+      description: '多个字段同时报错时，焦点移到 DOM 顺序中的第一个错误字段。',
+      descriptionEn: 'When several fields fail at once, focus moves to the first invalid field in DOM order.',
+      code: `function validate() {
+  const nextName = name.trim() ? '' : '请输入资源名称。';
+  const nextSummary = summary.trim() ? '' : '请输入资源说明。';
+  setNameError(nextName);
+  setSummaryError(nextSummary);
+  return { 'form-focus-name': nextName, 'form-focus-summary': nextSummary };
+}
+
+<Form validate={validate} onValidSubmit={save}>
+  <FormField id="form-focus-name" label="资源名称" required error={nameError}>
+    <Input value={name} onChange={event => setName(event.target.value)} />
+  </FormField>
+  <FormField id="form-focus-summary" label="资源说明" required error={summaryError}>
+    <Input value={summary} onChange={event => setSummary(event.target.value)} />
+  </FormField>
+  <Button type="submit">保存</Button>
+</Form>`,
+      preview: <FormFocusOrder />,
+    },
+    {
+      id: 'events',
+      title: '校验事件',
+      titleEn: 'Validation events',
+      description: 'onInvalid 收到本次错误，onValidSubmit 只在全部通过后触发。',
+      descriptionEn: 'onInvalid receives the current errors, and onValidSubmit fires only when all pass.',
+      code: `<Form validate={validate}
+  onInvalid={errors => setInvalidCount(Object.values(errors).filter(Boolean).length)}
+  onValidSubmit={() => submit(email)}>
+  <FormField id="form-events-email" label="联系人邮箱" error={error}>
+    <Input value={email} onChange={event => setEmail(event.target.value)} />
+  </FormField>
+  <Button type="submit">提交</Button>
+</Form>`,
+      preview: <FormEvents />,
+    },
+  ],
+  input: [
+    {
+      id: 'basic',
+      title: '基础输入',
+      titleEn: 'Basic input',
+      description: '标签、说明与输入由 FormField 关联；placeholder 只作提示。',
+      descriptionEn: 'FormField associates the label, hint, and input; placeholder is only a prompt.',
+      code: `<FormField label="资源名称" hint="最多 60 个字符。">
+  <Input placeholder="例如：发布检查清单" />
+</FormField>`,
+      preview: <InputBasic />,
+    },
+    {
+      id: 'surface',
+      title: '表面',
+      titleEn: 'Surface',
+      description: 'outline 为默认；filled 用于强调或分组背景。',
+      descriptionEn: 'outline is the default; use filled for emphasis or a grouped background.',
+      code: `<div>
+  <FormField label="描边表面"><Input placeholder="outline（默认）" /></FormField>
+  <FormField label="填充表面"><Input surface="filled" placeholder="filled" /></FormField>
+</div>`,
+      preview: <InputSurface />,
+    },
+    {
+      id: 'states',
+      title: '错误与只读',
+      titleEn: 'Error and read-only states',
+      description: '错误由 FormField 传入；只读保留选择与复制。',
+      descriptionEn: 'The error comes from FormField; read-only keeps selection and copy available.',
+      code: `<div>
+  <FormField label="资源名称" required error="名称不能为空。">
+    <Input placeholder="请输入资源名称" />
+  </FormField>
+  <FormField label="资源 ID">
+    <Input readOnly value="resource-042" />
+  </FormField>
+</div>`,
+      preview: <InputStates />,
+    },
+    {
+      id: 'controlled',
+      title: '受控与长度',
+      titleEn: 'Controlled value and length',
+      description: 'value / onChange 由调用方持有；maxLength 交给原生输入约束。',
+      descriptionEn: 'The caller owns value / onChange; maxLength is left to the native input constraint.',
+      code: `import { useState } from 'react';
+
+const [name, setName] = useState('发布检查清单');
+const limit = 20;
+
+<div>
+  <FormField label="资源名称" hint="受控值；最多 20 个字符。">
+    <Input value={name} maxLength={limit} onChange={event => setName(event.target.value)} />
+  </FormField>
+  <p>当前长度：{name.length} / {limit}</p>
+</div>`,
+      preview: <InputControlled />,
+    },
+  ],
+  'input-number': [
+    {
+      id: 'basic',
+      title: '基础步进',
+      titleEn: 'Basic stepping',
+      description: '受控值由调用方持有；min / max / step 约束步进与失焦钳制。',
+      descriptionEn: 'The caller owns the controlled value; min / max / step constrain stepping and blur clamping.',
+      code: `import { useState } from 'react';
+
+const [value, setValue] = useState(3);
+
+<div>
+  <InputNumber value={value} onValueChange={next => setValue(next ?? 1)} min={1} max={10} />
+  <p>当前数量：{value}</p>
+</div>`,
+      preview: <InputNumberBasic />,
+    },
+    {
+      id: 'step',
+      title: '精度与边界',
+      titleEn: 'Precision and bounds',
+      description: '小数步进按步长精度显示；方向键与按钮都不会越过 min / max。',
+      descriptionEn: 'Decimal steps display at the step\'s precision; neither arrow keys nor buttons cross min / max.',
+      code: `import { useState } from 'react';
+
+const [value, setValue] = useState(12.5);
+
+<div>
+  <InputNumber value={value} onValueChange={next => setValue(next ?? 0)} min={0} max={100} step={0.5} />
+  <p>当前价格：{value.toFixed(1)}</p>
+</div>`,
+      preview: <InputNumberStep />,
+    },
+    {
+      id: 'field',
+      title: '表单字段',
+      titleEn: 'Form field',
+      description: 'FormField 关联标签、说明与错误；只读数值保留显示不响应步进。',
+      descriptionEn: 'FormField associates the label, hint, and error; a read-only value stays visible but ignores stepping.',
+      code: `<FormField label="每页条数" hint="5–50 条；失焦时越界值钳制到范围内。"
+  error="每页条数需在 5–50 之间。">
+  <InputNumber value={60} min={5} max={50} step={5} onValueChange={() => {}} />
+</FormField>
+<FormField label="只读数值">
+  <InputNumber value={20} readOnly onValueChange={() => {}} />
+</FormField>`,
+      preview: <InputNumberField />,
+    },
+  ],
+  textarea: [
+    {
+      id: 'basic',
+      title: '基础多行',
+      titleEn: 'Basic multiline input',
+      description: 'rows 只设初始可见行数；仍保留垂直 resize。',
+      descriptionEn: 'rows sets only the initial visible line count; vertical resize is still available.',
+      code: `<FormField label="资源说明" hint="支持多行；保留垂直 resize。">
+  <Textarea rows={4} placeholder="一句话说明用途" />
+</FormField>`,
+      preview: <TextareaBasic />,
+    },
+    {
+      id: 'surface',
+      title: '表面',
+      titleEn: 'Surface',
+      description: '与 Input 使用同一组语义表面。',
+      descriptionEn: 'Uses the same set of semantic surfaces as Input.',
+      code: `<div>
+  <FormField label="描边表面"><Textarea rows={3} placeholder="outline（默认）" /></FormField>
+  <FormField label="填充表面"><Textarea rows={3} surface="filled" placeholder="filled" /></FormField>
+</div>`,
+      preview: <TextareaSurface />,
+    },
+    {
+      id: 'states',
+      title: '错误与只读',
+      titleEn: 'Error and read-only states',
+      description: '错误优先于 hint；只读不响应编辑。',
+      descriptionEn: 'Errors take precedence over hint; read-only does not accept edits.',
+      code: `<div>
+  <FormField label="资源说明" error="说明不能超过 500 个字符。">
+    <Textarea rows={3} defaultValue="超出长度限制的说明示例。" />
+  </FormField>
+  <FormField label="只读说明">
+    <Textarea rows={3} readOnly value="只读内容保留选择与复制。" />
+  </FormField>
+</div>`,
+      preview: <TextareaStates />,
+    },
+    {
+      id: 'controlled',
+      title: '受控与长度',
+      titleEn: 'Controlled value and length',
+      description: '受控多行输入与字符计数；仍保留原生垂直 resize。',
+      descriptionEn: 'Controlled multiline input with a character count; native vertical resize is still available.',
+      code: `import { useState } from 'react';
+
+const [note, setNote] = useState('一段受控的多行说明。');
+const limit = 40;
+
+<div>
+  <FormField label="资源说明" hint="受控值；保留垂直 resize。">
+    <Textarea rows={3} value={note} maxLength={limit} onChange={event => setNote(event.target.value)} />
+  </FormField>
+  <p>当前长度：{note.length} / {limit}</p>
+</div>`,
+      preview: <TextareaControlled />,
+    },
+  ],
+  select: [
+    {
+      id: 'basic',
+      title: '受控选择',
+      titleEn: 'Controlled select',
+      description: '由调用方保存当前值；FormField 自动关联标签与说明。',
+      descriptionEn: 'The caller stores the current value; FormField associates the label and hint automatically.',
+      code: `import { useState } from 'react';
+
+const typeOptions = [
+  { value: 'document', label: '文档' },
+  { value: 'checklist', label: '清单' },
+  { value: 'example', label: '范例' },
+];
+const [type, setType] = useState('');
+
+<div>
+  <FormField label="资源类型" hint="选择后立即生效，当前值会保留在本页。">
+    <Select value={type} onValueChange={setType} options={typeOptions} placeholder="请选择类型" />
+  </FormField>
+  <p>当前值：{type || '未选择'}</p>
+</div>`,
+      preview: <SelectBasic />,
+    },
+    {
+      id: 'states',
+      title: '错误与禁用',
+      titleEn: 'Error and disabled states',
+      description: '错误优先于 hint；禁用选择器不进入 Tab 顺序。',
+      descriptionEn: 'Errors take precedence over hint; a disabled select stays out of the Tab order.',
+      code: `const typeOptions = [
+  { value: 'document', label: '文档' },
+  { value: 'checklist', label: '清单' },
+  { value: 'example', label: '范例' },
+];
+
+<FormField label="资源类型" required error="请选择一个类型。">
+  <Select value="" onValueChange={() => {}} options={typeOptions} placeholder="请选择类型" />
+</FormField>
+<FormField label="不可用的选择器">
+  <Select value="document" onValueChange={() => {}} options={typeOptions} disabled />
+</FormField>`,
+      preview: <SelectStates />,
+    },
+    {
+      id: 'long-options',
+      title: '长选项',
+      titleEn: 'Long options',
+      description: '浮层宽度受视口限制，长名称在选项内换行。',
+      descriptionEn: 'The overlay is limited by the viewport width, and long names wrap inside the option.',
+      code: `import { useState } from 'react';
+
+const longOptions = [
+  { value: 'document', label: '文档：产品说明、规范与发布记录' },
+  { value: 'checklist', label: '清单：发布前检查与验收步骤' },
+  { value: 'example', label: '范例：可运行的页面与组件示例' },
+  { value: 'unavailable', label: '暂不可选的归档类型', disabled: true },
+];
+const [type, setType] = useState('document');
+
+<FormField label="资源类型" hint="长名称会在浮层内换行，不撑破页面宽度。">
+  <Select value={type} onValueChange={setType} options={longOptions} />
+</FormField>`,
+      preview: <SelectLongOptions />,
+    },
+    {
+      id: 'surface-size',
+      title: 'filled 与尺寸',
+      titleEn: 'filled surface and sizes',
+      description: 'surface=filled 用于强调或分组背景；表单字段用 md，页面 chrome 用 sm。',
+      descriptionEn: 'surface=filled is for emphasis or a grouped background; use md in form fields and sm in page chrome.',
+      code: `import { useState } from 'react';
+
+const typeOptions = [
+  { value: 'document', label: '文档' },
+  { value: 'checklist', label: '清单' },
+  { value: 'example', label: '范例' },
+];
+const [type, setType] = useState('document');
+const [filter, setFilter] = useState('document');
+
+<div>
+  <FormField label="资源类型" hint="filled 用于强调或分组背景；表单字段使用 md。">
+    <Select surface="filled" value={type} onValueChange={setType} options={typeOptions} />
+  </FormField>
+  <FormField label="页面筛选" hint="页面 chrome 使用 sm，避免工具栏过高。">
+    <Select surface="filled" size="sm" value={filter} onValueChange={setFilter} options={typeOptions} />
+  </FormField>
+</div>`,
+      preview: <SelectSurfaceSize />,
+    },
+  ],
+  tabs: [
+    {
+      id: 'basic',
+      title: '非受控标签',
+      titleEn: 'Uncontrolled tabs',
+      description: '默认显示第一个标签；TabsList 的 items 定义标签名称。',
+      descriptionEn: 'Shows the first tab by default; the TabsList items define the tab names.',
+      code: `<Tabs defaultValue="overview">
+  <TabsList label="资源详情分组" items={[
+    { value: 'overview', label: '概览' },
+    { value: 'history', label: '历史' },
+  ]} />
+  <TabsContent value="overview"><p>概览：当前资源的摘要与关键状态。</p></TabsContent>
+  <TabsContent value="history"><p>历史：只显示合成示例内容。</p></TabsContent>
+</Tabs>`,
+      preview: <TabsBasic />,
+    },
+    {
+      id: 'controlled',
+      title: '受控标签',
+      titleEn: 'Controlled tabs',
+      description: 'value / onValueChange 由调用方持有，适合与路由或筛选联动。',
+      descriptionEn: 'The caller owns value / onValueChange, which suits routing or filter synchronization.',
+      code: `import { useState } from 'react';
+
+const [tab, setTab] = useState('overview');
+
+<div>
+  <Tabs value={tab} onValueChange={setTab}>
+    <TabsList label="受控标签组" items={[
+      { value: 'overview', label: '概览' },
+      { value: 'history', label: '历史' },
+    ]} />
+    <TabsContent value="overview"><p>概览面板。</p></TabsContent>
+    <TabsContent value="history"><p>历史面板。</p></TabsContent>
+  </Tabs>
+  <p>当前标签：{tab}</p>
+</div>`,
+      preview: <TabsControlled />,
+    },
+    {
+      id: 'disabled',
+      title: '禁用项与键盘',
+      titleEn: 'Disabled tabs and keyboard',
+      description: '禁用标签被方向键与 Tab 顺序跳过，焦点与选中分别呈现。',
+      descriptionEn: 'Disabled tabs are skipped by arrow keys and the Tab order; focus and selection are presented separately.',
+      code: `<Tabs defaultValue="overview">
+  <TabsList label="带禁用项的标签组" items={[
+    { value: 'overview', label: '概览' },
+    { value: 'history', label: '历史' },
+    { value: 'locked', label: '不可用', disabled: true },
+  ]} />
+  <TabsContent value="overview"><p>禁用项不会进入方向键与 Tab 顺序。</p></TabsContent>
+  <TabsContent value="history"><p>历史面板。</p></TabsContent>
+</Tabs>`,
+      preview: <TabsDisabled />,
+    },
+    {
+      id: 'sizes',
+      title: '尺寸与组合',
+      titleEn: 'Sizes and composition',
+      description: 'size 提供 sm / md / lg；卡片工具栏用 sm，页面分区用 lg，同页不混用。',
+      descriptionEn: 'size offers sm / md / lg; use sm in card toolbars and lg in page sections, and do not mix them on the same page.',
+      code: `<Card tone="muted" padding="sm">
+  <Tabs defaultValue="overview">
+    <TabsList size="sm" label="紧凑标签组" items={[
+      { value: 'overview', label: '概览' },
+      { value: 'history', label: '历史' },
+    ]} />
+    <TabsContent value="overview"><p>sm：用于卡片工具栏与紧凑参考区。</p></TabsContent>
+    <TabsContent value="history"><p>历史面板。</p></TabsContent>
+  </Tabs>
+</Card>
+<Tabs defaultValue="overview">
+  <TabsList size="lg" label="大尺寸标签组" items={[
+    { value: 'overview', label: '概览' },
+    { value: 'history', label: '历史' },
+  ]} />
+  <TabsContent value="overview"><p>lg：用于页面级分区，与卡片工具栏分开使用。</p></TabsContent>
+  <TabsContent value="history"><p>历史面板。</p></TabsContent>
+</Tabs>`,
+      preview: <TabsSizes />,
+    },
+  ],
+  'input-otp': [
+    {
+      id: 'basic',
+      title: '基础验证码',
+      titleEn: 'Basic verification code',
+      description: '逐位输入数字并自动前进；粘贴多位会从当前位填充。',
+      descriptionEn: 'Digits are entered cell by cell with automatic advance; pasting multiple digits fills from the current cell.',
+      code: `import { useState } from 'react';
+
+const [code, setCode] = useState('');
+
+<InputOTP label="验证码" value={code} onValueChange={setCode} hint="6 位数字；粘贴会从当前位填充。" />`,
+      preview: <InputOTPBasic />,
+    },
+    {
+      id: 'error',
+      title: '错误与必填',
+      titleEn: 'Error and required states',
+      description: 'error 替代 hint 并以 alert 播报，每一位输入都关联错误。',
+      descriptionEn: 'error replaces hint and is announced as an alert, and every cell is associated with the error.',
+      code: `<InputOTP label="验证码" value="123" onValueChange={() => {}} required error="验证码应为 6 位。" />`,
+      preview: <InputOTPError />,
+    },
+    {
+      id: 'form',
+      title: '表单提交',
+      titleEn: 'Form submission',
+      description: '有 onEnterPress 时 Enter 只触发回调；提交按钮保留表单提交。',
+      descriptionEn: 'With onEnterPress, Enter only triggers the callback; the submit button still submits the form.',
+      code: `import { useState } from 'react';
+
+const [code, setCode] = useState('');
+const [submitted, setSubmitted] = useState('');
+
+<form onSubmit={event => { event.preventDefault(); setSubmitted(code); }}>
+  <InputOTP label="验证码" value={code} onValueChange={setCode} name="code" onEnterPress={() => setSubmitted(code)} />
+  <div><Button type="submit">提交验证码</Button></div>
+  <p>{submitted ? '已提交：' + submitted : 'Enter 触发 onEnterPress；提交按钮走表单提交。'}</p>
+</form>`,
+      preview: <InputOTPForm />,
+    },
+    {
+      id: 'length',
+      title: '位数与禁用',
+      titleEn: 'Length and disabled state',
+      description: 'length 控制位数；disabled 禁用全部输入位与隐藏字段。',
+      descriptionEn: 'length controls the number of cells; disabled disables every cell and the hidden field.',
+      code: `import { useState } from 'react';
+
+const [code, setCode] = useState('');
+
+<div>
+  <InputOTP label="四位验证码" length={4} value={code} onValueChange={setCode} hint="length 控制位数；输入、删除与粘贴按四位处理。" />
+  <InputOTP label="禁用验证码" length={4} value="1234" onValueChange={() => {}} disabled hint="禁用后不响应输入、删除与粘贴。" />
+</div>`,
+      preview: <InputOTPLength />,
+    },
+  ],
+  'tag-input': [
+    {
+      id: 'basic',
+      title: '基础添加',
+      titleEn: 'Basic tag entry',
+      description: 'Enter 或添加按钮提交草稿；去重与上限由调用方决定。',
+      descriptionEn: 'Enter or the add button commits the draft; deduplication and the limit are left to the caller.',
+      code: `import { useState } from 'react';
+
+const [tags, setTags] = useState(['发布', '验收']);
+const [draft, setDraft] = useState('');
+function add() {
+  const next = draft.trim();
+  if (!next) return;
+  if (!tags.includes(next)) setTags([...tags, next]);
+  setDraft('');
+}
+
+<FormField label="标签" hint="Enter 或按钮添加；空输入 Backspace 删除末项。">
+  <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft}
+    onAdd={add} addLabel="添加" removeLabel={tag => '移除标签 ' + tag} />
+</FormField>`,
+      preview: <TagInputBasic />,
+    },
+    {
+      id: 'delete',
+      title: '回退删除',
+      titleEn: 'Backspace removal',
+      description: '输入框为空时 Backspace 删除最后一个标签，焦点回到输入框。',
+      descriptionEn: 'Backspace on an empty input removes the last tag and returns focus to the input.',
+      code: `const [tags, setTags] = useState(['组件', '令牌']);
+const [draft, setDraft] = useState('');
+
+<FormField label="标签" hint="输入为空时按 Backspace 删除最后一个标签。">
+  <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft}
+    onAdd={() => {}} addLabel="添加" removeLabel={tag => '移除标签 ' + tag} />
+</FormField>`,
+      preview: <TagInputDelete />,
+    },
+    {
+      id: 'disabled',
+      title: '禁用',
+      titleEn: 'Disabled state',
+      description: '禁用后输入、添加与删除都不可用，现有标签仍可阅读。',
+      descriptionEn: 'When disabled, input, adding, and removal are unavailable, while existing tags stay readable.',
+      code: `<FormField label="标签" hint="禁用时仍可阅读现有标签。">
+  <TagInput value={['只读示例']} onValueChange={() => {}} draft="" onDraftChange={() => {}}
+    onAdd={() => {}} addLabel="添加" removeLabel={tag => '移除标签 ' + tag} disabled />
+</FormField>`,
+      preview: <TagInputDisabled />,
+    },
+    {
+      id: 'limit',
+      title: '上限与错误',
+      titleEn: 'Limit and error states',
+      description: '去重与上限由调用方维护；达到上限时由 FormField 展示错误。',
+      descriptionEn: 'The caller maintains deduplication and the limit; FormField shows the error when the limit is reached.',
+      code: `import { useState } from 'react';
+
+const [tags, setTags] = useState(['发布', '验收']);
+const [draft, setDraft] = useState('');
+const limit = 3;
+const full = tags.length >= limit;
+function add() {
+  const next = draft.trim();
+  if (!next || tags.includes(next) || full) return;
+  setTags([...tags, next]);
+  setDraft('');
+}
+
+<FormField label="标签" hint="去重与上限由调用方控制；最多 3 个。"
+  error={full ? '已达上限，先删除一个标签再添加。' : undefined}>
+  <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft}
+    onAdd={add} addLabel="添加" removeLabel={tag => '移除标签 ' + tag} />
+</FormField>`,
+      preview: <TagInputLimit />,
+    },
+  ],
+  upload: [
+    {
+      id: 'basic',
+      title: '选择与移除',
+      titleEn: 'Selecting and removing files',
+      description: '点击或拖入文件后显示名称与大小；删除后焦点回到下一个删除按钮，没有剩余文件时回到选择器。',
+      descriptionEn: 'Choosing or dropping files lists names and sizes; after removal focus moves to the next remove button, or back to the picker when none remain.',
+      code: `import { useState } from 'react';
+import { Upload, type UploadFile } from '@radishintelligence/radish-ui-react';
+
+const [files, setFiles] = useState<UploadFile[]>([]);
+function add(selected: readonly File[]) {
+  setFiles(current => [...current, ...selected.map(file => ({
+    id: crypto.randomUUID(), name: file.name, size: file.size, type: file.type,
+  }))]);
+}
+
+<Upload files={files} onFilesSelected={add}
+  onRemove={file => setFiles(current => current.filter(item => item.id !== file.id))}
+  removeLabel={file => '移除附件 ' + file.name} prompt="拖入文件，或点击选择" />`,
+      preview: <UploadBasic />,
+    },
+    {
+      id: 'validation',
+      title: '类型、大小与数量校验',
+      titleEn: 'Type, size, and count validation',
+      description: 'Upload 只负责选择与展示；文件类型、大小、数量与去重由调用方校验，错误通过 FormField 播报。',
+      descriptionEn: 'Upload only selects and lists files; the caller validates type, size, count, and duplicates, and reports errors through FormField.',
+      code: `const [files, setFiles] = useState<UploadFile[]>([]);
+const [error, setError] = useState('');
+
+function add(selected: readonly File[]) {
+  let message = '';
+  const next = [...files];
+  for (const file of selected) {
+    if (next.length >= 2) { message = '最多 2 个附件。'; break; }
+    if (!/\\.(md|txt|pdf)$/i.test(file.name)) { message = '只支持 .md / .txt / .pdf 文件。'; continue; }
+    if (file.size > 1024 * 1024) { message = '单个附件不能超过 1 MB。'; continue; }
+    next.push({ id: crypto.randomUUID(), name: file.name, size: file.size, type: file.type });
+  }
+  setFiles(next);
+  setError(message);
+}
+
+<FormField label="附件" hint="最多 2 个 .md / .txt / .pdf 文件，每个不超过 1 MB。" error={error || undefined}>
+  <Upload files={files} onFilesSelected={add}
+    onRemove={file => setFiles(current => current.filter(item => item.id !== file.id))}
+    removeLabel={file => '移除附件 ' + file.name} prompt="拖入文件，或点击选择" accept=".md,.txt,.pdf" />
+</FormField>`,
+      preview: <UploadValidation />,
+    },
+    {
+      id: 'progress',
+      title: '进度与禁用',
+      titleEn: 'Progress and disabled states',
+      description: 'files 中的 progress 由调用方维护（本地读取或上传进度），提供时显示进度条；disabled 同时禁用选择、拖入与删除。',
+      descriptionEn: 'The caller maintains progress in files (local read or upload progress) and the bar appears when provided; disabled turns off selection, dropping, and removal.',
+      code: `const files: UploadFile[] = [
+  { id: 'spec', name: 'spec.md', size: 24576, type: 'text/markdown', progress: 64 },
+  { id: 'notes', name: 'notes.txt', size: 8192, type: 'text/plain' },
+];
+
+<Upload files={files} onFilesSelected={() => {}} onRemove={() => {}}
+  removeLabel={file => '移除附件 ' + file.name} prompt="拖入文件，或点击选择" />
+
+<Upload disabled files={files.slice(1)} onFilesSelected={() => {}} onRemove={() => {}}
+  removeLabel={file => '移除附件 ' + file.name} prompt="拖入文件，或点击选择" />`,
+      preview: <UploadProgress />,
+    },
+  ],
+  'radio-group': [
+    {
+      id: 'basic',
+      title: '基础单选',
+      titleEn: 'Basic radio group',
+      description: '方向键移动即选中；FormField 自动关联标签、说明与错误。',
+      descriptionEn: 'Arrow keys move and select; FormField associates the label, hint, and error automatically.',
+      code: `import { useState } from 'react';
+
+const [value, setValue] = useState('document');
+
+<FormField label="资源类型" hint="方向键移动即选中。">
+  <RadioGroup value={value} onValueChange={setValue} options={[
+    { value: 'document', label: '文档' },
+    { value: 'checklist', label: '清单' },
+    { value: 'example', label: '范例' },
+  ]} />
+</FormField>`,
+      preview: <RadioGroupBasic />,
+    },
+    {
+      id: 'horizontal',
+      title: '横向排列',
+      titleEn: 'Horizontal layout',
+      description: 'orientation="horizontal" 用于紧凑选项。',
+      descriptionEn: 'Use orientation="horizontal" for compact options.',
+      code: `const [value, setValue] = useState('standard');
+
+<FormField label="显示密度">
+  <RadioGroup value={value} onValueChange={setValue} orientation="horizontal" options={[
+    { value: 'compact', label: '紧凑' },
+    { value: 'standard', label: '标准' },
+    { value: 'spacious', label: '宽松' },
+  ]} />
+</FormField>`,
+      preview: <RadioGroupHorizontal />,
+    },
+    {
+      id: 'states',
+      title: '必填与禁用',
+      titleEn: 'Required and disabled states',
+      description: 'error 优先于 hint；禁用项被方向键跳过。',
+      descriptionEn: 'error takes precedence over hint; disabled options are skipped by arrow keys.',
+      code: `const [value, setValue] = useState('');
+
+<FormField label="资源类型" required error="请选择一个类型。">
+  <RadioGroup value={value} onValueChange={setValue} options={[
+    { value: 'document', label: '文档' },
+    { value: 'checklist', label: '清单' },
+    { value: 'archived', label: '已归档（不可选）', disabled: true },
+  ]} />
+</FormField>`,
+      preview: <RadioGroupStates />,
+    },
+    {
+      id: 'form',
+      title: '表单提交',
+      titleEn: 'Form submission',
+      description: 'name 让单选值进入原生表单提交；required 由字段上下文传给控件。',
+      descriptionEn: 'name lets the radio value join native form submission; required reaches the control through the field context.',
+      code: `import { useState } from 'react';
+
+const [value, setValue] = useState('document');
+const [submitted, setSubmitted] = useState('');
+
+<form onSubmit={event => {
+  event.preventDefault();
+  setSubmitted(String(new FormData(event.currentTarget).get('type') ?? ''));
+}}>
+  <FormField label="资源类型" required hint="name 让单选值进入原生表单提交。">
+    <RadioGroup name="type" value={value} onValueChange={setValue} options={[
+      { value: 'document', label: '文档' },
+      { value: 'checklist', label: '清单' },
+      { value: 'example', label: '范例' },
+    ]} />
+  </FormField>
+  <div><Button type="submit" variant="secondary">提交表单</Button></div>
+  <p>{submitted ? '已提交：' + submitted : '尚未提交。'}</p>
+</form>`,
+      preview: <RadioGroupForm />,
+    },
+  ],
+  checkbox: [
+    {
+      id: 'basic',
+      title: '单个复选',
+      titleEn: 'Single checkbox',
+      description: '原生 checkbox 与键盘行为；children 提供可见标签。',
+      descriptionEn: 'Native checkbox and keyboard behavior; children provide the visible label.',
+      code: `import { useState } from 'react';
+
+const [checked, setChecked] = useState(false);
+
+<Checkbox checked={checked} onChange={event => setChecked(event.target.checked)}>接收发布通知</Checkbox>`,
+      preview: <CheckboxBasic />,
+    },
+    {
+      id: 'group',
+      title: '复选组',
+      titleEn: 'Checkbox group',
+      description: '多选用受控数组维护；每个复选框独立聚焦。',
+      descriptionEn: 'Multi-select is maintained as a controlled array; each checkbox receives focus independently.',
+      code: `const [selected, setSelected] = useState<string[]>(['document']);
+const toggle = (value: string) => setSelected(current =>
+  current.includes(value) ? current.filter(item => item !== value) : [...current, value]);
+
+<div>
+  <Checkbox checked={selected.includes('document')} onChange={() => toggle('document')}>文档</Checkbox>
+  <Checkbox checked={selected.includes('checklist')} onChange={() => toggle('checklist')}>清单</Checkbox>
+  <Checkbox checked={selected.includes('example')} onChange={() => toggle('example')}>范例</Checkbox>
+</div>`,
+      preview: <CheckboxGroup />,
+    },
+    {
+      id: 'states',
+      title: '选中与禁用',
+      titleEn: 'Checked and disabled states',
+      description: '禁用不进入 Tab 顺序；选中态与焦点分别呈现。',
+      descriptionEn: 'A disabled checkbox stays out of the Tab order; checked state and focus are presented separately.',
+      code: `<div>
+  <Checkbox checked onChange={() => {}}>已选中的复选框</Checkbox>
+  <Checkbox disabled>不可用的复选框</Checkbox>
+</div>`,
+      preview: <CheckboxStates />,
+    },
+    {
+      id: 'validation',
+      title: '复选组校验',
+      titleEn: 'Checkbox group validation',
+      description: '组内多个复选框由调用方校验；错误通过 FormField 关联并以 alert 播报。',
+      descriptionEn: 'The caller validates the checkboxes in the group; the error is associated through FormField and announced as an alert.',
+      code: `import { useState } from 'react';
+
+const options = ['发布记录', '验收步骤', '回滚方案'];
+const [selected, setSelected] = useState<string[]>([]);
+const [error, setError] = useState('');
+
+<form onSubmit={event => {
+  event.preventDefault();
+  setError(selected.length === 0 ? '至少选择一项检查项。' : '');
+}}>
+  <FormField label="发布检查" required error={error || undefined} hint="组内多个复选框需调用方自行校验。">
+    <div>
+      {options.map(option => <Checkbox key={option} checked={selected.includes(option)}
+        onChange={event => setSelected(current =>
+          event.target.checked ? [...current, option] : current.filter(value => value !== option))}>
+        {option}
+      </Checkbox>)}
+    </div>
+  </FormField>
+  <div><Button type="submit" variant="secondary">提交检查</Button></div>
+  <p>{selected.length ? '已选：' + selected.join('、') : '尚未选择。'}</p>
+</form>`,
+      preview: <CheckboxGroupError />,
+    },
+  ],
+  switch: [
+    {
+      id: 'basic',
+      title: '受控开关',
+      titleEn: 'Controlled switch',
+      description: 'checked / onCheckedChange 由调用方持有。',
+      descriptionEn: 'The caller owns checked / onCheckedChange.',
+      code: `import { useState } from 'react';
+
+const [enabled, setEnabled] = useState(true);
+
+<div>
+  <div>
+    <label htmlFor="pref-notifications">接收通知</label>
+    <Switch id="pref-notifications" checked={enabled} onCheckedChange={setEnabled} />
+  </div>
+  <p>当前：{enabled ? '开启' : '关闭'}</p>
+</div>`,
+      preview: <SwitchBasic />,
+    },
+    {
+      id: 'labels',
+      title: '标签关联',
+      titleEn: 'Label association',
+      description: 'Switch 不渲染文字，用外部 label 的 htmlFor 关联。',
+      descriptionEn: 'Switch renders no text; associate an external label through htmlFor.',
+      code: `const [enabled, setEnabled] = useState(false);
+
+<div>
+  <label htmlFor="pref-digest">每日摘要</label>
+  <Switch id="pref-digest" checked={enabled} onCheckedChange={setEnabled} />
+</div>`,
+      preview: <SwitchLabels />,
+    },
+    {
+      id: 'states',
+      title: '状态',
+      titleEn: 'States',
+      description: '非受控、选中与禁用三种状态。',
+      descriptionEn: 'Uncontrolled, checked, and disabled states.',
+      code: `<div>
+  <div><label htmlFor="switch-on">已开启</label><Switch id="switch-on" defaultChecked /></div>
+  <div><label htmlFor="switch-off">已关闭</label><Switch id="switch-off" /></div>
+  <div><label htmlFor="switch-disabled">不可用</label><Switch id="switch-disabled" disabled /></div>
+</div>`,
+      preview: <SwitchStates />,
+    },
+  ],
+  dialog: [
+    {
+      id: 'basic',
+      title: '基础对话框',
+      titleEn: 'Basic dialog',
+      description: '标题、说明与底部操作；Escape 与遮罩走同一关闭回调。',
+      descriptionEn: 'Title, description, and footer actions; Escape and the overlay use the same close callback.',
+      code: `import { useState } from 'react';
+
+const [open, setOpen] = useState(false);
+
+<>
+  <Button onClick={() => setOpen(true)}>打开对话框</Button>
+  <Dialog open={open} onOpenChange={setOpen} title="发布资源" description="发布后资源对当前工作区可见。"
+    footer={<>
+      <Button variant="secondary" onClick={() => setOpen(false)}>取消</Button>
+      <Button onClick={() => setOpen(false)}>发布</Button>
+    </>}>
+    <p>确认发布这条资源？发布后仍可撤回。</p>
+  </Dialog>
+</>`,
+      preview: <DialogBasic />,
+    },
+    {
+      id: 'focus',
+      title: '初始焦点',
+      titleEn: 'Initial focus',
+      description: 'initialFocusRef 把焦点放到输入框；关闭后回到打开按钮。',
+      descriptionEn: 'initialFocusRef puts focus on the input; closing returns focus to the opening button.',
+      code: `import { useRef, useState } from 'react';
+
+const [open, setOpen] = useState(false);
+const nameRef = useRef<HTMLInputElement>(null);
+
+<>
+  <Button onClick={() => setOpen(true)}>重命名资源</Button>
+  <Dialog open={open} onOpenChange={setOpen} title="重命名资源" initialFocusRef={nameRef}
+    footer={<>
+      <Button variant="secondary" onClick={() => setOpen(false)}>取消</Button>
+      <Button onClick={() => setOpen(false)}>保存</Button>
+    </>}>
+    <FormField label="资源名称"><Input ref={nameRef} defaultValue="发布检查清单" /></FormField>
+  </Dialog>
+</>`,
+      preview: <DialogFocus />,
+    },
+    {
+      id: 'loading',
+      title: '关闭按钮禁用',
+      titleEn: 'Disabled close button',
+      description: 'closeDisabled 保留头部关闭按钮但不允许点击，适合处理中状态。',
+      descriptionEn: 'closeDisabled keeps the header close button visible but not clickable, which suits an in-progress state.',
+      code: `const [open, setOpen] = useState(false);
+
+<Dialog open={open} onOpenChange={setOpen} title="正在发布" closeDisabled
+  footer={<Button loading>发布中</Button>}>
+  <p>处理中不能使用头部关闭按钮；完成后才能关闭。</p>
+</Dialog>`,
+      preview: <DialogLoading />,
+    },
+    {
+      id: 'form',
+      title: '表单对话框',
+      titleEn: 'Form dialog',
+      description: '对话框内承载表单与校验；保存后关闭并把焦点还给入口。',
+      descriptionEn: 'The dialog hosts a form and its validation; saving closes it and returns focus to the entry point.',
+      code: `import { useState } from 'react';
+
+const [open, setOpen] = useState(false);
+const [name, setName] = useState('');
+const [saved, setSaved] = useState('');
+
+<>
+  <div>
+    <Button onClick={() => setOpen(true)}>编辑资源</Button>
+    {saved && <p>已保存：{saved}</p>}
+  </div>
+  <Dialog open={open} onOpenChange={setOpen} title="编辑资源" description="表单在对话框内完成；关闭后焦点回到入口。"
+    footer={<>
+      <Button variant="secondary" onClick={() => setOpen(false)}>取消</Button>
+      <Button disabled={!name.trim()} onClick={() => { setSaved(name.trim()); setOpen(false); }}>保存</Button>
+    </>}>
+    <FormField label="资源名称" hint="保存后关闭对话框并回到「编辑资源」。">
+      <Input value={name} onChange={event => setName(event.target.value)} placeholder="例如：发布检查清单" />
+    </FormField>
+  </Dialog>
+</>`,
+      preview: <DialogForm />,
+    },
+  ],
+  drawer: [
+    {
+      id: 'basic',
+      title: '基础抽屉',
+      titleEn: 'Basic drawer',
+      description: '与 Dialog 同一合同，从侧边打开；正文可放置表单。',
+      descriptionEn: 'Opens from the side under the same contract as Dialog; the body can hold a form.',
+      code: `const [open, setOpen] = useState(false);
+const [kind, setKind] = useState('document');
+
+<>
+  <Button onClick={() => setOpen(true)}>打开筛选抽屉</Button>
+  <Drawer open={open} onOpenChange={setOpen} title="筛选" description="侧向浮层，适合辅助内容。"
+    footer={<Button onClick={() => setOpen(false)}>应用筛选</Button>}>
+    <FormField label="资源类型">
+      <Select value={kind} onValueChange={setKind} options={[
+        { value: 'document', label: '文档' },
+        { value: 'checklist', label: '清单' },
+        { value: 'example', label: '范例' },
+      ]} />
+    </FormField>
+  </Drawer>
+</>`,
+      preview: <DrawerBasic />,
+    },
+    {
+      id: 'long',
+      title: '长内容',
+      titleEn: 'Long content',
+      description: '正文滚动时 footer 保持可见；关闭后焦点回到入口。',
+      descriptionEn: 'The footer stays visible while the body scrolls; closing returns focus to the entry point.',
+      code: `const [open, setOpen] = useState(false);
+
+<>
+  <Button onClick={() => setOpen(true)}>打开长内容抽屉</Button>
+  <Drawer open={open} onOpenChange={setOpen} title="资源详情" footer={<Button onClick={() => setOpen(false)}>关闭</Button>}>
+    <div>
+      <p>正文可滚动，footer 保持可见。</p>
+      <p>这里是较长的说明内容，用于检查抽屉在窄屏与长文本下的滚动与留白。</p>
+      <p>抽屉关闭后焦点回到打开它的按钮。</p>
+    </div>
+  </Drawer>
+</>`,
+      preview: <DrawerLong />,
+    },
+    {
+      id: 'loading',
+      title: '关闭按钮禁用',
+      titleEn: 'Disabled close button',
+      description: '同步期间禁用头部关闭按钮，操作区显示 loading。',
+      descriptionEn: 'While syncing, the header close button is disabled and the action area shows loading.',
+      code: `const [open, setOpen] = useState(false);
+
+<Drawer open={open} onOpenChange={setOpen} title="正在同步" closeDisabled
+  footer={<Button loading>同步中</Button>}>
+  <p>同步期间禁用头部关闭按钮。</p>
+</Drawer>`,
+      preview: <DrawerLoading />,
+    },
+    {
+      id: 'bottom',
+      title: '底部编排',
+      titleEn: 'Bottom sheet',
+      description: 'side="bottom" 使用同一抽屉合同；窄屏承载详情，焦点与 Escape 行为不变。',
+      descriptionEn: 'side="bottom" uses the same drawer contract; narrow screens host details there, with unchanged focus and Escape behavior.',
+      code: `const [open, setOpen] = useState(false);
+
+<>
+  <Button onClick={() => setOpen(true)}>打开底部抽屉</Button>
+  <Drawer side="bottom" open={open} onOpenChange={setOpen} title="资源详情"
+    footer={<Button onClick={() => setOpen(false)}>打开资源</Button>}>
+    <p>正文可滚动；窄屏占满宽度，从 481px 起居中显示。</p>
+  </Drawer>
+</>`,
+      preview: <DrawerBottom />,
+    },
+  ],
+  'confirm-dialog': [
+    {
+      id: 'danger',
+      title: '危险确认',
+      titleEn: 'Danger confirmation',
+      description: 'tone="danger" 使用危险按钮；初始焦点在取消。',
+      descriptionEn: 'tone="danger" uses the danger button; initial focus is on cancel.',
+      code: `const [open, setOpen] = useState(false);
+
+<>
+  <Button onClick={() => setOpen(true)}>删除资源</Button>
+  <ConfirmDialog open={open} onOpenChange={setOpen} title="删除资源" description="删除后不可恢复。"
+    confirmLabel="删除" cancelLabel="取消" tone="danger" onConfirm={() => setOpen(false)}>
+    <p>“发布检查清单”将被永久删除。</p>
+  </ConfirmDialog>
+</>`,
+      preview: <ConfirmDialogDanger />,
+    },
+    {
+      id: 'default',
+      title: '默认确认',
+      titleEn: 'Default confirmation',
+      description: '默认 tone 使用主要按钮；确认回调由调用方关闭。',
+      descriptionEn: 'The default tone uses the primary button; the caller closes the dialog in the confirm callback.',
+      code: `const [open, setOpen] = useState(false);
+
+<>
+  <Button onClick={() => setOpen(true)}>发布资源</Button>
+  <ConfirmDialog open={open} onOpenChange={setOpen} title="发布资源" description="发布后对当前工作区可见。"
+    confirmLabel="发布" cancelLabel="取消" onConfirm={() => setOpen(false)}>
+    <p>确认发布这条资源？</p>
+  </ConfirmDialog>
+</>`,
+      preview: <ConfirmDialogDefault />,
+    },
+    {
+      id: 'loading',
+      title: '确认中',
+      titleEn: 'Confirming',
+      description: 'loading 时拦截关闭并禁用取消与头部关闭按钮。',
+      descriptionEn: 'While loading, dismissal is blocked and both cancel and the header close button are disabled.',
+      code: `const [open, setOpen] = useState(false);
+const [loading, setLoading] = useState(false);
+
+<ConfirmDialog open={open} onOpenChange={setOpen} title="发布资源" description="确认中会禁用关闭与取消。"
+  confirmLabel="发布" cancelLabel="取消" loading={loading}
+  onConfirm={() => { setLoading(true); window.setTimeout(() => { setLoading(false); setOpen(false); }, 1200); }}>
+  <p>加载期间不能关闭或取消。</p>
+</ConfirmDialog>`,
+      preview: <ConfirmDialogLoading />,
+    },
+  ],
+  menu: [
+    {
+      id: 'basic',
+      title: '基础菜单',
+      titleEn: 'Basic menu',
+      description: '选择动作可用 onSelect；危险项加分隔线与 danger 样式。',
+      descriptionEn: 'onSelect handles the chosen action; danger items add a separator and danger styling.',
+      code: `<Menu trigger={<Button variant="secondary">更多操作</Button>} items={[
+  { id: 'edit', label: '编辑', onSelect: () => {} },
+  { id: 'duplicate', label: '复制', onSelect: () => {} },
+  { id: 'delete', label: '删除', danger: true, separatorBefore: true, onSelect: () => {} },
+]} />`,
+      preview: <MenuBasic />,
+    },
+    {
+      id: 'grouped',
+      title: '分组与禁用',
+      titleEn: 'Groups and disabled items',
+      description: 'label 提供分组标题；禁用项不响应选择。',
+      descriptionEn: 'label provides a group heading; disabled items do not respond to selection.',
+      code: `<Menu trigger={<Button variant="secondary">归档操作</Button>} label="资源" items={[
+  { id: 'open', label: '打开', onSelect: () => {} },
+  { id: 'download', label: '下载', disabled: true },
+  { id: 'archive', label: '归档', separatorBefore: true, onSelect: () => {} },
+]} />`,
+      preview: <MenuGrouped />,
+    },
+    {
+      id: 'links',
+      title: '链接项',
+      titleEn: 'Link items',
+      description: '提供 href 时渲染为链接，保留键盘与焦点行为。',
+      descriptionEn: 'When href is provided, the item renders as a link while preserving keyboard and focus behavior.',
+      code: `<Menu trigger={<Button variant="secondary">前往</Button>} items={[
+  { id: 'catalog', label: '组件目录', href: '#/catalog' },
+  { id: 'button', label: 'Button 文档', href: '#/components/button' },
+]} />`,
+      preview: <MenuLinks />,
+    },
+  ],
+  accordion: [
+    {
+      id: 'single',
+      title: '单开折叠',
+      titleEn: 'Single-open accordion',
+      description: 'type="single" 一次只展开一项；collapsible 允许收起。',
+      descriptionEn: 'type="single" opens one item at a time; collapsible allows it to collapse.',
+      code: `<Accordion type="single" collapsible defaultValue="basics" items={[
+  { value: 'basics', label: '基础说明', content: <p>折叠面板一次只展开一组内容。</p> },
+  { value: 'rules', label: '使用规则', content: <p>标题按钮由键盘操作，内容区域按 DOM 顺序继续 Tab。</p> },
+]} />`,
+      preview: <AccordionSingle />,
+    },
+    {
+      id: 'multiple',
+      title: '多开折叠',
+      titleEn: 'Multiple-open accordion',
+      description: 'type="multiple" 可同时展开多项，value 为数组。',
+      descriptionEn: 'type="multiple" opens several items at once, and value is an array.',
+      code: `<Accordion type="multiple" defaultValue={['tokens', 'a11y']} items={[
+  { value: 'tokens', label: '设计 token', content: <p>颜色、尺度与状态由 token 驱动。</p> },
+  { value: 'a11y', label: '可访问性', content: <p>标题按钮与内容区域由 Radix 维护。</p> },
+]} />`,
+      preview: <AccordionMultiple />,
+    },
+    {
+      id: 'disabled',
+      title: '受控与禁用',
+      titleEn: 'Controlled value and disabled items',
+      description: '受控 value / onValueChange；禁用项不可展开。',
+      descriptionEn: 'Controlled value / onValueChange; disabled items cannot be expanded.',
+      code: `const [value, setValue] = useState('overview');
+
+<Accordion type="single" collapsible value={value} onValueChange={setValue} label="资源信息" items={[
+  { value: 'overview', label: '概览', content: <p>受控展开项；由调用方保存当前值。</p> },
+  { value: 'history', label: '历史（不可用）', content: <p>禁用内容。</p>, disabled: true },
+]} />`,
+      preview: <AccordionDisabled />,
+    },
+  ],
+  'inline-alert': [
+    {
+      id: 'tones',
+      title: '状态层级',
+      titleEn: 'Tone levels',
+      description: '四种语气对应不同图标与播报角色；danger 立即播报。',
+      descriptionEn: 'Four tones map to different icons and announcement roles; danger is announced immediately.',
+      code: `<div>
+  <InlineAlert tone="info">资源会在保存后同步。</InlineAlert>
+  <InlineAlert tone="success">发布成功。</InlineAlert>
+  <InlineAlert tone="warning">有 2 个标签待确认。</InlineAlert>
+  <InlineAlert tone="danger">保存失败，请重试。</InlineAlert>
+</div>`,
+      preview: <InlineAlertTones />,
+    },
+    {
+      id: 'title',
+      title: '带标题',
+      titleEn: 'Alert with a title',
+      description: 'title 提供加粗摘要，正文保持简短。',
+      descriptionEn: 'title provides a bold summary, and the body stays short.',
+      code: `<InlineAlert tone="warning" title="待处理">有 2 个标签待确认，确认后才能发布。</InlineAlert>`,
+      preview: <InlineAlertTitle />,
+    },
+    {
+      id: 'long',
+      title: '长内容',
+      titleEn: 'Long content',
+      description: '错误保留为页面内容，不只放在 Toast 或 Tooltip 中。',
+      descriptionEn: 'Keep errors in page content, not only in a Toast or Tooltip.',
+      code: `<InlineAlert tone="danger" title="同步失败">
+  <p>服务器暂时不可用，本地草稿已保留。恢复网络后重试，或稍后再打开此页。</p>
+</InlineAlert>`,
+      preview: <InlineAlertLong />,
+    },
+    {
+      id: 'action',
+      title: '带操作入口',
+      titleEn: 'Alert with an action',
+      description: '提示正文可包含操作按钮；错误文案本身仍需保留在页面。',
+      descriptionEn: 'The alert body can include an action button; the error text itself still belongs on the page.',
+      code: `import { useState } from 'react';
+
+const [message, setMessage] = useState('');
+
+<div>
+  <InlineAlert tone="warning" title="待处理">
+    有 2 个标签待确认，确认后才能发布。
+    <div>
+      <Button size="sm" variant="secondary" onClick={() => setMessage('已打开标签确认。')}>确认标签</Button>
+      <Button size="sm" variant="ghost" onClick={() => setMessage('已稍后处理。')}>稍后处理</Button>
+    </div>
+  </InlineAlert>
+  <p>{message || '提示内可放操作入口，但错误文案本身仍需保留在页面。'}</p>
+</div>`,
+      preview: <InlineAlertAction />,
+    },
+  ],
+  empty: [
+    {
+      id: 'basic',
+      title: '基础空态',
+      titleEn: 'Basic empty state',
+      description: '图标、主文案、说明与操作；默认居中并保留最小高度。',
+      descriptionEn: 'Icon, title, description, and action; centered by default with a minimum height.',
+      code: `<Empty icon={<Search aria-hidden="true" />} title="没有匹配的资源" description="调整筛选条件后重试。"
+  action={<Button variant="secondary">清除筛选</Button>} />`,
+      preview: <EmptyBasic />,
+    },
+    {
+      id: 'inline',
+      title: '行内空态',
+      titleEn: 'Inline empty state',
+      description: 'start 对齐用于工具栏下方；不占满列表区域。',
+      descriptionEn: 'Use start alignment below a toolbar; it does not fill the list area.',
+      code: `<Empty align="start" title="没有匹配的组件。"
+  action={<Button variant="secondary" size="sm">清除搜索</Button>} />`,
+      preview: <EmptyInline />,
+    },
+    {
+      id: 'fill',
+      title: '填满容器',
+      titleEn: 'Filling the container',
+      description: 'fill 让空态占满父容器，适合表格 / 列表滚动区。',
+      descriptionEn: 'fill lets the empty state fill its parent container, which suits table or list scroll areas.',
+      code: `<div className="doc-empty-frame">
+  <Empty fill title="还没有资源" description="新建第一份资源后会显示在这里。"
+    action={<Button>新建资源</Button>} />
+</div>`,
+      preview: <EmptyFill />,
+    },
+  ],
+  skeleton: [
+    {
+      id: 'basic',
+      title: '基础占位',
+      titleEn: 'Basic placeholder',
+      description: '宽高由 width / height 控制；纯展示且 aria-hidden。',
+      descriptionEn: 'width / height set the dimensions; purely presentational and aria-hidden.',
+      code: `<div>
+  <Skeleton width={240} height={16} />
+  <Skeleton width="60%" height={12} />
+</div>`,
+      preview: <SkeletonBasic />,
+    },
+    {
+      id: 'text',
+      title: '文本骨架',
+      titleEn: 'Text skeleton',
+      description: '多行文本用百分比宽度模拟段落。',
+      descriptionEn: 'Multi-line text uses percentage widths to imitate a paragraph.',
+      code: `<div>
+  <Skeleton width="100%" height={14} />
+  <Skeleton width="80%" height={14} />
+  <Skeleton width="60%" height={14} />
+</div>`,
+      preview: <SkeletonText />,
+    },
+    {
+      id: 'card',
+      title: '卡片骨架',
+      titleEn: 'Card skeleton',
+      description: '组合头像与两行文本骨架；加载完成后移除。',
+      descriptionEn: 'Combines an avatar and a two-line text skeleton; remove it once loading finishes.',
+      code: `<div>
+  <Skeleton width={40} height={40} />
+  <div>
+    <Skeleton width="70%" height={14} />
+    <Skeleton width="40%" height={14} />
+  </div>
+</div>`,
+      preview: <SkeletonCard />,
+    },
+  ],
+  toast: [
+    {
+      id: 'basic',
+      title: '基础通知',
+      titleEn: 'Basic notification',
+      description: 'open / onOpenChange 控制显示；4.5 秒后自动关闭。',
+      descriptionEn: 'open / onOpenChange control visibility; it closes automatically after 4.5 seconds.',
+      code: `import { useState } from 'react';
+
+const [open, setOpen] = useState(false);
+
+<>
+  <div><Button onClick={() => setOpen(true)}>显示通知</Button></div>
+  <Toast open={open} onOpenChange={setOpen} message="资源已保存" />
+</>`,
+      preview: <ToastBasic />,
+    },
+    {
+      id: 'label',
+      title: '自定义区域名',
+      titleEn: 'Custom region label',
+      description: 'label 同时用于区域名与 F8 提示。',
+      descriptionEn: 'label names both the region and the F8 shortcut hint.',
+      code: `const [open, setOpen] = useState(false);
+
+<>
+  <div><Button onClick={() => setOpen(true)}>显示发布通知</Button></div>
+  <Toast open={open} onOpenChange={setOpen} message="发布完成" label="发布通知" closeLabel="关闭发布通知" />
+</>`,
+      preview: <ToastLabel />,
+    },
+    {
+      id: 'manual',
+      title: '手动关闭',
+      titleEn: 'Manual dismissal',
+      description: '关闭按钮显示剩余时间；悬停或聚焦暂停倒计时。',
+      descriptionEn: 'The close button shows the remaining time; hovering or focusing pauses the countdown.',
+      code: `const [open, setOpen] = useState(false);
+
+<>
+  <div><Button onClick={() => setOpen(true)}>显示可关闭通知</Button></div>
+  <Toast open={open} onOpenChange={setOpen} message="标签已添加，可在列表继续编辑" closeLabel="关闭标签通知" />
+</>`,
+      preview: <ToastManual />,
+    },
+  ],
+  tooltip: [
+    {
+      id: 'button',
+      title: '按钮提示',
+      titleEn: 'Button tooltip',
+      description: '悬停 400ms 或键盘聚焦显示。',
+      descriptionEn: 'Shows after 400ms of hover or on keyboard focus.',
+      code: `<Tooltip content="保存当前修改">
+  <Button>保存</Button>
+</Tooltip>`,
+      preview: <TooltipBasic />,
+    },
+    {
+      id: 'icon',
+      title: '图标按钮',
+      titleEn: 'Icon button',
+      description: '补充已有可访问名称，不替代 label。',
+      descriptionEn: 'Supplements an existing accessible name; it does not replace a label.',
+      code: `<Tooltip content="添加资源">
+  <IconButton label="添加资源"><Plus size={16} /></IconButton>
+</Tooltip>`,
+      preview: <TooltipIcon />,
+    },
+    {
+      id: 'link',
+      title: '链接提示',
+      titleEn: 'Link tooltip',
+      description: 'Escape 关闭；触屏没有悬停，必要说明不能只放这里。',
+      descriptionEn: 'Escape closes it; touch screens have no hover, so essential information must not live only here.',
+      code: `<Tooltip content="返回组件目录">
+  <a href="#/catalog">组件目录</a>
+</Tooltip>`,
+      preview: <TooltipLink />,
+    },
+  ],
+  'icon-button': [
+    {
+      id: 'basic',
+      title: '基础图标按钮',
+      titleEn: 'Basic icon button',
+      description: 'label 必填；图标只作视觉，名称由 label 提供。',
+      descriptionEn: 'label is required; the icon is visual only, and label provides the name.',
+      code: `<div>
+  <IconButton label="添加资源"><Plus size={16} /></IconButton>
+  <IconButton label="删除资源"><Trash2 size={16} /></IconButton>
+</div>`,
+      preview: <IconButtonBasic />,
+    },
+    {
+      id: 'variants',
+      title: '变体',
+      titleEn: 'Variants',
+      description: '默认 ghost；危险操作使用 danger。',
+      descriptionEn: 'ghost by default; use danger for destructive actions.',
+      code: `<div>
+  <IconButton label="添加资源" variant="secondary"><Plus size={16} /></IconButton>
+  <IconButton label="删除资源" variant="danger"><Trash2 size={16} /></IconButton>
+</div>`,
+      preview: <IconButtonVariants />,
+    },
+    {
+      id: 'states',
+      title: '加载与禁用',
+      titleEn: 'Loading and disabled states',
+      description: 'loading 只显示 spinner 并保留焦点；disabled 退出 Tab 顺序。',
+      descriptionEn: 'loading shows only a spinner and keeps focus; disabled leaves the Tab order.',
+      code: `<div>
+  <IconButton label="添加资源（处理中）" loading><Plus size={16} /></IconButton>
+  <IconButton label="添加资源（不可用）" disabled><Plus size={16} /></IconButton>
+</div>`,
+      preview: <IconButtonStates />,
+    },
+    {
+      id: 'toolbar',
+      title: '工具栏组合',
+      titleEn: 'Toolbar group',
+      description: '多个图标按钮组成工具栏；每个按钮的 label 独立，图标不承担可访问名称。',
+      descriptionEn: 'Several icon buttons form a toolbar; each button has its own label, and the icon does not carry the accessible name.',
+      code: `<Card tone="muted" padding="sm">
+  <div>
+    <IconButton label="复制资源"><Copy size={16} /></IconButton>
+    <IconButton label="编辑资源" variant="secondary"><Pencil size={16} /></IconButton>
+    <IconButton label="删除资源" variant="danger"><Trash2 size={16} /></IconButton>
+  </div>
+</Card>`,
+      preview: <IconButtonToolbar />,
+    },
+  ],
+  avatar: [
+    {
+      id: 'fallback',
+      title: '首字回退',
+      titleEn: 'Initial fallback',
+      description: '没有图片时取名字首字；中文单字与英文缩写都可用。',
+      descriptionEn: 'Without an image, the initial comes from the name; a single Chinese character and English initials both work.',
+      code: `<div>
+  <Avatar name="林杏" />
+  <Avatar name="Ada Lovelace" />
+</div>`,
+      preview: <AvatarFallback />,
+    },
+    {
+      id: 'image',
+      title: '图片与形状',
+      titleEn: 'Image and shape',
+      description: 'src 加载失败回退到首字；shape 控制圆形或圆角方形。',
+      descriptionEn: 'A failed src load falls back to the initial; shape selects a circle or a rounded square.',
+      code: `const avatarImage = '/avatar.svg';
+
+<Avatar name="林杏" src={avatarImage} />
+<Avatar name="林杏" src={avatarImage} shape="square" />`,
+      preview: <AvatarImage />,
+    },
+    {
+      id: 'sizes',
+      title: '尺寸与装饰',
+      titleEn: 'Sizes and decoration',
+      description: '三档尺寸；decorative 时对辅助技术隐藏。',
+      descriptionEn: 'Three sizes; decorative avatars are hidden from assistive technology.',
+      code: `<div>
+  <Avatar name="林杏" size="sm" />
+  <Avatar name="林杏" size="md" />
+  <Avatar name="林杏" size="lg" />
+  <Avatar name="装饰头像" decorative size="sm" />
+</div>`,
+      preview: <AvatarSizes />,
+    },
+  ],
+  tag: [
+    {
+      id: 'basic',
+      title: '基础标签',
+      titleEn: 'Basic tag',
+      description: '中性文本标签；状态语义请用 StatusBadge。',
+      descriptionEn: 'Neutral text tag; use StatusBadge for status semantics.',
+      code: `<div>
+  <Tag>组件</Tag>
+  <Tag>令牌</Tag>
+  <Tag>可访问性</Tag>
+</div>`,
+      preview: <TagBasic />,
+    },
+    {
+      id: 'long',
+      title: '长文本',
+      titleEn: 'Long text',
+      description: '容器宽度决定换行，不截断内容。',
+      descriptionEn: 'The container width decides wrapping; content is not truncated.',
+      code: `<div style={{ maxWidth: 220 }}>
+  <Tag>这是一段较长的标签文本，用于检查换行与容器宽度</Tag>
+</div>`,
+      preview: <TagLong />,
+    },
+    {
+      id: 'inline',
+      title: '行内组合',
+      titleEn: 'Inline composition',
+      description: '行内与文本混排时保持基线对齐。',
+      descriptionEn: 'Keeps baseline alignment when mixed inline with text.',
+      code: `<p>筛选条件：<Tag>文档</Tag> <Tag>清单</Tag>，共 2 项。</p>`,
+      preview: <TagInline />,
+    },
+  ],
+  'status-badge': [
+    {
+      id: 'tones',
+      title: '状态层级',
+      titleEn: 'Tone levels',
+      description: '五个语气；文字本身要能说明状态，不能只靠颜色。',
+      descriptionEn: 'Five tones; the text itself must convey the status, so color alone is not enough.',
+      code: `<div>
+  <StatusBadge tone="neutral">草稿</StatusBadge>
+  <StatusBadge tone="info">审核中</StatusBadge>
+  <StatusBadge tone="success">已发布</StatusBadge>
+  <StatusBadge tone="warning">待确认</StatusBadge>
+  <StatusBadge tone="danger">失败</StatusBadge>
+</div>`,
+      preview: <StatusBadgeTones />,
+    },
+    {
+      id: 'list',
+      title: '列表中的状态',
+      titleEn: 'Status in a list',
+      description: '名称与状态分列，状态不抢主信息的层级。',
+      descriptionEn: 'Name and status sit in separate columns, and status does not compete with the primary information hierarchy.',
+      code: `<div>
+  <div><span>发布检查清单</span><StatusBadge tone="success">已发布</StatusBadge></div>
+  <div><span>接口规范</span><StatusBadge tone="info">审核中</StatusBadge></div>
+  <div><span>迁移记录</span><StatusBadge tone="warning">待确认</StatusBadge></div>
+</div>`,
+      preview: <StatusBadgeList />,
+    },
+    {
+      id: 'compare',
+      title: '与 Tag 的分工',
+      titleEn: 'Tag vs StatusBadge',
+      description: 'Tag 表达分类，StatusBadge 表达状态。',
+      descriptionEn: 'Tag expresses a category, and StatusBadge expresses status.',
+      code: `<div>
+  <Tag>文档</Tag>
+  <StatusBadge tone="success">已发布</StatusBadge>
+  <span>Tag 表达分类，StatusBadge 表达状态。</span>
+</div>`,
+      preview: <StatusBadgeCompare />,
+    },
+  ],
+  'toggle-group': [
+    {
+      id: 'single',
+      title: '单选分段',
+      titleEn: 'Single-select segmented control',
+      description: 'radiogroup 语义，方向键移动即选中。',
+      descriptionEn: 'radiogroup semantics; arrow keys move and select.',
+      code: `const [value, setValue] = useState('list');
+
+<ToggleGroup type="single" label="视图" value={value} onValueChange={setValue} items={[
+  { value: 'list', label: '列表' },
+  { value: 'grid', label: '网格' },
+]} />`,
+      preview: <ToggleGroupSingle />,
+    },
+    {
+      id: 'multiple',
+      title: '多选工具条',
+      titleEn: 'Multi-select toolbar',
+      description: 'toolbar / aria-pressed 语义，方向键只移动焦点。',
+      descriptionEn: 'toolbar / aria-pressed semantics; arrow keys only move focus.',
+      code: `const [value, setValue] = useState<string[]>(['bold']);
+
+<ToggleGroup type="multiple" label="文本格式" value={value} onValueChange={setValue} items={[
+  { value: 'bold', label: '粗体' },
+  { value: 'italic', label: '斜体' },
+  { value: 'underline', label: '下划线' },
+]} />`,
+      preview: <ToggleGroupMultiple />,
+    },
+    {
+      id: 'sizes',
+      title: '尺寸与禁用',
+      titleEn: 'Sizes and disabled states',
+      description: 'size="sm" 用于紧凑工具条；禁用项被跳过。',
+      descriptionEn: 'size="sm" suits compact toolbars; disabled items are skipped.',
+      code: `const [value, setValue] = useState('day');
+
+<ToggleGroup type="single" label="范围" size="sm" value={value} onValueChange={setValue} items={[
+  { value: 'day', label: '日' },
+  { value: 'week', label: '周' },
+  { value: 'month', label: '月' },
+  { value: 'year', label: '年', disabled: true },
+]} />`,
+      preview: <ToggleGroupSizes />,
+    },
+  ],
+  pagination: [
+    {
+      id: 'basic',
+      title: '基础分页',
+      titleEn: 'Basic pagination',
+      description: '页码、页大小与跳页；pageCount 由调用方计算。',
+      descriptionEn: 'Page numbers, page size, and jump; the caller computes pageCount.',
+      code: `const [page, setPage] = useState(2);
+const [pageSize, setPageSize] = useState(10);
+const total = 42;
+
+<Pagination page={page} pageCount={Math.ceil(total / pageSize)} pageSize={pageSize} totalItems={total}
+  onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }} />`,
+      preview: <PaginationBasic />,
+    },
+    {
+      id: 'sizes',
+      title: '每页条数',
+      titleEn: 'Page size',
+      description: 'pageSizeOptions 控制可选项；切换后回到第一页。',
+      descriptionEn: 'pageSizeOptions controls the choices; changing the page size returns to the first page.',
+      code: `const [page, setPage] = useState(1);
+const [pageSize, setPageSize] = useState(5);
+const total = 42;
+
+<Pagination page={page} pageCount={Math.ceil(total / pageSize)} pageSize={pageSize} totalItems={total}
+  pageSizeOptions={[5, 10, 20]} onPageChange={setPage}
+  onPageSizeChange={size => { setPageSize(size); setPage(1); }} />`,
+      preview: <PaginationSizes />,
+    },
+    {
+      id: 'single',
+      title: '单页',
+      titleEn: 'Single page',
+      description: '只有一页时隐藏页码与跳页，保留当前位置。',
+      descriptionEn: 'With only one page, page numbers and jump are hidden and the current position is kept.',
+      code: `<Pagination page={1} pageCount={1} pageSize={10} totalItems={8}
+  onPageChange={() => {}} onPageSizeChange={() => {}} />`,
+      preview: <PaginationSingle />,
+    },
+    {
+      id: 'jump',
+      title: '跳页与校验',
+      titleEn: 'Jump and validation',
+      description: '跳页输入按 Enter 提交；非法值提示 1–总页数之间的整数。',
+      descriptionEn: 'The jump input submits on Enter; an invalid value prompts for an integer between 1 and the total pages.',
+      code: `import { useState } from 'react';
+
+const [page, setPage] = useState(1);
+const [pageSize, setPageSize] = useState(10);
+const total = 76;
+
+<Pagination page={page} pageCount={Math.ceil(total / pageSize)} pageSize={pageSize} totalItems={total}
+  onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }} />`,
+      preview: <PaginationJump />,
+    },
+  ],
+  'table-of-contents': [
+    {
+      id: 'basic',
+      title: '基础目录',
+      titleEn: 'Basic outline',
+      description: 'currentId 标记当前章节；onNavigate 可拦截跳转。',
+      descriptionEn: 'currentId marks the current section; onNavigate can intercept navigation.',
+      code: `const [current, setCurrent] = useState('import');
+
+<TableOfContents label="页内目录" currentId={current}
+  onNavigate={(id, event) => { event.preventDefault(); setCurrent(id); }} items={[
+    { id: 'import', text: '导入' },
+    { id: 'examples', text: '示例' },
+    { id: 'api', text: 'API' },
+  ]} />`,
+      preview: <TocBasic />,
+    },
+    {
+      id: 'levels',
+      title: '层级',
+      titleEn: 'Levels',
+      description: 'level 控制缩进；当前项不只靠颜色。',
+      descriptionEn: 'level controls indentation; the current item does not rely on color alone.',
+      code: `<TableOfContents label="章节" currentId="api"
+  onNavigate={(_, event) => event.preventDefault()} items={[
+    { id: 'import', text: '导入' },
+    { id: 'examples', text: '示例' },
+    { id: 'api', text: 'API', level: 3 },
+    { id: 'keyboard', text: '键盘与可访问性', level: 3 },
+  ]} />`,
+      preview: <TocLevels />,
+    },
+    {
+      id: 'navigate',
+      title: '当前项联动',
+      titleEn: 'Current item sync',
+      description: '点击后更新 currentId，用 aria-current 表达位置。',
+      descriptionEn: 'Clicking updates currentId, and aria-current expresses the position.',
+      code: `const [current, setCurrent] = useState('overview');
+
+<TableOfContents label="目录" currentId={current}
+  onNavigate={(id, event) => { event.preventDefault(); setCurrent(id); }} items={[
+    { id: 'overview', text: '概览' },
+    { id: 'settings', text: '设置' },
+  ]} />`,
+      preview: <TocNavigate />,
+    },
+    {
+      id: 'sections',
+      title: '与页面分区联动',
+      titleEn: 'Section sync',
+      description: '目录与页面分区组合；currentId 由页面驱动，组件不监听滚动。',
+      descriptionEn: 'The outline works with page sections; the page drives currentId, and the component does not listen to scrolling.',
+      code: `import { useState } from 'react';
+
+const [current, setCurrent] = useState('toc-overview');
+const items = [
+  { id: 'toc-overview', text: '概览' },
+  { id: 'toc-settings', text: '设置' },
+  { id: 'toc-history', text: '历史' },
+];
+
+<div>
+  <TableOfContents label="页面章节" currentId={current}
+    onNavigate={(id, event) => { event.preventDefault(); setCurrent(id); }} items={items} />
+  <Section title="概览" id="toc-overview"><p>当前项由页面状态驱动，目录不监听滚动。</p></Section>
+  <Section title="设置" id="toc-settings"><p>点击目录切换 currentId，aria-current 随更新。</p></Section>
+  <Section title="历史" id="toc-history"><p>示例只更新目录状态，不改变站点路由。</p></Section>
+  <p>当前：{current}</p>
+</div>`,
+      preview: <TocSections />,
+    },
+  ],
+  card: [
+    {
+      id: 'basic',
+      title: '基础表面',
+      titleEn: 'Basic surface',
+      description: '默认 surface 与 16px 内边距，用于内容分组。',
+      descriptionEn: 'The default surface with 16px padding, used to group content.',
+      code: `<Card>
+  <h3>发布检查清单</h3>
+  <p>默认表面与 16px 内边距。</p>
+</Card>`,
+      preview: <CardBasic />,
+    },
+    {
+      id: 'tones',
+      title: '表面与内边距',
+      titleEn: 'Surface and padding',
+      description: 'muted 用于弱化内嵌，app 用于预览画布；padding="none" 由内容自管。',
+      descriptionEn: 'muted de-emphasizes embedded content, app is for preview canvases, and padding="none" leaves padding to the content.',
+      code: `<div>
+  <Card tone="muted" padding="sm"><p>muted · sm</p></Card>
+  <Card tone="app" padding="sm"><p>app · sm</p></Card>
+  <Card padding="none"><div style={{ padding: 16 }}>none · 由内容自管内边距</div></Card>
+</div>`,
+      preview: <CardTones />,
+    },
+    {
+      id: 'link',
+      title: '链接卡片',
+      titleEn: 'Link card',
+      description: 'asChild 把表面挂到链接上，保留链接语义与键盘行为。',
+      descriptionEn: 'asChild puts the surface on a link, preserving link semantics and keyboard behavior.',
+      code: `<Card asChild padding="sm">
+  <a href="#/catalog">打开组件目录 →</a>
+</Card>`,
+      preview: <CardLink />,
+    },
+    {
+      id: 'actions',
+      title: '带操作的卡片',
+      titleEn: 'Card with actions',
+      description: '内容与操作由调用方组合；卡片本身不声明 role 或点击行为。',
+      descriptionEn: 'The caller composes content and actions; the card itself declares no role or click behavior.',
+      code: `<Card tone="surface" padding="md">
+  <div>
+    <div>
+      <strong>发布检查清单</strong>
+      <p>卡片内容与操作由调用方组合；卡片本身不加 role 或点击。</p>
+    </div>
+    <div>
+      <Button size="sm" variant="secondary">查看详情</Button>
+      <Button size="sm">发布</Button>
+    </div>
+  </div>
+</Card>`,
+      preview: <CardActions />,
+    },
+  ],
+  section: [
+    {
+      id: 'basic',
+      title: '基础区块',
+      titleEn: 'Basic section',
+      description: '标题由组件生成并关联 aria-labelledby。',
+      descriptionEn: 'The component renders the title and associates it through aria-labelledby.',
+      code: `<Section title="资源信息">
+  <p>区块用于页面分区，标题由组件生成并关联 aria-labelledby。</p>
+</Section>`,
+      preview: <SectionBasic />,
+    },
+    {
+      id: 'meta',
+      title: 'eyebrow 与说明',
+      titleEn: 'eyebrow and description',
+      description: 'eyebrow 提供流程标签；description 仅用于文档区块。',
+      descriptionEn: 'eyebrow provides a process label; description is only for documentation sections.',
+      code: `<Section eyebrow="发布流程" title="检查清单" description="发布前逐项确认。">
+  <p>说明只在该文档区块使用。</p>
+</Section>`,
+      preview: <SectionMeta />,
+    },
+    {
+      id: 'small',
+      title: '紧凑区块',
+      titleEn: 'Compact section',
+      description: 'size="sm" 降低标题与内边距，用于密集参考区。',
+      descriptionEn: 'size="sm" reduces the title size and padding for dense reference areas.',
+      code: `<Section title="紧凑区块" size="sm">
+  <p>sm 用于密集参考区，20px 内边距、16px 标题。</p>
+</Section>`,
+      preview: <SectionSmall />,
+    },
+  ],
+  'description-list': [
+    {
+      id: 'basic',
+      title: '基础元数据',
+      titleEn: 'Basic metadata',
+      description: '标签与值成对渲染为原生 dl；用于资源详情等窄栏次要信息。',
+      descriptionEn: 'Labels and values render in pairs as a native dl; used for secondary information in narrow columns, such as resource details.',
+      code: `const items = [
+  { label: '类型', value: '文档' },
+  { label: '创建者', value: '林杏' },
+  { label: '最近更新', value: '2026-11-23' },
+  { label: '版本', value: 'v12' },
+];
+
+<DescriptionList items={items} />`,
+      preview: <DescriptionListBasic />,
+    },
+    {
+      id: 'values',
+      title: '状态与标签值',
+      titleEn: 'Status and tag values',
+      description: 'value 可放组件；状态与标签由调用方组合，列表只保持标签 / 值对齐。',
+      descriptionEn: 'value can hold a component; the caller composes status and tags, and the list only keeps label / value alignment.',
+      code: `<DescriptionList items={[
+  { label: '状态', value: <StatusBadge tone="success">已发布</StatusBadge> },
+  { label: '标签', value: <div><Tag>排版</Tag><Tag>交互</Tag></div> },
+  { label: '创建者', value: '林杏' },
+]} />`,
+      preview: <DescriptionListValues />,
+    },
+    {
+      id: 'layout',
+      title: '长值与窄栏',
+      titleEn: 'Long values and narrow columns',
+      description: '窄栏中值右对齐并按需换行，数字使用等宽数字；宽度由页面容器决定。',
+      descriptionEn: 'In a narrow column, values are right-aligned and wrap as needed, numbers use tabular figures, and the page container decides the width.',
+      code: `<div style={{ maxWidth: 260 }}>
+  <DescriptionList items={[
+    { label: '资源路径', value: '/docs/guides/component-site/description-list' },
+    { label: '版本', value: '26.11.1+build.20261123' },
+    { label: '说明', value: '值在窄栏中右对齐并按需换行，数字使用等宽数字。' },
+  ]} />
+</div>`,
+      preview: <DescriptionListLayout />,
+    },
+  ],
+  table: [
+    {
+      id: 'basic',
+      title: '基础表格',
+      titleEn: 'Basic table',
+      description: 'label 渲染为视觉隐藏的 caption；表头默认吸顶。',
+      descriptionEn: 'label renders as a visually hidden caption; the header is sticky by default.',
+      code: `<Table label="资源列表">
+  <thead><tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">状态</th></tr></thead>
+  <tbody>
+    <tr><td>发布检查清单</td><td>清单</td><td>已发布</td></tr>
+    <tr><td>接口规范</td><td>文档</td><td>审核中</td></tr>
+  </tbody>
+</Table>`,
+      preview: <TableBasic />,
+    },
+    {
+      id: 'no-sticky',
+      title: '不吸顶',
+      titleEn: 'Non-sticky header',
+      description: '页面级滚动退化时关闭 stickyHeader。',
+      descriptionEn: 'Turn off stickyHeader when page-level scrolling degrades the sticky behavior.',
+      code: `<Table label="资源列表（不吸顶）" stickyHeader={false}>
+  <thead><tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">状态</th></tr></thead>
+  <tbody>
+    <tr><td>迁移记录</td><td>文档</td><td>待确认</td></tr>
+    <tr><td>发布检查清单</td><td>清单</td><td>已发布</td></tr>
+  </tbody>
+</Table>`,
+      preview: <TableNoSticky />,
+    },
+    {
+      id: 'long',
+      title: '长内容',
+      titleEn: 'Long content',
+      description: '单元格长文本换行由内容决定，列宽由页面控制。',
+      descriptionEn: 'Long cell text wraps based on content, and the page controls column widths.',
+      code: `<Table label="长内容表格">
+  <thead><tr><th scope="col">名称</th><th scope="col">说明</th></tr></thead>
+  <tbody>
+    <tr><td>发布检查清单</td><td>这是一段较长的说明，用于检查单元格换行与行高。</td></tr>
+    <tr><td>接口规范与迁移记录</td><td>第二行内容。</td></tr>
+  </tbody>
+</Table>`,
+      preview: <TableLong />,
+    },
+    {
+      id: 'actions',
+      title: '行内状态与操作',
+      titleEn: 'Row status and actions',
+      description: '表格只负责结构；行内状态与操作由调用方组合，操作按钮保留独立可访问名称。',
+      descriptionEn: 'The table handles structure only; the caller composes row status and actions, and action buttons keep independent accessible names.',
+      code: `<Table label="资源操作列表">
+  <thead><tr><th scope="col">资源</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+  <tbody>
+    <tr><td>发布检查清单</td><td><StatusBadge tone="success">已发布</StatusBadge></td>
+      <td><IconButton label="编辑发布检查清单" size="sm" variant="secondary"><Pencil size={14} /></IconButton></td></tr>
+    <tr><td>接口规范</td><td><StatusBadge tone="warning">审核中</StatusBadge></td>
+      <td><IconButton label="编辑接口规范" size="sm" variant="secondary"><Pencil size={14} /></IconButton></td></tr>
+  </tbody>
+</Table>`,
+      preview: <TableActions />,
+    },
+  ],
+};

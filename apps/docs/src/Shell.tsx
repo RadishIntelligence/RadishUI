@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react';
-import { Avatar, IconButton, Menu, Tooltip } from '@radish-ui/react';
-import { BookOpen, Check, ChevronDown, Compass, FileText, FolderOpen, LifeBuoy, Package, Palette, PanelLeftClose, PanelLeftOpen, SlidersHorizontal, Star, SunMoon } from 'lucide-react';
+import { Avatar, IconButton, Menu, Tooltip } from '@radishintelligence/radish-ui-react';
+import { BookOpen, Boxes, Check, ChevronDown, Compass, FileText, FolderOpen, History, LifeBuoy, Package, Palette, PanelLeftClose, PanelLeftOpen, Search, Shapes, SlidersHorizontal, Star, SunMoon } from 'lucide-react';
 import type { Page, Translate } from './model';
 
 interface ShellProps {
   page: Page; collapsed: boolean; onCollapse(): void; onHelp(): void; onTheme(): void;
-  t: Translate; children: ReactNode;
+  t: Translate; notice: ReactNode; children: ReactNode;
 }
-export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, t, children }: ShellProps) {
+export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, t, notice, children }: ShellProps) {
   const designLinks = [
     { page: 'overview', href: '#/overview', label: t('概览', 'Overview'), Icon: Compass },
+    { page: 'search', href: '#/search', label: t('搜索', 'Search'), Icon: Search },
     { page: 'foundations', href: '#/foundations', label: t('视觉基础', 'Foundations'), Icon: Palette },
-    { page: 'components', href: '#/components', label: t('组件用法', 'Components'), Icon: BookOpen },
+    { page: 'components', href: '#/catalog', label: t('组件目录', 'Component catalog'), Icon: Boxes },
+    { page: 'icons', href: '#/icons', label: t('图标参考', 'Icon reference'), Icon: Shapes },
+    { page: 'changelog', href: '#/changelog', label: t('变更记录', 'Changelog'), Icon: History },
     { page: 'platforms', href: '#/platforms', label: t('平台与接入', 'Platforms'), Icon: Package },
   ] as const;
   const links = [
@@ -38,7 +41,7 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, t, childre
   } items={[
     { id: 'overview', label: t('概览', 'Overview'), icon: <Compass />, href: '#/overview' },
     { id: 'foundations', label: t('视觉基础', 'Foundations'), icon: <Palette />, href: '#/foundations' },
-    { id: 'components', label: t('组件用法', 'Components'), icon: <BookOpen />, href: '#/components' },
+    { id: 'components', label: t('组件目录', 'Component catalog'), icon: <Boxes />, href: '#/catalog' },
     { id: 'platforms', label: t('平台与接入', 'Platforms'), icon: <Package />, href: '#/platforms' },
     { id: 'preferences', label: t('外观与偏好', 'Appearance & preferences'), icon: <SlidersHorizontal />, href: '#/settings', separatorBefore: true },
     { id: 'project', label: t('项目文档', 'Project documentation'), icon: <BookOpen />, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/docs', separatorBefore: true },
@@ -86,10 +89,12 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, t, childre
       <header className="workspace-header">
         <div className="mobile-workspace">{workspace}</div>
         <div className="header-actions">
+          <a className="header-search" href="#/search" aria-label={t('打开站点搜索', 'Open site search')}><Search size={18} aria-hidden="true" /></a>
           <Tooltip content={t('切换明暗外观', 'Toggle appearance')}><IconButton label={t('切换明暗外观', 'Toggle appearance')} onClick={onTheme}><SunMoon /></IconButton></Tooltip>
           <div className="mobile-account">{account}</div>
         </div>
       </header>
+      <div className="workspace-notice">{notice}</div>
       {children}
     </section>
     <nav className="mobile-navigation" aria-label={t('底部导航', 'Bottom navigation')}>

@@ -1,6 +1,6 @@
 {
   "name": "radish-ui",
-  "version": "26.11.1",
+  "version": "26.12.1",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -12,23 +12,35 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "npm run dev --workspace @radish-ui/docs",
-    "build": "npm run check && npm run build --workspace @radish-ui/docs",
-    "preview": "npm run preview --workspace @radish-ui/docs",
-    "check": "npm run check:repo && npm run test:repo && npm run test:workbench && npm run check:tokens && npm run check:notices && npm run type-check",
+    "dev": "npm run dev --workspace @radishintelligence/radish-ui-docs",
+    "build": "npm run check && npm run build --workspace @radishintelligence/radish-ui-docs",
+    "preview": "npm run preview --workspace @radishintelligence/radish-ui-docs",
+    "check": "npm run check:repo && npm run test:repo && npm run test:workbench && npm run test:catalog && npm run check:tokens && npm run check:search && npm run check:notices && npm run type-check",
     "check:repo": "node scripts/check-repo.mjs",
     "test:repo": "node --test scripts/check-repo.test.mjs",
     "test:workbench": "node --test scripts/workbench.test.mjs",
+    "test:catalog": "node --test scripts/component-catalog.test.mjs",
     "notices:generate": "node scripts/generate-notices.mjs",
     "check:notices": "node scripts/generate-notices.mjs --check",
     "check:tokens": "node scripts/generate-tokens.mjs --check",
+    "check:search": "node scripts/generate-search.mjs --check",
     "tokens:generate": "node scripts/generate-tokens.mjs",
-    "type-check": "tsc --noEmit"
+    "llms:generate": "node scripts/generate-llms.mjs",
+    "api:generate": "node scripts/generate-api.mjs",
+    "type-check": "tsc --noEmit",
+    "code:generate": "node scripts/generate-code.mjs",
+    "search:generate": "node scripts/generate-search.mjs",
+    "test:interaction": "npm run build --workspace @radishintelligence/radish-ui-docs && playwright test --config playwright.config.mjs",
+    "build:packages": "npm run build --workspace @radishintelligence/radish-ui-react",
+    "pack:verify": "npm run build:packages && npm pack --dry-run --workspace @radishintelligence/radish-ui-react && npm pack --dry-run --workspace @radishintelligence/radish-ui-tokens",
+    "release:check": "node scripts/check-release.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
+    "shiki": "4.6.0",
     "typescript": "6.0.3",
     "vite": "8.3.5"
   }

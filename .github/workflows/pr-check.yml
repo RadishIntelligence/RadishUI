@@ -22,6 +22,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check binary asset policy
+        shell: bash
+        env:
+          RADISH_ASSET_BASE: ${{ github.event.pull_request.base.sha }}
+          RADISH_ASSET_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == 'pull_request' ]]; then
+            bash .radish-assets/check.sh --range "$RADISH_ASSET_BASE" "$RADISH_ASSET_HEAD"
+          fi
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .node-version
@@ -52,10 +61,12 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm run test:workbench
+      - run: npm run test:catalog
       - run: npm run check:tokens
       - run: npm run check:notices
       - run: npm run type-check
-      - run: npm run build --workspace @radish-ui/docs
+      - run: npm run build --workspace @radishintelligence/radish-ui-docs
+      - run: npm run test:interaction
 
   candidate-quality:
     name: Candidate Quality

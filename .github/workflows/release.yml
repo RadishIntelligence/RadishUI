@@ -1,0 +1,108 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version already bumped in package.json (for example 26.12.1)
+        required: true
+        type: string
+      dist_tag:
+        description: Publish a new version to next, or promote the verified next version to latest
+        required: true
+        default: next
+        type: choice
+        options:
+          - next
+          - latest
+      dry_run:
+        description: Validate without publishing packages or changing tags
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: npm-release
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@radishintelligence'
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:interaction
+      - run: npm run release:check -- --publish --expect-version "$RELEASE_VERSION"
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+      - name: Publish packages
+        if: inputs.dist_tag == 'next'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--tag next)
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          npm publish --workspace @radishintelligence/radish-ui-tokens "${args[@]}"
+          npm publish --workspace @radishintelligence/radish-ui-react "${args[@]}"
+      - name: Promote verified packages
+        if: inputs.dist_tag == 'latest'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          packages=(@radishintelligence/radish-ui-tokens @radishintelligence/radish-ui-react)
+          for package in "${packages[@]}"; do
+            actual_version=$(npm view "$package@next" version --prefer-online)
+            if [ "$actual_version" != "$RELEASE_VERSION" ]; then
+              printf '%s@next is %s, expected %s\n' "$package" "$actual_version" "$RELEASE_VERSION" >&2
+              exit 1
+            fi
+          done
+          if [ "$DRY_RUN" = "false" ]; then
+            for package in "${packages[@]}"; do
+              npm dist-tag add "$package@$RELEASE_VERSION" latest
+            done
+          fi
+
+  consumer:
+    name: Registry Consumer
+    if: ${{ !inputs.dry_run }}
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@radishintelligence'
+      - run: node scripts/check-registry-consumer.mjs "$DIST_TAG" "$RELEASE_VERSION"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIST_TAG: ${{ inputs.dist_tag }}
+          RELEASE_VERSION: ${{ inputs.version }}

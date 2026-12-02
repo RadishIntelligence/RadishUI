@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from 'react';
-import { Button, Card, ConfirmDialog, Dialog, Drawer, FormField, IconButton, InlineAlert, Input, StatusBadge, TableOfContents, Textarea, Tag } from '@radish-ui/react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { Button, Card, ConfirmDialog, DescriptionList, Dialog, Drawer, Form, FormField, IconButton, InlineAlert, Input, StatusBadge, TableOfContents, Textarea, Tag, type FormErrors } from '@radishintelligence/radish-ui-react';
 import { Check, ChevronLeft, Copy, Info, ListTree, LockKeyhole, Pencil, Share2 } from 'lucide-react';
 import { articleForResource, welcomeArticle } from './document-seed';
 import { formatDate, isArticles, parseArticle, type Article, type Preferences, type Resource, type Translate } from './model';
@@ -112,14 +112,20 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
   }, [section, editing, article.body, scrollToHeading]);
 
   function exitEditing() { onDirtyChange(false); setEditing(false); setFormError(''); setTitleError(''); requestAnimationFrame(() => editButton.current?.focus()); }
-  function validateTitle() {
-    if (!draft.title.trim()) { setTitleError(t('请输入文档标题。', 'Enter a document title.')); return false; }
-    setTitleError('');
-    return true;
+  function titleErrorMessage(): string | undefined {
+    return draft.title.trim() ? undefined : t('请输入文档标题。', 'Enter a document title.');
   }
-  function save(event: FormEvent) {
-    event.preventDefault();
-    if (!validateTitle()) { titleInput.current?.focus(); return; }
+  function validateTitle() {
+    const message = titleErrorMessage() ?? '';
+    setTitleError(message);
+    return message === '';
+  }
+  function validateForm(): FormErrors {
+    const message = titleErrorMessage();
+    setTitleError(message ?? '');
+    return { 'document-title': message };
+  }
+  function save() {
     if (readonly || externalChange) { setFormError(t('当前文档只读，或已在其他标签页更新，请重新载入。', 'This document is read only or changed in another tab. Reload to continue.')); return; }
     const current = readStored(storageKeys.articles, isArticles);
     if (current.error) { setStoreError(current.error); return; }
@@ -160,14 +166,14 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
     </div>
     {storeError && <div className="document-storage-error"><InlineAlert tone="danger" title={t('本地文档未能读取', 'Local documents could not be read')}>{storeError}</InlineAlert>
       <Button variant="secondary" onClick={() => { setRestoreError(''); setRestoreOpen(true); }}>{t('重新初始化文档库', 'Reinitialize documents')}</Button></div>}
-    {editing ? <form className="document-editor" onSubmit={save} noValidate>
+    {editing ? <Form className="document-editor" validate={validateForm} onValidSubmit={save}>
       <FormField id="document-title" label={t('文档标题', 'Document title')} hint={t('最多 120 个字符。', 'Up to 120 characters.')} error={titleError} required><Input ref={titleInput} value={draft.title} maxLength={120} onBlur={validateTitle} onChange={event => { setDraft({ ...draft, title: event.target.value }); setTitleError(''); }} /></FormField>
       <FormField id="document-body" label={t('正文', 'Content')} hint={t('使用 ## 和 ### 分别表示二、三级标题；以 > 开头添加提示。其他内容以纯文本显示。', 'Use ## and ### for section and subsection headings, or > for a callout. Other content is displayed as plain text.')}>
         <Textarea value={draft.body} maxLength={50000} rows={18} onChange={event => setDraft({ ...draft, body: event.target.value })} />
       </FormField>
       {formError && <InlineAlert tone="danger">{formError}</InlineAlert>}
       <div className="editor-actions"><Button variant="secondary" onClick={() => { if (dirty) setDiscardOpen(true); else exitEditing(); }}>{t('取消', 'Cancel')}</Button><Button type="submit" disabled={!dirty || externalChange || Boolean(storeError)}>{t('保存文档', 'Save document')}</Button></div>
-    </form> : <div className="document-layout">
+    </Form> : <div className="document-layout">
       <article className="article-body" data-font-size={preferences.fontSize} data-line-height={preferences.lineHeight}>
         <header className="article-header"><h1>{article.title}</h1><div className="article-meta"><span>{resource?.creator ?? t('林杏', 'Lin Xing')}</span><span>·</span><time dateTime={article.updatedAt}>{formatDate(article.updatedAt, preferences.locale)}</time><span>·</span><span>{t(`约 ${Math.max(1, Math.ceil(article.body.length / 350))} 分钟`, `${Math.max(1, Math.ceil(article.body.length / 350))} min read`)}</span><StatusBadge tone={readonly ? 'neutral' : dirty ? 'warning' : 'success'}>{readonly ? <LockKeyhole /> : dirty ? <Pencil /> : <Check />}{readonly ? t('只读', 'Read only') : dirty ? t('未保存', 'Unsaved') : t('已保存', 'Saved')}</StatusBadge><StatusBadge tone="info">Workbench</StatusBadge></div></header>
         {blocks.length ? blocks.map((block, index) => block.type === 'heading' ? block.level === 2
@@ -178,8 +184,14 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
           : <p className="field-help">{t('文档暂无内容。', 'This document is empty.')}</p>}
       </article>
       <aside className="document-aside">
-        {preferences.showToc && headings.length > 0 && <Card tone="muted" padding="sm" className="document-outline"><span>{t('本文目录', 'On this page')}</span>{outlineFor(false)}</Card>}
-        <div className="document-properties"><span>{t('文档属性', 'Document properties')}</span><dl className="property-list"><div><dt>{t('状态', 'Status')}</dt><dd>{readonly ? t('只读', 'Read only') : t('已保存', 'Saved')}</dd></div><div><dt>{t('创建者', 'Created by')}</dt><dd>{resource?.creator ?? t('林杏', 'Lin Xing')}</dd></div><div><dt>{t('最近更新', 'Updated')}</dt><dd>{formatDate(article.updatedAt, preferences.locale)}</dd></div></dl><div className="document-tags"><Tag>{t('排版', 'Typography')}</Tag><Tag>{t('交互', 'Interaction')}</Tag></div></div>
+        <Card tone="muted" padding="sm" className="document-aside-surface">
+          {preferences.showToc && headings.length > 0 && <div className="document-outline"><span>{t('本文目录', 'On this page')}</span>{outlineFor(false)}</div>}
+          <div className="document-properties"><span>{t('文档属性', 'Document properties')}</span><DescriptionList items={[
+            { label: t('状态', 'Status'), value: readonly ? t('只读', 'Read only') : t('已保存', 'Saved') },
+            { label: t('创建者', 'Created by'), value: resource?.creator ?? t('林杏', 'Lin Xing') },
+            { label: t('最近更新', 'Updated'), value: formatDate(article.updatedAt, preferences.locale) },
+          ]} /><div className="document-tags"><Tag className="document-tag">{t('排版', 'Typography')}</Tag><Tag className="document-tag">{t('交互', 'Interaction')}</Tag></div></div>
+        </Card>
       </aside>
     </div>}
     {preferences.showToc && headings.length > 0 && <Drawer className="document-outline-drawer" open={outlineOpen} onOpenChange={setOutlineOpen} title={t('本文目录', 'On this page')} closeLabel={t('关闭', 'Close')}>{outlineFor(true)}</Drawer>}
@@ -198,15 +210,16 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
         {copyError && <InlineAlert tone="danger">{copyError}</InlineAlert>}
       </div>
     </Dialog>
-    <Dialog open={restoreOpen} onOpenChange={setRestoreOpen} title={t('重新初始化文档库？', 'Reinitialize local documents?')} closeLabel={t('关闭', 'Close')}
+    <ConfirmDialog open={restoreOpen} onOpenChange={setRestoreOpen} title={t('重新初始化文档库？', 'Reinitialize local documents?')} closeLabel={t('关闭', 'Close')}
       description={t('这会清除当前浏览器中所有文档的已保存修改，恢复示例正文，不影响资源列表与偏好。', 'This clears saved document edits in this browser and restores the example text. Resources and preferences are not affected.')}
-      footer={<><Button variant="secondary" onClick={() => setRestoreOpen(false)}>{t('取消', 'Cancel')}</Button><Button variant="danger" onClick={() => {
+      confirmLabel={t('恢复示例正文', 'Restore example text')} cancelLabel={t('取消', 'Cancel')} tone="danger"
+      onConfirm={() => {
         if (externalChange) { setRestoreError(t('其他标签页已更新，请重新载入后再初始化文档库。', 'Another tab made changes. Reload before reinitializing documents.')); return; }
         const error = writeStored(storageKeys.articles, {});
         if (error) setRestoreError(error); else { setArticle(fallback); setDraft(fallback); setStoreError(undefined); setRestoreOpen(false); setRestoreError(''); exitEditing(); }
-      }}>{t('恢复示例正文', 'Restore example text')}</Button></>}>
+      }}>
       <p>{t('此操作无法撤销。', 'This cannot be undone.')}</p>
       {restoreError && <InlineAlert tone="danger">{restoreError}</InlineAlert>}
-    </Dialog>
+    </ConfirmDialog>
   </section>;
 }

@@ -1,13 +1,14 @@
-import { Card, StatusBadge, Tag } from '@radish-ui/react';
+import { Card, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
 import { ArrowUpRight, Boxes, Code2, Layers, Package } from 'lucide-react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';
+import { siteVersion } from './site-version';
 import './site-pages.css';
 
 export function PlatformsPage({ t }: { t: Translate }) {
   const platforms = [
     { icon: Package, title: 'Tokens', text: t('JSON 单一来源，生成 CSS 语义变量；颜色、字体、间距、圆角与状态共用一套角色。', 'A single JSON source generates CSS semantic variables for color, type, space, radius, and state.'), status: t('已建立', 'Established'), tone: 'success' as const, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/tokens' },
-    { icon: Code2, title: 'React', text: t('27 个共享组件，展示站直接引用 workspace 源码。当前为内部预览。', 'The preview imports 27 shared components directly from the workspace.'), status: t('内部预览', 'Internal preview'), tone: 'info' as const, href: '#/components' },
+    { icon: Code2, title: 'React', text: t('28 个共享组件与 4 个页面原语，展示站直接引用 workspace 源码。当前为内部预览。', 'The preview imports 28 shared components and 4 page primitives directly from the workspace.'), status: t('内部预览', 'Internal preview'), tone: 'info' as const, href: '#/catalog' },
     { icon: Layers, title: 'Flutter', text: t('预留主题与组件适配目录；等真实试点、范围和产物格式确认。', 'Reserved theme and component adapter directory, pending a real pilot, scope, and output format.'), status: t('待建设', 'Planned'), tone: 'neutral' as const, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/flutter' },
   ] as const;
   return <section className="platforms-page">
@@ -22,6 +23,7 @@ export function PlatformsPage({ t }: { t: Translate }) {
       <div className="platform-tags"><Tag>{t('内部预览', 'Internal preview')}</Tag><Tag>{t('未发行', 'Unreleased')}</Tag><Tag>{t('产品只读', 'Products read-only')}</Tag></div>
       <a className="platforms-doc-link" href="https://github.com/RadishIntelligence/RadishUI/tree/master/docs">{t('阅读架构与接入文档', 'Read architecture and adoption docs')}<ArrowUpRight size={16} aria-hidden="true" /></a>
     </div></section>
-    <div className="platform-footer"><span>v26.11.1</span><span>{t('React 19 内部预览', 'React 19 internal preview')}</span><span><Boxes size={16} aria-hidden="true" />{t('Flutter 预留', 'Flutter reserved')}</span></div>
+    <div className="platform-footer-spacer" aria-hidden="true" />
+    <div className="platform-footer"><a className="platform-footer-link" href="#/changelog">v{siteVersion} · {t('变更记录', 'Changelog')}</a><a className="platform-footer-link" href="#/icons">{t('图标参考', 'Icon reference')}</a><span>{t('React 19 内部预览', 'React 19 internal preview')}</span><span><Boxes size={16} aria-hidden="true" />{t('Flutter 预留', 'Flutter reserved')}</span></div>
   </section>;
 }

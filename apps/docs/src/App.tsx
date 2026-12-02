@@ -1,14 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Dialog, InlineAlert, Toast } from '@radish-ui/react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Button, ConfirmDialog, Dialog, InlineAlert, Toast } from '@radishintelligence/radish-ui-react';
 import { Shell } from './Shell';
 import { SettingsPage } from './SettingsPage';
 import { ResourcesPage } from './ResourcesPage';
 import { ArticlePage } from './ArticlePage';
-import { ComponentsPage } from './ComponentsPage';
+const CatalogPage = lazy(() => import('./CatalogPage').then(module => ({ default: module.CatalogPage })));
+const ComponentDetailPage = lazy(() => import('./ComponentDetailPage').then(module => ({ default: module.ComponentDetailPage })));
+const ChangelogPage = lazy(() => import('./ChangelogPage').then(module => ({ default: module.ChangelogPage })));
+const SearchPage = lazy(() => import('./SearchPage').then(module => ({ default: module.SearchPage })));
+const IconsPage = lazy(() => import('./IconsPage').then(module => ({ default: module.IconsPage })));
 import { FoundationsPage } from './FoundationsPage';
 import { OverviewPage } from './OverviewPage';
 import { PlatformsPage } from './PlatformsPage';
 import { defaultPreferences, isResources, parseRoute, type Preferences, type Resource } from './model';
+import { findComponent } from './component-catalog';
 import { readPreferences, readStored, storageKeys, writeStored } from './storage';
 
 export function App() {
@@ -65,7 +70,7 @@ export function App() {
       const nextHash = window.location.hash;
       const next = parseRoute(nextHash);
       const previous = parseRoute(currentHash.current);
-      if (dirtyRef.current && (next.page !== previous.page || next.resourceId !== previous.resourceId)) {
+      if (dirtyRef.current && (next.page !== previous.page || next.resourceId !== previous.resourceId || next.componentId !== previous.componentId || next.catalog !== previous.catalog)) {
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${currentHash.current}`);
         setPendingNavigation(nextHash);
         return;
@@ -89,8 +94,19 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => { main.current?.scrollTo({ top: 0 }); main.current?.focus({ preventScroll: true }); }, [route.page, route.resourceId ?? 'welcome']);
-  useEffect(() => { document.title = `${{ resources: t('资源库', 'Resources'), settings: t('外观与偏好', 'Preferences'), document: t('文档', 'Document'), overview: t('概览', 'Overview'), components: t('组件用法', 'Components'), foundations: t('视觉基础', 'Foundations'), platforms: t('平台与接入', 'Platforms') }[route.page]} · RadishUI`; }, [route.page, t]);
+  useEffect(() => { main.current?.scrollTo({ top: 0 }); main.current?.focus({ preventScroll: true }); }, [route.page, route.resourceId ?? 'welcome', route.componentId, route.catalog]);
+  // The legacy single-page reference was retired after every entry gained a dedicated
+  // page; keep its old links working and canonicalise the hash to the catalog route.
+  useEffect(() => {
+    if (!route.catalog || !/^#\/components\/?$/.test(window.location.hash)) return;
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#/catalog`);
+  }, [route.catalog]);
+  useEffect(() => {
+    const title = route.catalog ? t('组件目录', 'Component catalog')
+      : route.componentId ? findComponent(route.componentId)?.name ?? t('组件用法', 'Components')
+        : { resources: t('资源库', 'Resources'), settings: t('外观与偏好', 'Preferences'), document: t('文档', 'Document'), overview: t('概览', 'Overview'), components: t('组件用法', 'Components'), foundations: t('视觉基础', 'Foundations'), platforms: t('平台与接入', 'Platforms'), changelog: t('变更记录', 'Changelog'), icons: t('图标参考', 'Icon reference'), search: t('搜索', 'Search') }[route.page];
+    document.title = `${title} · RadishUI`;
+  }, [route.page, route.catalog, route.componentId, t]);
 
   function notify(message: string, enabled = preferences.notifications) {
     if (!enabled) return;
@@ -98,7 +114,7 @@ export function App() {
   }
   function savePreferences(next: Preferences) {
     if (externalChange) return t('其他标签页已更新，请重新载入后再保存。', 'Another tab made changes. Reload before saving.');
-    const error = writeStored(storageKeys.preferences, next, 2);
+    const error = writeStored(storageKeys.preferences, next, 3);
     if (!error) { setPreferences(next); setPreferenceError(undefined); notify(next.locale === 'en' ? 'Preferences saved in this browser' : '偏好已保存到当前浏览器', next.notifications); }
     return error;
   }
@@ -110,6 +126,7 @@ export function App() {
   }
 
   return <Shell page={route.page} collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} onHelp={() => setHelpOpen(true)} t={t}
+    notice={<Toast key={notice.id} message={notice.message} open={toastOpen} onOpenChange={setToastOpen} label={t('通知', 'Notification')} closeLabel={t('关闭通知', 'Dismiss notification')} />}
     onTheme={() => {
       if (dirty) { setPreferenceError(t('请先保存或取消当前更改，再切换快捷外观。', 'Save or cancel your edits before using the appearance shortcut.')); return; }
       const next = document.documentElement.dataset.rdTheme === 'dark' ? 'light' : 'dark';
@@ -121,11 +138,19 @@ export function App() {
         const error = savePreferences(preferences); if (error) setPreferenceError(error);
       }}>{t('重新保存当前偏好', 'Save current preferences again')}</Button></InlineAlert>}
       {route.page === 'overview' && <OverviewPage t={t} />}
-      {route.page === 'components' && <ComponentsPage t={t} />}
+      <Suspense fallback={<p className="page-loading">{t('正在加载组件文档…', 'Loading component docs…')}</p>}>
+        {route.catalog && <CatalogPage t={t} locale={preferences.locale} />}
+        {route.page === 'components' && route.componentId && <ComponentDetailPage id={route.componentId} section={route.componentSection} scrollRoot={main} t={t} locale={preferences.locale} />}
+      </Suspense>
       {route.page === 'foundations' && <FoundationsPage t={t} />}
       {route.page === 'platforms' && <PlatformsPage t={t} />}
+      <Suspense fallback={<p className="page-loading">{t('正在加载页面…', 'Loading page…')}</p>}>
+        {route.page === 'changelog' && <ChangelogPage t={t} />}
+        {route.page === 'icons' && <IconsPage t={t} />}
+        {route.page === 'search' && <SearchPage t={t} locale={preferences.locale} />}
+      </Suspense>
       {route.page === 'settings' && <SettingsPage preferences={preferences} save={savePreferences} t={t} onDirtyChange={updateDirty} />}
-      {route.page === 'resources' && <ResourcesPage resources={resources} error={resourceError} save={saveResources} retry={() => setLoadAttempt(loadAttempt + 1)} t={t} locale={preferences.locale} density={preferences.density} notify={notify} />}
+      {route.page === 'resources' && <ResourcesPage resources={resources} error={resourceError} save={saveResources} retry={() => setLoadAttempt(loadAttempt + 1)} t={t} locale={preferences.locale} density={preferences.density} pageSize={preferences.pageSize} notify={notify} />}
       {route.page === 'document' && <ArticlePage key={route.resourceId ?? 'welcome'} resourceId={route.resourceId} resources={resources} resourcesError={resourceError}
         preferences={preferences} section={route.section} scrollRoot={main} t={t} notify={notify} onDirtyChange={updateDirty} externalChange={externalChange} />}
     </main>
@@ -142,14 +167,14 @@ export function App() {
         <a className="text-link" href={`${import.meta.env.BASE_URL}third-party-notices.txt`}>{t('第三方许可声明', 'Third-party license notices')}</a>
       </div>
     </Dialog>
-    <Dialog open={pendingNavigation !== undefined} onOpenChange={open => { if (!open) setPendingNavigation(undefined); }} title={t('放弃未保存的更改？', 'Discard unsaved changes?')}
+    <ConfirmDialog open={pendingNavigation !== undefined} onOpenChange={open => { if (!open) setPendingNavigation(undefined); }} title={t('放弃未保存的更改？', 'Discard unsaved changes?')}
       description={t('离开此页后，当前未保存的修改会丢失。', 'Your unsaved edits will be lost when you leave this page.')} closeLabel={t('关闭', 'Close')}
-      footer={<><Button variant="secondary" onClick={() => setPendingNavigation(undefined)}>{t('继续编辑', 'Keep editing')}</Button><Button variant="danger" onClick={() => {
+      confirmLabel={t('放弃并离开', 'Discard & leave')} cancelLabel={t('继续编辑', 'Keep editing')} tone="danger"
+      onConfirm={() => {
         const destination = pendingNavigation; setPendingNavigation(undefined); dirtyRef.current = false; setDirty(false);
         if (destination !== undefined) window.location.hash = destination;
-      }}>{t('放弃并离开', 'Discard & leave')}</Button></>}>
+      }}>
       <p>{t('已经保存的内容不会受影响。', 'Saved content is not affected.')}</p>
-    </Dialog>
-    <Toast key={notice.id} message={notice.message} open={toastOpen} onOpenChange={setToastOpen} label={t('通知', 'Notification')} closeLabel={t('关闭通知', 'Dismiss notification')} />
+    </ConfirmDialog>
   </Shell>;
 }

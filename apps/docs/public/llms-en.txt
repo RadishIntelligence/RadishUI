@@ -1,0 +1,1142 @@
+# RadishUI
+
+> RadishUI is the React design system and component documentation site from RadishIntelligence. The packages are prepared for a restricted-registry release batch and are not published yet; import paths are only valid inside this repository and for internal adoption.
+
+- Version: 26.12.1
+- Entries: 35 (31 components + 4 page primitives)
+- Docs: https://ui.radishx.com
+- Chinese: https://ui.radishx.com/llms.txt
+
+This file is generated from `apps/docs/src/component-catalog.ts`, the props types / JSDoc / destructured defaults in `packages/react/src`, the API fallbacks in `component-api.ts`, and the behavior declarations in `component-behavior.ts`; run `npm run llms:generate` to update it, and `npm run test:catalog` checks drift.
+
+## Actions
+
+### Button
+
+- Page: https://ui.radishx.com/#/components/button
+- Summary: Primary, secondary, ghost, and danger actions; sm / md sizes; loading keeps focus and blocks repeated activation.
+- Import:
+
+```ts
+import { Button } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `variant` — type `'primary' | 'secondary' | 'ghost' | 'danger'`; default `'primary'` — Sets the action hierarchy; keep only one primary action per region.
+- `size` — type `'sm' | 'md'`; default `'md'` — Use sm for toolbars and compact rows, and md for page and form actions.
+- `loading` — type `boolean`; default `false` — Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation.
+- `disabled` — type `boolean`; default `false` — Uses native disabled and stays out of the Tab order.
+- `type` — type `'button' | 'submit' | 'reset'`; default `'button'` — Does not trigger form submit by default; submit buttons pass type=submit explicitly.
+- `children` — type `ReactNode`; required — Shows the visible action text; use IconButton for icon-only buttons.
+- `onClick` — type `MouseEventHandler<HTMLButtonElement>` — onClick is the native click callback and is not called while loading.
+- `className` — type `string`; default `''` — Adds a class name without replacing variant / size.
+- `ref` — type `Ref<HTMLButtonElement>` — The ref is forwarded to the native button, and all other native props are passed through as well.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Tab moves focus to the button; Enter / Space activates it.
+- Focus · RadishUI: loading keeps focus and blocks repeated activation.
+- ARIA · RadishUI: loading sets aria-disabled / aria-busy.
+- Keyboard · Browser-native: disabled uses the native disabled attribute and stays out of the Tab order.
+
+Related: IconButton, Dialog
+
+### IconButton
+
+- Page: https://ui.radishx.com/#/components/icon-button
+- Summary: Icon-only button with a required label; ghost by default, inheriting Button's sizes, loading, and focus behavior.
+- Import:
+
+```ts
+import { IconButton } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `label` — type `string`; required — Sets the accessible name, which is required when there is no visible text.
+- `children` — type `ReactNode`; required — Renders the icon content, usually a lucide icon with a set size.
+- `variant` — type `'primary' | 'secondary' | 'ghost' | 'danger'`; default `'ghost'` — Sets the action hierarchy; keep only one primary action per region.
+- `size` — type `'sm' | 'md'`; default `'md'` — Use sm for toolbars and compact rows, and md for page and form actions.
+- `loading` — type `boolean`; default `false` — Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation.
+- `disabled` — type `boolean`; default `false` — Uses native disabled and stays out of the Tab order.
+- `type` — type `'button' | 'submit' | 'reset'`; default `'button'` — Does not trigger form submit by default.
+- `onClick` — type `MouseEventHandler<HTMLButtonElement>` — onClick is the native click callback and is not called while loading.
+- `className` — type `string`; default `''` — Adds a class name.
+- `ref` — type `Ref<HTMLButtonElement>` — The ref is forwarded to the native button.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Tab moves focus to the button; Enter / Space activates it.
+- ARIA · RadishUI: label provides the accessible name; do not let the icon replace the name.
+- Focus · RadishUI: loading keeps focus, shows only the spinner, and blocks repeated activation.
+- Keyboard · Browser-native: disabled uses the native disabled attribute and stays out of the Tab order.
+
+Related: Button, Tooltip
+
+## Fields
+
+### FormField
+
+- Page: https://ui.radishx.com/#/components/form-field
+- Summary: Associates field labels, hints, and errors; Input / Textarea / Select read the field context automatically.
+- Import:
+
+```ts
+import { FormField, Input } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `label` — type `ReactNode`; required — Renders the field label and associates it with the control inside the field through htmlFor.
+- `hint` — type `ReactNode` — Shows a supplementary hint that is hidden when an error is present.
+- `error` — type `ReactNode` — Shows error text with role=alert and passes aria-invalid to the control inside the field.
+- `required` — type `boolean`; default `false` — Shows the required marker and passes required to the control inside the field.
+- `id` — type `string` — Sets the control id and generates a stable id when it is omitted.
+- `className` — type `string`; default `''` — Adds a class name without changing the field structure.
+- `children` — type `ReactNode`; required — Renders the field control; Input / Textarea / Select automatically read the label, description, error, and required state.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The field primitive adds no keyboard behavior; clicking the label focuses the associated control.
+- ARIA · RadishUI: Errors are announced with role=alert, and both the description and the error are associated through aria-describedby.
+- ARIA · RadishUI: The required marker is hidden from assistive technology; required is expressed natively by the control inside the field.
+- Known limitations · RadishUI: When error is present, hint is not shown; when both are needed, the caller composes the text.
+
+Related: Input, Textarea, Select
+
+### Form
+
+- Page: https://ui.radishx.com/#/components/form
+- Summary: Native form semantics and a submission gate: noValidate, caller-owned validation, and focus on the first invalid field; it does not render error text.
+- Import:
+
+```ts
+import { Form, FormField, Input } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `validate` — type `() => FormErrors | undefined` — Provides validation before submit and returns errors keyed by field id, or an empty object or undefined when all fields pass.
+- `onValidSubmit` — type `(event: FormEvent<HTMLFormElement>) => void` — Handles submission after validation passes, with native submit already prevented.
+- `onInvalid` — type `(errors: FormErrors) => void` — Runs when validation fails so the caller can sync error state.
+- `children` — type `ReactNode`; required — Renders the fields and the action area.
+- `className` — type `string`; default `''` — Adds a class name; layout and spacing are decided by the caller's classes or styles.
+- `Other props` — type `ComponentPropsWithoutRef<'form'>` — Other native form props are passed through, while onSubmit / noValidate are handled by Form.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Pressing Enter in a single-line input triggers form submission, and Form handles the submit event.
+- Focus · RadishUI: When validation fails, focus moves to the first invalid field in DOM order.
+- ARIA · Browser-native: The native form provides form semantics; field errors are announced by FormField's role=alert.
+- Known limitations · RadishUI: Form does not compute validation rules and does not render error text; the caller maintains the rules, error state, and FormField error.
+
+Related: FormField, Input
+
+### Input
+
+- Page: https://ui.radishx.com/#/components/input
+- Summary: Single-line text input with outline / filled surfaces; native input attributes and ref are passed through.
+- Import:
+
+```ts
+import { FormField, Input } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `string` — Sets the controlled value; use it or defaultValue, not both.
+- `defaultValue` — type `string` — Sets the uncontrolled initial value.
+- `onChange` — type `ChangeEventHandler<HTMLInputElement>` — Calls the input change callback and passes through all other native input events.
+- `placeholder` — type `string` — Shows a hint when the value is empty; it does not replace the field label.
+- `surface` — type `FieldSurface`; default `'outline'` — Sets the input surface; use filled for emphasis or a grouped background.
+- `id` — type `string` — Sets the control id, inherited automatically inside FormField.
+- `required` — type `boolean` — Inherits required from FormField when omitted.
+- `aria-describedby` — type `string` — Merges with the field description / error without overriding the field context.
+- `aria-invalid` — type `boolean` — Takes priority when passed explicitly and becomes true automatically when FormField has an error.
+- `className` — type `string`; default `''` — Adds a class name without replacing surface.
+- `ref` — type `Ref<HTMLInputElement>` — The ref is forwarded to the native input, and all other native props are passed through as well.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: As a native text input, it takes focus with Tab, moves the caret with arrow keys / Home / End, and follows browser editing shortcuts.
+- ARIA · RadishUI: Errors are announced with role=alert, and both the description and the error are associated through aria-describedby.
+- ARIA · Browser-native: required uses the native attribute and is recognized by form validation and assistive technology.
+- ARIA · RadishUI: Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid.
+
+Related: FormField, Textarea, InputOTP
+
+### InputNumber
+
+- Page: https://ui.radishx.com/#/components/input-number
+- Summary: Controlled numeric input and stepping: min / max / step, arrow keys, and clamping on blur; the up and down buttons stay out of the Tab order.
+- Import:
+
+```ts
+import { FormField, InputNumber } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `number | null`; required — Sets the controlled number; null shows an empty value and reverts to the last valid value on blur.
+- `onValueChange` — type `(value: number | null) => void`; required — Receives number changes, ignores invalid text, and clamps to min / max on blur / step.
+- `min` — type `number` — Sets the smallest allowed value; no limit is applied when it is omitted.
+- `max` — type `number` — Sets the largest allowed value; no limit is applied when it is omitted.
+- `step` — type `number`; default `1` — Sets the increment for arrow keys and step buttons, defaulting to 1; decimal steps are displayed at the step precision.
+- `surface` — type `FieldSurface`; default `'outline'` — Sets the input surface; use filled for emphasis or a grouped background.
+- `controls` — type `boolean`; default `true` — Controls whether the up and down step buttons are shown, and they are shown by default; they stay out of the Tab order and are hidden for coarse pointer / touch devices, where input uses the numeric keypad and arrow keys.
+- `increaseLabel` — type `string`; default `'增加'` — Sets the accessible name for the increase button.
+- `decreaseLabel` — type `string`; default `'减少'` — Sets the accessible name for the decrease button.
+- `id` — type `string` — Sets the control id, inherited automatically inside FormField.
+- `required` — type `boolean` — Inherits required from FormField when omitted.
+- `aria-describedby` — type `string` — Merges with the field description / error without overriding the field context.
+- `aria-invalid` — type `boolean` — Takes priority when passed explicitly and becomes true automatically when FormField has an error.
+- `className` — type `string`; default `''` — Adds a class name without replacing surface.
+- `ref` — type `Ref<HTMLInputElement>` — The ref is forwarded to the native input, and all other native props are passed through as well.
+- `Other props` — type `Omit<ComponentPropsWithRef<'input'>, 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step'>` — Passes through native input props, while type / value / onChange / min / max / step are handled by the component.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The input follows native text editing: Tab focuses it, while Home / End and editing shortcuts are handled by the browser.
+- Keyboard · RadishUI: The Up / Down arrow keys adjust by step and prevent caret movement; the up and down buttons stay out of the Tab order, and clicks are clamped by min / max as well.
+- Focus · RadishUI: On blur, an empty value returns to the last valid value, and out-of-range values are clamped to min / max.
+- ARIA · RadishUI: The input uses role=spinbutton with aria-valuenow / min / max; FormField's label, description, and error are associated automatically.
+- Known limitations · RadishUI: The caller owns the controlled value; the component does not add thousands separators, currency prefixes, or precision formatting, and does not perform async validation or empty-value submission.
+- Known limitations · RadishUI: With a coarse pointer / touch, the up and down step buttons are hidden and input switches to the numeric keypad; the control itself does not enlarge the touch target.
+
+Related: FormField, Input, Pagination
+
+### Textarea
+
+- Page: https://ui.radishx.com/#/components/textarea
+- Summary: Multiline text input supporting read-only, disabled, and field errors; vertical resize is preserved.
+- Import:
+
+```ts
+import { FormField, Textarea } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `string` — Sets the controlled value; use it or defaultValue, not both.
+- `defaultValue` — type `string` — Sets the uncontrolled initial value.
+- `onChange` — type `ChangeEventHandler<HTMLTextAreaElement>` — Calls the input change callback and passes through all other native textarea events.
+- `rows` — type `number` — Sets the initial number of visible rows, while the actual height can still be adjusted by dragging.
+- `readOnly` — type `boolean`; default `false` — Makes the field read-only; selection and copying are kept, and edits are not accepted.
+- `surface` — type `FieldSurface`; default `'outline'` — Sets the input surface and uses the same semantic set as Input.
+- `id` — type `string` — Sets the control id, inherited automatically inside FormField.
+- `required` — type `boolean` — Inherits required from FormField when omitted.
+- `aria-describedby` — type `string` — Merges with the field description / error without overriding the field context.
+- `className` — type `string`; default `''` — Adds a class name while keeping vertical resize.
+- `ref` — type `Ref<HTMLTextAreaElement>` — The ref is forwarded to the native textarea, and all other native props are passed through as well.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Tab focuses it and Enter inserts a line break; editing shortcuts follow the native textarea.
+- Known limitations · RadishUI: Vertical resize is kept, so page layout must allow height changes; dragging the size does not change keyboard behavior.
+- ARIA · RadishUI: The description and error are associated through aria-describedby, and the error is announced with role=alert.
+- ARIA · RadishUI: Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid.
+
+Related: FormField, Input
+
+### InputOTP
+
+- Page: https://ui.radishx.com/#/components/input-otp
+- Summary: Six-digit verification code input with automatic advance, paste handling, and per-cell error association; an Enter callback can take over submission.
+- Import:
+
+```ts
+import { InputOTP } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `string`; required — Sets the controlled verification code, stored as digit characters with empty slots omitted.
+- `onValueChange` — type `(value: string) => void`; required — Returns the complete digit string after typing, deleting, or pasting.
+- `label` — type `string`; required — Renders the field label and also provides the accessible name for each digit input.
+- `length` — type `number`; default `6` — Sets the number of digits; values below 1 are treated as 1.
+- `hint` — type `string` — Shows description text that is hidden when an error is present.
+- `error` — type `string` — Shows error text with role=alert and associates it with every digit input.
+- `disabled` — type `boolean`; default `false` — Disables all digit inputs and the hidden field.
+- `required` — type `boolean`; default `false` — Shows the required marker and expresses required through group aria-required.
+- `autoFocus` — type `boolean`; default `false` — Focuses the first empty slot after mount.
+- `autoComplete` — type `string`; default `'one-time-code'` — Sets autocomplete only on the first input so the browser can autofill the verification code.
+- `name` — type `string` — Sets the hidden field name used for form submit; the value is always the complete digit string.
+- `id` — type `string` — Sets the id of the first input, while the component generates the ids of the remaining inputs.
+- `className` — type `string`; default `''` — Adds a class name.
+- `onEnterPress` — type `() => void` — When provided, Enter only fires the callback and prevents form submit; when omitted, the browser's default submit is kept.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Typing a digit advances to the next slot automatically; pasting multiple digits fills from the current slot onward.
+- Keyboard · RadishUI: Backspace deletes the current slot or moves back to delete the previous one; Delete clears the current slot; arrow keys and Home / End move one slot at a time.
+- Keyboard · RadishUI: With onEnterPress, Enter only triggers the callback; without a callback, Enter is left to form submission; non-digit keys are ignored.
+- ARIA · RadishUI: The error uses role=alert and is associated with every input slot through aria-describedby.
+- ARIA · RadishUI: required is expressed with aria-required on the group, and native form validation is handled by the caller based on the controlled value.
+
+Related: Input, FormField
+
+### Select
+
+- Page: https://ui.radishx.com/#/components/select
+- Summary: Controlled select with keyboard highlighting, collision avoidance, and field association; sm for chrome, md for forms.
+- Import:
+
+```ts
+import { FormField, Select } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `string`; required — Sets the controlled current value, where an empty string means nothing is selected.
+- `onValueChange` — type `(value: string) => void`; required — Calls the selection change callback, and the caller stores the state.
+- `options` — type `readonly SelectOption[]`; required — Provides the option list; disabled options are skipped by keyboard movement.
+- `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `placeholder` — type `string` — Sets the trigger text shown when nothing is selected.
+- `disabled` — type `boolean`; default `false` — Makes the trigger unavailable and keeps it out of the Tab order.
+- `required` — type `boolean`; default `false` — Inherits required from FormField when omitted.
+- `name` — type `string` — Sets the hidden field name used for form submit.
+- `id` — type `string` — Sets the trigger id, generated automatically inside FormField.
+- `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface; filled is available only as an optional appearance.
+- `size` — type `'sm' | 'md'`; default `'md'` — Use sm for page chrome and md for form fields.
+- `className` — type `string`; default `''` — Adds a class name without changing overlay behavior.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Space / Enter expands it, and arrow keys with Home / End move through the options.
+- Keyboard · Radix: Enter confirms, and Escape closes it and returns focus to the trigger.
+- Focus · Radix: Keyboard focus on an option is expressed by data-highlighted, which Radix sets.
+- ARIA · RadishUI: The option highlight does not add a 1px ring; under forced colors it uses a 2px system-color outline instead.
+
+Related: FormField, RadioGroup
+
+### TagInput
+
+- Page: https://ui.radishx.com/#/components/tag-input
+- Summary: Tag drafts with deduplication and removal; Enter or the add button commits a draft, and Backspace on an empty input removes the last tag.
+- Import:
+
+```ts
+import { FormField, TagInput } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `readonly string[]`; required — Sets the saved tags, which drive both rendering and removal.
+- `onValueChange` — type `(value: string[]) => void`; required — Returns the new array when a tag is removed; adding is handled by onAdd.
+- `draft` — type `string`; required — Sets the input draft held by the caller.
+- `onDraftChange` — type `(draft: string) => void`; required — Calls the callback when the draft changes.
+- `onAdd` — type `() => void`; required — Fires on Enter or the add button; deduplication and length limits are decided by the caller.
+- `addLabel` — type `string`; required — Sets the add button text.
+- `removeLabel` — type `(tag: string) => string`; required — Sets the accessible name for each remove button.
+- `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `disabled` — type `boolean`; default `false` — Disables input, adding, and removal.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Enter adds the current draft; when the input is empty, Backspace removes the last tag.
+- Keyboard · Browser-native: Each tag's remove button is reachable with Tab and can also be triggered with Enter / Space.
+- Keyboard · RadishUI: No tag is added during Chinese IME composition; Safari's composition-confirm key is ignored as well.
+- ARIA · RadishUI: Each remove button gets an independent accessible name through removeLabel.
+- Known limitations · RadishUI: Deduplication, length limits, and form submission are the caller's responsibility.
+
+Related: Tag, FormField, Input
+
+### Upload
+
+- Page: https://ui.radishx.com/#/components/upload
+- Summary: File attachment field: select or drop files, list names / sizes with removal; the caller owns type, size, count validation and progress.
+- Import:
+
+```ts
+import { Upload } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `files` — type `readonly UploadFile[]`; required — Sets the selected files; rendering, progress, and removal are all driven by this list.
+- `onFilesSelected` — type `(files: readonly File[]) => void`; required — Receives the browser File objects after selection or drop; validation, deduplication, and limits stay with the caller.
+- `onRemove` — type `(file: UploadFile) => void`; required — Removes one file when the caller accepts the removal action.
+- `removeLabel` — type `(file: UploadFile) => string`; required — Provides the accessible name for each remove button.
+- `prompt` — type `string`; required — Sets the visible drop-zone prompt, for example “Drop files here, or click to choose”.
+- `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated automatically.
+- `accept` — type `string` — Sets the native accept hint for the system picker; the caller still owns type validation.
+- `multiple` — type `boolean`; default `true` — Allows selecting more than one file at a time; defaults to true.
+- `disabled` — type `boolean`; default `false` — Disables selection, dropping, and removal.
+- `required` — type `boolean` — Marks the native picker as required; inherits FormField’s required value when omitted.
+- `className` — type `string`; default `''` — Adds a class name without changing the field structure.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The file picker is a native input[type=file]; after Tab focus, Enter / Space opens the system picker and selection follows the browser.
+- Focus · RadishUI: After removal, focus moves to the next remove button; removing the last file returns focus to the file picker.
+- ARIA · RadishUI: FormField associates the label, hint, and error automatically; the file list keeps list semantics, remove buttons have accessible names, and progress is exposed as a progressbar value.
+- Known limitations · RadishUI: It does not include upload transport, network requests, chunking, or image processing; the caller owns type, size, count, deduplication, and progress state.
+
+Related: FormField, Button
+
+## Choice
+
+### RadioGroup
+
+- Page: https://ui.radishx.com/#/components/radio-group
+- Summary: Single choice among a few options; arrow keys move and select, and FormField associates the label and error automatically.
+- Import:
+
+```ts
+import { FormField, RadioGroup } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `string`; required — Sets the controlled current value.
+- `onValueChange` — type `(value: string) => void`; required — Returns a value on selection or arrow key movement.
+- `options` — type `readonly RadioOption[]`; required — Provides the option list; label is a string that guarantees the accessible name.
+- `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `name` — type `string` — Sets the field name used for form submit.
+- `disabled` — type `boolean` — Disables the whole group; disabled options are skipped in arrow key order.
+- `required` — type `boolean` — Inherits required from FormField when omitted.
+- `orientation` — type `'vertical' | 'horizontal'`; default `'vertical'` — Sets the layout direction; horizontal is for compact options.
+- `className` — type `string`; default `''` — Adds a class name.
+- `id` — type `string` — Sets the id base for the first item in the group, inherited automatically inside FormField.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Arrow keys move between options, and disabled options are skipped.
+- Focus · RadishUI: Programmatic focus on an option also selects it; arrow-key selection is handled by Radix.
+- Keyboard · Radix: Tab enters the group once and does not step through the options on the way out.
+- ARIA · RadishUI: Errors are associated through FormField and announced with role=alert.
+- ARIA · RadishUI: Each item's label is a string, ensuring an independent accessible name.
+
+Related: FormField, Checkbox, Select
+
+### Avatar
+
+- Page: https://ui.radishx.com/#/components/avatar
+- Summary: Initial- or image-based avatar, circle or square, three sizes; purely presentational and stays out of the Tab order.
+- Import:
+
+```ts
+import { Avatar } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `name` — type `string`; required — Provides the accessible name and the source of the initial fallback.
+- `src` — type `string` — Sets the avatar image, which falls back to the initial when loading fails.
+- `fallback` — type `ReactNode` — Sets custom fallback content; when omitted, the initial of name is used.
+- `shape` — type `'circle' | 'square'`; default `'circle'` — Renders a circle or a rounded square.
+- `size` — type `'sm' | 'md' | 'lg'`; default `'md'` — Provides three size levels.
+- `decorative` — type `boolean`; default `false` — Marks pure decoration by removing role and aria-label and setting aria-hidden.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'span'>` — Passes through other native span props.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: It is purely presentational and stays out of the Tab order.
+- ARIA · RadishUI: name provides the accessible name; when decorative, role / aria-label are removed and aria-hidden is applied.
+- ARIA · RadishUI: When decorative, an equivalent visible name must be present nearby.
+- Known limitations · RadishUI: If the image fails to load, layout is preserved and it falls back to initials; a retry is triggered by the caller replacing src.
+
+Related: Tag, Skeleton
+
+### Tag
+
+- Page: https://ui.radishx.com/#/components/tag
+- Summary: Neutral tag text; purely presentational, so use StatusBadge rather than Tag for status semantics.
+- Import:
+
+```ts
+import { Tag } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `children` — type `ReactNode`; required — Renders neutral tag text; use StatusBadge for status semantics.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'span'>` — Passes through other native span props.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: It is purely presentational and stays out of the Tab order.
+- ARIA · Browser-native: Tag renders as a native span with no extra role; the text carries the meaning.
+- Known limitations · RadishUI: The tag is not a button or filter; use Button or ToggleGroup when interaction is needed.
+- Known limitations · RadishUI: Long text wraps according to container width and is not truncated.
+
+Related: StatusBadge, TagInput
+
+### ToggleGroup
+
+- Page: https://ui.radishx.com/#/components/toggle-group
+- Summary: Segmented single- or multi-select toggle; in single mode, arrow keys select, and multi-select expresses state with aria-pressed.
+- Import:
+
+```ts
+import { ToggleGroup } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `type` — type `'single' | 'multiple'`; default `'single'` — Sets single-select or multi-select mode.
+- `value` — type `string | string[]`; required — Sets the controlled current value, whose shape changes with type.
+- `onValueChange` — type `(value: string | string[]) => void`; required — Calls the selection change callback.
+- `items` — type `readonly { value; label; disabled? }[]`; required — Provides the segmented options.
+- `label` — type `string`; required — Sets the accessible name for the segmented group.
+- `disabled` — type `boolean`; default `false` — Disables the whole group.
+- `size` — type `'sm' | 'md' | 'lg'` — Sets the segment size.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: In single-select mode, arrow keys move focus; in multi-select mode, arrow keys only move focus.
+- Keyboard · RadishUI: In single-select mode, the selected value follows the enabled item that receives focus.
+- Keyboard · Browser-native: Multi-select items activate with Space / Enter through native buttons.
+- Keyboard · Radix: On activation, Radix toggles aria-pressed and the selected value.
+- Keyboard · Radix: Disabled items are skipped; Tab enters the group once.
+- ARIA · Radix: Single-select uses radiogroup / radio, while multi-select uses toolbar / button + aria-pressed.
+- Known limitations · RadishUI: The caller maintains the controlled value / onValueChange.
+
+Related: Tabs, RadioGroup
+
+### Checkbox
+
+- Page: https://ui.radishx.com/#/components/checkbox
+- Summary: Native checkbox and keyboard behavior; the caller provides the label, disabled state, and focus.
+- Import:
+
+```ts
+import { Checkbox } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `checked` — type `boolean` — Sets the controlled checked state; use it or defaultChecked, not both.
+- `defaultChecked` — type `boolean` — Sets the uncontrolled initial state.
+- `onChange` — type `ChangeEventHandler<HTMLInputElement>` — Calls the native change callback.
+- `children` — type `ReactNode` — Shows the visible label text; an accessible name must be provided when there is no text.
+- `disabled` — type `boolean` — Uses native disabled and stays out of the Tab order.
+- `required` — type `boolean` — Uses native required, and the caller must validate multiple checkboxes in a group.
+- `name` — type `string` — Sets the field name used for form submit.
+- `value` — type `string` — Sets the submit value; the browser default is on when it is omitted.
+- `className` — type `string`; default `''` — Adds a class name.
+- `ref` — type `Ref<HTMLInputElement>` — The ref is forwarded to the native input.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The native checkbox toggles the selected state with Space and takes focus with Tab.
+- Keyboard · Browser-native: Disabled items stay out of the Tab order.
+- Keyboard · Browser-native: Clicking the label is equivalent to Space.
+- Focus · RadishUI: The focus ring uses the shared 1px token and shows only for keyboard focus.
+
+Related: RadioGroup, Switch, FormField
+
+### Switch
+
+- Page: https://ui.radishx.com/#/components/switch
+- Summary: Boolean switch that applies immediately; Space / Enter toggles, and the caller associates the label explicitly.
+- Import:
+
+```ts
+import { Switch } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `checked` — type `boolean` — Sets the controlled switch state; use it or defaultChecked, not both.
+- `defaultChecked` — type `boolean` — Sets the uncontrolled initial state.
+- `onCheckedChange` — type `(checked: boolean) => void` — Calls the state change callback on click or keyboard toggle.
+- `disabled` — type `boolean` — Disables the switch and keeps it out of the Tab order.
+- `required` — type `boolean` — Applies native required semantics.
+- `name` — type `string` — Sets the field name used for form submit.
+- `value` — type `string` — Sets the submit value.
+- `id` — type `string` — Sets the switch id used to associate with an external label.
+- `className` — type `string`; default `''` — Adds a class name.
+- `ref` — type `Ref<HTMLButtonElement>` — The ref is forwarded to the Radix Root button.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Tab focuses it; the native button turns Space / Enter into a click.
+- Keyboard · Radix: Radix toggles checked on click and fires onCheckedChange.
+- Keyboard · Browser-native: When disabled it stays out of the Tab order.
+- ARIA · RadishUI: Switch has no visible label of its own; the caller associates a label explicitly or provides aria-label.
+- Focus · RadishUI: The focus ring uses the shared 1px token and shows only for keyboard focus.
+
+Related: Checkbox, RadioGroup
+
+### Tabs
+
+- Page: https://ui.radishx.com/#/components/tabs
+- Summary: tab / tabpanel association, arrow keys, selection, and focus; the list can wrap on narrow screens.
+- Import:
+
+```ts
+import { Tabs, TabsContent, TabsList } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Tabs.value` — type `string` — Sets the controlled current tab; use it or defaultValue, not both.
+- `Tabs.defaultValue` — type `string` — Sets the uncontrolled initial tab.
+- `Tabs.onValueChange` — type `(value: string) => void` — Calls the tab change callback.
+- `Tabs.className` — type `string`; default `''` — Adds a class name and passes through all other Radix Root props.
+- `TabsList.label` — type `string`; required — Sets the accessible name for the tab group.
+- `TabsList.items` — type `readonly TabOption[]`; required — Provides the tab definitions; disabled items are skipped by keyboard movement.
+- `TabsList.size` — type `'sm' | 'md' | 'lg'` — Sets the tab track size, which follows the site scale by default.
+- `TabsList.className` — type `string`; default `''` — Adds a class name.
+- `TabsContent.value` — type `string`; required — Links the panel to the value of the matching tab.
+- `TabsContent.children` — type `ReactNode`; required — Renders the panel content; only the current panel is shown when switching.
+- `TabsContent.className` — type `string`; default `''` — Adds a class name and passes through all other Radix Content props.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Tab enters the current tab, Left / Right arrow keys switch tabs, and Home / End go to the first and last.
+- Keyboard · Radix: Disabled tabs are skipped; focus and selected state are presented separately.
+- Focus · RadishUI: Pointer clicks do not leave a focus ring; when keyboard focus re-enters, the list gives focus to the current tab.
+- ARIA · Radix: Tabs and panels are associated through the tab / tabpanel roles and aria-controls.
+- Known limitations · RadishUI: On very narrow screens with large text, the tab group wraps instead of scrolling horizontally.
+
+Related: ToggleGroup, Accordion
+
+### StatusBadge
+
+- Page: https://ui.radishx.com/#/components/status-badge
+- Summary: neutral / info / success / warning / danger status labels; the caller provides the text and icon.
+- Import:
+
+```ts
+import { StatusBadge } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `tone` — type `StatusTone`; default `'neutral'` — Sets the status semantics; when text and icons express the status together, do not rely on color alone.
+- `children` — type `ReactNode`; required — Renders the status text, while the icon is provided by the caller.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: It is purely presentational and stays out of the Tab order.
+- ARIA · Browser-native: StatusBadge renders as a native span with no extra role.
+- ARIA · RadishUI: Status meaning is carried by text and never by color alone.
+- Known limitations · RadishUI: A filterable status entry point should use ToggleGroup or Button, not a clickable badge.
+
+Related: Tag, InlineAlert
+
+## Feedback
+
+### Dialog
+
+- Page: https://ui.radishx.com/#/components/dialog
+- Summary: Controlled dialog with Escape, focus containment, initial focus, and focus return on close.
+- Import:
+
+```ts
+import { Dialog } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `open` — type `boolean`; required — Sets the controlled open state.
+- `onOpenChange` — type `(open: boolean) => void`; required — Receives close requests from Escape, the overlay, and the close button.
+- `title` — type `ReactNode`; required — Sets the title, used as the accessible name of the dialog / drawer.
+- `description` — type `ReactNode` — Sets a supplementary description associated with aria-describedby.
+- `children` — type `ReactNode`; required — Renders the body content.
+- `footer` — type `ReactNode` — Renders the bottom action area; the caller decides the button order.
+- `closeLabel` — type `string`; default `'关闭'` — Sets the accessible name for the header close button.
+- `closeDisabled` — type `boolean`; default `false` — Disables the header close button while keeping it in the DOM.
+- `initialFocusRef` — type `RefObject<HTMLElement | null>` — Sets the initial focus on open, and focus returns to the element that opened it after closing.
+- `role` — type `'dialog' | 'alertdialog'`; default `'dialog'` — Sets the semantic role; confirmation variants use alertdialog.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Escape closes it; Tab / Shift+Tab cycle inside the dialog, and focus does not land on other regions of the page.
+- Focus · RadishUI: After closing, focus returns to the entry point that opened it; when opened from a menu item, it returns to the menu trigger.
+- Focus · RadishUI: initialFocusRef can set the initial focus when the dialog opens.
+- Focus · Radix: When no initial focus is specified, Radix focuses the first interactive element.
+- ARIA · Radix: The title and description are associated with aria-labelledby and aria-describedby respectively.
+- Known limitations · RadishUI: closeDisabled only disables the header close button and keeps it in the DOM; the caller decides whether loading blocks Escape and the overlay.
+
+Related: ConfirmDialog, Drawer
+
+### ConfirmDialog
+
+- Page: https://ui.radishx.com/#/components/confirm-dialog
+- Summary: Confirmation built on Dialog; initial focus is on cancel, and loading blocks dismissal.
+- Import:
+
+```ts
+import { ConfirmDialog } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `open` — type `boolean`; required — Sets the controlled open state.
+- `onOpenChange` — type `(open: boolean) => void`; required — Receives close requests from cancel, Escape, and the overlay, which are blocked while loading.
+- `title` — type `ReactNode`; required — Sets the confirmation title.
+- `description` — type `ReactNode` — Sets a supplementary description associated with aria-describedby.
+- `children` — type `ReactNode` — Renders the body content that the user needs to confirm.
+- `confirmLabel` — type `string`; required — Sets the confirm button text.
+- `cancelLabel` — type `string`; required — Sets the cancel button text.
+- `tone` — type `'default' | 'danger'`; default `'default'` — Sets the danger level of the confirm action; danger uses the danger button.
+- `loading` — type `boolean`; default `false` — Represents the confirming state, which blocks closing and disables cancel and the header close button.
+- `closeLabel` — type `string` — Sets the accessible name for the header close button.
+- `onConfirm` — type `() => void`; required — Calls the confirm callback, and the caller maintains the loading state.
+
+Behavior and accessibility:
+
+- Focus · RadishUI: Initial focus is on the cancel button; closing with Escape or the overlay is equivalent to cancel.
+- Keyboard · RadishUI: While loading, the cancel and close buttons are disabled, and the confirm button keeps focus and blocks repeated activation.
+- ARIA · RadishUI: The confirm dialog uses role=alertdialog, and Dialog associates the title and description.
+- ARIA · RadishUI: The confirm button sets aria-disabled / aria-busy while it is loading.
+- Known limitations · RadishUI: The caller closes the dialog after confirmation; on close, Dialog automatically restores focus to the entry point.
+
+Related: Dialog, Button
+
+### Accordion
+
+- Page: https://ui.radishx.com/#/components/accordion
+- Summary: Single- or multiple-open accordion; Radix maintains the trigger buttons and content regions.
+- Import:
+
+```ts
+import { Accordion } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `type` — type `'single' | 'multiple'`; default `'single'` — Sets single-open or multiple-open mode.
+- `items` — type `readonly { value; label; content; disabled? }[]`; required — Provides the title and content definitions; disabled items cannot expand.
+- `label` — type `string` — Sets the accessible name for the accordion group.
+- `value` — type `string | string[]` — Sets the controlled expanded item, whose shape changes with type.
+- `defaultValue` — type `string | string[]` — Sets the uncontrolled initial expanded item.
+- `onValueChange` — type `(value: string | string[]) => void` — Calls the callback when expansion changes.
+- `collapsible` — type `boolean`; default `false` — Allows the current item to collapse in single mode.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Tab reaches the heading button, and Enter / Space expand or collapse it.
+- Keyboard · Radix: Arrow keys move between headings; Home / End go to the first and last.
+- Keyboard · Radix: Disabled items are not focusable; after a content region expands, Tab continues in DOM order.
+- ARIA · Radix: The heading button is associated with its content region through aria-expanded / aria-controls.
+- Known limitations · Radix: In single mode with collapsible=false, the current item cannot be collapsed.
+
+Related: Tabs, Menu
+
+### Drawer
+
+- Page: https://ui.radishx.com/#/components/drawer
+- Summary: Side overlay with the same contract as Dialog; suited to supporting content and mobile layouts.
+- Import:
+
+```ts
+import { Drawer } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `open` — type `boolean`; required — Sets the controlled open state.
+- `onOpenChange` — type `(open: boolean) => void`; required — Receives close requests from Escape, the overlay, and the close button.
+- `title` — type `ReactNode`; required — Sets the title, used as the accessible name of the dialog / drawer.
+- `description` — type `ReactNode` — Sets a supplementary description associated with aria-describedby.
+- `children` — type `ReactNode`; required — Renders the body content.
+- `footer` — type `ReactNode` — Renders the bottom action area; the caller decides the button order.
+- `closeLabel` — type `string`; default `'关闭'` — Sets the accessible name for the header close button.
+- `closeDisabled` — type `boolean`; default `false` — Disables the header close button while keeping it in the DOM.
+- `initialFocusRef` — type `RefObject<HTMLElement | null>` — Sets the initial focus on open, and focus returns to the element that opened it after closing.
+- `role` — type `'dialog' | 'alertdialog'`; default `'dialog'` — Sets the semantic role; confirmation variants use alertdialog.
+- `className` — type `string`; default `''` — Adds a class name.
+- `side` — type `'right' | 'bottom'`; default `'right'` — Sets the placement; right slides in from the side (the default) and bottom is a bottom drawer.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Drawer uses the same overlay contract as Dialog: Escape closes it, and Tab cycles within the drawer.
+- Focus · RadishUI: After closing, focus returns to the entry point; when opened from a menu item, it returns to the menu trigger.
+- ARIA · Radix: The title serves as the accessible name, and the description is associated through aria-describedby.
+- Known limitations · RadishUI: The drawer is for supporting content and does not change the page's main flow semantics.
+- ARIA · RadishUI: Bottom placement only changes where the drawer appears; the accessible name, description, and focus constraints match side placement.
+- Known limitations · RadishUI: Side and bottom share the same overlay contract; bottom placement fills the width on narrow screens, is centered from 481px up, and scrolls the body while keeping the footer visible.
+
+Related: Dialog, ConfirmDialog
+
+### Menu
+
+- Page: https://ui.radishx.com/#/components/menu
+- Summary: Named menu on a trigger, supporting disabled items, danger items, links, and separators; focus is maintained by the behavior foundation.
+- Import:
+
+```ts
+import { Menu } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Menu.trigger` — type `ReactElement`; required — Renders the menu trigger, which must be focusable and have an accessible name.
+- `Menu.items` — type `readonly MenuItem[]`; required — Provides the menu item definitions, which support separators, disabled, danger, and links.
+- `Menu.label` — type `string` — Sets the menu group heading.
+- `Menu.align` — type `'start' | 'center' | 'end'`; default `'end'` — Sets the alignment relative to the trigger.
+- `MenuItem.id` — type `string`; required — Provides a stable identifier.
+- `MenuItem.label` — type `ReactNode`; required — Sets the menu item text.
+- `MenuItem.icon` — type `ReactNode` — Renders a leading icon.
+- `MenuItem.onSelect` — type `() => void` — Calls the select callback; link items navigate through href.
+- `MenuItem.href` — type `string` — Renders the item as a link when provided.
+- `MenuItem.disabled` — type `boolean` — Disables the item and skips it during keyboard movement.
+- `MenuItem.danger` — type `boolean` — Applies danger action styling.
+- `MenuItem.separatorBefore` — type `boolean` — Inserts a separator before this item.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Enter / Space / ArrowDown open the menu; arrow keys move between items.
+- Keyboard · Radix: Enter runs the current item, and Escape closes the menu and returns focus to the trigger.
+- Keyboard · Radix: Disabled items are skipped.
+- Focus · Radix: An option expresses keyboard focus by being highlighted with data-highlighted.
+- ARIA · RadishUI: The highlight does not add a 1px ring; under forced colors it uses a 2px system-color outline instead.
+- ARIA · RadishUI: Link items navigate through href and render as a, action items are handled through onSelect, and the two do not double-fire.
+
+Related: Dialog, Tooltip
+
+### InlineAlert
+
+- Page: https://ui.radishx.com/#/components/inline-alert
+- Summary: Persistent contextual alert; danger is announced with alert, and the other tones with status.
+- Import:
+
+```ts
+import { InlineAlert } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `tone` — type `'info' | 'success' | 'warning' | 'danger'`; default `'info'` — Sets the status level, which determines the icon, color, and announcing role.
+- `title` — type `string` — Renders an optional bold title.
+- `children` — type `ReactNode`; required — Renders the alert body, which may include essential action entries but does not replace field errors.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: A static inline alert stays out of the Tab order; action buttons inside it are focusable.
+- ARIA · RadishUI: The danger tone uses role=alert for immediate announcement, and the other tones use role=status.
+- Known limitations · RadishUI: Errors should not live only in a Tooltip or a transient Toast; they must remain as page content.
+
+Related: Toast, Tooltip, Input
+
+### Empty
+
+- Page: https://ui.radishx.com/#/components/empty
+- Summary: Empty-result or first-use state: icon, title, description, and action; start or center alignment, and it can fill the list area.
+- Import:
+
+```ts
+import { Button, Empty } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `title` — type `ReactNode`; required — Sets the main text, usually describing an empty result or first-use state.
+- `description` — type `ReactNode` — Sets a supplementary description that does not replace title.
+- `icon` — type `ReactNode` — Renders a decorative icon that the component hides from assistive technology.
+- `action` — type `ReactNode` — Renders the action entry, usually a Button or a link.
+- `align` — type `'start' | 'center'`; default `'center'` — Use start for an inline empty state below a toolbar and center for one that fills a list region.
+- `fill` — type `boolean`; default `false` — Fills the parent container height, which suits table / list scroll regions.
+- `className` — type `string`; default `''` — Adds a class name without replacing align / fill.
+- `Other props` — type `Omit<ComponentPropsWithoutRef<'div'>, 'title'>` — Passes through other native div props, while title is taken by the component's main text.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The empty state itself stays out of the Tab order; buttons / links in action are focused in DOM order.
+- ARIA · RadishUI: The main copy renders as h2 and decorative icons are all aria-hidden; the component does not add a status / alert role by default.
+- ARIA · RadishUI: The caller provides the empty-state copy and actions; they do not replace announcements of field errors, save results, or list counts.
+- Known limitations · RadishUI: Only start / center alignment and a fill option exist; there are no illustrations, thumbnails, or automatic announcements.
+
+Related: InlineAlert, Skeleton
+
+### Skeleton
+
+- Page: https://ui.radishx.com/#/components/skeleton
+- Summary: Static placeholder with aria-hidden; the surrounding aria-busy / status communicates loading.
+- Import:
+
+```ts
+import { Skeleton } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `width` — type `string | number` — Sets the placeholder width, where numbers are treated as px.
+- `height` — type `string | number` — Sets the placeholder height, where numbers are treated as px.
+- `className` — type `string`; default `''` — Adds a class name for reusing text line and card shapes.
+- `style` — type `CSSProperties` — Sets inline styles that are merged with the other size props.
+- `id` — type `string` — Sets the native id, and all other div props are passed through as well.
+- `ref` — type `Ref<HTMLDivElement>` — The ref is forwarded to the native div.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: It is a purely presentational placeholder and stays out of the Tab order.
+- ARIA · RadishUI: The whole placeholder is aria-hidden and takes no part in accessible names or announcements.
+- ARIA · RadishUI: Loading state is expressed by an outer aria-busy or role=status; the skeleton itself does not announce.
+- Known limitations · RadishUI: Under reduced motion it stays static and plays no shimmer animation.
+- Known limitations · RadishUI: Sizes are set by the caller and do not adapt to content.
+
+Related: Avatar, InlineAlert
+
+### Toast
+
+- Page: https://ui.radishx.com/#/components/toast
+- Summary: Short-lived capsule feedback at the top; the close button shows the remaining time; F8 enters, closing returns focus, and it dismisses automatically.
+- Import:
+
+```ts
+import { Toast } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `open` — type `boolean`; required — Sets the controlled visibility; it closes automatically on a timer after mounting.
+- `onOpenChange` — type `(open: boolean) => void`; required — Calls the close request callback on timeout, Esc, or the close button.
+- `message` — type `string`; required — Sets the single-line message text.
+- `label` — type `string`; default `'通知'` — Sets the region name, which is also used for the F8 shortcut hint.
+- `closeLabel` — type `string`; default `'关闭通知'` — Sets the accessible name for the close button.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: F8 or Tab enters the notification region.
+- Keyboard · Radix: Hovering or focus pauses the 4.5-second countdown; Escape closes it.
+- Focus · RadishUI: After closing, focus first returns to the control that opened it, then to the position focus came from before entering the toast; auto-dismiss does not steal focus.
+- ARIA · RadishUI: The region name is localized with label and includes the F8 hint; the viewport is named with aria-label.
+- Known limitations · RadishUI: It is a non-modal notification: it does not block page interaction and does not claim save success on the caller's behalf.
+
+Related: InlineAlert, Button
+
+### Tooltip
+
+- Page: https://ui.radishx.com/#/components/tooltip
+- Summary: Short text hint that supplements an accessible name; it does not replace a label, field help, or a required action entry point.
+- Import:
+
+```ts
+import { Tooltip } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `content` — type `string`; required — Sets the tooltip text, which must not carry essential descriptions or errors.
+- `children` — type `ReactElement`; required — Renders the single trigger, which must be focusable.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: The tooltip shows on hover after 400ms or on keyboard focus; Escape closes it.
+- Focus · Radix: While shown, focus stays on the trigger, which must be focusable.
+- ARIA · RadishUI: Tooltip supplements an existing accessible name; it does not replace a label, field help, or a required action entry point.
+- Known limitations · Browser-native: Touch has no hover, so essential descriptions must not live only in a Tooltip.
+
+Related: Menu, InlineAlert
+
+## Navigation
+
+### Pagination
+
+- Page: https://ui.radishx.com/#/components/pagination
+- Summary: Page numbers, page size, and jump; desktop / mobile sizing follows density, and single-page states use progressive disclosure.
+- Import:
+
+```ts
+import { Pagination } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `page` — type `number`; required — Sets the current page, starting at 1.
+- `pageCount` — type `number`; required — Sets the total page count; when it is 1, the component progressively discloses a single-page view.
+- `pageSize` — type `number`; required — Sets the number of items per page.
+- `totalItems` — type `number`; required — Sets the total number of items used in the summary.
+- `onPageChange` — type `(page: number) => void`; required — Calls the page change callback.
+- `onPageSizeChange` — type `(size: number) => void`; required — Calls the page size change callback.
+- `pageSizeOptions` — type `readonly number[]`; default `[5, 10, 20, 50]` — Provides the page size options.
+- `labels` — type `Partial<PaginationLabels>` — Overrides the text used for navigation, summary, jump-to-page, and similar parts.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Page numbers and previous / next controls are reachable with Tab and triggered with Enter / Space.
+- Keyboard · RadishUI: The page-jump input submits on Enter; an invalid value prompts for an integer between 1 and the total page count.
+- ARIA · RadishUI: The current page uses aria-current="page"; the pagination navigation and the position summary use accessible names.
+- Known limitations · RadishUI: With a single page, page numbers and the jump input are hidden while the summary and page-size selector remain.
+- Known limitations · RadishUI: The page range is determined by page / pageCount; the component does not clamp the values passed in.
+
+Related: TableOfContents, Select
+
+### TableOfContents
+
+- Page: https://ui.radishx.com/#/components/table-of-contents
+- Summary: Document outline with aria-current on the current section; hrefFor and onNavigate leave navigation to the page.
+- Import:
+
+```ts
+import { TableOfContents } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `label` — type `string`; required — Sets the accessible name for the page outline navigation.
+- `items` — type `readonly TableOfContentsItem[]`; required — Provides the section list, where level controls indentation.
+- `currentId` — type `string` — Sets the current section, whose link carries aria-current="location".
+- `hrefFor` — type `(id: string) => string`; default `id => `#${id}`` — Provides a custom link target.
+- `onNavigate` — type `(id: string, event: MouseEvent<HTMLAnchorElement>) => void` — Calls the click callback, which can intercept the default navigation.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Links are reached with Tab in DOM order, and Enter jumps to the section.
+- ARIA · RadishUI: The current section is expressed with aria-current="location", not by color alone.
+- ARIA · RadishUI: The navigation uses nav and is named with aria-label; hierarchy only affects indentation and does not declare aria-level.
+- Known limitations · RadishUI: Outline updates are controlled by a page-driven currentId; the component does not listen to scrolling.
+
+Related: Pagination, Tabs
+
+## Page primitives
+
+### Card
+
+- Page: https://ui.radishx.com/#/components/card
+- Summary: Content surface with default, muted, and app roles; padding options and asChild link cards.
+- Import:
+
+```ts
+import { Card } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `tone` — type `CardTone`; default `'surface'` — Sets the surface role: content card, muted inset, or preview canvas.
+- `padding` — type `CardPadding`; default `'md'` — Sets the inner padding, with sm at 12px and md at 16px, while none leaves padding to the inner sections.
+- `asChild` — type `boolean`; default `false` — Attaches the surface to the single child, such as a link card, while preserving its original semantics.
+- `children` — type `ReactNode` — Renders the card content; complex cards that manage their own sections use padding="none".
+- `className` — type `string`; default `''` — Adds a class name without replacing tone / padding.
+- `Other props` — type `ComponentPropsWithoutRef<'div'>` — Passes through other native div props, which go to the child when asChild is set.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: A pure container adds no keyboard behavior; an asChild link card keeps the link's Tab stop and Enter activation.
+- ARIA · Radix: Card renders as a div by default; with asChild the surface is handed to the single child element and its semantics are preserved.
+- ARIA · RadishUI: The card itself adds no click handler or role; interactive entry points live in child elements.
+- Known limitations · RadishUI: With long content and narrow screens the content determines height; card height is not fixed.
+
+Related: Section, Table
+
+### Section
+
+- Page: https://ui.radishx.com/#/components/section
+- Summary: Page section: title, eyebrow, description, and sm / md sizes.
+- Import:
+
+```ts
+import { Section } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `title` — type `ReactNode`; required — Sets the section title, which generates an id and is linked through aria-labelledby by default.
+- `eyebrow` — type `ReactNode` — Renders a short label above the title for process or grouping.
+- `description` — type `ReactNode` — Sets the description for documentation sections; product pages stay restrained per DR-18.
+- `size` — type `'sm' | 'md'`; default `'md'` — Use md for reading sections and sm for dense reference areas.
+- `aria-labelledby` — type `string` — Overrides the default title id, which suits cases where the title is provided externally.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'section'>` — Passes through other native section props.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The section is a landmark container and stays out of the Tab order.
+- ARIA · RadishUI: The heading is associated with the section through aria-labelledby; when not passed, a generated heading id is used.
+- Known limitations · RadishUI: The heading level is fixed at h2; the page title still comes from PageHeader.
+- Known limitations · RadishUI: The description text is not required; pass description only when needed.
+
+Related: Card, Table
+
+### DescriptionList
+
+- Page: https://ui.radishx.com/#/components/description-list
+- Summary: Metadata description list: native dl semantics with label / value pairs; narrow-column layout for secondary information, where values can be a status or a tag.
+- Import:
+
+```ts
+import { DescriptionList } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `items` — type `readonly DescriptionListItem[]`; required — Provides the label / value entries, rendered in array order as groups of a native dl.
+- `className` — type `string`; default `''` — Adds a class name; group spacing and dividers are composed by the page.
+- `Other props` — type `ComponentPropsWithoutRef<'dl'>` — Passes through other native dl props, while the accessible name is provided with aria-label according to the page context.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The description list carries presentational semantics and stays out of the Tab order; links and buttons in values are focused in DOM order.
+- ARIA · Browser-native: The description list renders as native dl / dt / dd, so assistive technology reads each label and value pair as a description list.
+- ARIA · RadishUI: The component generates no extra role or screen reader text; the meaning of the value lives in value, and the label only explains what the value means.
+- Known limitations · RadishUI: One entry per line, with the label on the left and the value on the right; width and dividers are composed by the page, and the component has no multi-column or collapsible variants.
+- Known limitations · RadishUI: When a value needs to be actionable, the caller composes buttons or links; the component itself adds no click behavior.
+
+Related: Card, Section, Table
+
+### Table
+
+- Page: https://ui.radishx.com/#/components/table
+- Summary: Native table with an accessible name and an optional sticky header.
+- Import:
+
+```ts
+import { Table } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `label` — type `string`; required — Sets the accessible name for the table, rendered as a visually hidden caption.
+- `stickyHeader` — type `boolean`; default `true` — Turns the sticky header on or off; turn it off when page-level scrolling degrades the sticky behavior.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'table'>` — Passes through other native table props, while column widths and alignment are decided by the page.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The table itself stays out of the Tab order; links and buttons inside it are focused in DOM order.
+- ARIA · RadishUI: The caption is visually hidden but available to assistive technology; a label is always provided.
+- Known limitations · RadishUI: A sticky header only affects scroll presentation and does not change reading order.
+- Known limitations · Browser-native: Column widths and alignment are determined by native table layout and page CSS.
+- Known limitations · RadishUI: The component does not provide sorting, filtering, or virtual scrolling.
+
+Related: TableOfContents, Card

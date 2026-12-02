@@ -41,6 +41,8 @@ git push -u origin feature/member-button
 
 ### 稳定主线晋级与回流
 
+`dev` → `master` 的晋级只在发版或所有者主动要求时发起，不做日常或频繁合并；AI 协作者默认不推送、不运行 PR Checks、不发起或合并 PR，这些动作只在所有者主动要求或发版任务中按具体授权执行。
+
 稳定 PR 应说明共享 API、token、默认视觉与跨平台影响，实际验证、未验证面、风险和回滚；目标为 `master` 时还应说明 Vercel 自动部署影响及回流负责人。优先使用 merge commit；rebase merge 后仍以普通 merge 回流，不能改写共享历史。
 
 若最新候选已通过质量门禁、审阅会话已解决，且 GitHub 仅因 `master` 的 `Restrict updates` 阻止合并，所有者可通过网页使用维护者团队的 PR bypass。已获所有者合并授权并使用其账号执行时，命令行可用 `gh pr merge <PR> --admin --merge --match-head-commit <已审阅的完整 head SHA>` 请求同一权限。独立的 `master` 质量规则无绕过者。PR #6 已验证网页路径，CLI 路径尚无本仓合并记录。[GitHub CLI 手册](https://cli.github.com/manual/gh_pr_merge)
@@ -66,17 +68,23 @@ git rev-list --left-right --count origin/master...origin/dev
 | --- | --- |
 | `npm run check:repo` | 必需治理文件、协作同步、文本 / JSON / 文档链接、治理配置契约、工作区与暂存区 diff 空白 |
 | `npm run test:repo` | 治理检查器的正常与拒绝用例 |
-| `npm run test:workbench` | 本地数据校验、资源筛选、分页边界、文档标题解析与路由 |
+| `npm run test:workbench` | 本地数据校验、资源筛选、分页边界、文档标题解析、路由与站点搜索索引覆盖 / 匹配 |
+| `npm run test:catalog` | 组件目录 id / 分组 / 搜索、试点页与 API 数据完整性、生成物漂移、示例完整性与高亮文本一致性 |
 | `npm run check:repo -- --base-ref <base-sha> --head-ref <head-sha>` | 以上内容，加 PR 完整 diff 和真实 PR 提交信息；base 无效则失败 |
 | `npm run check:tokens` | JSON 与生成 CSS 一致性 |
+| `npm run check:search` | 站点搜索生成物与组件目录、图标参考、变更记录及页面清单一致 |
 | `npm run check:notices` | lockfile、安装包许可文本与展示站第三方声明一致性 |
 | `npm run type-check` | React、展示站、Vite 配置类型 |
+| `npm run test:interaction` | 浏览器交互断言：组件页键盘 / 焦点 / ARIA 状态、目录跳转、强制颜色、复制、35 页结构与 1440 / 390 溢出、暗色代表页、Upload 文件选择 / 校验，以及站点搜索 / 变更记录 / 图标参考页；需已安装 Google Chrome，CI 在 Web Build 执行 |
 | `npm run build` | 全部本地检查与展示站静态构建 |
+| `npm run build:packages` | 构建 `@radishintelligence/radish-ui-react` 的 ESM、声明与 `styles.css` 产物 |
+| `npm run pack:verify` | 构建并检查两份 `npm pack` 内容（dry-run，不发布） |
+| `npm run release:check` | 构建并校验两份包的 tarball 内容、导出、包元数据与产物依赖；`--publish` 追加 private 移除、干净工作区与版本匹配前置 |
 
-`PR Checks` 对 `dev` / `master` 的 PR 和手动调度生效，不监听普通 push / tag，不以 paths 过滤跳过文档 PR。PR 默认检出 GitHub 的合并候选，构建目标分支与本次改动的组合；提交信息检查单独使用真实 base / head SHA，排除 GitHub 临时合并提交。
+`PR Checks` 对 `dev` / `master` 的 PR 和手动调度生效，不监听普通 push / tag，不以 paths 过滤跳过文档 PR。PR 默认检出 GitHub 的合并候选，构建目标分支与本次改动的组合；提交信息检查单独使用真实 base / head SHA，排除 GitHub 临时合并提交。`Release` 工作流只手动触发，使用 `npm-release` Environment 与 `GITHUB_TOKEN` 的 `packages: write`；合同由 `check-repo` 校验，实际 dispatch、发布、tag 与 Release 另需所有者授权。
 
 - `Repo Hygiene`：无需 npm 第三方依赖，运行仓库检查与检查器测试。
-- `Web Build`：Node 24，`npm ci` 后执行工作面模型测试、token / 第三方声明、类型检查与展示站构建。只支持当前 React 工程，不推断其他平台可用；工作流文件存在或已推送不代表本批已在远端执行，真实 run 证据另记。
+- `Web Build`：Node 24，`npm ci` 后执行工作面模型测试、token / 第三方声明、类型检查、展示站构建与浏览器交互断言。交互断言使用 runner 已安装的 Google Chrome（Playwright `channel: chrome`），不下载或缓存浏览器二进制；只支持当前 React 工程，不推断其他平台可用。工作流文件存在或已推送不代表本批已在远端执行，真实 run 证据另记。
 - `Candidate Quality`：以 `if: always()` 汇总，所有组件必须为 `success`。required context 只绑定它，新增真实组件时同步聚合依赖与检查器。
 
 2026-11-08 所有者核准三个设计历史提交的标题例外。检查器仅按 Git 提供的完整 SHA 识别下列记录，提交区间的空白检查及其他提交的标题检查照常执行。
@@ -87,7 +95,7 @@ git rev-list --left-right --count origin/master...origin/dev
 
 工作流使用 `contents: read`、不持久化 checkout 凭据、GitHub 官方 Actions 的完整 SHA，不使用 `pull_request_target` 执行 PR 代码，不读取发布凭据或执行部署。依赖安装仅发生在配置的临时 CI runner；本地安装仍遵循协作授权。Actions 来源见[Rulesets 说明](../../.github/rulesets/README.md#来源与官方参考)。
 
-CI 不进行人工视觉批准，也不验证 Flutter、React 18、真实产品接入或生产站点。视觉与交互验收遵循[设计系统契约](design-system.md)。
+CI 不进行人工视觉批准，也不验证 Flutter、React 18、真实产品接入或生产站点；交互断言只覆盖已登记的代表性行为，不替代人工视觉批准与真实产品采用。视觉与交互验收遵循[设计系统契约](design-system.md)。
 
 ## 远端目标
 
