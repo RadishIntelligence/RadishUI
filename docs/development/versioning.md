@@ -1,19 +1,19 @@
 # 版本策略
 
 状态：已确认（2026-11-08，所有者决定）
-适用范围：RadishUI 根 workspace、`@radish-ui/*` 包、展示站，以及未来的 Git tag / Release。家族产品各自的版本仍由各产品维护，本页不替代。
+适用范围：RadishUI 根 workspace、`@radishintelligence/*` 包、展示站，以及未来的 Git tag / Release。家族产品各自的版本仍由各产品维护，本页不替代。
 
 ## 规则
 
-- 采用家族日历版本 `vYY.M.RELEASE`，与 family-ui、RadishFlow、RadishInk 一致。
+- 采用家族日历版本 `vYY.M.RELEASE`，与 family、RadishFlow、RadishInk 一致。
 - `YY` 为两位年份，`M` 为月份 `1–12` 不补零，`RELEASE` 为当月发版序号，从 `1` 起、不补零、跨月重置。
 - RadishUI 首个内部版本：`v26.11.1`（2026 年 11 月第 1 版）。
 - `package.json` 的 `version` 只写 `26.11.1`，不带 `v`；`v26.11.1` 用于文档、Git tag、Release 和展示。
-- 所有 workspace 包固定同一版本：根、`@radish-ui/react`、`@radish-ui/tokens`、`@radish-ui/docs`。
+- 所有 workspace 包固定同一版本：根、`@radishintelligence/react`、`@radishintelligence/tokens`、`@radishintelligence/docs`。
 - Git tag 使用 `v26.11.1-dev` / `-test` / `-release`；构建扩展 `v26.11.1.DDXX` 只用于 tag / 构建标识，不写入 npm version。
 - `private: true` 在 P4 发行门禁通过前保持不变；当前 `26.11.1` 是内部版本，不是公开发布，也不代表已创建 tag。
 - 版本号用于识别发布，不替代 API / token 的兼容性承诺；破坏性变更仍按[设计系统契约](design-system.md)记录迁移。
-- family-ui `v26.7.3` 是设计来源版本，不是 RadishUI 的包版本。
+- family `v26.7.3` 是设计来源版本，不是 RadishUI 的包版本。
 
 ## 格式映射
 
@@ -34,4 +34,4 @@ npm 不接受带 `v` 的 `v26.11.1`，也不接受四段的 `26.11.1.0813`；后
 - 展示站 `#/changelog` 与 `apps/docs/src/changelog.ts` 维护内部版本与变更记录；`siteVersion` 与根 `package.json` 的一致性由 `test:workbench` 校验。该页只作内部预览展示，不代表已发布；条目与版本仍在发行任务中另行确认。
 - 不为普通开发提交创建 tag；tag / Release 只在发行任务中创建，并另行授权。
 - `dev` → `master` 的晋级只在发版或所有者主动要求时执行；日常开发不频繁合并主线，发版任务中再确认推送、PR 检查与部署的范围。
-- 首个正式发行须按[根 LICENSE](../../LICENSE)取得相应授权，并完成 P4 的公共包名、构建 / 类型导出、支持矩阵、回滚和发布门禁。
+- 首个正式发行须按[根 LICENSE](../../LICENSE)取得相应授权，并完成 P4 的公共包名、构建 / 类型导出、支持矩阵、回滚和发布门禁；评估与待决策项见[发行准备评估](../features/release-readiness.md)。2026-12-02 所有者确认首个公开版本计划为 `26.12.1`（tag `v26.12.1-release`，受限 registry，未发布）；版本提升与 tag 在正式发行批次执行。

@@ -140,7 +140,7 @@ P1 完成：30 个条目均有独立页；目录新增「页面原语」分组�
 - 默认值：`scripts/generate-api.mjs` 从组件函数参数（含 `const { ... } = props`）的解构默认值提取 `defaultValue` 写入生成物；契约中重复声明的默认值删除。源码无法解构的语义默认值（原生布尔缺省、Radix 默认与未解构 props）仍由契约回退。
 - 描述：仓库自有 props 的中文说明迁入 `packages/react/src` 的 JSDoc，生成器优先读取 JSDoc；原生 / Radix 继承属性、union 类型（ToggleGroup / Accordion）、`其余属性` 行回退到契约文本。
 - 契约：`component-api.ts` 只保留生成器无法推导的字段；`component-api-types.ts` 新增 `AuthoredApiRow` / `AuthoredPilotDoc`，生成器在自有 props 仍手写类型 / 必填 / 描述、重复声明默认值或缺少 JSDoc 时失败。
-- 修正：函数签名（如 `onValueChange`、`onOpenChange`、`removeLabel`）此前被读成返回类型 `void` / 参数类型；现按方法签名生成完整函数类型。`FieldSurface` 从 `@radish-ui/react` 导出，供 API 表引用。
+- 修正：函数签名（如 `onValueChange`、`onOpenChange`、`removeLabel`）此前被读成返回类型 `void` / 参数类型；现按方法签名生成完整函数类型。`FieldSurface` 从 `@radishintelligence/react` 导出，供 API 表引用。
 - 生成物差异：`component-api.generated.ts` 与 `llms.txt` 各 31 行差异（30 行 API 记录与 1 行来源说明），其中 23 行类型修正（17 行函数签名、6 行类型别名 `FieldSurface` / `StatusTone` / `CardTone` / `CardPadding`）、7 行描述去重（IconButton 复用 Button、Drawer 复用 Dialog、Card / Section / Table 英文 JSDoc 改中文）；默认值文本未变。
 - 回退清单：93 行仍依赖契约回退，其中 68 行原生 / Radix 继承属性、16 行 union 类型、5 行 `其余属性`、4 行自有 props 的默认值；默认值回退共 11 项：`button.disabled`、`form-field.required`、`textarea.readOnly`、`select.disabled` / `select.required`、`tag-input.disabled`、`icon-button.disabled` / `icon-button.type`、`accordion.type` / `accordion.collapsible`、`toggle-group.type`。
 - 验证：操作 / 字段 / 选择 / 反馈 / 导航 / 页面原语六组分别运行 `npm run api:generate`、`npm run llms:generate`、`npm run test:catalog`、`npm run check`、`npm run build` 通过；`test:catalog` 新增契约回退、源码默认值与函数类型断言（7 项）。未改运行时行为、未新增依赖；本轮实现已本地提交（`780cbcd`），未推送、未部署。

@@ -4,7 +4,7 @@ Radish 家族共享设计系统：集中维护视觉基础、通用组件与可�
 
 Workbench 是 Web 范例的单一入口，包含概览、站点搜索、视觉基础、组件目录、图标参考、变更记录、组件用法、平台与接入，以及资源库、设置和文档三页演示。范例使用合成数据、亮暗语义 token、31 个共享 React 组件与 4 个页面原语。三代表页的第二版运行基线已登记，后续顺位见[当前规划](docs/planning/current.md)。组件包尚未发布，Flutter 暂为预留目录。
 
-组件站 1.0（P0–P5）已于 2026-11-25 完成内部收口，记录见[组件站 1.0](docs/features/component-site-1.md#closeout-2026-11-25)；收口后追加 P4-⑥ Upload（文件附件字段，资源新建 / 详情采用）。外部采用、Flutter、发行与部署仍待另行确认。
+组件站 1.0（P0–P5）已于 2026-11-25 完成内部收口，记录见[组件站 1.0](docs/features/component-site-1.md#closeout-2026-11-25)；收口后追加 P4-⑥ Upload（文件附件字段，资源新建 / 详情采用）。P4-B 已加入库构建、类型与 tarball 消费验证，正式发行仍待受限 registry 认证与发布门禁。外部采用、Flutter、发行与部署仍待另行确认。
 
 ## 项目结构
 
@@ -32,7 +32,7 @@ npm run dev
 npm run build
 ```
 
-构建包含仓库与治理自测、工作面模型测试、token / 第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。修改 token 后执行 `npm run tokens:generate`；调整运行时依赖后执行 `npm run notices:generate`，分别保留来源与生成产物。
+构建包含仓库与治理自测、工作面模型测试、token / 第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建；发布前用 `npm run pack:verify` 检查两份 tarball 内容（dry-run，不发布）。修改 token 后执行 `npm run tokens:generate`；调整运行时依赖后执行 `npm run notices:generate`，分别保留来源与生成产物。
 
 ## 协作与接入
 

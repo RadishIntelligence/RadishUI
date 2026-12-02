@@ -6,7 +6,7 @@
 
 ## 场景、输入与输出
 
-提供具有共同层级、禁用和加载语义的通用操作按钮。实现位于 `packages/react/src/Button.tsx`；展示站从真实 `@radish-ui/react` workspace 导入，不实现演示副本。组件不执行 HTTP 请求、不决定权限或路由；业务动作由调用方传入事件。
+提供具有共同层级、禁用和加载语义的通用操作按钮。实现位于 `packages/react/src/Button.tsx`；展示站从真实 `@radishintelligence/react` workspace 导入，不实现演示副本。组件不执行 HTTP 请求、不决定权限或路由；业务动作由调用方传入事件。
 
 输入为原生 button 属性，加 `variant` 与 `loading`；当前变体为 `primary`、`secondary`、`ghost`、`danger`，默认 `primary`。默认 `type="button"`；加载时显示装饰性 spinner、设置 `aria-busy`，并与显式 `disabled` 一起决定原生禁用状态。调用方提供可访问名称，组件保留原生按钮键盘语义。
 

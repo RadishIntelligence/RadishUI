@@ -5,15 +5,15 @@
 
 ## 范围与依赖
 
-实现位于 `packages/react/src/`，展示站直接导入 `@radish-ui/react`，无第二份演示组件。React / React DOM 19 范围先行；Flutter、React 18、正式包构建和跨产品迁移不在本轮范围。
+实现位于 `packages/react/src/`，展示站直接导入 `@radishintelligence/react`，无第二份演示组件。React / React DOM 19 范围先行；Flutter、React 18、正式包构建和跨产品迁移不在本轮范围。
 
-- `radix-ui@1.8.1`：MIT，采用其 Select、Switch、Tabs、Dialog、DropdownMenu、Tooltip、Toast 行为；RadishUI 负责语义 token、视觉、公开组合及真实页面验证。未采用 Radix Themes、antd 或产品业务依赖。
+- `radix@1.8.1`：MIT，采用其 Select、Switch、Tabs、Dialog、DropdownMenu、Tooltip、Toast 行为；RadishUI 负责语义 token、视觉、公开组合及真实页面验证。未采用 Radix Themes、antd 或产品业务依赖。
 - `lucide-react@1.68.0`：ISC，部分 Feather 派生图标保留 MIT 声明；按需导入，统一默认尺寸和语义，不使用运行时全量图标注册表。
 - 两者的 peer 范围包含 React 19，实际运行验证以本仓锁定的 React 19.2.7 为准。完整版本由 lockfile 固定，来源与声明见[第三方依赖](../development/third-party-dependencies.md)。
 
 ## 组件合同
 
-所有样式消费 `@radish-ui/tokens` 的语义变量，不引用产品接口、权限、路由或业务模型。当前导出为内部 workspace API；之后的稳定发行另行处理类型构建与消费兼容。
+所有样式消费 `@radishintelligence/tokens` 的语义变量，不引用产品接口、权限、路由或业务模型。当前导出为内部 workspace API；之后的稳定发行另行处理类型构建与消费兼容。
 
 | 组件 | 输入 / 输出与行为 |
 | --- | --- |
@@ -133,7 +133,7 @@ Safari 的指针激活不一定自动聚焦按钮；Button 在执行 onClick 前
 
 ## InputOTP（2026-11-08）
 
-- 目标：为家族登录 / 验证码类场景提供通用输入；参考 Radish `@radish/ui` 的 PasscodeInput 行为，但不搬产品实现。
+- 目标：为家族登录 / 验证码类场景提供通用输入；参考 Radish `@radishintelligence/ui` 的 PasscodeInput 行为，但不搬产品实现。
 - API：受控 `value` / `onValueChange`；`label` 必填，`length` 默认 6；`hint` / `error`、`required`、`disabled`、`autoFocus`、`name`、`onEnterPress`。
 - 视觉：每格为正方形，与标准控件同高；细指针随控件高度（桌面 34 / 移动 38–46），粗指针 44 / 44 / 46（`--rd-touch-height`）；数字使用 mono 字体。
 - 键盘 / 输入：数字自动前进，Backspace 清除当前或上一格，Delete 清除当前格。清空中间格时，右侧数字保留原位，`onValueChange` 继续返回连续数字字符串。支持方向键、Home / End 和系统粘贴快捷键，粘贴按位填充。每格有独立可访问名称，组用 `aria-labelledby` / `aria-describedby` 关联标签与说明。

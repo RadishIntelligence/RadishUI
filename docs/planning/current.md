@@ -82,6 +82,10 @@
 
 2026-12-02 P5-⑥ 双语文档收尾：按所有者确认的范围，`scripts/generate-llms.mjs` 抽出中英共用构建器，新增英文版 `apps/docs/public/llms-en.txt` 并与中文 `llms.txt` 互链；英文版复用目录摘要、API 说明、行为声明与主题 / 来源标签的英文，`其余属性` 回退行显示为 `Other props`，默认值保留源码字面量（6 处中文）。示例代码与预览演示文案保持中文，登记为明确边界；`test:catalog` 的 llms 用例改为双语断言（14 项），`npm run check`、`npm run build` 通过。未改组件、token、依赖与路由。实现、测试与文档已完成；未推送、未运行 PR Checks、未部署。
 
+2026-12-02 P4 发行准备评估：按所有者选择，新增[发行准备评估](../features/release-readiness.md)，盘点两个包的当前状态（`@radish-ui/react` 仍是 TS 源码直发，`npm pack` 不含 LICENSE / README / 类型 / 构建产物；`@radish-ui/tokens` 有 CSS / JSON 产物但无发布脚本）、许可（source-available 第 3 节要求发布 / 再分发授权）、版本策略、PR Checks 与 About 试点 tarball 消费证据；给出公共 npm / 受限 registry / 签名 tarball 三种渠道选项、构建导出与 tokens CSS 接线建议、React 19 / ESM / 客户端组件的保守支持矩阵、`26.12.1` + `v26.12.1-release` 版本建议、发布门禁与回滚口径，以及 0–5 阶段计划。本批只评估，未改包配置、版本、tag、CI 或产品仓。同日所有者确认：分发渠道为受限 registry（优先 GitHub Packages），包名统一 `@radishintelligence/*`，首版 `26.12.1`（tag `v26.12.1-release`），支持矩阵维持 React 19 / ESM / 客户端组件 / 当前浏览器；构建导出已由 P4-B 完成；registry 认证与回滚细则待 P4-C 前补齐。
+
+2026-12-02 P4-B 包名迁移 + 构建与包产物：按已确认决策把 `@radish-ui/*` 迁移为 `@radishintelligence/*`（两个包名、`apps/docs` 依赖与全部导入、API / 代码高亮 / llms 生成物、检查脚本、PR 工作流与 Playwright 构建入口；历史 About 试点与开发记录保留旧名）；新增 `packages/react/vite.config.ts`、`tsconfig.build.json`、`scripts/copy-assets.mjs`，以 Vite library mode 输出 ESM `dist/index.js`（51.09 kB / gzip 12.43 kB）+ `tsc` 声明 + `dist/styles.css`，并让 `styles.css` 引入 `@radishintelligence/tokens/tokens.css`（组件包依赖 tokens）；展示站改用 Vite alias + tsconfig paths 消费源码，移除重复的 tokens 导入。两个包补 `files` / `exports` / `types` / `main` / `license` / `repository` / `publishConfig`（GitHub Packages）与 README / LICENSE，`private: true` 保持不变。`npm pack` 产物 21 / 5 个文件（React 31,130 B、tokens 4,213 B）；干净消费者以 tarball 解包 + 同版本依赖符号链接完成 `tsc` 与 Vite build，token 变量与组件样式均在产物中。`npm run check`、`npm run build --workspace @radishintelligence/docs`、`npm run test:interaction`（31 项）通过。未发布 npm / registry、未创建 tag / Release；registry 认证、回滚与发布门禁待 P4-C。
+
 长期阶段和专题归属见[整体规划](roadmap.md)与[专题地图](topics.md)。本轮证据见[本周开发记录](../devlogs/2026-W49.md)，晋级历史见[上周收尾记录](../devlogs/2026-W45.md#2026-11-08-收尾提交回顾与文档复核)。
 
 ## 接下来的事项
@@ -100,14 +104,14 @@
 
 10. **下一步建议（2026-12-02 更新）**：
     1. 所有者复审 P5-⑤ 状态标注、跨端复验与 P5-⑥ `llms.txt` 双语：目录卡「预览」徽标、预览组件页说明、目录页脚与变更记录计数、英文 `Preview`、Safari / Firefox 证据，以及 `llms-en.txt` 的英文正文、互链与示例代码边界；措辞或视觉问题按批修正。
-    2. 下一阶段方向剩余 B / C：B. P4 发行准备——需授权，先出公共包名 / 构建导出 / 支持矩阵 / 回滚 / 发布门禁方案，不执行发行；C. 暂停扩展，只做复审与维护。A（组件状态）已于 2026-11-29 完成，P5-⑥ 双语文档已于 2026-12-02 完成；弃用徽标仍等真实数据。
+    2. 下一阶段：B. P4 发行准备——评估已完成，P4-B（包名迁移 + 库构建 + `npm pack` / 消费者 smoke）已完成；下一步 P4-C 受限 registry 认证安装与发布门禁，需 registry 认证 / 发布授权，不执行发行（[评估](../features/release-readiness.md)）。C. 暂停扩展仍可选。A（组件状态）已于 2026-11-29 完成，P5-⑥ 双语文档已于 2026-12-02 完成；弃用徽标仍等真实数据。
     3. 辅助技术剩余（真实屏幕阅读器 VoiceOver / NVDA、Windows 真实高对比、实体设备、真实 200%）需要环境 / 人工参与；不阻塞当前工作，但影响跨平台支持判定。
     4. 暂缓项维持：外部采用 / Flutter / 组件包发行 / tag / Release / 部署需另行授权；推送、PR Checks、合并与部署不属默认动作，`dev` → `master` 只在发版或你主动要求时合并。
 
 ## 当前停止线
 
 - **提交与远端口径（2026-11-24 确立，2026-11-25 补充合并节奏）**：本阶段开发提交保留在本地 `dev`，不默认推送、不运行 PR Checks、不部署；`dev` → `master` 只在发版或所有者主动要求时合并，不做日常或频繁晋级；推送、PR Checks、合并与部署默认不执行，也不作为下一步建议或反复征询，需要时由所有者主动提出并按具体动作单独授权。
-- 组件站 1.0（P0–P5）已于 2026-11-25 内部收口，收口后追加 P4-⑥ Upload；组件状态标注已于 2026-11-29 按所有者选择完成；当前无默认开发任务，下一阶段剩发行准备（需授权）/ 暂停扩展，由所有者决定后启动。P4 已落地 Form、Drawer 底部编排、DescriptionList、InputNumber、Empty 与 Upload；P5 已落地变更记录、图标参考、站点搜索、双语文档两批、旧单页退役、组件状态标注与 `llms.txt` 双语；家族真实用量审计已完成，其余候选等场景 / 真实数据。暂缓新的兄弟项目试点、其他产品接入、Flutter、组件包发行或部署。需要发布或跨仓时另行确认。
+- 组件站 1.0（P0–P5）已于 2026-11-25 内部收口，收口后追加 P4-⑥ Upload；组件状态标注已于 2026-11-29 按所有者选择完成；发行准备评估已于 2026-12-02 完成且渠道 / 包名 / 首版版本 / 矩阵已确认；P4-B 包名迁移 + 构建与包产物已完成；下一步 P4-C 受限 registry 认证安装与发布门禁需 registry 认证 / 发布授权，正式发行仍需单独授权。P4 已落地 Form、Drawer 底部编排、DescriptionList、InputNumber、Empty 与 Upload；P5 已落地变更记录、图标参考、站点搜索、双语文档两批、旧单页退役、组件状态标注与 `llms.txt` 双语；家族真实用量审计已完成，其余候选等场景 / 真实数据。暂缓新的兄弟项目试点、其他产品接入、Flutter、组件包发行或部署。需要发布或跨仓时另行确认。
 - Batch B–F、G9 已于 2026-11-16 推送 `origin/dev` `ff3c79e`；11-17 的强制颜色实现 `e8585a8`、登记 `d2e5be5`、跨环境缺陷修订 `6674bae` 已推送 `dev`（手动 PR Checks run `44092521435` 通过）。生产未更新；后续部署与发布仍需另行确认。
 - 2026-11-19 的 P0 / P1 / P2 提交与 2026-11-21 的 P2 / P3 提交（至 `4b020dc`）已随 2026-11-21 21:26 的推送进入 `origin/dev` `22d505b`；此前各批「未推送」是当时快照，已过期。远端 PR Checks 按批次手动补跑，11-21 至 11-23 的推送结果见下列各条；11-24 run `45381557300` 覆盖 11-23 的 11 个提交并通过。2026-11-24 起按所有者口径不再默认补跑。
 - 2026-11-22 的 P3-D 代码高亮实现 `3a6fd34`、P3-E 交互断言实现 `62fd350` 与文档登记 `95d9a03` 已推送 `origin/dev`；手动 PR Checks run `44991120585`（Repo Hygiene / Web Build / Candidate Quality）通过，其中 Web Build 执行了 `npm run test:interaction`（Chrome channel，未下载浏览器）。未部署，生产未更新。
@@ -120,6 +124,8 @@
 - 2026-11-25 P5-④ 双语文档（首批 + API / 行为第二批）、旧单页参考退役、跨端证据与 P4-⑥ Upload 的实现 / 测试 / 文档为本地提交，按当前口径不推送、不运行 PR Checks、不合并、不部署，生产未更新；证据在忽略目录 `output/p5-bilingual-2026-11-25/`、`output/p5-bilingual-batch2-2026-11-25/`、`output/legacy-retire-2026-11-25/`、`output/cross-browser-2026-11-25/` 与 `output/upload-2026-11-25/`。
 - 2026-11-29 P5-⑤ 组件状态标注（实现 / 测试 / 文档）与 Safari / Firefox 跨端复验已完成；2026-12-02 核对：该批已于 11-29 19:42 推送 `origin/dev` `214f7e9`（此前「未推送」为当时快照，已过期），未运行 PR Checks、未合并、未部署，生产未更新；证据在忽略目录 `output/component-status-2026-11-29/` 与 `output/cross-browser-2026-11-29/`。
 - 2026-12-02 P5-⑥ `llms.txt` 双语（实现 / 测试 / 文档）已完成，按当前口径不推送、不运行 PR Checks、不合并、不部署，生产未更新；产物为 `apps/docs/public/llms.txt` 与 `llms-en.txt`，`test:catalog` 双语断言覆盖。
+- 2026-12-02 P4 发行准备评估完成（仅文档），同日确认受限 registry（优先 GitHub Packages）/ `@radishintelligence/*` / 首版 `26.12.1` / 保守支持矩阵；未发布 npm、未改 `private` / 版本 / tag / CI / 产品仓；评估见[发行准备评估](../features/release-readiness.md)，构建导出已由 P4-B 完成，registry 认证与回滚细则待 P4-C。
+- 2026-12-02 P4-B 包名迁移 + 构建与包产物完成（实现 / 测试 / 文档）：`@radish-ui/*` → `@radishintelligence/*`；ESM `dist/index.js` + 声明 + `styles.css`（引入 tokens CSS）、包元数据与 README / LICENSE；`npm pack` 21 / 5 个文件，tarball 消费者 type-check / Vite build smoke 通过；未发布 registry、未创建 tag / Release；registry 认证与回滚待 P4-C。
 - 组件站 1.0 已内部收口，但新的兄弟项目试点 / 外部采用 / Flutter / 发行仍需所有者单独确认，不因收口自动恢复；About 采用只作已闭环记录，不触发其他页面 / 产品接入。
 - 不引入跨框架行为层与 Agent 运行时桥接（`@ui-sdk/*`、Agent Bridge / WebMCP）。重评触发点见[组件站 1.0](../features/component-site-1.md#contract-and-behavior-2026-11-18)。Playwright 已于 2026-11-22 经所有者确认入仓（只用预装 Chrome）；新增其他测试依赖（jsdom / happy-dom 等）仍需单独确认。
 - React 18 / Flutter 支持、组件包发行、字体策略、全站 token 与 family-ui 资料迁移不随试点自动进入，也不作为本次有限采用的前置条件。未覆盖平台与辅助技术如实记录；影响所选关键路径的缺陷仍需处理。

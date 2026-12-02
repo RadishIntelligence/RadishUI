@@ -4,7 +4,7 @@
 
 采用 npm workspaces 管理 React 展示站与共享包。首批使用 React 19、TypeScript、Vite；版本参考家族现有 RadishX 工程固定，Vite 根据本轮依赖审计选择同一主版本的修复版，安装结果由根 `package-lock.json` 锁定。
 
-`apps/docs` 直接引用 `@radish-ui/react` 与 `@radish-ui/tokens`。当前为内部源码 workspace，不是可对外分发的组件包构建方案；正式发行前另行验证声明文件、导出与消费兼容。
+`apps/docs` 直接引用 `@radishintelligence/react` 与 `@radishintelligence/tokens`。P4-B 已加入 ESM 库构建、声明文件、样式接线与 tarball 消费 smoke；正式发布仍需受限 registry 认证、回滚与发布门禁。
 
 ## 依赖方向
 
