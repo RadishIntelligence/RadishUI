@@ -314,7 +314,7 @@ P1 完成：30 个条目均有独立页；目录新增「页面原语」分组�
 - 校验：`test:catalog` 增至 14 项，新增状态分布断言与源码扫描——`stable` 条目必须被站内真实页面导入、`preview` 条目不得被导入（排除组件示例与组件页模板），状态与承载漂移会直接失败；`test:interaction` 增至 31 项，覆盖目录徽标、稳定 / 预览组件页徽标与说明、变更记录计数与英文 `Preview`。
 - 验证：`npm run check`（`test:catalog` 14 项、`test:workbench` 18 项、`test:repo` 10 项）、`npm run build`（主入口 432.60 kB / gzip 135.77 kB、组件页懒加载 334.84 kB / gzip 69.58 kB，无 500 kB 警告）、`npm run test:interaction` 31 项通过；Chrome 探针 5 组（1440 中明、1440 英暗、390 中明、390 英明、320+200% 中明）0 问题：目录 35 卡 / 3 个预览徽标、组件页徽标与说明、变更记录 32 / 3 计数、无横向溢出与 pageerror，证据在忽略目录 `output/component-status-2026-11-29/`；Safari / Firefox 定向复验见[跨端记录](#cross-browser-status-upload-2026-11-29)。
 - 边界：状态只表达「是否有站内真实页面承载」，不等于 API 稳定承诺或发行状态；预览组件仍保留完整文档、示例与交互断言；Safari / Firefox 已于 2026-11-29 定向复验（[记录](#cross-browser-status-upload-2026-11-29)），真实辅助技术未复验；弃用、版本切换与按版本内容差异仍未启用。
-- 状态：实现、测试与文档已完成；未推送、未运行 PR Checks、未合并、未部署。
+- 状态：实现、测试与文档已完成；2026-12-02 核对：该批已于 11-29 19:42 推送 `origin/dev` `214f7e9`，未运行 PR Checks、未合并、未部署。
 
 <a id="p5-llms-bilingual-2026-12-02"></a>
 
