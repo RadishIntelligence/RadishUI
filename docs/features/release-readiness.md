@@ -151,7 +151,7 @@ P4-B 已采用以下方案（不新增构建依赖）：
 ## 8. P4-C 发布门禁与操作手册（2026-12-02）
 
 - 本批只交付门禁、手动发布工作流与操作手册；未执行 registry 认证安装、`next` 发布、tag / Release。当前 GH CLI 登录 token 的 scope 不含 `write:packages`，本机也没有 npm GitHub Packages 认证；实际发布需在 GitHub Actions 的 `npm-release` 环境由所有者触发。
-- 2026-12-02 发行批次准备（本地）：版本提升到 `26.12.1`（四个 workspace 与 lockfile 同步），`@radishintelligence/radish-ui-react` / `-tokens` 移除 `private: true`（展示站包保持）；门禁 `npm run release:check -- --publish --expect-version 26.12.1` 在提交后的干净工作区运行。未推送、未配置 `npm-release`、未认证 registry、未 dispatch、未发布，未创建 tag / Release。
+- 2026-12-02 发行批次准备（本地）：版本提升到 `26.12.1`（四个 workspace 与 lockfile 同步），`@radishintelligence/radish-ui-react` / `-tokens` 移除 `private: true`（展示站包保持）；门禁 `npm run release:check -- --publish --expect-version 26.12.1` 在提交 `de99385` 的干净工作区通过（React 21 文件 / 31,141 B，tokens 5 文件 / 4,216 B）。未推送、未配置 `npm-release`、未认证 registry、未 dispatch、未发布，未创建 tag / Release。
 - 本地门禁：
   - `npm run release:check`：构建 React 包、检查 tokens CSS、`npm pack --dry-run --json --ignore-scripts` 内容；校验包名 / 版本 / license / exports / types / files / `publishConfig` / `dist/index.js` 外部依赖 / styles 的 tokens 导入；发行前要求 `private: true`。
   - `npm run release:check -- --publish --expect-version 26.12.1`：发行批次门禁；要求 `private` 已移除、工作区干净、版本与 `--expect-version` 一致。
