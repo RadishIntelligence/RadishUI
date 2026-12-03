@@ -57,7 +57,7 @@ export const iconReference: readonly IconReferenceEntry[] = [
   { name: 'Palette', Icon: Palette, group: 'content', zh: '视觉基础 / 配色', en: 'Foundations / palette' },
   { name: 'PanelsTopLeft', Icon: PanelsTopLeft, group: 'content', zh: '范例页面', en: 'Example page' },
   { name: 'Code2', Icon: Code2, group: 'content', zh: '代码 / React', en: 'Code / React' },
-  { name: 'Layers', Icon: Layers, group: 'content', zh: '层 / Flutter 预留', en: 'Layer / Flutter reserved' },
+  { name: 'Layers', Icon: Layers, group: 'content', zh: '层 / 模式 / Flutter 预留', en: 'Layer / patterns / Flutter reserved' },
   { name: 'Package', Icon: Package, group: 'content', zh: '平台与接入', en: 'Platforms' },
   { name: 'Boxes', Icon: Boxes, group: 'content', zh: '组件目录', en: 'Component catalog' },
   { name: 'History', Icon: History, group: 'content', zh: '版本 / 变更记录', en: 'Versions / changelog' },

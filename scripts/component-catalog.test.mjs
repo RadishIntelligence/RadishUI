@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { componentCatalog, componentGroups, filterComponents, findComponent, groupLabel } from '../apps/docs/src/component-catalog.ts';
+import { patternCatalog, patternGroups, findPattern } from '../apps/docs/src/pattern-catalog.ts';
 import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
 import { behaviorSources, behaviorTopics } from '../apps/docs/src/component-api-types.ts';
 import { buildLlmsText, buildLlmsTextEn } from './generate-llms.mjs';
 import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
-import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources } from './generate-code.mjs';
+import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources } from './generate-code.mjs';
 
 test('component catalog has unique, routable ids and known groups', () => {
   assert.equal(componentCatalog.length, 35);
@@ -30,7 +31,7 @@ test('component status follows real-page adoption', () => {
   // detail-page template so only the real site pages (workbench, document, foundations,
   // chrome) decide whether a component is internally stable.
   const sourceDir = new URL('../apps/docs/src/', import.meta.url);
-  const documentationOnly = new Set(['component-pilot-examples.tsx', 'ComponentDetailPage.tsx']);
+  const documentationOnly = new Set(['component-pilot-examples.tsx', 'ComponentDetailPage.tsx', 'pattern-examples.tsx', 'PatternsPage.tsx', 'PatternDetailPage.tsx']);
   const pageImports = new Set();
   for (const file of readdirSync(sourceDir)) {
     if (!file.endsWith('.tsx') || documentationOnly.has(file)) continue;
@@ -48,6 +49,86 @@ test('component status follows real-page adoption', () => {
       ? `${component.id} 标为内部稳定，但没有站内真实页面导入`
       : `${component.id} 标为预览，但已被站内真实页面导入`);
   }
+});
+
+test('pattern catalog composes stable components and keeps bilingual copy', () => {
+  assert.equal(patternCatalog.length, 4);
+  assert.deepEqual(patternCatalog.map(pattern => pattern.id), ['resource-browser', 'settings-form', 'create-resource-dialog', 'destructive-confirmation']);
+  assert.equal(new Set(patternCatalog.map(pattern => pattern.id)).size, patternCatalog.length);
+  assert.ok(patternGroups.length >= 3);
+  for (const pattern of patternCatalog) {
+    assert.ok(patternGroups.some(group => group.id === pattern.group), pattern.id);
+    assert.ok(pattern.title.zh.trim() && pattern.title.en.trim(), pattern.id);
+    assert.ok(pattern.summary.zh.trim() && pattern.summary.en.trim(), pattern.id);
+    assert.equal(/[一-鿿]/.test(`${pattern.title.en} ${pattern.summary.en}`), false, `${pattern.id} 的英文文案仍含中文`);
+    for (const item of [...pattern.whenToUse, ...pattern.states.flatMap(state => [state.title, state.text]), ...pattern.keyboard.flatMap(item => [item.title, item.text]), ...pattern.adoptedIn.map(item => item.label)]) {
+      assert.ok(item.zh.trim() && item.en.trim(), pattern.id);
+      assert.equal(/[一-鿿]/.test(item.en), false, `${pattern.id} 的英文条目仍含中文`);
+    }
+    for (const id of pattern.components) {
+      const component = findComponent(id);
+      assert.ok(component, `${pattern.id} 缺少组件 ${id}`);
+      assert.equal(component.status, 'stable', `${pattern.id} 引用了非 stable 组件 ${id}`);
+      assert.ok(component.detail, `${pattern.id} 的组件 ${id} 没有独立文档页`);
+    }
+    for (const id of pattern.related) {
+      assert.ok(findPattern(id), `${pattern.id} 缺少相关模式 ${id}`);
+      assert.notEqual(id, pattern.id);
+    }
+    for (const item of pattern.adoptedIn) {
+      assert.ok(item.href === '#/resources' || item.href === '#/settings' || /^#\/document\/[a-z0-9-]+$/.test(item.href), item.href);
+    }
+    assert.equal(findPattern(pattern.id), pattern);
+  }
+
+  const examples = readPatternExampleMetadata();
+  assert.equal(examples.size, patternCatalog.length);
+  for (const pattern of patternCatalog) {
+    const list = examples.get(pattern.id);
+    assert.ok(list && list.size >= 1, `${pattern.id} 缺少示例`);
+    for (const [exampleId, entry] of list) {
+      for (const field of ['title', 'titleEn', 'description', 'descriptionEn']) assert.ok(entry[field].trim().length > 0, `${pattern.id}.${exampleId} 缺少 ${field}`);
+      for (const field of ['titleEn', 'descriptionEn']) assert.equal(/[一-鿿]/.test(entry[field]), false, `${pattern.id}.${exampleId}.${field} 仍含中文`);
+      assert.notEqual(entry.titleEn, entry.title, `${pattern.id}.${exampleId} 的英文标题与中文相同`);
+      assert.ok(entry.code.trim().length > 20 && entry.code.includes('<'), `${pattern.id}.${exampleId} 的代码不可用`);
+    }
+  }
+
+  const source = readFileSync(new URL('../apps/docs/src/pattern-examples.tsx', import.meta.url), 'utf8');
+  const componentSubparts = new Set(['TabsList', 'TabsContent']);
+  for (const match of source.matchAll(/import\s+\{([^}]*)\}\s+from\s+'@radishintelligence\/radish-ui-react'/g)) {
+    for (const raw of match[1].split(',')) {
+      const imported = raw.trim();
+      if (!imported || imported.startsWith('type ')) continue;
+      const name = imported.split(/\s+as\s+/)[0].trim();
+      if (componentSubparts.has(name)) continue;
+      const component = componentCatalog.find(item => item.name === name);
+      assert.ok(component, `${name} 不是组件目录项`);
+      assert.equal(component.status, 'stable', `${name} 不是 stable 组件`);
+    }
+  }
+  assert.doesNotMatch(source, /from\s+'\.\/(ResourcesPage|SettingsPage|ArticlePage)'/);
+  assert.equal([...source.matchAll(/preview:\s*</g)].length, patternCatalog.length);
+});
+
+test('pattern-code.generated.ts matches pattern examples', () => {
+  const file = new URL('../apps/docs/src/pattern-code.generated.ts', import.meta.url);
+  assert.equal(readFileSync(file, 'utf8'), buildPatternGeneratedCode());
+  const { entries, roles } = buildPatternHighlightedCode();
+  const examples = readPatternExampleSources();
+  const snippets = new Map(entries);
+  assert.equal(snippets.size, entries.length);
+  assert.equal(entries.length, [...examples.values()].reduce((total, list) => total + list.size, 0));
+  for (const pattern of patternCatalog) {
+    const list = examples.get(pattern.id);
+    assert.ok(list && list.size >= 1, `${pattern.id} 缺少示例`);
+    for (const exampleId of list.keys()) assert.ok(snippets.has(`${pattern.id}/${exampleId}`), `${pattern.id}/${exampleId} 缺少高亮产物`);
+  }
+  for (const [key, html] of entries) {
+    assert.doesNotMatch(html.replace(/<span class="tok-[a-z]">|<\/span>/g, ''), /[<>]/, `${key} 的产物含未转义标记`);
+  }
+  for (const role of ['k', 's', 't']) assert.ok(roles.has(role), `缺少 token 角色 ${role}`);
+  assert.deepEqual([...roles].filter(role => !['c', 'k', 's', 't'].includes(role)), []);
 });
 
 test('catalog summaries and examples keep English copy in sync', () => {
@@ -259,7 +340,9 @@ test('llms.txt and llms-en.txt match generated component contracts', () => {
     assert.equal(readFileSync(target, 'utf8'), build(), file);
   }
   const english = buildLlmsTextEn();
+  assert.ok(english.includes('## Patterns'));
   for (const component of componentCatalog) assert.ok(english.includes(component.summaryEn), `${component.id} 缺少英文摘要`);
+  for (const pattern of patternCatalog) assert.ok(english.includes(pattern.summary.en), `${pattern.id} 缺少英文摘要`);
   // Default values are source literals (some are Chinese demo defaults); strip code spans
   // before checking that the prose itself has no Chinese.
   assert.equal(/[一-鿿]/.test(english.replace(/`[^`]*`/g, '')), false, 'llms-en.txt 的说明仍含中文');

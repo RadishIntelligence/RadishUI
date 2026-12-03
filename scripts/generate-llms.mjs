@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { componentCatalog, componentGroups } from '../apps/docs/src/component-catalog.ts';
+import { patternCatalog } from '../apps/docs/src/pattern-catalog.ts';
 import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
 import { behaviorSourceLabels, behaviorTopicLabels } from '../apps/docs/src/component-api-types.ts';
 
@@ -27,6 +28,7 @@ function header(locale) {
       '',
       `- Version: ${pkg.version}`,
       `- Entries: ${componentCatalog.length} (${componentCount} components + ${primitiveCount} page primitives)`,
+      `- Patterns: ${patternCatalog.length}`,
       '- Docs: https://ui.radishx.com',
       '- Chinese: https://ui.radishx.com/llms.txt',
       '',
@@ -41,6 +43,7 @@ function header(locale) {
     '',
     `- 版本：${pkg.version}`,
     `- 条目：${componentCatalog.length} 个（${componentCount} 个组件 + ${primitiveCount} 个页面原语）`,
+    `- 模式：${patternCatalog.length}`,
     '- 文档：https://ui.radishx.com',
     '- English: https://ui.radishx.com/llms-en.txt',
     '',
@@ -52,6 +55,25 @@ function header(locale) {
 function buildDocument(locale) {
   const en = locale === 'en';
   const lines = header(locale);
+  if (patternCatalog.length) {
+    lines.push(en ? '## Patterns' : '## 模式（Patterns）', '');
+    for (const pattern of patternCatalog) {
+      lines.push(`### ${en ? pattern.title.en : pattern.title.zh}`, '');
+      lines.push(en
+        ? `- Page: https://ui.radishx.com/#/patterns/${pattern.id}`
+        : `- 页面：https://ui.radishx.com/#/patterns/${pattern.id}`);
+      lines.push(en ? `- Summary: ${pattern.summary.en}` : `- 摘要：${pattern.summary.zh}`);
+      const components = pattern.components.map(id => componentCatalog.find(entry => entry.id === id)?.name).filter(Boolean);
+      lines.push(en ? `- Composition: ${components.join(', ')}` : `- 组合：${components.join('、')}`);
+      for (const adopted of pattern.adoptedIn) {
+        lines.push(en ? `- Adopted in: ${adopted.label.en} (${adopted.href})` : `- 采用：${adopted.label.zh}（${adopted.href}）`);
+      }
+      const related = pattern.related.map(id => patternCatalog.find(item => item.id === id)).filter(Boolean);
+      lines.push(en
+        ? `- Related patterns: ${related.map(item => item.title.en).join(', ')}`
+        : `- 相关模式：${related.map(item => item.title.zh).join('、')}`, '');
+    }
+  }
   for (const group of componentGroups) {
     const entries = componentCatalog.filter(entry => entry.group === group.id);
     if (entries.length === 0) continue;

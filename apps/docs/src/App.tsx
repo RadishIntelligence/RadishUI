@@ -6,6 +6,8 @@ import { ResourcesPage } from './ResourcesPage';
 import { ArticlePage } from './ArticlePage';
 const CatalogPage = lazy(() => import('./CatalogPage').then(module => ({ default: module.CatalogPage })));
 const ComponentDetailPage = lazy(() => import('./ComponentDetailPage').then(module => ({ default: module.ComponentDetailPage })));
+const PatternsPage = lazy(() => import('./PatternsPage').then(module => ({ default: module.PatternsPage })));
+const PatternDetailPage = lazy(() => import('./PatternDetailPage').then(module => ({ default: module.PatternDetailPage })));
 const ChangelogPage = lazy(() => import('./ChangelogPage').then(module => ({ default: module.ChangelogPage })));
 const SearchPage = lazy(() => import('./SearchPage').then(module => ({ default: module.SearchPage })));
 const IconsPage = lazy(() => import('./IconsPage').then(module => ({ default: module.IconsPage })));
@@ -14,6 +16,7 @@ import { OverviewPage } from './OverviewPage';
 import { PlatformsPage } from './PlatformsPage';
 import { defaultPreferences, isResources, parseRoute, type Preferences, type Resource } from './model';
 import { findComponent } from './component-catalog';
+import { findPatternTitle } from './pattern-titles';
 import { readPreferences, readStored, storageKeys, writeStored } from './storage';
 
 export function App() {
@@ -70,7 +73,7 @@ export function App() {
       const nextHash = window.location.hash;
       const next = parseRoute(nextHash);
       const previous = parseRoute(currentHash.current);
-      if (dirtyRef.current && (next.page !== previous.page || next.resourceId !== previous.resourceId || next.componentId !== previous.componentId || next.catalog !== previous.catalog)) {
+      if (dirtyRef.current && (next.page !== previous.page || next.resourceId !== previous.resourceId || next.componentId !== previous.componentId || next.patternId !== previous.patternId || next.catalog !== previous.catalog)) {
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${currentHash.current}`);
         setPendingNavigation(nextHash);
         return;
@@ -94,7 +97,7 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => { main.current?.scrollTo({ top: 0 }); main.current?.focus({ preventScroll: true }); }, [route.page, route.resourceId ?? 'welcome', route.componentId, route.catalog]);
+  useEffect(() => { main.current?.scrollTo({ top: 0 }); main.current?.focus({ preventScroll: true }); }, [route.page, route.resourceId ?? 'welcome', route.componentId, route.patternId, route.catalog]);
   // The legacy single-page reference was retired after every entry gained a dedicated
   // page; keep its old links working and canonicalise the hash to the catalog route.
   useEffect(() => {
@@ -102,11 +105,13 @@ export function App() {
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#/catalog`);
   }, [route.catalog]);
   useEffect(() => {
+    const pattern = route.patternId ? findPatternTitle(route.patternId) : undefined;
     const title = route.catalog ? t('组件目录', 'Component catalog')
       : route.componentId ? findComponent(route.componentId)?.name ?? t('组件用法', 'Components')
-        : { resources: t('资源库', 'Resources'), settings: t('外观与偏好', 'Preferences'), document: t('文档', 'Document'), overview: t('概览', 'Overview'), components: t('组件用法', 'Components'), foundations: t('视觉基础', 'Foundations'), platforms: t('平台与接入', 'Platforms'), changelog: t('变更记录', 'Changelog'), icons: t('图标参考', 'Icon reference'), search: t('搜索', 'Search') }[route.page];
+        : pattern ? (preferences.locale === 'en' ? pattern.en : pattern.zh)
+          : { resources: t('资源库', 'Resources'), settings: t('外观与偏好', 'Preferences'), document: t('文档', 'Document'), overview: t('概览', 'Overview'), components: t('组件用法', 'Components'), patterns: t('模式', 'Patterns'), foundations: t('视觉基础', 'Foundations'), platforms: t('平台与接入', 'Platforms'), changelog: t('变更记录', 'Changelog'), icons: t('图标参考', 'Icon reference'), search: t('搜索', 'Search') }[route.page];
     document.title = `${title} · RadishUI`;
-  }, [route.page, route.catalog, route.componentId, t]);
+  }, [route.page, route.catalog, route.componentId, route.patternId, preferences.locale, t]);
 
   function notify(message: string, enabled = preferences.notifications) {
     if (!enabled) return;
@@ -141,6 +146,8 @@ export function App() {
       <Suspense fallback={<p className="page-loading">{t('正在加载组件文档…', 'Loading component docs…')}</p>}>
         {route.catalog && <CatalogPage t={t} locale={preferences.locale} />}
         {route.page === 'components' && route.componentId && <ComponentDetailPage id={route.componentId} section={route.componentSection} scrollRoot={main} t={t} locale={preferences.locale} />}
+        {route.page === 'patterns' && !route.patternId && <PatternsPage t={t} locale={preferences.locale} />}
+        {route.page === 'patterns' && route.patternId && <PatternDetailPage id={route.patternId} section={route.patternSection} scrollRoot={main} t={t} locale={preferences.locale} />}
       </Suspense>
       {route.page === 'foundations' && <FoundationsPage t={t} />}
       {route.page === 'platforms' && <PlatformsPage t={t} />}

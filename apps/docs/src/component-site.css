@@ -94,6 +94,11 @@
 .doc-related__link { display: inline-flex; align-items: center; gap: 8px; min-height: var(--rd-control-height); padding: 0 12px; border: 1px solid var(--rd-border-control); border-radius: var(--rd-radius-pill); color: var(--rd-text-action); font-size: var(--rd-font-size-sm); text-decoration: none; }
 .doc-related__link:hover { background: var(--rd-bg-muted); }
 .doc-related__link:focus-visible { outline: 1px solid var(--rd-focus-ring); outline-offset: 3px; }
+.doc-list { display: grid; gap: var(--rd-space-2); margin: 0; padding-left: 1.2em; color: var(--rd-text-primary); }
+.doc-list li { display: grid; gap: 2px; }
+.doc-list strong { font-weight: 600; }
+.doc-list span { color: var(--rd-text-secondary); }
+.pattern-card__components { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); overflow-wrap: anywhere; }
 
 /* The outline column needs room for code samples and API tables; below 1100px the
    article takes the full content width and the outline moves into a drawer. */

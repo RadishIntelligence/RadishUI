@@ -14,6 +14,100 @@ async function openComponent(page, id) {
 
 const example = (root, id) => root.locator(`[data-example="${id}"]`);
 
+test('模式目录、详情深链与窄屏目录', async ({ page }) => {
+  await page.goto('/#/patterns');
+  await expect(page.getByRole('heading', { level: 1, name: '模式' })).toBeVisible();
+  await expect(page.locator('a.catalog-card[href^="#/patterns/"]')).toHaveCount(4);
+  await expect(page.locator('.catalog-group')).toHaveCount(3);
+  await expect(page.locator('a.catalog-card[href="#/patterns/resource-browser"]')).toBeVisible();
+  await page.goto('/#/patterns/resource-browser');
+  const root = page.locator('[data-pattern="resource-browser"]');
+  await expect(root).toBeVisible();
+  await expect(root.locator('.component-doc__outline a')).toHaveCount(7);
+  await root.getByRole('link', { name: '示例', exact: true }).click();
+  await expect(page).toHaveURL(/#\/patterns\/resource-browser\/doc-example$/);
+  await expect.poll(() => page.locator('#doc-example').evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(400);
+  await page.goto('/#/patterns/resource-browser/doc-example');
+  await expect(page).toHaveURL(/#\/patterns\/resource-browser\/doc-example$/);
+  await expect(page.locator('[data-pattern="resource-browser"]')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/patterns/resource-browser');
+  await expect(root.locator('.component-doc__aside')).toBeHidden();
+  await page.getByRole('button', { name: '本页内容' }).click();
+  const drawer = page.locator('.component-doc__outline-drawer');
+  await expect(drawer).toBeVisible();
+  await page.waitForTimeout(300);
+  const statesLink = drawer.getByRole('link', { name: '状态', exact: true });
+  await statesLink.scrollIntoViewIfNeeded();
+  await statesLink.click();
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(/#\/patterns\/resource-browser\/doc-states$/);
+});
+
+test('模式示例：资源筛选空态与详情抽屉', async ({ page }) => {
+  await page.goto('/#/patterns/resource-browser');
+  const sample = page.locator('[data-pattern="resource-browser"] [data-example="browse"]');
+  const search = sample.getByLabel('搜索资源');
+  await search.fill('不存在的资源');
+  await expect(sample.getByRole('heading', { name: '没有匹配的资源' })).toBeVisible();
+  await sample.getByRole('button', { name: '清除筛选', exact: true }).click();
+  await expect(sample.getByRole('table')).toBeVisible();
+  const trigger = sample.getByRole('button', { name: '查看', exact: true }).first();
+  await trigger.click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toContainText('发布检查清单');
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('模式示例：设置表单未保存与已保存状态', async ({ page }) => {
+  await page.goto('/#/patterns/settings-form');
+  const sample = page.locator('[data-pattern="settings-form"] [data-example="dirty-save"]');
+  const status = sample.locator('[role="status"]');
+  const save = sample.getByRole('button', { name: '保存', exact: true });
+  await expect(status).toHaveText('所有更改已保存');
+  await expect(save).toBeDisabled();
+  await sample.getByRole('switch').click();
+  await expect(status).toHaveText('有未保存的更改');
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(status).toHaveText('所有更改已保存');
+  await expect(save).toBeDisabled();
+});
+
+test('模式示例：新建资源对话框与破坏性确认', async ({ page }) => {
+  await page.goto('/#/patterns/create-resource-dialog');
+  const createSample = page.locator('[data-pattern="create-resource-dialog"] [data-example="create"]');
+  const opener = createSample.getByRole('button', { name: '新建资源', exact: true });
+  await opener.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const name = dialog.getByLabel('资源名称');
+  await expect(name).toBeFocused();
+  await dialog.getByRole('button', { name: '创建', exact: true }).click();
+  await expect(dialog.getByText('请输入资源名称。')).toBeVisible();
+  await expect(name).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await page.goto('/#/patterns/destructive-confirmation');
+  const confirmSample = page.locator('[data-pattern="destructive-confirmation"] [data-example="confirm-delete"]');
+  const deleteTrigger = confirmSample.getByRole('button', { name: '删除资源', exact: true });
+  await deleteTrigger.click();
+  const confirm = page.getByRole('alertdialog');
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(confirm).toBeHidden();
+  await expect(deleteTrigger).toBeFocused();
+  await deleteTrigger.click();
+  await confirm.getByRole('button', { name: '删除', exact: true }).click();
+  await expect(confirmSample.locator('.rd-alert--success')).toContainText('发布检查清单已删除。');
+});
+
+
 async function componentIds(page) {
   await page.goto('/#/catalog');
   await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 35);
@@ -207,6 +301,8 @@ test('暗色代表页无横向溢出并应用暗色主题', async ({ page }) => 
     ['#/components/button', '[data-component="button"]'],
     ['#/components/table', '[data-component="table"]'],
     ['#/components/description-list', '[data-component="description-list"]'],
+    ['#/patterns', '.patterns-page'],
+    ['#/patterns/resource-browser', '[data-pattern="resource-browser"]'],
     ['#/resources', '.resources-page'],
     ['#/changelog', '.changelog-page'],
     ['#/icons', '.icons-page'],
@@ -276,8 +372,8 @@ test('组件页窄屏目录使用抽屉并跳转章节', async ({ page }) => {
 test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async ({ page }) => {
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
-  await expect(page.locator('.search-summary-card')).toHaveCount(4);
-  await expect(page.locator('.search-count')).toHaveText('共 90 个条目');
+  await expect(page.locator('.search-summary-card')).toHaveCount(5);
+  await expect(page.locator('.search-count')).toHaveText('共 95 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('3 个结果');
@@ -302,7 +398,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await search.fill('没有这个条目');
   await expect(page.locator('.search-empty')).toHaveText('没有匹配的条目。');
   await search.fill('');
-  await expect(page.locator('.search-summary-card')).toHaveCount(4);
+  await expect(page.locator('.search-summary-card')).toHaveCount(5);
 
   // The retired single-page reference redirects to the catalog.
   await page.goto('/#/components');
@@ -648,7 +744,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.doc-copy').first()).toHaveText('Copy');
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('90 entries');
+  await expect(page.locator('.search-count')).toHaveText('95 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(5);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();

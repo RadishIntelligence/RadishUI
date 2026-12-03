@@ -4,10 +4,46 @@
 
 - 版本：26.12.1
 - 条目：35 个（31 个组件 + 4 个页面原语）
+- 模式：4
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
 
 本文件由 `apps/docs/src/component-catalog.ts`、`packages/react/src` 的 props 类型 / JSDoc / 解构默认值、`component-api.ts` 的 API 回退与 `component-behavior.ts` 的行为声明生成；运行 `npm run llms:generate` 更新，`npm run test:catalog` 检查漂移。
+
+## 模式（Patterns）
+
+### 资源浏览
+
+- 页面：https://ui.radishx.com/#/patterns/resource-browser
+- 摘要：筛选、浏览资源列表，在不离开列表的情况下查看详情；窄屏把详情变为抽屉。
+- 组合：Input、Select、Button、Table、StatusBadge、Tag、Empty、Pagination、Drawer、DescriptionList
+- 采用：资源库（#/resources）
+- 相关模式：新建资源对话框、破坏性确认
+
+### 设置表单
+
+- 页面：https://ui.radishx.com/#/patterns/settings-form
+- 摘要：用分区表单编辑多项偏好，始终显示未保存或已保存状态，并在离开前保护草稿。
+- 组合：Tabs、FormField、RadioGroup、InputNumber、Switch、Checkbox、Button
+- 采用：外观与偏好（#/settings）
+- 相关模式：新建资源对话框、破坏性确认
+
+### 新建资源对话框
+
+- 页面：https://ui.radishx.com/#/patterns/create-resource-dialog
+- 摘要：在列表上下文中新建资源，校验名称与标签、附加本地文件，并在关闭后把焦点交还入口。
+- 组合：Dialog、Form、FormField、Input、Select、Textarea、TagInput、Upload、Checkbox、Button
+- 采用：资源库 · 新建资源（#/resources）
+- 相关模式：资源浏览、设置表单
+
+### 破坏性确认
+
+- 页面：https://ui.radishx.com/#/patterns/destructive-confirmation
+- 摘要：在删除、恢复或放弃未保存更改前，用确认对话框说明后果，并把焦点留在安全位置。
+- 组合：ConfirmDialog、Button、InlineAlert
+- 采用：资源库 · 删除 / 恢复（#/resources）
+- 采用：文档编辑 · 放弃修改（#/document/button-guidelines）
+- 相关模式：资源浏览、新建资源对话框
 
 ## 操作（Actions）
 

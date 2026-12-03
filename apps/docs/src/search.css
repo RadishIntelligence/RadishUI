@@ -5,7 +5,7 @@
 .search-field > svg { position: absolute; z-index: 1; top: 50%; left: 12px; color: var(--rd-text-secondary); pointer-events: none; transform: translateY(-50%); }
 .search-field .rd-input { padding-left: 36px; }
 .search-count { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
-.search-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--rd-space-2); }
+.search-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--rd-space-2); }
 .search-summary-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--rd-space-2); min-width: 0; padding: var(--rd-space-3); border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-control); background: var(--rd-bg-surface); }
 .search-summary-card:hover { border-color: var(--rd-border-control); }
 .search-summary-card > svg { color: var(--rd-text-action); }

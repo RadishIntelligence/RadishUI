@@ -1,4 +1,4 @@
-export type Page = 'overview' | 'resources' | 'settings' | 'document' | 'components' | 'foundations' | 'platforms' | 'changelog' | 'icons' | 'search';
+export type Page = 'overview' | 'resources' | 'settings' | 'document' | 'components' | 'patterns' | 'foundations' | 'platforms' | 'changelog' | 'icons' | 'search';
 export type Translate = (chinese: string, english: string) => string;
 /** 站点语言；页面级 `t()` 与字符串型英文数据共用同一取值。 */
 export type Locale = 'zh-CN' | 'en';
@@ -149,18 +149,21 @@ export function parseArticle(body: string): ArticleBlock[] {
   flush();
   return blocks;
 }
-export function parseRoute(hash: string): { page: Page; resourceId?: string; section?: string; componentId?: string; componentSection?: string; catalog?: boolean } {
+export function parseRoute(hash: string): { page: Page; resourceId?: string; section?: string; componentId?: string; componentSection?: string; patternId?: string; patternSection?: string; catalog?: boolean } {
   const parts = hash.replace(/^#\/?/, '').split('/');
-  const page: Page = parts[0] === 'overview' || parts[0] === '' ? 'overview' : parts[0] === 'components' ? 'components' : parts[0] === 'foundations' ? 'foundations' : parts[0] === 'platforms' ? 'platforms' : parts[0] === 'changelog' ? 'changelog' : parts[0] === 'icons' ? 'icons' : parts[0] === 'search' ? 'search' : parts[0] === 'resources' ? 'resources' : parts[0] === 'settings' ? 'settings' : parts[0] === 'document' ? 'document' : 'overview';
+  const page: Page = parts[0] === 'overview' || parts[0] === '' ? 'overview' : parts[0] === 'components' ? 'components' : parts[0] === 'patterns' ? 'patterns' : parts[0] === 'foundations' ? 'foundations' : parts[0] === 'platforms' ? 'platforms' : parts[0] === 'changelog' ? 'changelog' : parts[0] === 'icons' ? 'icons' : parts[0] === 'search' ? 'search' : parts[0] === 'resources' ? 'resources' : parts[0] === 'settings' ? 'settings' : parts[0] === 'document' ? 'document' : 'overview';
   // `#/components` used to be the single-page reference; it now resolves to the catalog
   // route and App rewrites the hash so old links keep working without a second page.
   if (parts[0] === 'catalog' || (parts[0] === 'components' && !parts[1])) return { page: 'components', resourceId: undefined, section: undefined, catalog: true };
   const componentId = page === 'components' && parts[1] && /^[a-z0-9-]+$/.test(parts[1]) ? parts[1] : undefined;
+  const patternId = page === 'patterns' && parts[1] && /^[a-z0-9-]+$/.test(parts[1]) ? parts[1] : undefined;
   const route = { page, resourceId: page === 'document' && parts[1] && /^[a-zA-Z0-9-]+$/.test(parts[1]) ? parts[1] : undefined,
     section: page === 'document' && /^section-\d+$/.test(parts[2] ?? '') ? parts[2] : undefined };
-  // Component pages keep the documentation section in the hash so a link to API or
-  // accessibility notes can be shared and restored on reload.
+  // Component and pattern pages keep the documentation section in the hash so a link to
+  // a section can be shared and restored on reload.
   const componentSection = componentId && /^doc-[a-z-]+$/.test(parts[2] ?? '') ? parts[2] : undefined;
+  const patternSection = patternId && /^doc-[a-z-]+$/.test(parts[2] ?? '') ? parts[2] : undefined;
+  if (patternId) return { ...route, patternId, ...(patternSection ? { patternSection } : {}) };
   return componentId ? { ...route, componentId, ...(componentSection ? { componentSection } : {}) } : route;
 }
 export function kindLabel(kind: ResourceKind, t: Translate) {

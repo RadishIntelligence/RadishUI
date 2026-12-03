@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { ArrowRight, Boxes, History, PanelsTopLeft, Search, Shapes } from 'lucide-react';
+import { ArrowRight, Boxes, History, Layers, PanelsTopLeft, Search, Shapes } from 'lucide-react';
 import { Input } from '@radishintelligence/radish-ui-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
@@ -10,6 +10,7 @@ import './search.css';
 
 const summaryTargets: Record<SiteSearchKind, { href: string; Icon: LucideIcon }> = {
   page: { href: '#/overview', Icon: PanelsTopLeft },
+  pattern: { href: '#/patterns', Icon: Layers },
   component: { href: '#/catalog', Icon: Boxes },
   icon: { href: '#/icons', Icon: Shapes },
   changelog: { href: '#/changelog', Icon: History },
@@ -27,8 +28,8 @@ export function SearchPage({ t, locale }: { t: Translate; locale: Locale }) {
 
   return <section className="search-page">
     <PageHeader title={t('搜索', 'Search')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
-    <p className="search-intro">{t('搜索展示站的页面、组件、图标与变更记录；本地资源、文档正文与示例代码不进入索引。',
-      'Search pages, components, icons, and changelog entries. Local resources, document bodies, and example code are not indexed.')}</p>
+    <p className="search-intro">{t('搜索展示站的页面、模式、组件、图标与变更记录；本地资源、文档正文与示例代码不进入索引。',
+      'Search pages, patterns, components, icons, and changelog entries. Local resources, document bodies, and example code are not indexed.')}</p>
     <div className="search-toolbar" role="search" aria-label={t('站点搜索', 'Site search')}>
       <label className="search-field" htmlFor="site-search">
         <span className="sr-only">{t('搜索站点', 'Search the site')}</span>

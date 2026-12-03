@@ -14,6 +14,23 @@
 
 2026-11-06 所有者提供一张 shadcn/ui 风格 dashboard 截图并询问 [Material 3](https://m3.material.io/) 是否可参考。只做参考拆解，不采集原图、不引入依赖、不改 token / 组件 API 或页面；结论见 [shadcn/ui 与 Material 3 参考拆解](shadcn-material3-audit.md)。截图未保存，不采集 Ledger 私人材料。
 
+<a id="external-web-references-2026-12-03"></a>
+
+### 外部网页参考（ext-01–06）
+
+2026-12-03 增补 6 个公开网页参考，与上面的截图参考并列登记。只观察信息架构、模式分组、示例组织与文档密度；不采集截图 / 代码 / 资产，不引入依赖，不进入 `catalog.json` 的图像映射。索引中的 48 份截图参考与 6 个网页参考分属两类，不合并计数。
+
+| ID | 名称 / 链接 | 是什么 | RadishUI 借鉴 | 排除 / 许可 |
+| --- | --- | --- | --- | --- |
+| `ext-01` | [BoardUI（组件库站点）](https://github.com/BoardUI/boardui) | 面向 Agent 界面的 React 设计系统 | 应用块 / 基础组件 / Foundations 的分层目录与示例组织 | 免费层 MIT；Pro 付费；不导入代码、资产或品牌素材 |
+| `ext-02` | [Bencho](https://github.com/cabralorenzo/bencho) | 交互 React blocks 与合成音效库 | 按手势分组、props 即预览旋钮、可移植 block | MIT；Pro 付费；不导入音效、代码或资产 |
+| `ext-03` | [HeroUI Pro](https://heroui.pro/docs/react/releases/v3-0-0) | HeroUI 的付费组件与模板扩展 | 模式命名、Command palette / DataGrid / 主题构建器思路 | 付费产品；只观察公开文档，不复制代码或资产 |
+| `ext-04` | [beUI Pro](https://pro.beui.dev/zh/components/components) | 付费动效组件与模板文档 | 中文组件说明、Blocks / Pages / Templates 分层、共享元素浮层 | 付费产品；只观察公开文档，不复制代码或资产 |
+| `ext-05` | [Libraries.dev](https://github.com/Jakubantalik/Libraries.dev) | 面向 AI 界面的视觉特效库索引 | 目录型信息架构、效果包裹契约、参数预设导出 | MIT；模型与内容许可另计，复用前复核 |
+| `ext-06` | [Watermelon UI](https://ui.watermelon.sh/) | 宽覆盖 React 组件与模板站 | 组件 → 区块 → 页面 → 模板的粒度分层，`llms.txt` / OpenAPI / MCP 入口 | 自称开源；仓库许可待核验，未核验前不复制 |
+
+说明：`ref-03` 的「BoardUI HR 仪表盘」是截图参考，`ext-01` 是 BoardUI 组件库站点，两者不合并 ID、不共用来源记录。许可信息按 2026-12-03 公开信息记录，实际复用前以来源仓 `LICENSE` / 付费条款为准。`catalog.json` 保持 48 个图像参考 / 83 条来源映射不变；`ext-01–06` 仅是 README 级网页参考，暂无 `project` / `path` / `sourceCommit` 字段。
+
 ## 内容与学习点
 
 ref-01–27 保留旧 family-ui 编号；ref-28–48 补充其他独有内容。完整的 83 条旧路径、来源提交与 ID 映射见 [catalog.json](catalog.json)，不再依赖错误命名判断产品。

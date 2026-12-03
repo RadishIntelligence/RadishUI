@@ -4,10 +4,46 @@
 
 - Version: 26.12.1
 - Entries: 35 (31 components + 4 page primitives)
+- Patterns: 4
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
 
 This file is generated from `apps/docs/src/component-catalog.ts`, the props types / JSDoc / destructured defaults in `packages/react/src`, the API fallbacks in `component-api.ts`, and the behavior declarations in `component-behavior.ts`; run `npm run llms:generate` to update it, and `npm run test:catalog` checks drift.
+
+## Patterns
+
+### Resource browser
+
+- Page: https://ui.radishx.com/#/patterns/resource-browser
+- Summary: Filter and browse a resource list, inspect details without leaving the list, and move details into a drawer on narrow screens.
+- Composition: Input, Select, Button, Table, StatusBadge, Tag, Empty, Pagination, Drawer, DescriptionList
+- Adopted in: Resources (#/resources)
+- Related patterns: Create-resource dialog, Destructive confirmation
+
+### Settings form
+
+- Page: https://ui.radishx.com/#/patterns/settings-form
+- Summary: Edit several preferences in a sectioned form, always show dirty or saved state, and protect the draft before leaving.
+- Composition: Tabs, FormField, RadioGroup, InputNumber, Switch, Checkbox, Button
+- Adopted in: Preferences (#/settings)
+- Related patterns: Create-resource dialog, Destructive confirmation
+
+### Create-resource dialog
+
+- Page: https://ui.radishx.com/#/patterns/create-resource-dialog
+- Summary: Create a resource within the list context, validate name and tags, attach local files, and return focus to the opener when closed.
+- Composition: Dialog, Form, FormField, Input, Select, Textarea, TagInput, Upload, Checkbox, Button
+- Adopted in: Resources · New resource (#/resources)
+- Related patterns: Resource browser, Settings form
+
+### Destructive confirmation
+
+- Page: https://ui.radishx.com/#/patterns/destructive-confirmation
+- Summary: Before deleting, restoring, or discarding unsaved changes, confirm the consequence in a dialog and keep focus in a safe place.
+- Composition: ConfirmDialog, Button, InlineAlert
+- Adopted in: Resources · Delete / restore (#/resources)
+- Adopted in: Document editing · Discard changes (#/document/button-guidelines)
+- Related patterns: Resource browser, Create-resource dialog
 
 ## Actions
 

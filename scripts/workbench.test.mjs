@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { changelog } from '../apps/docs/src/changelog.ts';
 import { siteVersion } from '../apps/docs/src/site-version.ts';
 import { componentCatalog } from '../apps/docs/src/component-catalog.ts';
+import { patternCatalog } from '../apps/docs/src/pattern-catalog.ts';
 import { iconReference, iconReferenceGroups } from '../apps/docs/src/icon-reference.ts';
 import { siteSearchEntries } from '../apps/docs/src/site-search.generated.ts';
 import { searchMatchDetail, searchSite, siteSearchKindOrder } from '../apps/docs/src/site-search.ts';
@@ -30,11 +31,12 @@ test('site search index covers static content and points at existing pages', () 
   const ids = siteSearchEntries.map(entry => entry.id);
   assert.equal(new Set(ids).size, ids.length, '站点搜索 id 不重复');
   assert.deepEqual([...new Set(siteSearchEntries.map(entry => entry.kind))].sort(), [...siteSearchKindOrder].sort());
-  assert.equal(siteSearchEntries.filter(entry => entry.kind === 'page').length, 9);
+  assert.equal(siteSearchEntries.filter(entry => entry.kind === 'page').length, 10);
+  assert.equal(siteSearchEntries.filter(entry => entry.kind === 'pattern').length, patternCatalog.length);
   assert.equal(siteSearchEntries.filter(entry => entry.kind === 'component').length, componentCatalog.length);
   assert.equal(siteSearchEntries.filter(entry => entry.kind === 'icon').length, iconReference.length);
   assert.equal(siteSearchEntries.filter(entry => entry.kind === 'changelog').length, changelog.length);
-  const standalone = new Set(['#/overview', '#/catalog', '#/foundations', '#/icons', '#/changelog', '#/platforms', '#/resources', '#/settings', '#/document']);
+  const standalone = new Set(['#/overview', '#/catalog', '#/patterns', '#/foundations', '#/icons', '#/changelog', '#/platforms', '#/resources', '#/settings', '#/document']);
   for (const entry of siteSearchEntries) {
     assert.ok(entry.title.zh.trim() && entry.title.en.trim(), entry.id);
     assert.ok(entry.description.zh.trim() && entry.description.en.trim(), entry.id);
@@ -42,6 +44,8 @@ test('site search index covers static content and points at existing pages', () 
     const parts = entry.href.replace(/^#\//, '').split('/');
     if (parts[0] === 'components' && parts[1]) {
       assert.ok(componentCatalog.some(component => component.id === parts[1] && component.detail), entry.id);
+    } else if (parts[0] === 'patterns' && parts[1]) {
+      assert.ok(patternCatalog.some(pattern => pattern.id === parts[1]), entry.id);
     } else {
       assert.ok(standalone.has(entry.href), `${entry.id} 链接目标不存在：${entry.href}`);
     }
@@ -50,6 +54,11 @@ test('site search index covers static content and points at existing pages', () 
     assert.ok(ids.includes(`component:${component.id}`), component.id);
     const entry = siteSearchEntries.find(candidate => candidate.id === `component:${component.id}`);
     assert.equal(/[\u4e00-\u9fff]/.test(entry.description.en), false, `${component.id} 的英文搜索说明仍含中文`);
+  }
+  for (const pattern of patternCatalog) {
+    assert.ok(ids.includes(`pattern:${pattern.id}`), pattern.id);
+    const entry = siteSearchEntries.find(candidate => candidate.id === `pattern:${pattern.id}`);
+    assert.equal(/[一-鿿]/.test(entry.description.en), false, `${pattern.id} 的英文搜索说明仍含中文`);
   }
   for (const icon of iconReference) assert.ok(ids.includes(`icon:${icon.name}`), icon.name);
   for (const entry of changelog) assert.ok(ids.includes(`changelog:${entry.date}`), entry.date);
@@ -70,6 +79,8 @@ test('site search matches names, roles, aliases and changelog details', () => {
   assert.ok(searchSite(siteSearchEntries, '表单').some(entry => entry.id === 'component:form'));
   assert.ok(searchSite(siteSearchEntries, '按钮').some(entry => entry.id === 'component:button'));
   assert.ok(searchSite(siteSearchEntries, '表单 校验').some(entry => entry.id === 'component:form'));
+  assert.ok(searchSite(siteSearchEntries, '破坏性').some(entry => entry.id === 'pattern:destructive-confirmation'));
+  assert.equal(searchSite(siteSearchEntries, 'button').some(entry => entry.kind === 'pattern'), false);
   // The active language drives matching; keywords keep bilingual aliases for recall.
   assert.ok(searchSite(siteSearchEntries, 'sticky header', 'en').some(entry => entry.id === 'component:table'));
   assert.deepEqual(searchSite(siteSearchEntries, 'sticky header', 'zh-CN'), []);
@@ -228,6 +239,10 @@ test('routes distinguish pages, resource ids and section anchors', () => {
   assert.deepEqual(parseRoute('#/components/button'), { page: 'components', resourceId: undefined, section: undefined, componentId: 'button' });
   assert.deepEqual(parseRoute('#/components/button/doc-api'), { page: 'components', resourceId: undefined, section: undefined, componentId: 'button', componentSection: 'doc-api' });
   assert.deepEqual(parseRoute('#/components/button/unknown'), { page: 'components', resourceId: undefined, section: undefined, componentId: 'button' });
+  assert.deepEqual(parseRoute('#/patterns'), { page: 'patterns', resourceId: undefined, section: undefined });
+  assert.deepEqual(parseRoute('#/patterns/resource-browser'), { page: 'patterns', resourceId: undefined, section: undefined, patternId: 'resource-browser' });
+  assert.deepEqual(parseRoute('#/patterns/resource-browser/doc-example'), { page: 'patterns', resourceId: undefined, section: undefined, patternId: 'resource-browser', patternSection: 'doc-example' });
+  assert.deepEqual(parseRoute('#/patterns/resource-browser/unknown'), { page: 'patterns', resourceId: undefined, section: undefined, patternId: 'resource-browser' });
   assert.deepEqual(parseRoute('#/foundations'), { page: 'foundations', resourceId: undefined, section: undefined });
   assert.equal(parseRoute('#/unknown').page, 'overview');
   assert.equal(parseRoute('#/document/%2Fetc/section-x').resourceId, undefined);

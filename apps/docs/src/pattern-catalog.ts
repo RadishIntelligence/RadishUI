@@ -1,0 +1,165 @@
+import { patternTitles, type PatternId } from './pattern-titles.ts';
+
+export type { PatternId } from './pattern-titles.ts';
+export type PatternGroupId = 'browse' | 'forms' | 'feedback';
+
+export interface PatternText {
+  zh: string;
+  en: string;
+}
+
+export interface PatternEntry {
+  id: PatternId;
+  title: PatternText;
+  summary: PatternText;
+  group: PatternGroupId;
+  whenToUse: readonly PatternText[];
+  states: readonly { title: PatternText; text: PatternText }[];
+  keyboard: readonly { title: PatternText; text: PatternText }[];
+  /** Component ids composed by this pattern; every id must be stable and have a detail page. */
+  components: readonly string[];
+  adoptedIn: readonly { href: string; label: PatternText }[];
+  related: readonly PatternId[];
+}
+
+export const patternGroups = [
+  { id: 'browse', label: '浏览与检索', labelEn: 'Browse & find' },
+  { id: 'forms', label: '表单与设置', labelEn: 'Forms & settings' },
+  { id: 'feedback', label: '反馈与保护', labelEn: 'Feedback & safeguards' },
+] as const;
+
+export const patternSections = [
+  { id: 'doc-overview', label: '何时使用', labelEn: 'When to use' },
+  { id: 'doc-composition', label: '组成', labelEn: 'Composition' },
+  { id: 'doc-example', label: '示例', labelEn: 'Example' },
+  { id: 'doc-states', label: '状态', labelEn: 'States' },
+  { id: 'doc-keyboard', label: '键盘与可访问性', labelEn: 'Keyboard and accessibility' },
+  { id: 'doc-adopted', label: '采用位置', labelEn: 'Adopted in' },
+  { id: 'doc-related', label: '相关模式与组件', labelEn: 'Related patterns and components' },
+] as const;
+
+export const patternCatalog: readonly PatternEntry[] = [
+  {
+    id: 'resource-browser',
+    title: patternTitles['resource-browser'],
+    summary: {
+      zh: '筛选、浏览资源列表，在不离开列表的情况下查看详情；窄屏把详情变为抽屉。',
+      en: 'Filter and browse a resource list, inspect details without leaving the list, and move details into a drawer on narrow screens.',
+    },
+    group: 'browse',
+    whenToUse: [
+      { zh: '对象数量超过一屏，用户需要按类型、状态或关键词缩小范围。', en: 'The collection spans more than one screen and users need to narrow it by type, status, or keyword.' },
+      { zh: '列表与详情需要并置，但窄屏无法同时容纳两栏。', en: 'List and details need to sit together, but narrow screens cannot hold both columns.' },
+      { zh: '删除、恢复等操作应留在列表上下文中完成。', en: 'Actions such as delete or restore should stay within the list context.' },
+    ],
+    states: [
+      { title: { zh: '默认', en: 'Default' }, text: { zh: '表格或移动列表显示选中行，详情面板保持同步。', en: 'The table or mobile list keeps a selected row in sync with the detail panel.' } },
+      { title: { zh: '无结果', en: 'No matches' }, text: { zh: '保留筛选条件，用共享 Empty 展示清除动作。', en: 'Keep the active filters and show the shared Empty state with a clear action.' } },
+      { title: { zh: '窄屏', en: 'Narrow screen' }, text: { zh: '详情改为抽屉，关闭后焦点回到触发行。', en: 'Details move into a drawer and focus returns to the triggering row when it closes.' } },
+      { title: { zh: '加载或读取失败', en: 'Loading or load error' }, text: { zh: '在列表区域显示重试或错误提示，不用空数据伪装成功。', en: 'Show a retry or error notice in the list area instead of disguising failure as empty data.' } },
+    ],
+    keyboard: [
+      { title: { zh: '选中与操作', en: 'Selection and actions' }, text: { zh: '列表行和行操作保持独立可访问名称，选中态不只靠颜色。', en: 'List rows and row actions keep independent accessible names, and selection is not conveyed by color alone.' } },
+      { title: { zh: '详情抽屉', en: 'Detail drawer' }, text: { zh: '抽屉打开后焦点进入内容，Escape 关闭并回到触发行。', en: 'Focus moves into the drawer when it opens; Escape closes it and returns focus to the triggering row.' } },
+      { title: { zh: '筛选', en: 'Filters' }, text: { zh: '筛选控件使用字段标签，清除动作可通过键盘到达。', en: 'Filter controls use field labels and the clear action is keyboard reachable.' } },
+    ],
+    components: ['input', 'select', 'button', 'table', 'status-badge', 'tag', 'empty', 'pagination', 'drawer', 'description-list'],
+    adoptedIn: [{ href: '#/resources', label: { zh: '资源库', en: 'Resources' } }],
+    related: ['create-resource-dialog', 'destructive-confirmation'],
+  },
+  {
+    id: 'settings-form',
+    title: patternTitles['settings-form'],
+    summary: {
+      zh: '用分区表单编辑多项偏好，始终显示未保存或已保存状态，并在离开前保护草稿。',
+      en: 'Edit several preferences in a sectioned form, always show dirty or saved state, and protect the draft before leaving.',
+    },
+    group: 'forms',
+    whenToUse: [
+      { zh: '多项设置一次保存，而不是每项即时生效。', en: 'Several settings save together instead of taking effect immediately one by one.' },
+      { zh: '设置项需要分组浏览，用户不必一次面对全部字段。', en: 'Settings need grouped browsing so users do not face every field at once.' },
+      { zh: '保存需要校验、错误反馈或恢复默认。', en: 'Saving needs validation, error feedback, or restore-defaults.' },
+    ],
+    states: [
+      { title: { zh: '干净', en: 'Clean' }, text: { zh: '保存按钮禁用，状态播报「所有更改已保存」。', en: 'The save button is disabled and the status announces that all changes are saved.' } },
+      { title: { zh: '有未保存更改', en: 'Dirty' }, text: { zh: '保存按钮启用，状态变为「有未保存的更改」。', en: 'The save button is enabled and the status changes to unsaved changes.' } },
+      { title: { zh: '保存中或失败', en: 'Saving or failure' }, text: { zh: '禁用重复提交，失败时保留草稿并显示 InlineAlert。', en: 'Prevent duplicate submission; on failure keep the draft and show InlineAlert.' } },
+      { title: { zh: '恢复默认', en: 'Restore defaults' }, text: { zh: '先确认再覆盖草稿，恢复后仍按未保存状态处理。', en: 'Confirm before overwriting the draft; the restored values still count as unsaved.' } },
+    ],
+    keyboard: [
+      { title: { zh: '保存状态', en: 'Save status' }, text: { zh: '状态文本使用 aria-live，保存后焦点移到状态。', en: 'The status text uses aria-live and receives focus after saving.' } },
+      { title: { zh: '字段顺序', en: 'Field order' }, text: { zh: 'Tab 顺序按字段分组推进，Switch 和数值输入保持原生键盘行为。', en: 'Tab order follows field groups; switches and numeric input keep their native keyboard behavior.' } },
+      { title: { zh: '离开保护', en: 'Leave guard' }, text: { zh: '未保存时导航离开会触发确认，返回后草稿仍在。', en: 'Navigating away with unsaved changes asks for confirmation and keeps the draft on return.' } },
+    ],
+    components: ['tabs', 'form-field', 'radio-group', 'input-number', 'switch', 'checkbox', 'button'],
+    adoptedIn: [{ href: '#/settings', label: { zh: '外观与偏好', en: 'Preferences' } }],
+    related: ['create-resource-dialog', 'destructive-confirmation'],
+  },
+  {
+    id: 'create-resource-dialog',
+    title: patternTitles['create-resource-dialog'],
+    summary: {
+      zh: '在列表上下文中新建资源，校验名称与标签、附加本地文件，并在关闭后把焦点交还入口。',
+      en: 'Create a resource within the list context, validate name and tags, attach local files, and return focus to the opener when closed.',
+    },
+    group: 'forms',
+    whenToUse: [
+      { zh: '新建流程较短，用户不应离开当前列表。', en: 'The creation flow is short enough that users should not leave the current list.' },
+      { zh: '需要多个字段、标签或附件，但不需要完整页面。', en: 'Several fields, tags, or attachments are needed without a full page.' },
+      { zh: '创建成功后应立刻看到新项或收到明确反馈。', en: 'After creation the new item or a clear confirmation should appear immediately.' },
+    ],
+    states: [
+      { title: { zh: '关闭或打开', en: 'Closed or open' }, text: { zh: '打开时焦点进入名称字段，关闭后回到入口。', en: 'Opening moves focus to the name field; closing returns it to the opener.' } },
+      { title: { zh: '校验错误', en: 'Validation errors' }, text: { zh: '名称、标签或附件错误显示在对应字段，提交聚焦首个错误。', en: 'Name, tag, or attachment errors appear on their fields, and submission focuses the first error.' } },
+      { title: { zh: '上传进度或失败', en: 'Upload progress or failure' }, text: { zh: '进度显示在附件行，失败时保留已选文件并说明原因。', en: 'Progress stays on the attachment row; failure keeps selected files and explains why.' } },
+      { title: { zh: '保存成功', en: 'Saved' }, text: { zh: '关闭对话框、更新列表并播报结果。', en: 'Close the dialog, update the list, and announce the result.' } },
+    ],
+    keyboard: [
+      { title: { zh: '初始焦点', en: 'Initial focus' }, text: { zh: 'Dialog 初始焦点落在名称字段，Tab 保持在对话框内。', en: 'The dialog initially focuses the name field and keeps Tab inside.' } },
+      { title: { zh: '关闭与校验', en: 'Close and validation' }, text: { zh: 'Escape 关闭并回到触发按钮；提交时聚焦首个无效字段。', en: 'Escape closes and returns focus to the trigger; submission focuses the first invalid field.' } },
+      { title: { zh: '标签与附件', en: 'Tags and attachments' }, text: { zh: 'TagInput 使用 Enter 添加、空输入 Backspace 删除；附件移除后焦点留在列表。', en: 'TagInput adds with Enter and removes with Backspace on an empty draft; removing an attachment keeps focus in the list.' } },
+    ],
+    components: ['dialog', 'form', 'form-field', 'input', 'select', 'textarea', 'tag-input', 'upload', 'checkbox', 'button'],
+    adoptedIn: [{ href: '#/resources', label: { zh: '资源库 · 新建资源', en: 'Resources · New resource' } }],
+    related: ['resource-browser', 'settings-form'],
+  },
+  {
+    id: 'destructive-confirmation',
+    title: patternTitles['destructive-confirmation'],
+    summary: {
+      zh: '在删除、恢复或放弃未保存更改前，用确认对话框说明后果，并把焦点留在安全位置。',
+      en: 'Before deleting, restoring, or discarding unsaved changes, confirm the consequence in a dialog and keep focus in a safe place.',
+    },
+    group: 'feedback',
+    whenToUse: [
+      { zh: '操作不可逆或难以恢复。', en: 'The action is irreversible or hard to recover.' },
+      { zh: '操作会丢弃未保存的更改。', en: 'The action would discard unsaved changes.' },
+      { zh: '需要明确说明影响范围后再执行。', en: 'The impact needs to be stated before the action runs.' },
+    ],
+    states: [
+      { title: { zh: '关闭', en: 'Closed' }, text: { zh: '触发按钮保留在上下文中。', en: 'The trigger stays in its original context.' } },
+      { title: { zh: '打开', en: 'Open' }, text: { zh: '标题、说明与具体对象同时出现，取消是安全默认。', en: 'Title, description, and the affected object appear together; cancel is the safe default.' } },
+      { title: { zh: '取消', en: 'Cancel' }, text: { zh: '关闭对话框并回到触发按钮。', en: 'Close the dialog and return focus to the trigger.' } },
+      { title: { zh: '确认或失败', en: 'Confirmed or failed' }, text: { zh: '关闭后播报结果；失败时保留对象并提供重试。', en: 'Announce the result after closing; on failure keep the object and offer retry.' } },
+    ],
+    keyboard: [
+      { title: { zh: '安全默认', en: 'Safe default' }, text: { zh: '初始焦点落在取消或对话框本身，Escape 等同取消。', en: 'Initial focus lands on cancel or the dialog itself, and Escape acts as cancel.' } },
+      { title: { zh: '动词', en: 'Verb' }, text: { zh: '确认按钮有明确动词，不用「确定」掩盖后果。', en: 'The confirm button uses a specific verb instead of hiding the consequence behind OK.' } },
+      { title: { zh: '结果', en: 'Result' }, text: { zh: '操作结果通过状态或 Toast 播报，焦点不落到已删除内容。', en: 'Announce the result through status or Toast; focus never lands on removed content.' } },
+    ],
+    components: ['confirm-dialog', 'button', 'inline-alert'],
+    adoptedIn: [
+      { href: '#/resources', label: { zh: '资源库 · 删除 / 恢复', en: 'Resources · Delete / restore' } },
+      { href: '#/document/button-guidelines', label: { zh: '文档编辑 · 放弃修改', en: 'Document editing · Discard changes' } },
+    ],
+    related: ['resource-browser', 'create-resource-dialog'],
+  },
+];
+
+export function findPattern(id: string) {
+  return patternCatalog.find(pattern => pattern.id === id);
+}
+
+export function patternGroupLabel(id: PatternGroupId) {
+  return patternGroups.find(group => group.id === id)!;
+}

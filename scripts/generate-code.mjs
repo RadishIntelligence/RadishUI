@@ -4,10 +4,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { createHighlighter } from 'shiki';
 import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
+import { patternCatalog } from '../apps/docs/src/pattern-catalog.ts';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('apps/docs/src/component-code.generated.ts', root);
+const patternOutput = new URL('apps/docs/src/pattern-code.generated.ts', root);
 const examplesPath = 'apps/docs/src/component-pilot-examples.tsx';
+const patternExamplesPath = 'apps/docs/src/pattern-examples.tsx';
 
 // Sentinel colours keep the palette in CSS: the generator only marks token roles,
 // and component-site.css maps each role to an existing semantic token, so light /
@@ -68,30 +71,30 @@ function readLiteralField(fields, componentId, exampleId, name) {
 }
 
 /**
- * Reads `pilotExamples` from the TSX example module. The previews are JSX, so the file
- * cannot be imported by Node directly; the TypeScript AST is the same source the docs
- * page renders, and the catalog test checks the same literal shape.
+ * Reads an example catalog from a TSX module. The previews are JSX, so the file cannot be
+ * imported by Node directly; the TypeScript AST is the same source the docs page renders,
+ * and the catalog test checks the same literal shape.
  *
  * Each example carries both Chinese and English copy. The English fields are required
  * here so `code:generate --check` fails when a translation is missing, and the test
- * entry point below exposes them for coverage assertions.
+ * entry points below expose them for coverage assertions.
  */
-function readPilotExampleCatalog() {
-  const file = fileURLToPath(new URL(examplesPath, root));
-  const source = ts.createSourceFile(examplesPath, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
+function readExampleCatalog(filePath, variableName) {
+  const file = fileURLToPath(new URL(filePath, root));
+  const source = ts.createSourceFile(filePath, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
   let catalog;
   const findCatalog = node => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'pilotExamples') catalog = node.initializer;
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === variableName) catalog = node.initializer;
     ts.forEachChild(node, findCatalog);
   };
   ts.forEachChild(source, findCatalog);
-  if (!catalog || !ts.isObjectLiteralExpression(catalog)) throw new Error('pilotExamples 必须是对象字面量');
+  if (!catalog || !ts.isObjectLiteralExpression(catalog)) throw new Error(`${variableName} 必须是对象字面量`);
 
-  const components = new Map();
+  const entries = new Map();
   for (const property of catalog.properties) {
-    if (!ts.isPropertyAssignment(property)) throw new Error('示例目录项必须是属性赋值');
+    if (!ts.isPropertyAssignment(property)) throw new Error(`${variableName} 的目录项必须是属性赋值`);
     const id = ts.isIdentifier(property.name) || ts.isStringLiteral(property.name) ? property.name.text : undefined;
-    if (!id) throw new Error('示例目录键必须可静态读取');
+    if (!id) throw new Error(`${variableName} 的目录键必须可静态读取`);
     if (!ts.isArrayLiteralExpression(property.initializer)) throw new Error(`${id} 的示例必须是数组`);
     const examples = new Map();
     for (const element of property.initializer.elements) {
@@ -111,9 +114,17 @@ function readPilotExampleCatalog() {
         descriptionEn: readLiteralField(fields, id, exampleId.text, 'descriptionEn'),
       });
     }
-    components.set(id, examples);
+    entries.set(id, examples);
   }
-  return components;
+  return entries;
+}
+
+function readPilotExampleCatalog() {
+  return readExampleCatalog(examplesPath, 'pilotExamples');
+}
+
+function readPatternExampleCatalog() {
+  return readExampleCatalog(patternExamplesPath, 'patternExamples');
 }
 
 /** Code snippets keyed by component id then example id; used by the highlight generator. */
@@ -128,6 +139,20 @@ export function readExampleSources() {
 /** Chinese / English example copy keyed by component id then example id; used by tests. */
 export function readExampleMetadata() {
   return readPilotExampleCatalog();
+}
+
+/** Code snippets keyed by pattern id then example id. */
+export function readPatternExampleSources() {
+  const patterns = new Map();
+  for (const [id, examples] of readPatternExampleCatalog()) {
+    patterns.set(id, new Map([...examples].map(([exampleId, example]) => [exampleId, example.code])));
+  }
+  return patterns;
+}
+
+/** Chinese / English pattern example copy keyed by pattern id then example id; used by tests. */
+export function readPatternExampleMetadata() {
+  return readPatternExampleCatalog();
 }
 
 /**
@@ -177,17 +202,65 @@ export function buildGeneratedCode() {
   return lines.join('\n');
 }
 
+export function buildPatternHighlightedCode() {
+  const examples = readPatternExampleSources();
+  const ids = patternCatalog.map(entry => entry.id);
+  const missing = ids.filter(id => !examples.has(id));
+  const extra = [...examples.keys()].filter(id => !ids.includes(id));
+  if (missing.length) throw new Error(`缺少模式示例：${missing.join(', ')}`);
+  if (extra.length) throw new Error(`模式示例没有对应的模式目录：${extra.join(', ')}`);
+
+  const seen = new Set();
+  const entries = [];
+  const roles = new Set();
+  for (const id of ids) {
+    const list = examples.get(id);
+    if (!list || list.size === 0) throw new Error(`${id} 缺少示例`);
+    for (const [exampleId, code] of list) {
+      const key = `${id}/${exampleId}`;
+      if (seen.has(key)) throw new Error(`模式示例键重复：${key}`);
+      seen.add(key);
+      if (code.trim().length === 0) throw new Error(`${key} 的代码片段为空`);
+      const html = render(code, 'tsx');
+      if (decodeHtml(html) !== code) throw new Error(`${key} 的高亮产物没有保留原始文本`);
+      for (const match of html.matchAll(/class="tok-([a-z])"/g)) roles.add(match[1]);
+      entries.push([key, html]);
+    }
+  }
+  return { entries, roles };
+}
+
+export function buildPatternGeneratedCode() {
+  const { entries } = buildPatternHighlightedCode();
+  const lines = [
+    '// Generated by scripts/generate-code.mjs from pattern-examples.tsx. Do not edit by hand.',
+    '',
+    'export const patternHighlightedCode: Record<string, string> = {',
+    ...entries.map(([key, html]) => `  ${JSON.stringify(key)}: ${JSON.stringify(html)},`),
+    '};',
+    '',
+  ];
+  return lines.join('\n');
+}
+
+function checkOutput(file, text, label) {
+  let current;
+  try { current = readFileSync(file, 'utf8'); }
+  catch { throw new Error(`${label} 缺失，请执行 npm run code:generate`); }
+  if (current !== text) throw new Error(`${label} 与示例源码不一致，请执行 npm run code:generate`);
+}
+
 function main() {
   const text = buildGeneratedCode();
+  const patternText = buildPatternGeneratedCode();
   if (process.argv.includes('--check')) {
-    let current;
-    try { current = readFileSync(output, 'utf8'); }
-    catch { throw new Error('component-code.generated.ts 缺失，请执行 npm run code:generate'); }
-    if (current !== text) throw new Error('代码高亮产物与示例源码不一致，请执行 npm run code:generate');
-    console.log('Highlighted code matches component examples.');
+    checkOutput(output, text, 'component-code.generated.ts');
+    checkOutput(patternOutput, patternText, 'pattern-code.generated.ts');
+    console.log('Highlighted code matches component and pattern examples.');
   } else {
     writeFileSync(output, text);
-    console.log('Generated apps/docs/src/component-code.generated.ts.');
+    writeFileSync(patternOutput, patternText);
+    console.log('Generated apps/docs/src/component-code.generated.ts and pattern-code.generated.ts.');
   }
 }
 
