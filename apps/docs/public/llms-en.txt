@@ -1,6 +1,6 @@
 # RadishUI
 
-> RadishUI is the React design system and component documentation site from RadishIntelligence. The packages are prepared for a restricted-registry release batch and are not published yet; import paths are only valid inside this repository and for internal adoption.
+> RadishUI is the React design system and component documentation site from RadishIntelligence. The React and tokens packages are published as 26.12.1 (latest) on restricted GitHub Packages; configure the @radishintelligence registry and read credentials before importing.
 
 - Version: 26.12.1
 - Entries: 35 (31 components + 4 page primitives)

@@ -1,6 +1,6 @@
 # RadishUI
 
-> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。包已按受限 registry 发行批次准备，但尚未发布；导入路径仅在本仓与内部接入中有效。
+> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。React 与 tokens 包已通过受限 GitHub Packages 发布 26.12.1（latest）；导入前需配置 @radishintelligence registry 与读取凭据。
 
 - 版本：26.12.1
 - 条目：35 个（31 个组件 + 4 个页面原语）

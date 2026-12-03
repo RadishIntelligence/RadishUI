@@ -316,7 +316,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   expect(overflow, '搜索页在 390 下横向溢出').toBe(false);
 });
 
-test('变更记录页展示内部版本并链接到组件页', async ({ page }) => {
+test('变更记录页展示当前版本并链接到组件页', async ({ page }) => {
   await page.goto('/#/changelog');
   await expect(page.getByRole('heading', { level: 1, name: '变更记录' })).toBeVisible();
   await expect(page.locator('.changelog-version')).toContainText('v26.12.1');

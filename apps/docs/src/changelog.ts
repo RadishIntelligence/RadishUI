@@ -31,12 +31,12 @@ export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-02',
     kind: 'engineering',
-    title: { zh: '26.12.1 发行批次准备', en: '26.12.1 release batch preparation' },
+    title: { zh: '26.12.1 正式发行', en: '26.12.1 release' },
     items: [
-      { zh: '根、React、tokens 与展示站四个 workspace 版本提升到 26.12.1，package-lock.json 同步；展示站版本与变更记录同步更新。', en: 'Raised the root, React, tokens, and docs workspaces to version 26.12.1 and synced package-lock.json; the site version and changelog follow.' },
-      { zh: '@radishintelligence/radish-ui-react 与 @radishintelligence/radish-ui-tokens 移除 private: true，进入受限 registry 发行批次；展示站包保持 private。', en: 'Removed private: true from @radishintelligence/radish-ui-react and @radishintelligence/radish-ui-tokens for the restricted-registry release batch; the docs package stays private.', href: '#/platforms' },
-      { zh: '发行批次在提交后的干净工作区运行 npm run release:check -- --publish --expect-version 26.12.1，校验 tarball 内容、类型声明、tokens CSS 与包元数据。', en: 'The release batch runs npm run release:check -- --publish --expect-version 26.12.1 on a clean tree after the commit, covering tarball contents, type declarations, tokens CSS, and package metadata.' },
-      { zh: '本批只准备本地发行：未推送、未发布 registry、未创建 tag / Release，26.12.1 尚不是已发布版本。', en: 'This batch only prepares the release locally: nothing is pushed or published to the registry, no tag / Release exists, and 26.12.1 is not a published version yet.' },
+      { zh: '根、React、tokens 与展示站四个 workspace 版本提升到 26.12.1，package-lock.json 同步；React 与 tokens 两个包的 private 移除，展示站包保持 private。', en: 'Raised the root, React, tokens, and docs workspaces to version 26.12.1 and synced package-lock.json; removed private from the React and tokens packages while the docs package stays private.' },
+      { zh: '发行门禁 npm run release:check -- --publish --expect-version 26.12.1 在干净工作区通过，校验 tarball、类型声明、tokens CSS 与包元数据。', en: 'The npm run release:check -- --publish --expect-version 26.12.1 gate passed on a clean tree, covering tarballs, type declarations, tokens CSS, and package metadata.' },
+      { zh: 'PR #9 合并到 master 后，Dry run 与 next 发布通过；认证消费者安装 react@next 与 tokens@26.12.1，类型、CSS、生产构建与回滚验证通过。', en: 'After PR #9 merged to master, the dry run and next publish passed; an authenticated consumer installed react@next and tokens@26.12.1 and verified types, CSS, production build, and rollback.', href: '#/platforms' },
+      { zh: 'latest 提升后两个包在受限 GitHub Packages 的 next / latest 均指向 26.12.1；v26.12.1-release tag 与 GitHub Release 已发布，Vercel 生产自动部署成功。', en: 'After the latest promotion, both packages point next / latest to 26.12.1 on restricted GitHub Packages; the v26.12.1-release tag and GitHub Release are published, and the Vercel production deployment succeeded.' },
     ],
   },
   {

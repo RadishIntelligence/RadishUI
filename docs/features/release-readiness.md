@@ -150,6 +150,7 @@ P4-B 已采用以下方案（不新增构建依赖）：
 
 ## 8. P4-C 发布门禁与操作手册（2026-12-02）
 
+- 执行结果（2026-12-02）：`next` 发布、认证消费验收、`latest` 提升与 `v26.12.1-release` tag / Release 均已完成，见[发行记录](../devlogs/2026-W49.md#26121-发行执行)；以下门禁与步骤保留为操作流程。
 - 发行环境仅允许 `master` 上的运行，由所有者 `laugh0608` 审批。仓库允许 Actions，发布和消费者检查分别使用仓库 `GITHUB_TOKEN` 的 `packages: write` 与 `packages: read`。
 - 本批只交付门禁、手动发布工作流与操作手册；未执行 registry 认证安装、`next` 发布、tag / Release。当前 GH CLI 登录 token 的 scope 不含 `write:packages`，本机也没有 npm GitHub Packages 认证；实际发布需在 GitHub Actions 的 `npm-release` 环境由所有者触发。
 - 2026-12-02 发行批次准备（本地）：版本提升到 `26.12.1`（四个 workspace 与 lockfile 同步），`@radishintelligence/radish-ui-react` / `-tokens` 移除 `private: true`（展示站包保持）；门禁 `npm run release:check -- --publish --expect-version 26.12.1` 在提交 `de99385` 的干净工作区通过（React 21 文件 / 31,141 B，tokens 5 文件 / 4,216 B）。未推送、未配置 `npm-release`、未认证 registry、未 dispatch、未发布，未创建 tag / Release。

@@ -4,6 +4,7 @@ import { ListTree } from 'lucide-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { CopyButton } from './CopyButton';
+import { siteVersion } from './site-version';
 import { findComponent, type ComponentEntry } from './component-catalog';
 import { pilotDocs } from './component-api.generated';
 import { highlightedCode } from './component-code.generated';
@@ -199,8 +200,8 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
         <section className="doc-section" aria-labelledby="doc-import">
           <h2 id="doc-import">{t('导入', 'Import')}</h2>
           <DocCode code={doc.importCode} html={highlightedCode[`${entry.id}/import`]} label={t('复制导入代码', 'Copy import code')} t={t} />
-          <p className="component-doc__note">{t('当前包为 private workspace 预览，尚未发布 npm；正式发行后改用包名与版本。',
-            'The package is a private workspace preview, not yet published to npm. Use the package name and version once it is released.')}</p>
+          <p className="component-doc__note">{t(`组件包已通过受限 GitHub Packages 发布 ${siteVersion}（latest）；安装前需配置 @radishintelligence registry 与读取凭据。`,
+            `The package is published as ${siteVersion} (latest) on restricted GitHub Packages; configure the @radishintelligence registry and read credentials before installing.`)}</p>
         </section>
 
         <section className="doc-section" aria-labelledby="doc-examples">
