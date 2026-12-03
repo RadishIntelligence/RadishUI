@@ -113,7 +113,7 @@
     2. `26.12.1` 首版已完成。React 与 tokens 的 `latest` 均指向 `26.12.1`，`next` 和 `latest` 的认证消费验收均通过，`v26.12.1-release` 已发布。P5 弃用徽标仍等真实数据。[本周发行记录](../devlogs/2026-W49.md#26121-发行执行) · [首版发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
     3. 辅助技术剩余（真实屏幕阅读器 VoiceOver / NVDA、Windows 真实高对比、实体设备、真实 200%）需要环境 / 人工参与；不阻塞当前工作，但影响跨平台支持判定。
     4. 暂缓项维持：外部采用 / Flutter / 后续组件包发行 / tag / Release / 部署需另行授权；推送、PR Checks、合并与部署不属默认动作，`dev` → `master` 只在发版或你主动要求时合并。
-    5. 版本化文档评估已完成（[记录](../features/versioned-docs.md)）：结论为暂不实施完整版本化；先校准当前站点“工作区最新 / next”语义，第二次正式发行前再冻结 26.12.1 快照并加入 `next` + `latest stable` 双通道。默认版本、旧版保留期限与旧版预览策略待所有者确认。
+    5. 版本化文档评估已完成（[记录](../features/versioned-docs.md)）：结论为暂不实施完整版本化；先校准当前站点“工作区最新 / next”语义，第二次正式发行前再冻结 26.12.1 快照并加入 `next` + `latest stable` 双通道。建议默认值已写入评估第 9 节（默认 `latest stable`、保留最近 3 个稳定版 + 26.12.1、旧版只保留代码 / API / 行为、快照先手动后自动），待触发实施时确认。
 
 ## 当前停止线
 
