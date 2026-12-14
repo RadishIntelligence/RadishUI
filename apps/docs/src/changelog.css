@@ -3,7 +3,7 @@
 .changelog-version { display: grid; gap: var(--rd-space-2); margin-bottom: var(--rd-space-5); }
 .changelog-version-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--rd-space-3); }
 .changelog-version-head > span { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
-.changelog-version-head strong { font-family: var(--rd-font-mono); font-size: var(--rd-font-size-base); font-weight: 600; }
+.changelog-version-head strong { font-size: var(--rd-font-size-base); font-weight: 600; }
 .changelog-version > p { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); line-height: 1.7; }
 .changelog-list { display: grid; gap: var(--rd-space-3); margin: 0; padding: 0; list-style: none; }
 .changelog-entry { display: grid; gap: var(--rd-space-2); }

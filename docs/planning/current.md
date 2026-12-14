@@ -25,7 +25,7 @@
 - [组件站 1.0](../features/component-site-1.md) 已内部收口。优先完善本站共享组件、文档和视觉，Workbench 是唯一承载页面。页面通过业务参数和 `size` 使用组件，不堆叠尺寸覆盖。保留 lucide-react、Inter Variable / JetBrains Mono Variable 与 CJK 回退策略。
 - [P4 用量复核](../features/family-component-demand.md#2026-11-23-复核p4-下一项的真实用量与承载)后，其余组件等实际承载场景，优先组合现有能力。不以组件数量判断完成度。
 - RadishX About 只在 Button / Dialog 使用 `@radish-ui/*` 的 `26.11.1` 本地包。[首版发行](../devlogs/2026-W49.md#26121-发行执行)已验证 `@radishintelligence/radish-ui-*` 的 `26.12.1` 受限安装，消费方尚未迁移。等实际升级获确认后，在同一页面记录迁移耗时、替换掉的本地代码、仍需的例外、交互差异与回滚结果，再决定是否扩大采用范围。
-- [版本化文档评估](../features/versioned-docs.md)已完成。先校准“工作区最新 / next”语义。第二次正式发行前或出现外部旧版需求时，再确认 `26.12.1` 快照、`next` 与 `latest stable` 双通道及第 9 节的保留策略。目前暂不实施完整版本化。
+- [版本化文档评估](../features/versioned-docs.md)已完成；2026-12-14 已完成站点与 `llms` 的「工作区最新 / next」语义校准并链接 `v26.12.1-release` 发行说明。第二次正式发行前或出现外部旧版需求时，再确认 `26.12.1` 快照、`next` 与 `latest stable` 双通道及第 9 节的保留策略。目前暂不实施完整版本化。
 
 ## 当前停止线
 

@@ -415,7 +415,12 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
 test('变更记录页展示当前版本并链接到组件页', async ({ page }) => {
   await page.goto('/#/changelog');
   await expect(page.getByRole('heading', { level: 1, name: '变更记录' })).toBeVisible();
+  await expect(page.locator('.changelog-version')).toContainText('工作区最新 / next');
   await expect(page.locator('.changelog-version')).toContainText('v26.12.1');
+  const releaseLink = page.locator('.changelog-version a[href="https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release"]');
+  await expect(releaseLink).toBeVisible();
+  await releaseLink.focus();
+  await expect(releaseLink).toBeFocused();
   const entries = page.locator('.changelog-entry');
   await expect(entries).toHaveCount(8);
   await expect(entries.first()).toContainText('2026-12-02');
@@ -750,7 +755,21 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
   expect(descriptions.every(text => !chinese.test(text)), '英文搜索结果说明仍是中文').toBe(true);
 
+  await page.goto('/#/changelog');
+  await expect(page.locator('.changelog-version')).toContainText('Workspace latest / next');
+  expect(await page.locator('.changelog-version').innerText(), '英文变更记录版本卡仍是中文').not.toMatch(chinese);
+  await expect(page.locator('.changelog-version a[href="https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release"]')).toBeVisible();
+
+  await page.goto('/#/overview');
+  await expect(page.locator('.overview-badge')).toContainText('Workspace latest / next');
+
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/overview');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文概览页在 390 下横向溢出').toBe(false);
+  await page.goto('/#/changelog');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文变更记录在 390 下横向溢出').toBe(false);
+  await page.goto('/#/platforms');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文平台页在 390 下横向溢出').toBe(false);
   await page.goto('/#/catalog');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文目录在 390 下横向溢出').toBe(false);
   await page.goto('/#/components/button');

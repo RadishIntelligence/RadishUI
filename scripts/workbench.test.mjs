@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { changelog } from '../apps/docs/src/changelog.ts';
-import { siteVersion } from '../apps/docs/src/site-version.ts';
+import { latestReleaseTag, latestReleaseUrl, siteVersion } from '../apps/docs/src/site-version.ts';
 import { componentCatalog } from '../apps/docs/src/component-catalog.ts';
 import { patternCatalog } from '../apps/docs/src/pattern-catalog.ts';
 import { iconReference, iconReferenceGroups } from '../apps/docs/src/icon-reference.ts';
@@ -96,6 +96,8 @@ test('site search matches names, roles, aliases and changelog details', () => {
 test('changelog records stay sorted and link to existing pages', () => {
   const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
   assert.equal(siteVersion, version, '展示站版本需与 package.json 一致');
+  assert.equal(latestReleaseTag, `v${version}-release`, '最近发行 tag 需与展示站版本一致');
+  assert.equal(latestReleaseUrl, `https://github.com/RadishIntelligence/RadishUI/releases/tag/v${version}-release`, '最近发行说明链接需指向对应 tag');
   const dates = changelog.map(entry => entry.date);
   assert.deepEqual(dates, [...dates].sort().reverse(), '变更记录按日期倒序');
   assert.equal(new Set(dates).size, dates.length, '变更记录日期不重复');

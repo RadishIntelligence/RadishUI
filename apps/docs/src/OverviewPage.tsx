@@ -23,7 +23,7 @@ export function OverviewPage({ t }: { t: Translate }) {
   return <section className="overview-page">
     <div className="overview-hero">
       <div className="overview-copy">
-        <div className="overview-badge"><StatusBadge tone="info">{t(`工程预览 · ${siteVersion}`, `Engineering preview · ${siteVersion}`)}</StatusBadge></div>
+        <div className="overview-badge"><StatusBadge tone="info">{t(`工作区最新 / next · 最近发行 v${siteVersion}`, `Workspace latest / next · Latest release v${siteVersion}`)}</StatusBadge></div>
         <h1>{t('共同的设计，', 'Shared design,')}<br /><span>{t('落在每个细节。', 'in every detail.')}</span></h1>
         <p>{t('Radish 家族的共享设计系统。从视觉基础到真实组件，让每个产品拥有熟悉而连贯的体验。', 'The shared design system for the Radish family. From visual foundations to real components, every product should feel familiar and coherent.')}</p>
         <div className="overview-actions">
@@ -46,6 +46,6 @@ export function OverviewPage({ t }: { t: Translate }) {
       <Icon size={20} aria-hidden="true" /><div><h3>{title}</h3><p>{text}</p></div><ArrowUpRight size={16} aria-hidden="true" />
     </a>)}</div>
     <div className="overview-footer-spacer" aria-hidden="true" />
-    <footer className="overview-footer"><span>{t(`工程预览 · v${siteVersion}`, `Engineering preview · v${siteVersion}`)}</span><span>{t('F-02.4 第二版 + 运行修订 · 2026-11-16', 'F-02.4 revision 2 + runtime revisions · 2026-11-16')}</span><a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a></footer>
+    <footer className="overview-footer"><span>{t(`工作区最新 / next · v${siteVersion}`, `Workspace latest / next · v${siteVersion}`)}</span><span>{t('F-02.4 第二版 + 运行修订 · 2026-11-16', 'F-02.4 revision 2 + runtime revisions · 2026-11-16')}</span><a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a></footer>
   </section>;
 }

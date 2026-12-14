@@ -20,13 +20,15 @@ export function buildLlmsTextEn() {
 function header(locale) {
   const primitiveCount = componentCatalog.filter(entry => entry.group === 'primitives').length;
   const componentCount = componentCatalog.length - primitiveCount;
+  const releaseTag = `v${pkg.version}-release`;
+  const releaseUrl = `https://github.com/RadishIntelligence/RadishUI/releases/tag/${releaseTag}`;
   if (locale === 'en') {
     return [
       '# RadishUI',
       '',
       `> RadishUI is the React design system and component documentation site from RadishIntelligence. The React and tokens packages are published as ${pkg.version} (latest) on restricted GitHub Packages; configure the @radishintelligence registry and read credentials before importing.`,
       '',
-      `- Version: ${pkg.version}`,
+      `- Docs channel: Workspace latest / next (latest release: ${pkg.version}, ${releaseUrl})`,
       `- Entries: ${componentCatalog.length} (${componentCount} components + ${primitiveCount} page primitives)`,
       `- Patterns: ${patternCatalog.length}`,
       '- Docs: https://ui.radishx.com',
@@ -41,7 +43,7 @@ function header(locale) {
     '',
     `> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。React 与 tokens 包已通过受限 GitHub Packages 发布 ${pkg.version}（latest）；导入前需配置 @radishintelligence registry 与读取凭据。`,
     '',
-    `- 版本：${pkg.version}`,
+    `- 文档通道：工作区最新 / next（最近正式发行：${pkg.version}，${releaseUrl}）`,
     `- 条目：${componentCatalog.length} 个（${componentCount} 个组件 + ${primitiveCount} 个页面原语）`,
     `- 模式：${patternCatalog.length}`,
     '- 文档：https://ui.radishx.com',

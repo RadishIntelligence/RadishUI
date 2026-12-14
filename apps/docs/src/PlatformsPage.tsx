@@ -24,6 +24,6 @@ export function PlatformsPage({ t }: { t: Translate }) {
       <a className="platforms-doc-link" href="https://github.com/RadishIntelligence/RadishUI/tree/master/docs">{t('阅读架构与接入文档', 'Read architecture and adoption docs')}<ArrowUpRight size={16} aria-hidden="true" /></a>
     </div></section>
     <div className="platform-footer-spacer" aria-hidden="true" />
-    <div className="platform-footer"><a className="platform-footer-link" href="#/changelog">v{siteVersion} · {t('变更记录', 'Changelog')}</a><a className="platform-footer-link" href="#/icons">{t('图标参考', 'Icon reference')}</a><span>React 19 · v{siteVersion}</span><span><Boxes size={16} aria-hidden="true" />{t('Flutter 预留', 'Flutter reserved')}</span></div>
+    <div className="platform-footer"><a className="platform-footer-link" href="#/changelog">{t('工作区最新 / next', 'Workspace latest / next')} · {t('变更记录', 'Changelog')}</a><a className="platform-footer-link" href="#/icons">{t('图标参考', 'Icon reference')}</a><span>React 19 · v{siteVersion}</span><span><Boxes size={16} aria-hidden="true" />{t('Flutter 预留', 'Flutter reserved')}</span></div>
   </section>;
 }

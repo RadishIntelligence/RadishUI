@@ -339,7 +339,12 @@ test('llms.txt and llms-en.txt match generated component contracts', () => {
     const target = new URL(`../apps/docs/public/${file}`, import.meta.url);
     assert.equal(readFileSync(target, 'utf8'), build(), file);
   }
+  const chinese = buildLlmsText();
   const english = buildLlmsTextEn();
+  assert.ok(chinese.includes('工作区最新 / next'));
+  assert.ok(chinese.includes('https://github.com/RadishIntelligence/RadishUI/releases/tag/v'));
+  assert.ok(english.includes('Workspace latest / next'));
+  assert.ok(english.includes('https://github.com/RadishIntelligence/RadishUI/releases/tag/v'));
   assert.ok(english.includes('## Patterns'));
   for (const component of componentCatalog) assert.ok(english.includes(component.summaryEn), `${component.id} 缺少英文摘要`);
   for (const pattern of patternCatalog) assert.ok(english.includes(pattern.summary.en), `${pattern.id} 缺少英文摘要`);
