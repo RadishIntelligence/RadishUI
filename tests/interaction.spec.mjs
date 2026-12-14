@@ -215,9 +215,13 @@ test('Checkbox 与 Switch 的键盘切换', async ({ page }) => {
 test('复制按钮取到纯文本源码', async ({ page }) => {
   await openComponent(page, 'button');
   const block = page.locator('.doc-code').first();
+  const paddingTop = await block.locator('pre').evaluate(element => parseFloat(getComputedStyle(element).paddingTop));
+  expect(paddingTop).toBeLessThanOrEqual(16);
   const source = await block.locator('pre code').evaluate(element => element.textContent);
-  await block.getByRole('button').click();
-  await expect(block.getByRole('button')).toContainText('已复制');
+  const copyButton = block.locator('.doc-copy');
+  await copyButton.click();
+  await expect(copyButton).toHaveAttribute('aria-label', '已复制');
+  await expect(copyButton).toHaveAttribute('data-copied', 'true');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(source);
 });
 
@@ -441,6 +445,7 @@ test('图标参考页可搜索、点击复制多种格式且窄屏无溢出', as
   await page.goto('/#/icons');
   await expect(page.getByRole('heading', { level: 1, name: '图标参考' })).toBeVisible();
   await expect(page.locator('.icons-usage')).toContainText('lucide-react');
+  await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
   const cards = page.locator('.icon-card');
   await expect(cards).toHaveCount(38);
   const search = page.getByLabel('搜索图标');
@@ -764,10 +769,10 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   expect(await root.locator('.component-doc__summary').innerText(), '组件页摘要仍是中文').not.toMatch(chinese);
   expect(await root.locator('.doc-example').first().locator('.doc-example__head').innerText(), '示例标题 / 说明仍是中文').not.toMatch(chinese);
   const copyButton = root.locator('.doc-copy').first();
-  await expect(copyButton).toHaveText('Copy');
+  await expect(copyButton).toHaveAttribute('aria-label', /Copy/);
   await copyButton.click();
   await expect(copyButton).toHaveAttribute('aria-label', 'Copied');
-  await expect(copyButton).toContainText('Copied');
+  await expect(copyButton).toHaveAttribute('data-copied', 'true');
 
   const apiDescriptions = await root.locator('.doc-api tbody td:last-child').allInnerTexts();
   expect(apiDescriptions.every(text => !chinese.test(text)), '英文 API 说明仍是中文').toBe(true);
@@ -777,7 +782,8 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
 
   await page.goto('/#/icons');
   await expect(page.locator('.icon-card').first()).toBeVisible();
-  await expect(page.locator('.doc-copy').first()).toHaveText('Copy');
+  await expect(page.locator('.icons-usage .doc-copy')).toHaveAttribute('aria-label', 'Copy icon usage example');
+  await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
   await expect(page.locator('.search-count')).toHaveText('95 entries');

@@ -8,7 +8,7 @@ import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
 import { behaviorSources, behaviorTopics } from '../apps/docs/src/component-api-types.ts';
 import { buildLlmsText, buildLlmsTextEn } from './generate-llms.mjs';
 import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
-import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources } from './generate-code.mjs';
+import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources, buildIconGeneratedCode, buildIconHighlightedCode } from './generate-code.mjs';
 
 test('component catalog has unique, routable ids and known groups', () => {
   assert.equal(componentCatalog.length, 35);
@@ -308,6 +308,17 @@ test('example catalog covers every detail component with usable snippets', () =>
   }
   const detailIds = componentCatalog.filter(component => component.detail).map(component => component.id).sort();
   assert.deepEqual([...details.keys()].sort(), detailIds);
+});
+
+test('icon-code.generated.ts matches icon usage snippets', () => {
+  const file = new URL('../apps/docs/src/icon-code.generated.ts', import.meta.url);
+  assert.equal(readFileSync(file, 'utf8'), buildIconGeneratedCode());
+  const { entries, roles } = buildIconHighlightedCode();
+  assert.deepEqual(entries.map(([locale]) => locale), ['zh', 'en']);
+  for (const [locale, html] of entries) {
+    assert.doesNotMatch(html.replace(/<span class="tok-[a-z]">|<\/span>/g, ''), /[<>]/, `icon.${locale} 的产物含未转义标记`);
+  }
+  for (const role of ['c', 'k', 's', 't']) assert.ok(roles.has(role), `图标示例缺少 token 角色 ${role}`);
 });
 
 test('component-code.generated.ts matches example sources', () => {

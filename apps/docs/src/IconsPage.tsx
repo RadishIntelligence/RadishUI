@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Search } from 'lucide-react';
 import { Card, Input, ToggleGroup } from '@radishintelligence/radish-ui-react';
-import type { Translate } from './model';
+import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
-import { CopyButton, copyText } from './CopyButton';
+import { copyText } from './CopyButton';
+import { DocCode } from './doc-tools';
 import { iconReference, iconReferenceGroupLabels, iconReferenceGroups } from './icon-reference';
+import { iconUsageCode } from './icon-usage-code';
+import { iconHighlightedCode } from './icon-code.generated';
 import './component-site.css';
 import './icons.css';
 
@@ -16,7 +19,7 @@ function formatIconSnippet(name: string, format: CopyFormat) {
   return `import { ${name} } from 'lucide-react';`;
 }
 
-export function IconsPage({ t }: { t: Translate }) {
+export function IconsPage({ t, locale }: { t: Translate; locale: Locale }) {
   const [query, setQuery] = useState('');
   const [copyFormat, setCopyFormat] = useState<CopyFormat>('import');
   const [copiedName, setCopiedName] = useState<string>();
@@ -30,24 +33,9 @@ export function IconsPage({ t }: { t: Translate }) {
   const groups = iconReferenceGroups.map(group => ({ group, label: t(iconReferenceGroupLabels[group].zh, iconReferenceGroupLabels[group].en), icons: filtered.filter(icon => icon.group === group) }))
     .filter(entry => entry.icons.length > 0);
 
-  const usageCode = t(
-    `import { Search, RefreshCw } from 'lucide-react';
-import { IconButton } from '@radishintelligence/radish-ui-react';
-
-// 随文字使用（纯装饰图标对辅助技术隐藏）
-<Search size={16} aria-hidden="true" />
-
-// 纯图标按钮（必须通过 label 提供可访问名称）
-<IconButton label="刷新"><RefreshCw size={18} aria-hidden="true" /></IconButton>`,
-    `import { Search, RefreshCw } from 'lucide-react';
-import { IconButton } from '@radishintelligence/radish-ui-react';
-
-// Beside text (hide decorative icons from assistive tech)
-<Search size={16} aria-hidden="true" />
-
-// Icon-only button (always supply an accessible label)
-<IconButton label="Refresh"><RefreshCw size={18} aria-hidden="true" /></IconButton>`,
-  );
+  const lang = locale === 'en' ? 'en' : 'zh';
+  const usageCode = iconUsageCode[lang];
+  const usageHtml = iconHighlightedCode[lang];
 
   async function handleCopyIcon(name: string) {
     try {
@@ -67,10 +55,7 @@ import { IconButton } from '@radishintelligence/radish-ui-react';
         <h2>{t('使用方式', 'Usage')}</h2>
         <span>{t('lucide-react · 尺寸 16 / 18 / 20 · 继承 currentColor', 'lucide-react · Sizes 16 / 18 / 20 · Inherits currentColor')}</span>
       </div>
-      <div className="doc-code">
-        <CopyButton text={usageCode} label={t('复制图标使用示例', 'Copy icon usage example')} t={t} />
-        <pre tabIndex={0}><code>{usageCode}</code></pre>
-      </div>
+      <DocCode code={usageCode} html={usageHtml} label={t('复制图标使用示例', 'Copy icon usage example')} t={t} />
     </Card>
     <div className="icons-toolbar">
       <label className="icons-search" htmlFor="icon-search">

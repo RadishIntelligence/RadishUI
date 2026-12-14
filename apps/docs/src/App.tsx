@@ -153,7 +153,7 @@ export function App() {
       {route.page === 'platforms' && <PlatformsPage t={t} />}
       <Suspense fallback={<p className="page-loading">{t('正在加载页面…', 'Loading page…')}</p>}>
         {route.page === 'changelog' && <ChangelogPage t={t} />}
-        {route.page === 'icons' && <IconsPage t={t} />}
+        {route.page === 'icons' && <IconsPage t={t} locale={preferences.locale} />}
         {route.page === 'search' && <SearchPage t={t} locale={preferences.locale} />}
       </Suspense>
       {route.page === 'settings' && <SettingsPage preferences={preferences} save={savePreferences} t={t} onDirtyChange={updateDirty} />}

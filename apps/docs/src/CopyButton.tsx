@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import type { Translate } from './model';
 
 export async function copyText(text: string) {
@@ -34,8 +35,12 @@ export function CopyButton({ text, label, t }: { text: string; label: string; t:
     }
   }
 
-  return <button type="button" className="doc-copy" onClick={onCopy} aria-label={copied ? t('已复制', 'Copied') : label}>
-    {copied ? t('已复制', 'Copied') : t('复制', 'Copy')}
+  return <button type="button" className={`doc-copy${copied ? ' is-copied' : ''}`} onClick={onCopy}
+    aria-label={copied ? t('已复制', 'Copied') : label}
+    title={copied ? t('已复制', 'Copied') : t('复制代码', 'Copy code')}
+    data-copied={copied ? 'true' : undefined}>
+    <span className="doc-copy__icon doc-copy__icon--copy" aria-hidden="true"><Copy size={15} /></span>
+    <span className="doc-copy__icon doc-copy__icon--check" aria-hidden="true"><Check size={15} /></span>
     <span className="sr-only" aria-live="polite">{copied ? t('代码已复制到剪贴板', 'Code copied to the clipboard') : ''}</span>
   </button>;
 }
