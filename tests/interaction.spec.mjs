@@ -437,9 +437,10 @@ test('变更记录页展示当前版本并链接到组件页', async ({ page }) 
   await expect(page.locator('.changelog-entry')).toHaveCount(8);
 });
 
-test('图标参考页可搜索、复制导入且窄屏无溢出', async ({ page }) => {
+test('图标参考页可搜索、点击复制多种格式且窄屏无溢出', async ({ page }) => {
   await page.goto('/#/icons');
   await expect(page.getByRole('heading', { level: 1, name: '图标参考' })).toBeVisible();
+  await expect(page.locator('.icons-usage')).toContainText('lucide-react');
   const cards = page.locator('.icon-card');
   await expect(cards).toHaveCount(38);
   const search = page.getByLabel('搜索图标');
@@ -450,10 +451,13 @@ test('图标参考页可搜索、复制导入且窄屏无溢出', async ({ page 
   await expect(page.locator('.icons-empty')).toHaveText('没有匹配的图标。');
   await search.fill('');
   await expect(cards).toHaveCount(38);
-  const first = cards.first();
-  await first.getByRole('button').click();
-  await expect(first.getByRole('button')).toContainText('已复制');
+  const firstTile = cards.first().locator('.icon-tile');
+  await firstTile.click();
+  await expect(firstTile).toContainText('已复制');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^import \{ [A-Za-z0-9]+ \} from 'lucide-react';$/);
+  await page.getByRole('radio', { name: 'JSX' }).click();
+  await firstTile.click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^<[A-Za-z0-9]+ size=\{18\} aria-hidden="true" \/>$/);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/icons');
   await expect(page.locator('.icons-page')).toBeVisible();
@@ -561,6 +565,33 @@ test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
 
 test('设置页每页条数保存后由资源库分页消费', async ({ page }) => {
   await page.goto('/#/settings');
+  // 标签与右侧控件、底部状态与按钮应保持同一水平中线。
+  for (const field of await page.locator('.preference-field:has(> .rd-label)').all()) {
+    const labelBox = await field.locator('> .rd-label').boundingBox();
+    const controlBox = await field.locator('> .rd-radio-group, > .rd-input-number, > .rd-switch').boundingBox();
+    expect(Math.abs((labelBox.y + labelBox.height / 2) - (controlBox.y + controlBox.height / 2))).toBeLessThanOrEqual(2);
+  }
+  const statusBox = await page.locator('.dirty-indicator').boundingBox();
+  const saveBox = await page.getByRole('button', { name: '保存更改' }).boundingBox();
+  expect(Math.abs((statusBox.y + statusBox.height / 2) - (saveBox.y + saveBox.height / 2))).toBeLessThanOrEqual(2);
+  await page.getByRole('tab', { name: '阅读' }).click();
+  for (const field of await page.locator('.preference-field:has(> .rd-label)').all()) {
+    const labelBox = await field.locator('> .rd-label').boundingBox();
+    const controlBox = await field.locator('> .rd-radio-group, > .rd-switch').boundingBox();
+    expect(Math.abs((labelBox.y + labelBox.height / 2) - (controlBox.y + controlBox.height / 2))).toBeLessThanOrEqual(2);
+  }
+  await page.getByRole('tab', { name: '外观' }).click();
+  // 收起侧栏后宽 56px，导航与账号按钮保持 36px 正方形 / 圆形比例。
+  await page.getByRole('button', { name: '收起侧栏' }).click();
+  const railBox = await page.locator('.app-rail').boundingBox();
+  const activeLinkBox = await page.locator('.app-rail .rail-link.is-active').boundingBox();
+  const accountBox = await page.locator('.app-rail .account-switch').boundingBox();
+  expect(Math.round(railBox.width)).toBe(56);
+  expect(Math.round(activeLinkBox.width)).toBe(36);
+  expect(Math.round(activeLinkBox.height)).toBe(36);
+  expect(Math.round(accountBox.width)).toBe(36);
+  expect(Math.round(accountBox.height)).toBe(36);
+  await page.getByRole('button', { name: '展开侧栏' }).click();
   const input = page.getByLabel('资源库每页条数');
   await expect(input).toHaveValue('20');
   await input.fill('5');

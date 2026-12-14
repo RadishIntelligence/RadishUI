@@ -65,24 +65,24 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, t, notice,
         <nav className="rail-navigation" aria-label={t('设计系统', 'Design system')}>
           <span className="rail-group-label rail-label">{t('设计系统', 'Design system')}</span>
           {designLinks.map(({ href, page: key, label, Icon }) => <a className={`rail-link ${page === key ? 'is-active' : ''}`} key={key} href={href}
-            aria-current={page === key ? 'page' : undefined} aria-label={label}>
+            aria-current={page === key ? 'page' : undefined} aria-label={label} title={collapsed ? label : undefined}>
             <Icon aria-hidden="true" /><span className="rail-label">{label}</span>
           </a>)}
         </nav>
         <nav className="rail-navigation" aria-label={t('演示', 'Demo')}>
           <span className="rail-group-label rail-label">{t('演示', 'Demo')}</span>
           {links.map(({ href, page: key, label, Icon }) => <a className={`rail-link ${page === key ? 'is-active' : ''}`} key={key} href={href}
-            aria-current={page === key ? 'page' : undefined} aria-label={label}>
+            aria-current={page === key ? 'page' : undefined} aria-label={label} title={collapsed ? label : undefined}>
             <Icon aria-hidden="true" /><span className="rail-label">{label}</span>
           </a>)}
         </nav>
         <nav className="rail-favorites" aria-label={t('收藏', 'Favorites')}>
           <span className="rail-group-label rail-label">{t('收藏', 'Favorites')}</span>
-          <a className="rail-link" href="#/document/theme-colors" aria-label={t('主题与配色', 'Theme & colors')}><Star aria-hidden="true" /><span className="rail-label">{t('主题与配色', 'Theme & colors')}</span></a>
-          <a className="rail-link" href="#/document/control-states" aria-label={t('控件状态检查表', 'Control states')}><Star aria-hidden="true" /><span className="rail-label">{t('控件状态检查表', 'Control states')}</span></a>
+          <a className="rail-link" href="#/document/theme-colors" aria-label={t('主题与配色', 'Theme & colors')} title={collapsed ? t('主题与配色', 'Theme & colors') : undefined}><Star aria-hidden="true" /><span className="rail-label">{t('主题与配色', 'Theme & colors')}</span></a>
+          <a className="rail-link" href="#/document/control-states" aria-label={t('控件状态检查表', 'Control states')} title={collapsed ? t('控件状态检查表', 'Control states') : undefined}><Star aria-hidden="true" /><span className="rail-label">{t('控件状态检查表', 'Control states')}</span></a>
         </nav>
         <div className="rail-spacer" />
-        <button className="rail-link help-link" onClick={onHelp} aria-label={t('帮助与反馈', 'Help & feedback')}><LifeBuoy aria-hidden="true" /><span className="rail-label">{t('帮助与反馈', 'Help & feedback')}</span></button>
+        <button className="rail-link help-link" onClick={onHelp} aria-label={t('帮助与反馈', 'Help & feedback')} title={collapsed ? t('帮助与反馈', 'Help & feedback') : undefined}><LifeBuoy aria-hidden="true" /><span className="rail-label">{t('帮助与反馈', 'Help & feedback')}</span></button>
         {account}
       </div>
     </aside>

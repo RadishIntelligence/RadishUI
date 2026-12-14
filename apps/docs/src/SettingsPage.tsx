@@ -66,13 +66,12 @@ export function SettingsPage({ preferences, save, t, onDirtyChange }: SettingsPa
                 { value: 'compact', label: t('紧凑', 'Compact') }, { value: 'standard', label: t('标准', 'Standard') }, { value: 'spacious', label: t('宽松', 'Spacious') },
               ]} />
             </FormField>
-            <FormField className="preference-field" id="resource-page-size" label={t('资源库每页条数', 'Resource page size')}
-              hint={t('5–50 条；资源库分页使用该值。', '5–50 items; the resource library uses this page size.')}>
+            <FormField className="preference-field" id="resource-page-size" label={t('资源库每页条数', 'Resource page size')}>
               <InputNumber id="resource-page-size" value={draft.pageSize} min={5} max={50} step={5}
                 onValueChange={value => { if (value !== null) change('pageSize', value); }}
                 increaseLabel={t('增加每页条数', 'Increase page size')} decreaseLabel={t('减少每页条数', 'Decrease page size')} />
             </FormField>
-            <FormField className="preference-field" id="reading-font-size" label={t('正文字号', 'Reading font size')} hint={t('仅调整文档正文，界面控件不变。', 'Changes document text only; interface controls stay the same.')}>
+            <FormField className="preference-field" id="reading-font-size" label={t('文档正文字号', 'Document font size')}>
               <RadioGroup orientation="horizontal" value={draft.fontSize} onValueChange={value => change('fontSize', value as Preferences['fontSize'])} options={[
                 { value: 'small', label: t('小 · 15 px', 'Small · 15 px') }, { value: 'standard', label: t('标准 · 16 px', 'Standard · 16 px') }, { value: 'large', label: t('大 · 18 px', 'Large · 18 px') },
               ]} />
@@ -90,14 +89,11 @@ export function SettingsPage({ preferences, save, t, onDirtyChange }: SettingsPa
           </TabsContent>
           <TabsContent value="notifications">
             <div className="preference-field checkbox-field"><Checkbox checked={draft.notifications} onChange={event => change('notifications', event.target.checked)}>
-              {t('显示操作完成提示', 'Show action notifications')}
-            </Checkbox>
-              <p className="field-help">{t('用于本地保存和资源操作，不会发送邮件或推送通知。', 'For local saves and resource actions. No emails or push notifications are sent.')}</p>
-            </div>
+              {t('显示本地操作完成提示', 'Show local action notifications')}
+            </Checkbox></div>
           </TabsContent>
           {error && <div className="settings-feedback"><InlineAlert tone="danger">{error}</InlineAlert></div>}
           <div className="settings-footer">
-            <p className="settings-note">{t('这些偏好只保存在当前浏览器。', 'These preferences are saved in this browser only.')}</p>
             <span className={`dirty-indicator ${dirty ? 'is-dirty' : ''}`}>
               <span ref={saveStatus} tabIndex={-1} aria-live="polite">{dirty ? t('有未保存的更改', 'Unsaved changes') : t('所有更改已保存', 'All changes saved')}</span>
             </span>
