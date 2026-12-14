@@ -10,8 +10,6 @@ export function PatternsPage({ t, locale }: { t: Translate; locale: Locale }) {
     .filter(group => group.entries.length > 0);
   return <section className="catalog-page patterns-page">
     <PageHeader title={t('模式', 'Patterns')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
-    <p className="catalog-intro">{t('模式把共享组件组合成真实场景，介于组件文档与完整页面范例之间；每个模式都对应展示站中的实际使用位置。',
-      'Patterns compose shared components into real scenarios, sitting between component docs and full-page examples; each pattern links to where it is used in the showcase.')}</p>
     {groups.map(group => <section className="catalog-group" key={group.id}>
       <div className="catalog-group__head"><h2>{locale === 'en' ? group.labelEn : group.label}</h2><span>{group.entries.length}</span></div>
       <div className="catalog-grid">{group.entries.map(entry => <a className="catalog-card" href={`#/patterns/${entry.id}`} key={entry.id}>

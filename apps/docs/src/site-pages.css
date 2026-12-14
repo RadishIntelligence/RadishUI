@@ -15,7 +15,6 @@
 .overview-swatch-color { display: block; height: 36px; margin-bottom: 6px; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-small); }
 .overview-swatch strong { display: block; font-size: var(--rd-font-size-xs); font-weight: 500; }
 .overview-swatch code { display: block; color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: 10px; overflow-wrap: anywhere; }
-.overview-palette-note { margin-top: var(--rd-space-2); color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); line-height: 1.6; }
 .overview-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--rd-space-1) var(--rd-space-3); margin: var(--rd-space-5) 0 var(--rd-space-3); }
 .overview-section-head h2 { font-size: 1rem; font-weight: 600; }
 .overview-section-head > span { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
@@ -36,7 +35,6 @@
 .overview-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--rd-space-2); margin-top: 0; padding-top: var(--rd-space-3); border-top: 1px solid var(--rd-border-soft); color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
 .overview-footer a { color: var(--rd-text-action); }
 .platforms-back { display: inline-flex; align-items: center; gap: 4px; }
-.platforms-intro { max-width: 48em; margin-bottom: var(--rd-space-5); color: var(--rd-text-secondary); font-size: var(--rd-font-size-sm); line-height: 1.7; }
 .platforms-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rd-space-3); }
 .platform-card { display: grid; align-content: start; gap: var(--rd-space-3); min-width: 0; }
 .platform-card:hover { border-color: var(--rd-border-control); }

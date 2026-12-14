@@ -13,7 +13,6 @@ export function PlatformsPage({ t }: { t: Translate }) {
   ] as const;
   return <section className="platforms-page">
     <PageHeader title={t('平台与接入', 'Platforms & adoption')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
-    <p className="platforms-intro">{t('同源设计，分别实现。RadishUI 先提供通用视觉基础与 React 范例；产品采用、Flutter 与后续发行分别评估。', 'Shared design, separate implementations. RadishUI starts with visual foundations and React examples; product adoption, Flutter, and future releases are evaluated separately.')}</p>
     <div className="platforms-grid">{platforms.map(({ icon: Icon, title, text, status, tone, href }) => <Card asChild key={title}><a className="platform-card" href={href}>
       <div className="platform-card-head"><span className="platform-icon"><Icon size={20} aria-hidden="true" /></span><StatusBadge tone={tone}>{status}</StatusBadge></div>
       <h2>{title}</h2><p>{text}</p><span className="platform-link">{t('查看范围', 'View scope')}<ArrowUpRight size={16} aria-hidden="true" /></span>

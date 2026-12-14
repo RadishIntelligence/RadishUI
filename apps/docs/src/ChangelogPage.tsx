@@ -13,8 +13,6 @@ export function ChangelogPage({ t }: { t: Translate }) {
   const stableCount = componentCatalog.length - previewCount;
   return <section className="changelog-page">
     <PageHeader title={t('变更记录', 'Changelog')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
-    <p className="changelog-intro">{t('共享组件与展示站的可追溯变更。条目来自开发记录；正式版本以 Git tag 与 GitHub Release 为准。',
-      'Traceable changes for shared components and the showcase. Entries come from the development records; Git tags and GitHub Releases are authoritative for released versions.')}</p>
     <Card tone="muted" padding="sm" className="changelog-version">
       <div className="changelog-version-head">
         <span>{t('当前站点', 'Current site')}</span>

@@ -24,7 +24,6 @@ function ComponentCard({ entry, t, locale }: { entry: ComponentEntry; t: Transla
 
 export function CatalogPage({ t, locale }: { t: Translate; locale: Locale }) {
   const [query, setQuery] = useState('');
-  const detailCount = componentCatalog.filter(component => component.detail).length;
   const primitiveCount = componentCatalog.filter(component => component.group === 'primitives').length;
   const componentCount = componentCatalog.length - primitiveCount;
   const previewCount = componentCatalog.filter(component => component.status === 'preview').length;
@@ -36,13 +35,6 @@ export function CatalogPage({ t, locale }: { t: Translate; locale: Locale }) {
 
   return <section className="catalog-page">
     <PageHeader title={t('组件目录', 'Component catalog')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
-    <p className="catalog-intro">
-      {detailCount === componentCatalog.length
-        ? t('按能力浏览共享组件与页面原语；全部条目已提供独立文档页。',
-          'Browse shared components and page primitives; every entry has a dedicated page.')
-        : t(`按能力浏览共享组件。已有 ${detailCount} 个条目提供独立文档页；其余条目暂时先进入组件用法页。`,
-          `Browse shared components by capability. ${detailCount} entries have dedicated pages; the rest currently open the component reference.`)}
-    </p>
     <div className="catalog-toolbar">
       <div className="catalog-search">
         <Search size={16} aria-hidden="true" />

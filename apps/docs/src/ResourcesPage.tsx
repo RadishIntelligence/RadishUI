@@ -204,7 +204,7 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
       {versionTarget && <><DescriptionList items={[
         { label: t('版本', 'Version'), value: versionTarget.version },
         { label: t('最近更新', 'Updated'), value: formatDate(versionTarget.updatedAt, locale) },
-      ]} /><p className="field-help">{t('此本地范例只提供当前版本，没有远端版本历史。', 'This local example provides only the current version, without remote history.')}</p></>}
+      ]} /></>}
     </Dialog>
     <ConfirmDialog open={restoreOpen} onOpenChange={setRestoreOpen} title={t('恢复演示数据？', 'Restore demo data?')} closeLabel={t('关闭', 'Close')}
       description={t('这会覆盖当前浏览器中的资源列表，不影响偏好或文档。', 'This replaces the local resource list. Preferences and documents are not affected.')}

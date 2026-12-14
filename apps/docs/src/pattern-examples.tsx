@@ -90,7 +90,7 @@ function SettingsFormExample() {
         </FormField>
       </div></TabsContent>
       <TabsContent value="reading">
-        <FormField label="资源库每页条数" hint="5–50，步进 5。">
+        <FormField label="资源库每页条数">
           <InputNumber value={draft.pageSize} min={5} max={50} step={5}
             onValueChange={pageSize => setDraft({ ...draft, pageSize: pageSize ?? 20 })} />
         </FormField>
@@ -150,7 +150,7 @@ function CreateResourceDialogExample() {
   return <div className="doc-example-stack">
     <div className="doc-example-row"><Button onClick={() => { setCreated(''); setOpen(true); }}>新建资源</Button></div>
     {created && <InlineAlert tone="success" title="已创建">{created}</InlineAlert>}
-    <Dialog open={open} onOpenChange={setOpen} title="新建资源" description="表单在对话框内完成，关闭后焦点回到入口。"
+    <Dialog open={open} onOpenChange={setOpen} title="新建资源"
       initialFocusRef={nameRef} footer={<>
         <Button variant="secondary" onClick={() => setOpen(false)}>取消</Button>
         <Button type="submit" form="pattern-create-form">创建</Button>
@@ -294,7 +294,7 @@ export function SettingsForm() {
         </FormField>
       </div></TabsContent>
       <TabsContent value="reading">
-        <FormField label="资源库每页条数" hint="5–50，步进 5。">
+        <FormField label="资源库每页条数">
           <InputNumber value={draft.pageSize} min={5} max={50} step={5}
             onValueChange={pageSize => setDraft({ ...draft, pageSize: pageSize ?? 20 })} />
         </FormField>

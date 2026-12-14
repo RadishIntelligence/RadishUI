@@ -58,7 +58,7 @@ function ButtonFormSubmit() {
     event.preventDefault();
     setSubmitted(String(new FormData(event.currentTarget).get('name') ?? ''));
   }}>
-    <FormField label="资源名称" hint="提交按钮显式传 type=submit；默认 type=button 不触发表单提交。">
+    <FormField label="资源名称">
       <Input name="name" defaultValue="发布检查清单" />
     </FormField>
     <div className="doc-example-row">
@@ -70,7 +70,7 @@ function ButtonFormSubmit() {
 }
 
 function FormFieldBasic() {
-  return <FormField label="资源名称" hint="显示在资源列表与详情页。">
+  return <FormField label="资源名称" hint="最多 60 个字符；名称不可重复。">
     <Input placeholder="例如：发布检查清单" />
   </FormField>;
 }
@@ -83,10 +83,10 @@ function FormFieldError() {
 
 function FormFieldGroup() {
   return <div className="doc-example-stack">
-    <FormField label="资源名称" hint="显示在资源列表与详情页。">
+    <FormField label="资源名称">
       <Input placeholder="例如：发布检查清单" />
     </FormField>
-    <FormField label="资源说明" hint="可选，支持多行。">
+    <FormField label="资源说明">
       <Textarea rows={3} placeholder="一句话说明用途" />
     </FormField>
   </div>;
@@ -102,7 +102,7 @@ function FormBasic() {
     return { 'form-basic-name': message };
   }
   return <Form className="doc-example-stack" validate={validate} onValidSubmit={() => setCreated(name.trim())}>
-    <FormField id="form-basic-name" label="资源名称" required hint="提交时校验空值；校验通过才创建。" error={error}>
+    <FormField id="form-basic-name" label="资源名称" required error={error}>
       <Input value={name} maxLength={120} onChange={event => { setName(event.target.value); setError(''); }} />
     </FormField>
     <div className="doc-example-row">
@@ -151,7 +151,7 @@ function FormEvents() {
   return <Form className="doc-example-stack" validate={validate}
     onInvalid={errors => setInvalidCount(Object.values(errors).filter(Boolean).length)}
     onValidSubmit={() => { setAccepted(email.trim()); setInvalidCount(0); }}>
-    <FormField id="form-events-email" label="联系人邮箱" hint="提交时校验格式。" error={error}>
+    <FormField id="form-events-email" label="联系人邮箱" error={error}>
       <Input value={email} onChange={event => { setEmail(event.target.value); setError(''); }} />
     </FormField>
     <div className="doc-example-row"><Button type="submit">提交</Button></div>
@@ -187,7 +187,7 @@ function InputControlled() {
   const [name, setName] = useState('发布检查清单');
   const limit = 20;
   return <div className="doc-example-stack">
-    <FormField label="资源名称" hint="受控值；最多 20 个字符。">
+    <FormField label="资源名称" hint="最多 20 个字符。">
       <Input value={name} maxLength={limit} onChange={event => setName(event.target.value)} />
     </FormField>
     <p className="doc-example-note">当前长度：{name.length} / {limit}</p>
@@ -195,7 +195,7 @@ function InputControlled() {
 }
 
 function TextareaBasic() {
-  return <FormField label="资源说明" hint="支持多行；保留垂直 resize。">
+  return <FormField label="资源说明">
     <Textarea rows={4} placeholder="一句话说明用途" />
   </FormField>;
 }
@@ -222,7 +222,7 @@ function TextareaControlled() {
   const [note, setNote] = useState('一段受控的多行说明。');
   const limit = 40;
   return <div className="doc-example-stack">
-    <FormField label="资源说明" hint="受控值；保留垂直 resize。">
+    <FormField label="资源说明">
       <Textarea rows={3} value={note} maxLength={limit} onChange={event => setNote(event.target.value)} />
     </FormField>
     <p className="doc-example-note">当前长度：{note.length} / {limit}</p>
@@ -231,7 +231,7 @@ function TextareaControlled() {
 
 function InputOTPBasic() {
   const [code, setCode] = useState('');
-  return <InputOTP label="验证码" value={code} onValueChange={setCode} hint="6 位数字；粘贴会从当前位填充。" />;
+  return <InputOTP label="验证码" value={code} onValueChange={setCode} hint="6 位数字。" />;
 }
 
 function InputOTPError() {
@@ -251,8 +251,8 @@ function InputOTPForm() {
 function InputOTPLength() {
   const [code, setCode] = useState('');
   return <div className="doc-example-stack">
-    <InputOTP label="四位验证码" length={4} value={code} onValueChange={setCode} hint="length 控制位数；输入、删除与粘贴按四位处理。" />
-    <InputOTP label="禁用验证码" length={4} value="1234" onValueChange={() => {}} disabled hint="禁用后不响应输入、删除与粘贴。" />
+    <InputOTP label="四位验证码" length={4} value={code} onValueChange={setCode} />
+    <InputOTP label="禁用验证码" length={4} value="1234" onValueChange={() => {}} disabled />
   </div>;
 }
 
@@ -265,7 +265,7 @@ function TagInputBasic() {
     if (!tags.includes(next)) setTags([...tags, next]);
     setDraft('');
   };
-  return <FormField label="标签" hint="Enter 或按钮添加；空输入 Backspace 删除末项。">
+  return <FormField label="标签">
     <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft} onAdd={add} addLabel="添加" removeLabel={tag => `移除标签 ${tag}`} />
   </FormField>;
 }
@@ -273,13 +273,13 @@ function TagInputBasic() {
 function TagInputDelete() {
   const [tags, setTags] = useState(['组件', '令牌']);
   const [draft, setDraft] = useState('');
-  return <FormField label="标签" hint="输入为空时按 Backspace 删除最后一个标签。">
+  return <FormField label="标签">
     <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft} onAdd={() => {}} addLabel="添加" removeLabel={tag => `移除标签 ${tag}`} />
   </FormField>;
 }
 
 function TagInputDisabled() {
-  return <FormField label="标签" hint="禁用时仍可阅读现有标签。">
+  return <FormField label="标签">
     <TagInput value={['只读示例']} onValueChange={() => {}} draft="" onDraftChange={() => {}} onAdd={() => {}} addLabel="添加" removeLabel={tag => `移除标签 ${tag}`} disabled />
   </FormField>;
 }
@@ -295,14 +295,14 @@ function TagInputLimit() {
     setTags([...tags, next]);
     setDraft('');
   };
-  return <FormField label="标签" hint="去重与上限由调用方控制；最多 3 个。" error={full ? '已达上限，先删除一个标签再添加。' : undefined}>
+  return <FormField label="标签" hint="最多 3 个。" error={full ? '已达上限，先删除一个标签再添加。' : undefined}>
     <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft} onAdd={add} addLabel="添加" removeLabel={tag => `移除标签 ${tag}`} />
   </FormField>;
 }
 
 function RadioGroupBasic() {
   const [value, setValue] = useState('document');
-  return <FormField label="资源类型" hint="方向键移动即选中。">
+  return <FormField label="资源类型">
     <RadioGroup value={value} onValueChange={setValue} options={[
       { value: 'document', label: '文档' },
       { value: 'checklist', label: '清单' },
@@ -340,7 +340,7 @@ function RadioGroupForm() {
     event.preventDefault();
     setSubmitted(String(new FormData(event.currentTarget).get('type') ?? ''));
   }}>
-    <FormField label="资源类型" required hint="name 让单选值进入原生表单提交。">
+    <FormField label="资源类型" required>
       <RadioGroup name="type" value={value} onValueChange={setValue} options={typeOptions} />
     </FormField>
     <div className="doc-example-row"><Button type="submit" variant="secondary">提交表单</Button></div>
@@ -378,7 +378,7 @@ function CheckboxGroupError() {
     event.preventDefault();
     setError(selected.length === 0 ? '至少选择一项检查项。' : '');
   }}>
-    <FormField label="发布检查" required error={error || undefined} hint="组内多个复选框需调用方自行校验。">
+    <FormField label="发布检查" required error={error || undefined}>
       <div className="doc-example-stack">
         {options.map(option => <Checkbox key={option} checked={selected.includes(option)}
           onChange={event => {
@@ -472,12 +472,12 @@ function DialogForm() {
       <Button onClick={() => setOpen(true)}>编辑资源</Button>
       {saved && <p className="doc-example-note">已保存：{saved}</p>}
     </div>
-    <Dialog open={open} onOpenChange={setOpen} title="编辑资源" description="表单在对话框内完成；关闭后焦点回到入口。"
+    <Dialog open={open} onOpenChange={setOpen} title="编辑资源"
       footer={<>
         <Button variant="secondary" onClick={close}>取消</Button>
         <Button disabled={!name.trim()} onClick={() => { setSaved(name.trim()); close(); }}>保存</Button>
       </>}>
-      <FormField label="资源名称" hint="保存后关闭对话框并回到「编辑资源」。">
+      <FormField label="资源名称">
         <Input value={name} onChange={event => setName(event.target.value)} placeholder="例如：发布检查清单" />
       </FormField>
     </Dialog>
@@ -489,7 +489,7 @@ function DrawerBasic() {
   const [kind, setKind] = useState('document');
   return <>
     <div className="doc-example-row"><Button onClick={() => setOpen(true)}>打开筛选抽屉</Button></div>
-    <Drawer open={open} onOpenChange={setOpen} title="筛选" description="侧向浮层，适合辅助内容。"
+    <Drawer open={open} onOpenChange={setOpen} title="筛选"
       footer={<Button onClick={() => setOpen(false)}>应用筛选</Button>}>
       <FormField label="资源类型">
         <Select value={kind} onValueChange={setKind} options={[
@@ -521,7 +521,7 @@ function DrawerBottom() {
   const [open, setOpen] = useState(false);
   return <>
     <div className="doc-example-row"><Button onClick={() => setOpen(true)}>打开底部抽屉</Button></div>
-    <Drawer side="bottom" open={open} onOpenChange={setOpen} title="资源详情" description="窄屏用底部抽屉承载详情与操作。"
+    <Drawer side="bottom" open={open} onOpenChange={setOpen} title="资源详情"
       footer={<><Button variant="secondary" onClick={() => setOpen(false)}>取消</Button><Button onClick={() => setOpen(false)}>打开资源</Button></>}>
       <div className="doc-example-stack">
         <p>底部编排与侧向抽屉共用同一合同：标题、说明、正文与 footer 结构一致。</p>
@@ -568,7 +568,7 @@ function ConfirmDialogLoading() {
   const [loading, setLoading] = useState(false);
   return <>
     <div className="doc-example-row"><Button onClick={() => setOpen(true)}>查看加载状态</Button></div>
-    <ConfirmDialog open={open} onOpenChange={setOpen} title="发布资源" description="确认中会禁用关闭与取消。"
+    <ConfirmDialog open={open} onOpenChange={setOpen} title="发布资源" description="发布后对当前工作区可见。"
       confirmLabel="发布" cancelLabel="取消" loading={loading}
       onConfirm={() => { setLoading(true); window.setTimeout(() => { setLoading(false); setOpen(false); }, 1200); }}>
       <p>加载期间不能关闭或取消。</p>
@@ -1051,7 +1051,7 @@ function TableActions() {
 function SelectBasic() {
   const [type, setType] = useState('');
   return <div className="doc-example-stack">
-    <FormField label="资源类型" hint="选择后立即生效，当前值会保留在本页。">
+    <FormField label="资源类型">
       <Select value={type} onValueChange={setType} options={typeOptions} placeholder="请选择类型" />
     </FormField>
     <p className="doc-example-note">当前值：{type || '未选择'}</p>
@@ -1071,7 +1071,7 @@ function SelectStates() {
 
 function SelectLongOptions() {
   const [type, setType] = useState('document');
-  return <FormField label="资源类型" hint="长名称会在浮层内换行，不撑破页面宽度。">
+  return <FormField label="资源类型">
     <Select value={type} onValueChange={setType} options={longOptions} />
   </FormField>;
 }
@@ -1080,10 +1080,10 @@ function SelectSurfaceSize() {
   const [type, setType] = useState('document');
   const [filter, setFilter] = useState('document');
   return <div className="doc-example-stack">
-    <FormField label="资源类型" hint="filled 用于强调或分组背景；表单字段使用 md。">
+    <FormField label="资源类型">
       <Select surface="filled" value={type} onValueChange={setType} options={typeOptions} />
     </FormField>
-    <FormField label="页面筛选" hint="页面 chrome 使用 sm，避免工具栏过高。">
+    <FormField label="页面筛选">
       <Select surface="filled" size="sm" value={filter} onValueChange={setFilter} options={typeOptions} />
     </FormField>
   </div>;
@@ -1169,7 +1169,7 @@ function InputNumberStep() {
 
 function InputNumberField() {
   return <div className="doc-example-stack">
-    <FormField label="每页条数" hint="5–50 条；失焦时越界值钳制到范围内。" error="每页条数需在 5–50 之间。">
+    <FormField label="每页条数" hint="范围 5–50。" error="每页条数需在 5–50 之间。">
       <InputNumber value={60} min={5} max={50} step={5} onValueChange={() => {}} />
     </FormField>
     <FormField label="只读数值">
@@ -1289,7 +1289,7 @@ const [submitted, setSubmitted] = useState('');
   event.preventDefault();
   setSubmitted(String(new FormData(event.currentTarget).get('name') ?? ''));
 }}>
-  <FormField label="资源名称" hint="提交按钮显式传 type=submit；默认 type=button 不触发表单提交。">
+  <FormField label="资源名称">
     <Input name="name" defaultValue="发布检查清单" />
   </FormField>
   <div>
@@ -1308,7 +1308,7 @@ const [submitted, setSubmitted] = useState('');
       titleEn: 'Label and hint',
       description: '标签通过 htmlFor 关联字段控件；hint 作为补充说明。',
       descriptionEn: 'The label is associated with the field control through htmlFor; hint adds supporting text.',
-      code: `<FormField label="资源名称" hint="显示在资源列表与详情页。">
+      code: `<FormField label="资源名称" hint="最多 60 个字符；名称不可重复。">
   <Input placeholder="例如：发布检查清单" />
 </FormField>`,
       preview: <FormFieldBasic />,
@@ -1331,10 +1331,10 @@ const [submitted, setSubmitted] = useState('');
       description: '多个 FormField 垂直排列；控件自动继承字段上下文。',
       descriptionEn: 'Multiple FormField instances stack vertically; controls inherit the field context automatically.',
       code: `<div>
-  <FormField label="资源名称" hint="显示在资源列表与详情页。">
+  <FormField label="资源名称">
     <Input placeholder="例如：发布检查清单" />
   </FormField>
-  <FormField label="资源说明" hint="可选，支持多行。">
+  <FormField label="资源说明">
     <Textarea rows={3} placeholder="一句话说明用途" />
   </FormField>
 </div>`,
@@ -1459,7 +1459,7 @@ const [name, setName] = useState('发布检查清单');
 const limit = 20;
 
 <div>
-  <FormField label="资源名称" hint="受控值；最多 20 个字符。">
+  <FormField label="资源名称" hint="最多 20 个字符。">
     <Input value={name} maxLength={limit} onChange={event => setName(event.target.value)} />
   </FormField>
   <p>当前长度：{name.length} / {limit}</p>
@@ -1506,7 +1506,7 @@ const [value, setValue] = useState(12.5);
       titleEn: 'Form field',
       description: 'FormField 关联标签、说明与错误；只读数值保留显示不响应步进。',
       descriptionEn: 'FormField associates the label, hint, and error; a read-only value stays visible but ignores stepping.',
-      code: `<FormField label="每页条数" hint="5–50 条；失焦时越界值钳制到范围内。"
+      code: `<FormField label="每页条数" hint="范围 5–50。"
   error="每页条数需在 5–50 之间。">
   <InputNumber value={60} min={5} max={50} step={5} onValueChange={() => {}} />
 </FormField>
@@ -1523,7 +1523,7 @@ const [value, setValue] = useState(12.5);
       titleEn: 'Basic multiline input',
       description: 'rows 只设初始可见行数；仍保留垂直 resize。',
       descriptionEn: 'rows sets only the initial visible line count; vertical resize is still available.',
-      code: `<FormField label="资源说明" hint="支持多行；保留垂直 resize。">
+      code: `<FormField label="资源说明">
   <Textarea rows={4} placeholder="一句话说明用途" />
 </FormField>`,
       preview: <TextareaBasic />,
@@ -1568,7 +1568,7 @@ const [note, setNote] = useState('一段受控的多行说明。');
 const limit = 40;
 
 <div>
-  <FormField label="资源说明" hint="受控值；保留垂直 resize。">
+  <FormField label="资源说明">
     <Textarea rows={3} value={note} maxLength={limit} onChange={event => setNote(event.target.value)} />
   </FormField>
   <p>当前长度：{note.length} / {limit}</p>
@@ -1593,7 +1593,7 @@ const typeOptions = [
 const [type, setType] = useState('');
 
 <div>
-  <FormField label="资源类型" hint="选择后立即生效，当前值会保留在本页。">
+  <FormField label="资源类型">
     <Select value={type} onValueChange={setType} options={typeOptions} placeholder="请选择类型" />
   </FormField>
   <p>当前值：{type || '未选择'}</p>
@@ -1636,7 +1636,7 @@ const longOptions = [
 ];
 const [type, setType] = useState('document');
 
-<FormField label="资源类型" hint="长名称会在浮层内换行，不撑破页面宽度。">
+<FormField label="资源类型">
   <Select value={type} onValueChange={setType} options={longOptions} />
 </FormField>`,
       preview: <SelectLongOptions />,
@@ -1658,10 +1658,10 @@ const [type, setType] = useState('document');
 const [filter, setFilter] = useState('document');
 
 <div>
-  <FormField label="资源类型" hint="filled 用于强调或分组背景；表单字段使用 md。">
+  <FormField label="资源类型">
     <Select surface="filled" value={type} onValueChange={setType} options={typeOptions} />
   </FormField>
-  <FormField label="页面筛选" hint="页面 chrome 使用 sm，避免工具栏过高。">
+  <FormField label="页面筛选">
     <Select surface="filled" size="sm" value={filter} onValueChange={setFilter} options={typeOptions} />
   </FormField>
 </div>`,
@@ -1763,7 +1763,7 @@ const [tab, setTab] = useState('overview');
 
 const [code, setCode] = useState('');
 
-<InputOTP label="验证码" value={code} onValueChange={setCode} hint="6 位数字；粘贴会从当前位填充。" />`,
+<InputOTP label="验证码" value={code} onValueChange={setCode} hint="6 位数字。" />`,
       preview: <InputOTPBasic />,
     },
     {
@@ -1804,8 +1804,8 @@ const [submitted, setSubmitted] = useState('');
 const [code, setCode] = useState('');
 
 <div>
-  <InputOTP label="四位验证码" length={4} value={code} onValueChange={setCode} hint="length 控制位数；输入、删除与粘贴按四位处理。" />
-  <InputOTP label="禁用验证码" length={4} value="1234" onValueChange={() => {}} disabled hint="禁用后不响应输入、删除与粘贴。" />
+  <InputOTP label="四位验证码" length={4} value={code} onValueChange={setCode} />
+  <InputOTP label="禁用验证码" length={4} value="1234" onValueChange={() => {}} disabled />
 </div>`,
       preview: <InputOTPLength />,
     },
@@ -1828,7 +1828,7 @@ function add() {
   setDraft('');
 }
 
-<FormField label="标签" hint="Enter 或按钮添加；空输入 Backspace 删除末项。">
+<FormField label="标签">
   <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft}
     onAdd={add} addLabel="添加" removeLabel={tag => '移除标签 ' + tag} />
 </FormField>`,
@@ -1843,7 +1843,7 @@ function add() {
       code: `const [tags, setTags] = useState(['组件', '令牌']);
 const [draft, setDraft] = useState('');
 
-<FormField label="标签" hint="输入为空时按 Backspace 删除最后一个标签。">
+<FormField label="标签">
   <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft}
     onAdd={() => {}} addLabel="添加" removeLabel={tag => '移除标签 ' + tag} />
 </FormField>`,
@@ -1855,7 +1855,7 @@ const [draft, setDraft] = useState('');
       titleEn: 'Disabled state',
       description: '禁用后输入、添加与删除都不可用，现有标签仍可阅读。',
       descriptionEn: 'When disabled, input, adding, and removal are unavailable, while existing tags stay readable.',
-      code: `<FormField label="标签" hint="禁用时仍可阅读现有标签。">
+      code: `<FormField label="标签">
   <TagInput value={['只读示例']} onValueChange={() => {}} draft="" onDraftChange={() => {}}
     onAdd={() => {}} addLabel="添加" removeLabel={tag => '移除标签 ' + tag} disabled />
 </FormField>`,
@@ -1880,7 +1880,7 @@ function add() {
   setDraft('');
 }
 
-<FormField label="标签" hint="去重与上限由调用方控制；最多 3 个。"
+<FormField label="标签" hint="最多 3 个。"
   error={full ? '已达上限，先删除一个标签再添加。' : undefined}>
   <TagInput value={tags} onValueChange={setTags} draft={draft} onDraftChange={setDraft}
     onAdd={add} addLabel="添加" removeLabel={tag => '移除标签 ' + tag} />
@@ -1969,7 +1969,7 @@ function add(selected: readonly File[]) {
 
 const [value, setValue] = useState('document');
 
-<FormField label="资源类型" hint="方向键移动即选中。">
+<FormField label="资源类型">
   <RadioGroup value={value} onValueChange={setValue} options={[
     { value: 'document', label: '文档' },
     { value: 'checklist', label: '清单' },
@@ -2027,7 +2027,7 @@ const [submitted, setSubmitted] = useState('');
   event.preventDefault();
   setSubmitted(String(new FormData(event.currentTarget).get('type') ?? ''));
 }}>
-  <FormField label="资源类型" required hint="name 让单选值进入原生表单提交。">
+  <FormField label="资源类型" required>
     <RadioGroup name="type" value={value} onValueChange={setValue} options={[
       { value: 'document', label: '文档' },
       { value: 'checklist', label: '清单' },
@@ -2099,7 +2099,7 @@ const [error, setError] = useState('');
   event.preventDefault();
   setError(selected.length === 0 ? '至少选择一项检查项。' : '');
 }}>
-  <FormField label="发布检查" required error={error || undefined} hint="组内多个复选框需调用方自行校验。">
+  <FormField label="发布检查" required error={error || undefined}>
     <div>
       {options.map(option => <Checkbox key={option} checked={selected.includes(option)}
         onChange={event => setSelected(current =>
@@ -2239,12 +2239,12 @@ const [saved, setSaved] = useState('');
     <Button onClick={() => setOpen(true)}>编辑资源</Button>
     {saved && <p>已保存：{saved}</p>}
   </div>
-  <Dialog open={open} onOpenChange={setOpen} title="编辑资源" description="表单在对话框内完成；关闭后焦点回到入口。"
+  <Dialog open={open} onOpenChange={setOpen} title="编辑资源"
     footer={<>
       <Button variant="secondary" onClick={() => setOpen(false)}>取消</Button>
       <Button disabled={!name.trim()} onClick={() => { setSaved(name.trim()); setOpen(false); }}>保存</Button>
     </>}>
-    <FormField label="资源名称" hint="保存后关闭对话框并回到「编辑资源」。">
+    <FormField label="资源名称">
       <Input value={name} onChange={event => setName(event.target.value)} placeholder="例如：发布检查清单" />
     </FormField>
   </Dialog>
@@ -2264,7 +2264,7 @@ const [kind, setKind] = useState('document');
 
 <>
   <Button onClick={() => setOpen(true)}>打开筛选抽屉</Button>
-  <Drawer open={open} onOpenChange={setOpen} title="筛选" description="侧向浮层，适合辅助内容。"
+  <Drawer open={open} onOpenChange={setOpen} title="筛选"
     footer={<Button onClick={() => setOpen(false)}>应用筛选</Button>}>
     <FormField label="资源类型">
       <Select value={kind} onValueChange={setKind} options={[
@@ -2373,7 +2373,7 @@ const [kind, setKind] = useState('document');
       code: `const [open, setOpen] = useState(false);
 const [loading, setLoading] = useState(false);
 
-<ConfirmDialog open={open} onOpenChange={setOpen} title="发布资源" description="确认中会禁用关闭与取消。"
+<ConfirmDialog open={open} onOpenChange={setOpen} title="发布资源" description="发布后对当前工作区可见。"
   confirmLabel="发布" cancelLabel="取消" loading={loading}
   onConfirm={() => { setLoading(true); window.setTimeout(() => { setLoading(false); setOpen(false); }, 1200); }}>
   <p>加载期间不能关闭或取消。</p>

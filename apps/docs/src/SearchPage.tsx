@@ -28,8 +28,6 @@ export function SearchPage({ t, locale }: { t: Translate; locale: Locale }) {
 
   return <section className="search-page">
     <PageHeader title={t('搜索', 'Search')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
-    <p className="search-intro">{t('搜索展示站的页面、模式、组件、图标与变更记录；本地资源、文档正文与示例代码不进入索引。',
-      'Search pages, patterns, components, icons, and changelog entries. Local resources, document bodies, and example code are not indexed.')}</p>
     <div className="search-toolbar" role="search" aria-label={t('站点搜索', 'Site search')}>
       <label className="search-field" htmlFor="site-search">
         <span className="sr-only">{t('搜索站点', 'Search the site')}</span>

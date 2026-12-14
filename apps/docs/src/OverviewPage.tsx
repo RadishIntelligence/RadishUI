@@ -1,6 +1,7 @@
 import { Card, StatusBadge } from '@radishintelligence/radish-ui-react';
 import { ArrowRight, ArrowUpRight, FileText, FolderOpen, Layers, Palette, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Translate } from './model';
+import { componentCatalog } from './component-catalog';
 import { siteVersion } from './site-version';
 import './site-pages.css';
 
@@ -12,7 +13,7 @@ const swatches = [
 export function OverviewPage({ t }: { t: Translate }) {
   const system = [
     { href: '#/foundations', icon: Palette, title: t('视觉基础', 'Foundations'), text: t('颜色、字体、图标、空间与状态。', 'Color, type, icons, space, and states.'), meta: 'F-02.4' },
-    { href: '#/catalog', icon: Layers, title: t('组件目录', 'Component catalog'), text: t('34 个条目的目录、独立文档与键盘说明。', 'Catalog, dedicated docs, and keyboard notes for 34 entries.'), meta: 'E-03' },
+    { href: '#/catalog', icon: Layers, title: t('组件目录', 'Component catalog'), text: t(`${componentCatalog.length} 个条目的目录、独立文档与键盘说明。`, `Catalog, dedicated docs, and keyboard notes for ${componentCatalog.length} entries.`), meta: 'E-03' },
     { href: '#/platforms', icon: Sparkles, title: t('平台与接入', 'Platforms'), text: t('Tokens、React、Flutter 与产品接入边界。', 'Tokens, React, Flutter, and product adoption boundaries.'), meta: 'F-01 · C-02' },
   ] as const;
   const demo = [
@@ -34,7 +35,6 @@ export function OverviewPage({ t }: { t: Translate }) {
       <Card padding="sm" className="overview-palette" aria-label={t('视觉基础颜色', 'Foundation colors')}>
         <div className="overview-palette-head"><span>{t('视觉基础', 'Foundations')}</span><a href="#/foundations">{t('查看全部', 'View all')}<ArrowUpRight size={16} aria-hidden="true" /></a></div>
         <div className="overview-swatches">{swatches.map(([token, zh, en]) => <div className="overview-swatch" key={token}><span className="overview-swatch-color" style={{ background: `var(--rd-${token})` }} aria-hidden="true" /><strong>{t(zh, en)}</strong><code>--rd-{token}</code></div>)}</div>
-        <p className="overview-palette-note">{t('同一组语义，浅色与深色各自成对。', 'One set of roles, paired across light and dark.')}</p>
       </Card>
     </div>
     <div className="overview-section-head"><h2>{t('设计系统', 'Design system')}</h2><a className="overview-link" href="#/catalog">{t('全部组件', 'All components')}<ArrowRight size={16} aria-hidden="true" /></a></div>

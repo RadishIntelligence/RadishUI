@@ -15,7 +15,6 @@ const radii = ['radius-small', 'radius-control', 'radius-panel', 'radius-shell',
 export function FoundationsPage({ t }: { t: Translate }) {
   return <section className="foundations-page">
     <PageHeader title={t('视觉基础', 'Foundations')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
-    <p className="foundations-intro">{t('本页使用当前 --rd-* 语义 token 与共享组件，展示家族视觉基础；不是新的组件清单，也不替代设计文档。', 'This page uses the current --rd-* semantic tokens and shared components to document the family visual foundation. It is not a new component list or a replacement for the design docs.')}</p>
 
     <Section eyebrow="01 / Color" title={t('语义颜色', 'Semantic color')}
       description={t('浅色 / 深色使用同一组角色名；品牌色负责识别，操作色负责操作，状态色只表达状态。', 'Light and dark share the same role names. Brand identifies, action acts, and state colors only describe state.')}>
