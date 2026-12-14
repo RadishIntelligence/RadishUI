@@ -1,24 +1,24 @@
 # 当前规划
 
-2026-12-13 整理，工作范围沿用 12 月 12 日的复核结论。
+2026-12-14 整理，本轮组件站复审与跨端复验已签收收口。
 
-**当前目标**　复审组件状态标注、双语说明和四个组合模式。
+**当前目标**　等待萝卜SAMA 确认下一阶段出口（P2 的 RadishX About `26.12.1` 受限包升级验证，或按真实场景评估 P3 Flutter 试点）。
 
-**接手动作**　由萝卜SAMA 复审。Agent 只处理复审发现的问题，并按影响范围复验。
+**接手动作**　无新增任务授权前保持收口态；确认下一阶段方向后，先对齐范围与验收口径再启动实施。
 
-**完成条件**　四个模式的示例、检索结果与预览标注一致。证据回到下表链接的专题。
+**完成条件**　确定下一阶段出口并补齐对应专题范围与验收口径。
 
-**停止条件**　没有实际复用需求不新增模式，没有真实弃用数据不加弃用徽标。不扩大产品采用，不主动推送、运行远端检查或发行。
+**停止条件**　没有实际复用需求不新增组件或模式，没有真实弃用数据不加弃用徽标。不未经授权扩大产品采用、启动跨仓操作或执行发行与部署。
 
-## 接下来的事项
+## 本轮已签收的复审项（2026-12-14）
 
-| 复审入口 | 核对内容 |
+| 复审入口 | 收口状态与证据 |
 | --- | --- |
-| [P5-⑤ 组件状态](../features/component-site-1.md#p5-status-2026-11-29) | 目录卡「预览」、组件页说明、目录页脚与变更记录计数、英文 `Preview`，以及 Safari / Firefox 证据 |
-| [P5-⑥ 双语说明](../features/component-site-1.md#p5-llms-bilingual-2026-12-02) | `llms.txt` 和 `llms-en.txt` 的正文语言与示例代码边界 |
-| [P5-⑧ 模式层](../features/component-site-1.md#p5-patterns-2026-12-03) | 目录 4 张卡、详情 7 个章节、95 条搜索与 5 张摘要卡、4 个组合示例 |
+| [P5-⑤ 组件状态](../features/component-site-1.md#p5-status-2026-11-29) | 已签收；目录 32 内部稳定 / 3 预览、组件页与变更记录计数、Safari / Firefox 证据一致 |
+| [P5-⑥ 双语说明](../features/component-site-1.md#p5-llms-bilingual-2026-12-02) | 已签收；`llms.txt` / `llms-en.txt` 互链、通道口径与示例代码边界一致 |
+| [P5-⑧ 模式层](../features/component-site-1.md#p5-patterns-2026-12-03) | 已签收；4 张模式卡、7 个章节、95 条搜索、4 个组合示例与 2026-12-14 视觉 / DR-01 / DR-18 修订已通过[跨端复验](../features/component-site-1.md#cross-browser-patterns-polish-2026-12-14)（Chrome 35/35、Safari 153/153、Firefox 153/153） |
 
-仅整理文档运行 `npm run check:repo`。若复审产生实现修订，按 [package.json](../../package.json) 选择 `npm run test:catalog`、`npm run test:workbench` 或相应交互检查。视觉变化复核 1440 / 390 / 320 与 200% 缩放、明暗、键盘和焦点。真实屏幕阅读器 VoiceOver / NVDA、Windows 高对比、实体设备及真实 200% 证据仍待补，不阻塞本轮，不能据此扩大支持声明。
+仅整理文档运行 `npm run check:repo`。若后续产生实现修订，按 [package.json](../../package.json) 选择 `npm run test:catalog`、`npm run test:workbench` 或相应交互检查。视觉变化复核 1440 / 390 / 320 与 200% 缩放、明暗、键盘和焦点。真实屏幕阅读器 VoiceOver / NVDA、Windows 高对比、实体设备及真实 200% 证据仍待补，不能据此扩大支持声明。
 
 ## 当前范围
 

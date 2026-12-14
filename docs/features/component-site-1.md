@@ -402,6 +402,18 @@ P1 完成：30 个条目均有独立页；目录新增「页面原语」分组�
 - 证据：忽略目录 `output/cross-browser-2026-11-29/`（`native-drivers.mjs`、`fixture-server.mjs`、`audit.mjs`、`safari-report.json` / `firefox-report.json`、8 张截图、`report.md`）。
 - 边界：文件选择为合成 File + change，不是原生选择器（原生选择路径由 Chrome 的 Playwright `setInputFiles` 覆盖）；拖放未覆盖；Firefox stderr 仍出现内容进程沙箱扩展告警但页面渲染与断言正常；仍未覆盖真实屏幕阅读器（VoiceOver / NVDA）、Windows 真实高对比、实体设备与真实浏览器 200% 整页缩放。
 
+<a id="cross-browser-patterns-polish-2026-12-14"></a>
+
+## 跨端复验：模式层与复审修订（2026-12-14）
+
+- 范围：补齐 P5-⑧ 模式层（`#/patterns` 及 4 个模式详情页、95 条站点搜索）与 2026-12-14 复审修订（版本语义校准、设置页水平对齐与 DR-18 清理、图标页用法高亮与整卡网格、代码块首行内边距与 28×28 复制图标、收起侧栏 `56px` / `36×36` 比例、DR-01 页面导语清理）的 Chrome / Safari / Firefox 跨端证据；不改代码、共享组件、token 或依赖。
+- 方法：
+  - Chrome（Playwright `npm run test:interaction`）：35 项全量回归；长套件中第 32 项 `Drawer 底部编排共用同一合同并保持焦点回焦` 偶发 macOS headless Chrome 渲染进程退出（`SharedImageManager::ProduceMemory` / `CVDisplayLinkCreateWithCGDisplay failed`），随后独立进程重跑通过（1.9s），35/35 确认通过。
+  - Safari 27.0.1（safaridriver 4452，WebDriver BiDi + W3C）与 Firefox 159.0.1（headless，BiDi 9224，未使用关闭沙箱环境变量）：共用 fixture 代理 4511 与 6 组组合（1440 / 390 × 中英 × 明暗），注入加载期错误捕获并安装交互期监听。
+- 覆盖与结果：每浏览器 6 组共 153 项（桌面每组 26 项、窄屏每组 25 项）——模式目录 4 卡 / 3 分组、4 个模式页 7 章节 / 目录或窄屏抽屉 / Shiki 高亮 / 设置表单脏状态与保存 / 新建资源对话框无冗余描述 / 破坏性确认不可恢复提示、搜索 95 条与 5 张摘要卡、概览 / 变更记录 / 平台页「工作区最新 / next」口径与 `v26.12.1-release` 链接及目录 `35` 条目、设置页 0 冗余小字且桌面行标签与右侧控件及页脚水平中线差 ≤ 2.5px、桌面收起侧栏 `56px` 与 `36×36` 居中比例、图标页 Shiki 高亮与 38 张整卡无常驻复制按钮、Button 代码块 `paddingTop <= 16` 与 `28×28` 复制图标按钮及 0 冗余 `hint`、各页无 DR-01 冗余导语。Safari 153/153、Firefox 153/153，合计 306 项 0 失败；加载期与交互期均 0 错误，0 横向溢出。
+- 证据：忽略目录 `output/cross-browser-2026-12-14/`（`run.mjs`、`audit.mjs`、`native-drivers.mjs`、`fixture-server.mjs`、`safari-report.json` / `firefox-report.json`）；4510 / 4511 / 4452 / 9224 端口已全部释放，临时 Firefox profile 已清理。
+- 边界：Safari / Firefox 剪贴板写入与原生焦点环沿用 Chrome Playwright 与 2026-11-25 跨端记录；真实屏幕阅读器（VoiceOver / NVDA）、Windows 真实高对比、实体设备与真实浏览器 200% 整页缩放仍未覆盖，不能据此扩大支持声明。
+
 <a id="contract-and-behavior-2026-11-18"></a>
 
 ## 契约与行为（2026-11-18）
