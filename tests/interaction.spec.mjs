@@ -844,3 +844,30 @@ test('示例一体化舞台使用共享 Select 切换嵌套明暗与密度', asy
   await page.getByRole('option', { name: '紧凑', exact: true }).click();
   await expect(preview).toHaveAttribute('data-preview-density', 'compact');
 });
+
+test('目录分组筛选、多角色代码高亮与色块点击复制', async ({ page }) => {
+  await page.goto('/#/catalog');
+  const filterGroup = page.getByRole('radiogroup', { name: '按分组筛选组件' });
+  await expect(filterGroup).toBeVisible();
+  await filterGroup.getByRole('radio', { name: '操作', exact: true }).click();
+  await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
+  await expect(page.locator('.catalog-card')).toHaveCount(2);
+  await page.getByRole('button', { name: '清除', exact: true }).click();
+  await expect(page.locator('.catalog-count')).toHaveText('35 个组件');
+
+  const buttonRoot = await openComponent(page, 'button');
+  await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
+  await expect(buttonRoot.locator('.doc-code code .tok-a').first()).toBeVisible();
+
+  await page.goto('/#/foundations');
+  const brandSwatch = page.getByRole('button', { name: '复制 --rd-brand-primary' }).first();
+  await brandSwatch.click();
+  await expect(brandSwatch).toContainText('已复制');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('--rd-brand-primary');
+
+  await page.goto('/#/overview');
+  const overviewSwatch = page.getByRole('button', { name: '复制 --rd-action-primary' });
+  await overviewSwatch.click();
+  await expect(overviewSwatch).toContainText('已复制');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('--rd-action-primary');
+});

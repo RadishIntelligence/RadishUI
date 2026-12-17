@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { Button, Empty, Input, StatusBadge } from '@radishintelligence/radish-ui-react';
+import { Button, Empty, Input, StatusBadge, ToggleGroup } from '@radishintelligence/radish-ui-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
-import { componentCatalog, componentGroups, filterComponents, groupLabel, type ComponentEntry } from './component-catalog';
+import { componentCatalog, componentGroups, filterComponents, groupLabel, type ComponentEntry, type ComponentGroupId } from './component-catalog';
 import './component-site.css';
 
 function ComponentCard({ entry, t, locale }: { entry: ComponentEntry; t: Translate; locale: Locale }) {
@@ -23,14 +23,24 @@ function ComponentCard({ entry, t, locale }: { entry: ComponentEntry; t: Transla
 
 export function CatalogPage({ t, locale }: { t: Translate; locale: Locale }) {
   const [query, setQuery] = useState('');
+  const [activeGroup, setActiveGroup] = useState<'all' | ComponentGroupId>('all');
   const primitiveCount = componentCatalog.filter(component => component.group === 'primitives').length;
   const componentCount = componentCatalog.length - primitiveCount;
   const previewCount = componentCatalog.filter(component => component.status === 'preview').length;
   const stableCount = componentCatalog.length - previewCount;
-  const entries = useMemo(() => filterComponents(query), [query]);
+  const groupItems = useMemo(() => [
+    { value: 'all', label: t('全部', 'All') },
+    ...componentGroups.map(group => ({ value: group.id, label: groupLabel(group.id, locale) })),
+  ], [locale, t]);
+  const entries = useMemo(() => {
+    const matched = filterComponents(query);
+    return activeGroup === 'all' ? matched : matched.filter(entry => entry.group === activeGroup);
+  }, [query, activeGroup]);
   const groups = useMemo(() => componentGroups
     .map(group => ({ ...group, entries: entries.filter(entry => entry.group === group.id) }))
     .filter(group => group.entries.length > 0), [entries]);
+  const hasFilter = Boolean(query) || activeGroup !== 'all';
+  const clearFilters = () => { setQuery(''); setActiveGroup('all'); };
 
   return <section className="catalog-page">
     <PageHeader title={t('组件目录', 'Component catalog')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
@@ -41,10 +51,15 @@ export function CatalogPage({ t, locale }: { t: Translate; locale: Locale }) {
           placeholder={t('搜索名称、说明或分组', 'Search name, summary, or group')} />
       </div>
       <span className="catalog-count" role="status">{t(`${entries.length} 个组件`, `${entries.length} components`)}</span>
-      {query && <Button variant="ghost" size="sm" onClick={() => setQuery('')}>{t('清除', 'Clear')}</Button>}
+      {hasFilter && <Button variant="ghost" size="sm" onClick={clearFilters}>{t('清除', 'Clear')}</Button>}
+    </div>
+    <div className="catalog-group-filter">
+      <ToggleGroup type="single" size="sm" label={t('按分组筛选组件', 'Filter components by group')}
+        value={activeGroup} onValueChange={value => { if (value) setActiveGroup(value as 'all' | ComponentGroupId); }}
+        items={groupItems} />
     </div>
     {groups.length === 0 && <Empty align="start" title={t('没有匹配的组件。', 'No components match.')}
-      action={<Button variant="secondary" size="sm" onClick={() => setQuery('')}>{t('清除搜索', 'Clear search')}</Button>} />}
+      action={<Button variant="secondary" size="sm" onClick={clearFilters}>{t('清除搜索', 'Clear search')}</Button>} />}
     {groups.map(group => <section className="catalog-group" key={group.id}>
       <div className="catalog-group__head">
         <h2>{groupLabel(group.id, locale)}</h2>

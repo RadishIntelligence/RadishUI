@@ -19,14 +19,18 @@ const patternExamplesPath = 'apps/docs/src/pattern-examples.tsx';
 // dark and the design contract stay single-sourced. `default` is deliberately empty.
 const sentinel = {
   default: '__TOK_DEFAULT__',
+  attribute: '__TOK_ATTR__',
   comment: '__TOK_COMMENT__',
   keyword: '__TOK_KEYWORD__',
+  number: '__TOK_NUMBER__',
   string: '__TOK_STRING__',
   tag: '__TOK_TAG__',
 };
 const className = {
+  [sentinel.attribute]: 'tok-a',
   [sentinel.comment]: 'tok-c',
   [sentinel.keyword]: 'tok-k',
+  [sentinel.number]: 'tok-n',
   [sentinel.string]: 'tok-s',
   [sentinel.tag]: 'tok-t',
 };
@@ -37,7 +41,9 @@ const theme = {
     { settings: { foreground: sentinel.default } },
     { scope: ['comment'], settings: { foreground: sentinel.comment } },
     { scope: ['string'], settings: { foreground: sentinel.string } },
+    { scope: ['constant.numeric', 'constant.language.boolean', 'constant.language.null', 'constant.language.undefined'], settings: { foreground: sentinel.number } },
     { scope: ['entity.name.tag', 'support.class.component'], settings: { foreground: sentinel.tag } },
+    { scope: ['entity.other.attribute-name'], settings: { foreground: sentinel.attribute } },
     { scope: ['keyword.control', 'keyword.declaration', 'keyword.other', 'storage'], settings: { foreground: sentinel.keyword } },
     // Operators and arrow functions stay at body colour; only statement keywords are tinted.
     { scope: ['keyword.operator', 'storage.type.function.arrow'], settings: { foreground: sentinel.default } },

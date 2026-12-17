@@ -1,14 +1,19 @@
 .foundations-page { max-width: 1184px; min-width: 0; }
 .foundations-back { display: inline-flex; align-items: center; gap: 4px; }
 .foundation-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-space-3); }
-.foundation-theme-card { min-width: 0; }
+.foundation-theme-card { min-width: 0; box-shadow: var(--rd-shadow-raised); }
 .foundation-theme-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rd-space-1) var(--rd-space-3); margin-bottom: var(--rd-space-3); }
 .foundation-theme-head code { color: var(--rd-text-secondary); overflow-wrap: anywhere; }
-.foundation-swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-space-2); }
-.foundation-swatch { display: flex; align-items: center; gap: var(--rd-space-2); min-width: 0; }
-.foundation-swatch > span:last-child { display: grid; min-width: 0; }
+.foundation-swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-space-1); }
+.foundation-swatch { display: flex; align-items: center; gap: var(--rd-space-2); min-width: 0; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--rd-radius-control); background: transparent; color: var(--rd-text-primary); text-align: left; cursor: pointer; transition: border-color var(--rd-motion-fast) var(--rd-ease-enter), background-color var(--rd-motion-fast) var(--rd-ease-enter); }
+.foundation-swatch:hover { border-color: var(--rd-border-soft); background: var(--rd-bg-surface); }
+.foundation-swatch:focus-visible { outline: 1px solid var(--rd-focus-ring); outline-offset: 2px; }
+.foundation-swatch.is-copied { border-color: var(--rd-text-action); background: var(--rd-bg-selected); }
+.foundation-swatch-meta { display: grid; flex: 1; min-width: 0; }
 .foundation-swatch strong { overflow-wrap: anywhere; font-size: var(--rd-font-size-xs); font-weight: 500; }
-.foundation-swatch-color { width: 24px; height: 24px; flex-shrink: 0; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-small); }
+.foundation-swatch.is-copied code { color: var(--rd-text-action); font-weight: 500; }
+.foundation-swatch-check { flex-shrink: 0; color: var(--rd-text-action); }
+.foundation-swatch-color { width: 26px; height: 26px; flex-shrink: 0; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-small); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rd-text-primary) 8%, transparent); }
 .foundation-swatches code, .foundation-font-stack code, .foundation-shape-card code, .foundation-state-card code { color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); overflow-wrap: anywhere; }
 .foundation-type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-space-3); }
 .foundation-type-card { min-width: 0; display: grid; align-content: start; gap: var(--rd-space-2); }
@@ -48,6 +53,9 @@
 
 /* The color section documents token values; keep the swatches readable instead
    of letting forced colors collapse every sample to Canvas. */
+@media (prefers-reduced-motion: reduce) {
+  .foundation-swatch { transition: none; }
+}
 @media (forced-colors: active) {
   .foundation-swatch-color { forced-color-adjust: none; }
 }

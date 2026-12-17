@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import { Card, StatusBadge } from '@radishintelligence/radish-ui-react';
 import { ArrowRight, ArrowUpRight, FileText, FolderOpen, Layers, Palette, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Translate } from './model';
 import { componentCatalog } from './component-catalog';
+import { copyText } from './CopyButton';
 import { siteVersion } from './site-version';
 import './site-pages.css';
 
@@ -11,6 +13,21 @@ const swatches = [
 ] as const;
 
 export function OverviewPage({ t }: { t: Translate }) {
+  const [copiedToken, setCopiedToken] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const handleCopyToken = async (token: string) => {
+    try {
+      await copyText(`--rd-${token}`);
+      setCopiedToken(token);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopiedToken(null), 1600);
+    } catch {
+      // Clipboard may be unavailable outside secure contexts.
+    }
+  };
+
   const system = [
     { href: '#/foundations', icon: Palette, title: t('视觉基础', 'Foundations'), text: t('颜色、字体、图标、空间与状态。', 'Color, type, icons, space, and states.'), meta: 'F-02.4' },
     { href: '#/catalog', icon: Layers, title: t('组件目录', 'Component catalog'), text: t(`${componentCatalog.length} 个条目的目录、独立文档与键盘说明。`, `Catalog, dedicated docs, and keyboard notes for ${componentCatalog.length} entries.`), meta: 'E-03' },
@@ -34,7 +51,16 @@ export function OverviewPage({ t }: { t: Translate }) {
       </div>
       <Card padding="sm" className="overview-palette" aria-label={t('视觉基础颜色', 'Foundation colors')}>
         <div className="overview-palette-head"><span>{t('视觉基础', 'Foundations')}</span><a href="#/foundations">{t('查看全部', 'View all')}<ArrowUpRight size={16} aria-hidden="true" /></a></div>
-        <div className="overview-swatches">{swatches.map(([token, zh, en]) => <div className="overview-swatch" key={token}><span className="overview-swatch-color" style={{ background: `var(--rd-${token})` }} aria-hidden="true" /><strong>{t(zh, en)}</strong><code>--rd-{token}</code></div>)}</div>
+        <div className="overview-swatches">{swatches.map(([token, zh, en]) => {
+          const copied = copiedToken === token;
+          return <button type="button" className={`overview-swatch${copied ? ' is-copied' : ''}`} key={token}
+            aria-label={t(`复制 --rd-${token}`, `Copy --rd-${token}`)}
+            onClick={() => handleCopyToken(token)}>
+            <span className="overview-swatch-color" style={{ background: `var(--rd-${token})` }} aria-hidden="true" />
+            <strong>{t(zh, en)}</strong>
+            <code>{copied ? t('已复制', 'Copied') : `--rd-${token}`}</code>
+          </button>;
+        })}</div>
       </Card>
     </div>
     <div className="overview-section-head"><h2>{t('设计系统', 'Design system')}</h2><a className="overview-link" href="#/catalog">{t('全部组件', 'All components')}<ArrowRight size={16} aria-hidden="true" /></a></div>
@@ -42,10 +68,10 @@ export function OverviewPage({ t }: { t: Translate }) {
       <div className="overview-card-icon"><Icon size={20} aria-hidden="true" /></div><div><h3>{title}</h3><p>{text}</p><code>{meta}</code></div><ArrowUpRight className="overview-card-arrow" size={18} aria-hidden="true" />
     </a></Card>)}</div>
     <div className="overview-section-head"><h2>{t('Workbench 演示', 'Workbench demo')}</h2><span>{t('本地合成数据', 'Local synthetic data')}</span></div>
-    <div className="overview-demo-grid">{demo.map(({ href, icon: Icon, title, text }) => <a className="overview-demo" href={href} key={href}>
-      <Icon size={20} aria-hidden="true" /><div><h3>{title}</h3><p>{text}</p></div><ArrowUpRight size={16} aria-hidden="true" />
-    </a>)}</div>
+    <div className="overview-demo-grid">{demo.map(({ href, icon: Icon, title, text }) => <Card asChild key={href} padding="sm"><a className="overview-demo" href={href}>
+      <div className="overview-card-icon"><Icon size={18} aria-hidden="true" /></div><div><h3>{title}</h3><p>{text}</p></div><ArrowUpRight className="overview-card-arrow" size={16} aria-hidden="true" />
+    </a></Card>)}</div>
     <div className="overview-footer-spacer" aria-hidden="true" />
-    <footer className="overview-footer"><span>{t(`工作区最新 / next · v${siteVersion}`, `Workspace latest / next · v${siteVersion}`)}</span><span>{t('F-02.4 第二版 + 运行修订 · 2026-11-16', 'F-02.4 revision 2 + runtime revisions · 2026-11-16')}</span><a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a></footer>
+    <footer className="overview-footer"><span>{t(`工作区最新 / next · v${siteVersion}`, `Workspace latest / next · v${siteVersion}`)}</span><span>{t('F-02.4 + F-03 视觉精修 · React 19', 'F-02.4 + F-03 visual polish · React 19')}</span><a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a></footer>
   </section>;
 }

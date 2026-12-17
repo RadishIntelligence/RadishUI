@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import { Button, Card, FormField, Input, Section, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
 import { Check, FileText, Palette, Search, ShieldCheck, SlidersHorizontal, SunMoon } from 'lucide-react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';
+import { copyText } from './CopyButton';
 import './foundations.css';
 
 const colorTokens = ['brand-primary', 'action-primary', 'bg-app', 'bg-surface', 'bg-muted', 'bg-selected', 'text-primary', 'text-secondary', 'text-action', 'border-soft', 'border-control', 'state-success', 'state-warning', 'state-danger'] as const;
@@ -13,6 +15,21 @@ const spaces = ['space-1', 'space-2', 'space-3', 'space-4', 'space-6'] as const;
 const radii = ['radius-small', 'radius-control', 'radius-panel', 'radius-shell', 'radius-pill'] as const;
 
 export function FoundationsPage({ t }: { t: Translate }) {
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const handleCopyToken = async (key: string, token: string) => {
+    try {
+      await copyText(`--rd-${token}`);
+      setCopiedKey(key);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopiedKey(null), 1600);
+    } catch {
+      // Clipboard may be unavailable outside secure contexts.
+    }
+  };
+
   return <section className="foundations-page">
     <PageHeader title={t('视觉基础', 'Foundations')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
 
@@ -21,10 +38,20 @@ export function FoundationsPage({ t }: { t: Translate }) {
       <div className="foundation-theme-grid">
         {(['light', 'dark'] as const).map(theme => <Card tone="app" className="foundation-theme-card" data-rd-theme={theme} key={theme}>
           <div className="foundation-theme-head"><strong>{theme === 'light' ? t('浅色', 'Light') : t('深色', 'Dark')}</strong><code>data-rd-theme=&quot;{theme}&quot;</code></div>
-          <div className="foundation-swatches">{colorTokens.map(token => <div className="foundation-swatch" key={token}>
-            <span className="foundation-swatch-color" style={{ background: `var(--rd-${token})` }} aria-hidden="true" />
-            <span><strong>{token}</strong><code>--rd-{token}</code></span>
-          </div>)}</div>
+          <div className="foundation-swatches">{colorTokens.map(token => {
+            const key = `${theme}:${token}`;
+            const copied = copiedKey === key;
+            return <button type="button" className={`foundation-swatch${copied ? ' is-copied' : ''}`} key={token}
+              aria-label={t(`复制 --rd-${token}`, `Copy --rd-${token}`)}
+              onClick={() => handleCopyToken(key, token)}>
+              <span className="foundation-swatch-color" style={{ background: `var(--rd-${token})` }} aria-hidden="true" />
+              <span className="foundation-swatch-meta">
+                <strong>{token}</strong>
+                <code>{copied ? t('已复制', 'Copied') : `--rd-${token}`}</code>
+              </span>
+              {copied && <Check className="foundation-swatch-check" size={14} aria-hidden="true" />}
+            </button>;
+          })}</div>
         </Card>)}
       </div>
     </Section>
@@ -34,7 +61,7 @@ export function FoundationsPage({ t }: { t: Translate }) {
       <div className="foundation-type-grid">
         <Card className="foundation-type-card"><span className="foundation-meta">Display / title</span><p className="foundation-type-title">{t('让界面回到内容本身', 'Let the interface return to content')}</p><code>--rd-font-size-title</code></Card>
         <Card className="foundation-type-card"><span className="foundation-meta">Body</span><p className="foundation-type-body">{t('中文与 English 自然并排，正文随可用宽度编排，保留清楚的阅读节奏。', 'Chinese and English sit together naturally; body text follows the available width and keeps a clear reading rhythm.')}</p><code>--rd-font-size-body</code></Card>
-        <Card className="foundation-type-card"><span className="foundation-meta">UI / small</span><p className="foundation-type">{t('按钮、标签、表格和设置字段使用稳定的界面字号。', 'Buttons, labels, tables, and settings use a stable UI size.')}</p><code>--rd-font-size-sm</code></Card>
+        <Card className="foundation-type-card"><span className="foundation-meta">UI / small</span><p className="foundation-type-ui">{t('按钮、标签、表格和设置字段使用稳定的界面字号。', 'Buttons, labels, tables, and settings use a stable UI size.')}</p><code>--rd-font-size-sm</code></Card>
         <Card className="foundation-type-card"><span className="foundation-meta">Mono</span><p className="foundation-type-mono">v26.12.1 · #/foundations · 16 / 18 / 20</p><code>--rd-font-mono</code></Card>
       </div>
       <div className="foundation-font-stack"><div><strong>Sans</strong><code>Inter Variable, Inter, system CJK</code></div><div><strong>Mono</strong><code>JetBrains Mono Variable, system mono</code></div></div>
@@ -58,7 +85,7 @@ export function FoundationsPage({ t }: { t: Translate }) {
     <Section eyebrow="05 / States" title={t('组件状态', 'Component states')}
       description={t('状态不只靠颜色：动作、文字、边框和焦点共同说明当前可做什么。', 'State is not color alone: action, text, border, and focus together explain what can be done.')}>
       <div className="foundation-state-grid">
-        <Card className="foundation-state-card"><span className="foundation-meta">{t('按钮', 'Buttons')}</span><div className="foundation-state-row"><Button>主要</Button><Button variant="secondary">次要</Button><Button variant="ghost">幽灵</Button><Button variant="danger">危险</Button><Button loading>处理中</Button><Button disabled>不可用</Button></div></Card>
+        <Card className="foundation-state-card"><span className="foundation-meta">{t('按钮', 'Buttons')}</span><div className="foundation-state-row"><Button>{t('主要', 'Primary')}</Button><Button variant="secondary">{t('次要', 'Secondary')}</Button><Button variant="ghost">{t('幽灵', 'Ghost')}</Button><Button variant="danger">{t('危险', 'Danger')}</Button><Button loading>{t('处理中', 'Loading')}</Button><Button disabled>{t('不可用', 'Disabled')}</Button></div></Card>
         <Card className="foundation-state-card"><FormField label={t('错误字段', 'Invalid field')} error={t('请补充适用范围。', 'Add the applicable scope.')}><Input readOnly value={t('保留输入，说明原因', 'Input stays, explain why')} /></FormField></Card>
         <Card className="foundation-state-card"><span className="foundation-meta">{t('标签与状态', 'Tags & status')}</span><div className="foundation-state-row"><Tag>排版</Tag><Tag>English tag</Tag><StatusBadge tone="success">已就绪</StatusBadge><StatusBadge tone="warning">草稿</StatusBadge><StatusBadge tone="danger">失败</StatusBadge></div></Card>
       </div>

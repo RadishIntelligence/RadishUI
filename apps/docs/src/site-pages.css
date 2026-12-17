@@ -12,10 +12,14 @@
 .overview-palette-head a, .overview-link { display: inline-flex; align-items: center; gap: 4px; color: var(--rd-text-action); font-size: var(--rd-font-size-xs); font-weight: 500; transition: color var(--rd-motion-fast) var(--rd-ease-enter); }
 .overview-palette-head a:hover, .overview-link:hover { color: var(--rd-text-primary); }
 .overview-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rd-space-2); }
-.overview-swatch { min-width: 0; }
+.overview-swatch { display: block; min-width: 0; padding: 4px; margin: -4px; border: 1px solid transparent; border-radius: var(--rd-radius-control); background: transparent; color: inherit; text-align: left; cursor: pointer; transition: border-color var(--rd-motion-fast) var(--rd-ease-enter), background-color var(--rd-motion-fast) var(--rd-ease-enter); }
+.overview-swatch:hover { border-color: var(--rd-border-soft); background: var(--rd-bg-muted); }
+.overview-swatch:focus-visible { outline: 1px solid var(--rd-focus-ring); outline-offset: 2px; }
+.overview-swatch.is-copied { border-color: var(--rd-text-action); background: var(--rd-bg-selected); }
 .overview-swatch-color { display: block; height: 36px; margin-bottom: 6px; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-small); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rd-text-primary) 6%, transparent); }
 .overview-swatch strong { display: block; font-size: var(--rd-font-size-xs); font-weight: 500; }
 .overview-swatch code { display: block; color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: 10px; overflow-wrap: anywhere; }
+.overview-swatch.is-copied code { color: var(--rd-text-action); font-weight: 500; }
 .overview-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--rd-space-1) var(--rd-space-3); margin: var(--rd-space-5) 0 var(--rd-space-3); }
 .overview-section-head h2 { font-size: 1rem; font-weight: 600; letter-spacing: -.015em; }
 .overview-section-head > span { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
@@ -29,12 +33,11 @@
 .overview-card code { display: block; margin-top: var(--rd-space-2); color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: 10px; }
 .overview-card-arrow { color: var(--rd-text-secondary); transition: transform var(--rd-motion-fast) var(--rd-ease-enter), color var(--rd-motion-fast) var(--rd-ease-enter); }
 .overview-card:hover .overview-card-arrow { color: var(--rd-text-action); transform: translate(1px, -1px); }
-.overview-demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rd-space-2); }
-.overview-demo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--rd-space-3); align-items: center; min-width: 0; padding: 10px var(--rd-space-3); border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-control); background: var(--rd-bg-muted); transition: border-color var(--rd-motion-fast) var(--rd-ease-enter), background-color var(--rd-motion-fast) var(--rd-ease-enter), box-shadow var(--rd-motion-fast) var(--rd-ease-enter); }
-.overview-demo:hover { border-color: var(--rd-border-control); background: var(--rd-bg-surface); box-shadow: var(--rd-shadow-raised); }
-.overview-demo > svg:first-child { color: var(--rd-text-action); }
-.overview-demo > svg:last-child { color: var(--rd-text-secondary); transition: transform var(--rd-motion-fast) var(--rd-ease-enter), color var(--rd-motion-fast) var(--rd-ease-enter); }
-.overview-demo:hover > svg:last-child { color: var(--rd-text-action); transform: translate(1px, -1px); }
+.overview-demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rd-space-3); }
+.overview-demo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--rd-space-3); align-items: center; min-width: 0; transition: border-color var(--rd-motion-fast) var(--rd-ease-enter), box-shadow var(--rd-motion-fast) var(--rd-ease-enter); }
+.overview-demo:hover { border-color: var(--rd-border-control); box-shadow: var(--rd-shadow-raised); }
+.overview-demo:hover .overview-card-icon { background: var(--rd-bg-selected); }
+.overview-demo:hover .overview-card-arrow { color: var(--rd-text-action); transform: translate(1px, -1px); }
 .overview-footer-spacer { flex: 1 0 var(--rd-space-8); }
 .overview-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--rd-space-2); margin-top: 0; padding-top: var(--rd-space-3); border-top: 1px solid var(--rd-border-soft); color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
 .overview-footer a { color: var(--rd-text-action); }
@@ -43,13 +46,16 @@
 .platform-card { display: grid; align-content: start; gap: var(--rd-space-3); min-width: 0; transition: border-color var(--rd-motion-fast) var(--rd-ease-enter), box-shadow var(--rd-motion-fast) var(--rd-ease-enter); }
 .platform-card:hover { border-color: var(--rd-border-control); box-shadow: var(--rd-shadow-raised); }
 .platform-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--rd-space-2); }
-.platform-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--rd-radius-control); background: var(--rd-bg-muted); color: var(--rd-text-action); }
-.platform-card h2 { font-size: 1rem; font-weight: 600; }
+.platform-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--rd-radius-control); background: var(--rd-bg-muted); color: var(--rd-text-action); transition: background-color var(--rd-motion-fast) var(--rd-ease-enter); }
+.platform-card:hover .platform-icon { background: var(--rd-bg-selected); }
+.platform-card h2 { font-size: 1rem; font-weight: 600; letter-spacing: -.015em; }
 .platform-card p { color: var(--rd-text-secondary); font-size: var(--rd-font-size-sm); line-height: 1.7; }
-.platform-link { display: inline-flex; align-items: center; gap: 4px; margin-top: var(--rd-space-1); color: var(--rd-text-action); font-size: var(--rd-font-size-xs); }
+.platform-link { display: inline-flex; align-items: center; gap: 4px; margin-top: var(--rd-space-1); color: var(--rd-text-action); font-size: var(--rd-font-size-xs); font-weight: 500; }
+.platform-link svg, .platforms-doc-link svg { transition: transform var(--rd-motion-fast) var(--rd-ease-enter); }
+.platform-card:hover .platform-link svg, .platforms-doc-link:hover svg { transform: translate(1px, -1px); }
 .platform-boundary { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: var(--rd-space-6); margin-top: var(--rd-space-6); padding-top: var(--rd-space-5); border-top: 1px solid var(--rd-border-soft); }
 .platform-eyebrow { color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); }
-.platform-boundary h2 { margin-top: var(--rd-space-1); font-size: 1.125rem; font-weight: 600; }
+.platform-boundary h2 { margin-top: var(--rd-space-1); font-size: 1.125rem; font-weight: 600; letter-spacing: -.015em; }
 .platform-boundary p { color: var(--rd-text-secondary); font-size: var(--rd-font-size-sm); line-height: 1.8; }
 .platform-tags { display: flex; flex-wrap: wrap; gap: var(--rd-space-2); margin-top: var(--rd-space-3); }
 .platforms-doc-link { display: inline-flex; align-items: center; gap: 4px; margin-top: var(--rd-space-4); color: var(--rd-text-action); font-size: var(--rd-font-size-sm); }
@@ -70,6 +76,6 @@
   .overview-copy h1 { font-size: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .overview-palette-head a, .overview-link, .overview-card, .overview-card-icon, .overview-card-arrow, .overview-demo, .overview-demo > svg:last-child, .platform-card { transition: none; }
-  .overview-card:hover .overview-card-arrow, .overview-demo:hover > svg:last-child { transform: none; }
+  .overview-palette-head a, .overview-link, .overview-swatch, .overview-card, .overview-card-icon, .overview-card-arrow, .overview-demo, .platform-card, .platform-icon, .platform-link svg, .platforms-doc-link svg { transition: none; }
+  .overview-card:hover .overview-card-arrow, .overview-demo:hover .overview-card-arrow, .platform-card:hover .platform-link svg, .platforms-doc-link:hover svg { transform: none; }
 }

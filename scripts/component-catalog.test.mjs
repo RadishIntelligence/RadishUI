@@ -127,8 +127,8 @@ test('pattern-code.generated.ts matches pattern examples', () => {
   for (const [key, html] of entries) {
     assert.doesNotMatch(html.replace(/<span class="tok-[a-z]">|<\/span>/g, ''), /[<>]/, `${key} 的产物含未转义标记`);
   }
-  for (const role of ['k', 's', 't']) assert.ok(roles.has(role), `缺少 token 角色 ${role}`);
-  assert.deepEqual([...roles].filter(role => !['c', 'k', 's', 't'].includes(role)), []);
+  for (const role of ['a', 'k', 'n', 's', 't']) assert.ok(roles.has(role), `缺少 token 角色 ${role}`);
+  assert.deepEqual([...roles].filter(role => !['a', 'c', 'k', 'n', 's', 't'].includes(role)), []);
 });
 
 test('catalog summaries and examples keep English copy in sync', () => {
@@ -341,8 +341,8 @@ test('highlighted code covers every import and example with escaped token markup
     // so attribute-looking text (onSubmit=, />) inside a snippet cannot become markup.
     assert.doesNotMatch(html.replace(/<span class="tok-[a-z]">|<\/span>/g, ''), /[<>]/, `${key} 的产物含未转义标记`);
   }
-  for (const role of ['k', 's', 't']) assert.ok(roles.has(role), `缺少 token 角色 ${role}`);
-  assert.deepEqual([...roles].filter(role => !['c', 'k', 's', 't'].includes(role)), []);
+  for (const role of ['a', 'k', 'n', 's', 't']) assert.ok(roles.has(role), `缺少 token 角色 ${role}`);
+  assert.deepEqual([...roles].filter(role => !['a', 'c', 'k', 'n', 's', 't'].includes(role)), []);
 });
 
 test('llms.txt and llms-en.txt match generated component contracts', () => {
