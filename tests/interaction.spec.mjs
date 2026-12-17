@@ -752,7 +752,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Component catalog' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const buttonCard = page.locator('a.catalog-card[href="#/components/button"]');
-  await expect(buttonCard.locator('.catalog-card__group')).toHaveText('Actions');
+  await expect(buttonCard.locator('.catalog-card__group')).toHaveCount(0);
   expect(await buttonCard.locator('.catalog-card__summary').innerText(), 'Button 摘要仍是中文').not.toMatch(chinese);
   await expect(page.locator('.catalog-group__head h2').first()).toHaveText('Actions');
   const accordionCard = page.locator('a.catalog-card[href="#/components/accordion"]');

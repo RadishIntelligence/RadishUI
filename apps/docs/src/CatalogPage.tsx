@@ -9,7 +9,6 @@ import './component-site.css';
 function ComponentCard({ entry, t, locale }: { entry: ComponentEntry; t: Translate; locale: Locale }) {
   const href = entry.detail ? `#/components/${entry.id}` : '#/components';
   return <a className="catalog-card" href={href}>
-    <span className="catalog-card__group">{groupLabel(entry.group, locale)}</span>
     <span className="catalog-card__title">
       <strong className="catalog-card__name">{entry.name}</strong>
       {entry.status === 'preview' && <StatusBadge className="catalog-card__status">{t('预览', 'Preview')}</StatusBadge>}
