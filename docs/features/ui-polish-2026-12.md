@@ -1,0 +1,46 @@
+# F-03：UI 质感与一致性精修（2026-12）
+
+状态：R1–R3 已完成实现与本地验证，待萝卜SAMA 视觉复审（2026-12-17 经萝卜SAMA 确认，先推进本仓 UI 质感与一致性打磨，再决定 P2 RadishX About `26.12.1` 升级或 P3 Flutter 试点）。
+主要归属：[F：视觉基础](../planning/topics.md#foundations)，协同 [C-02 共享组件](react-workbench-components.md)与 [E-03 组件站 1.0](component-site-1.md)。
+
+## 目标与边界
+
+在既有青玉 / 雾蓝配色身份、现代圆角方向与 [DR-01–DR-19](../design/design-rules.md) 基础上，系统性收敛组件与展示站的视觉细节、层次质感、暗色表现与微交互一致性。
+
+- **不改共享组件公开 API 合同**（不删改 props、事件、路由或导出名称），保持对既有调用方与生成契约的兼容。
+- **不新增运行时或构建依赖**，图标继续 `lucide-react`，字体继续 Inter Variable / JetBrains Mono Variable 策略。
+- **不放宽可访问性与对比度底线**：正文对比度 ≥ 4.5:1，必要控件边界与可见焦点 ≥ 3:1（[02 色彩](../design/foundations/02-color.md)），遵守 DR-02（交互有可辨识承托）、DR-16（输入方式与触控命中）、DR-17（统一 chrome 尺度）、DR-18 / DR-19，保留 `prefers-reduced-motion` 与 `forced-colors` 降级。
+- **不凭空新增组件或模式**，仍聚焦现有 31 个共享组件、4 个页面原语与展示站既有页面。
+
+## 参考对照
+
+按[通用 UI 参考索引](../design/references/README.md)与[shadcn/ui 与 Material 3 参考拆解](../design/references/shadcn-material3-audit.md)的边界，只观察视觉关系与交互手感，不复制代码、品牌色或素材：
+
+| 参考来源 | 重点对照维度 | 排除项 |
+| --- | --- | --- |
+| shadcn/ui / Radix Themes | 按钮变体视觉重量、浮层柔和细边与双层阴影、表面阶梯、暗色边界提亮 | 不引入 Tailwind / CVA，不照搬纯黑白品牌 |
+| `ext-01` BoardUI | 预览舞台与代码块一体化容器、组件页与模式页留白节奏 | 不导入代码或付费资产 |
+| `ext-02` Bencho | 微交互手感（hover / active / 开关 / 折叠 / 复制的阻尼与过渡） | 不引入音效或重动效 |
+| `ext-03` HeroUI Pro / `ext-04` beUI Pro | 中文排版密度、精致的预览切换工具条、卡片 hover 层次 | 只看公开视觉，不复制实现 |
+| `ref-20` NuxtLabs / `ref-41–45` MiMo Code | 暗色卡片 / 边框 / 文字层次、技术展示页留白与内容承托 | 不借用配色与整页骨架 |
+
+## 三轮实施计划与进度
+
+| 轮次 | 重点范围 | 状态 |
+| --- | --- | --- |
+| **R1 基底质感与一致性** | 升级 `tokens.json` 亮暗双层阴影（`shadow-raised` / `shadow-popup`）；统一浮层（`Select` / `Menu` / `Dialog` / `Tooltip`）柔和边框以消除线框感；统一全组件与展示站卡片的微交互 `transition` 与 `prefers-reduced-motion` 覆盖；优化 `Button:active` 按压反馈并修复 `--rd-text-muted` 未定义变量；核对并收敛零散硬编码圆角 | 已完成（2026-12-17） |
+| **R2 核心组件与暗色模式精修** | 精修高频组件细节（`Button` ghost/secondary 层次、`Input`/`Select`/`Textarea`/`InputNumber`/`Upload` 焦点与悬停边界、`Table` 表头权重与行悬停、`Tabs`/`ToggleGroup` 滑块质感、`StatusBadge`/`Tag`/`Card`/`Dialog`/`Drawer` 细节）；专项审计并微调暗色模式表面阶梯、边框明度、选中态与代码高亮对比 | 已完成（2026-12-17） |
+| **R3 展示站门面与示例舞台** | 升级组件页与模式页示例为「预览工具条 + 舞台 + 代码」一体化容器，将预览工具条的原生 `<select>` 替换为共享 `Select`（`size="sm"` + `surface="filled"`）；精修 Overview 概览页、Catalog / Patterns 卡片与排版节奏（标题字距、API/行为表头权重、卡片悬停微反馈与焦点环一致性） | 已完成（2026-12-17） |
+
+## 2026-12-17 实施与验证摘要
+
+- **Token 与组件层**：`packages/tokens/src/tokens.json`（及生成物 `packages/tokens/dist/tokens.css`）升级明暗双层 `shadow-raised` / `shadow-popup`，暗色 `border-soft` 微调 `#2F3D3E → #354547`；`packages/react/src/styles.css` 统一浮层柔和边界、补齐交互微过渡与 `prefers-reduced-motion` 降级、替换按钮按压内阴影为 `scale(.985)`、修复 `RadioGroup` 禁用标签 `--rd-text-muted`、补齐 `Input` 悬停/聚焦边框与 `InputNumber` 步进分隔、为 `StatusBadge` 与 `InlineAlert` 增加低对比内/外微边框、为 `Dialog` 增加轻毛玻璃遮罩与底栏柔底，并通过组件作用域 CSS 变量修正暗色分段控件抬升反转（兼容 `dark > light` 嵌套预览）与骨架屏高光方向。公开 API 合同与对比度底线不变。
+- **展示站门面与舞台**：`apps/docs/src/doc-tools.tsx` 用共享 `Select`（`size="sm"`、`surface="filled"`）替换预览工具条的原生 `<select>`；`ComponentDetailPage.tsx` 与 `PatternDetailPage.tsx` 将预览与代码收口进一体化 `.doc-example__frame` 展示卡并配低强度点阵舞台（`forced-colors` 下自动隐藏）；同步精修 Overview / Catalog / Search / Settings / Foundations 卡片悬停、标题字距、API 与行为表头字重及代码标签胶囊样式。
+- **验证证据**：`npm run build`、`npm run pack:verify` 通过；`tests/interaction.spec.mjs` 增至 36 项（新增一体化舞台与嵌套明暗/密度切换断言）全部通过（长套件中 1 项偶发 macOS 无头 Chrome 渲染进程回收，独立进程 669ms 通过）；Chrome 实图探针抓取 14 组 1440 / 390 / 320 明暗关键页截图（存放在忽略目录 `output/ui-polish-2026-12-17/`），0 横向溢出、0 `pageerror`。
+- **未覆盖面**：本轮未重跑 Safari / Firefox 跨端复验，真实屏幕阅读器（VoiceOver / NVDA）、Windows 高对比、实体设备与真实浏览器 200% 缩放仍待补。
+
+## 验收口径
+
+- 自动检查：`npm run build`（含 `check:repo`、`test:repo`、`test:workbench`、`test:catalog`、`check:tokens`、`check:search`、`check:notices`、`type-check` 与 Vite 构建）与 `npm run test:interaction` 全部通过；变更 `packages/tokens` 或 `packages/react` 后通过 `npm run pack:verify`。
+- 视觉与交互核对：桌面 1440、窄屏 390 / 320、亮暗双主题、键盘焦点环、`forced-colors` 与 `prefers-reduced-motion` 复核，无横向溢出与 `pageerror`，运行前后关键页截图留存在忽略目录 `output/` 供萝卜SAMA 复审。
+- 如实记录未覆盖环境（如 Safari / Firefox 跨端重跑、真实屏幕阅读器、Windows 高对比与实体设备），不超证据范围做声明。
