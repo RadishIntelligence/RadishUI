@@ -1,6 +1,6 @@
 # F-03：UI 质感与一致性精修（2026-12）
 
-状态：已完成并经萝卜SAMA 视觉复审签收（2026-12-17；含复审顺手清理组件目录与模式卡片中的冗余分类行）。
+状态：进行中（2026-12-17 R1–R3 与目录/模式卡片去重已提交，经萝卜SAMA 确认继续顺位推进 R4–R7 深化打磨）。
 主要归属：[F：视觉基础](../planning/topics.md#foundations)，协同 [C-02 共享组件](react-workbench-components.md)与 [E-03 组件站 1.0](component-site-1.md)。
 
 ## 目标与边界
@@ -24,13 +24,17 @@
 | `ext-03` HeroUI Pro / `ext-04` beUI Pro | 中文排版密度、精致的预览切换工具条、卡片 hover 层次 | 只看公开视觉，不复制实现 |
 | `ref-20` NuxtLabs / `ref-41–45` MiMo Code | 暗色卡片 / 边框 / 文字层次、技术展示页留白与内容承托 | 不借用配色与整页骨架 |
 
-## 三轮实施计划与进度
+## 实施计划与进度
 
 | 轮次 | 重点范围 | 状态 |
 | --- | --- | --- |
 | **R1 基底质感与一致性** | 升级 `tokens.json` 亮暗双层阴影（`shadow-raised` / `shadow-popup`）；统一浮层（`Select` / `Menu` / `Dialog` / `Tooltip`）柔和边框以消除线框感；统一全组件与展示站卡片的微交互 `transition` 与 `prefers-reduced-motion` 覆盖；优化 `Button:active` 按压反馈并修复 `--rd-text-muted` 未定义变量；核对并收敛零散硬编码圆角 | 已完成（2026-12-17） |
 | **R2 核心组件与暗色模式精修** | 精修高频组件细节（`Button` ghost/secondary 层次、`Input`/`Select`/`Textarea`/`InputNumber`/`Upload` 焦点与悬停边界、`Table` 表头权重与行悬停、`Tabs`/`ToggleGroup` 滑块质感、`StatusBadge`/`Tag`/`Card`/`Dialog`/`Drawer` 细节）；专项审计并微调暗色模式表面阶梯、边框明度、选中态与代码高亮对比 | 已完成（2026-12-17） |
-| **R3 展示站门面与示例舞台** | 升级组件页与模式页示例为「预览工具条 + 舞台 + 代码」一体化容器，将预览工具条的原生 `<select>` 替换为共享 `Select`（`size="sm"` + `surface="filled"`）；精修 Overview 概览页、Catalog / Patterns 卡片与排版节奏（标题字距、API/行为表头权重、卡片悬停微反馈与焦点环一致性） | 已完成（2026-12-17） |
+| **R3 展示站门面与示例舞台** | 升级组件页与模式页示例为「预览工具条 + 舞台 + 代码」一体化容器，将预览工具条的原生 `<select>` 替换为共享 `Select`（`size="sm"` + `surface="filled"`）；精修 Overview 概览页、Catalog / Patterns 卡片与排版节奏（标题字距、API/行为表头权重、卡片悬停微反馈与焦点环一致性）；复审移除目录/模式卡片重复分类行 | 已完成（2026-12-17） |
+| **R4 剩余页面与移动底栏精修** | 统一 `#/document` 属性分隔线、标签样式与 callout 描边；修复 `#/foundations` 字体样式断链与按钮双语，补色块点击复制 token 与展板层次；精修 `.mobile-navigation` 悬浮底栏毛玻璃、阴影与切换过渡 | 已完成（2026-12-17） |
+| **R5 目录分组筛选与代码高亮层次** | 为 `#/catalog` 增加轻量分组快捷筛选胶囊（中英双语、与搜索协同、键盘可用）；在 `scripts/generate-code.mjs` 扩展语义语法角色（组件标签 / 属性名 / 关键字 / 字符串 / 数值常量 / 注释），仅复用现有语义 token 不增色板 | 已完成（2026-12-17） |
+| **R6 Overview 与 Platforms 门面精修** | 统一 `#/overview` 下半区「设计系统」与「Workbench 演示」的卡片语汇与视觉重量，支持 Hero 调色板点击复制 token，更新页脚说明；同步精修 `#/platforms` 卡片与边界区细节 | 已完成（2026-12-17） |
+| **R7 组件微交互二轮精修** | 精修 `Checkbox` 勾选、`Radio` 内圆点、`Switch` 滑块触感、`Pagination` 激活页码、`TagInput` 与 `Upload` 列表项及 `Table` 行内操作质感，补齐 `prefers-reduced-motion` 覆盖 | 已完成（2026-12-17） |
 
 ## 2026-12-17 实施与验证摘要
 
@@ -38,6 +42,14 @@
 - **展示站门面与舞台**：`apps/docs/src/doc-tools.tsx` 用共享 `Select`（`size="sm"`、`surface="filled"`）替换预览工具条的原生 `<select>`；`ComponentDetailPage.tsx` 与 `PatternDetailPage.tsx` 将预览与代码收口进一体化 `.doc-example__frame` 展示卡并配低强度点阵舞台（`forced-colors` 下自动隐藏）；同步精修 Overview / Catalog / Search / Settings / Foundations 卡片悬停、标题字距、API 与行为表头字重及代码标签胶囊样式；现场复审后移除 `CatalogPage` 与 `PatternsPage` 卡片内与分组标题重复的分类行，并将 `预览` 徽标右对齐。
 - **验证证据**：`npm run build`、`npm run pack:verify` 通过；`tests/interaction.spec.mjs` 增至 36 项（新增一体化舞台与嵌套明暗/密度切换断言）全部通过（长套件中 1 项偶发 macOS 无头 Chrome 渲染进程回收，独立进程 669ms 通过）；Chrome 实图探针抓取 14 组 1440 / 390 / 320 明暗关键页截图（存放在忽略目录 `output/ui-polish-2026-12-17/`），0 横向溢出、0 `pageerror`。
 - **未覆盖面**：本轮未重跑 Safari / Firefox 跨端复验，真实屏幕阅读器（VoiceOver / NVDA）、Windows 高对比、实体设备与真实浏览器 200% 缩放仍待补。
+
+## 2026-12-17 R4–R7 深化打磨与验证摘要
+
+- **R4 剩余页面与移动底栏**：统一 `#/document`（`apps/docs/src/styles.css`）属性分隔线（`--rd-border-soft`）、文档标签柔和边框与 `.article-callout` 描边、正文标题字距及编辑区阴影；修复 `FoundationsPage.tsx` 的 `.foundation-type-ui` 类名断链与状态按钮英文文案，并将 28 个色块升级为可点击复制 `--rd-*` token 的交互项；为 `.mobile-navigation` 增加轻毛玻璃底面、阴影与切换过渡（补齐 `prefers-reduced-motion`）。
+- **R5 目录分组筛选与代码高亮**：`CatalogPage.tsx` 接入共享 `ToggleGroup`（`size="sm"`，单选）实现分组快捷筛选并与搜索框联动，顺手修正 390px 下工具栏计数居中对齐；`scripts/generate-code.mjs` 新增属性名（`tok-a`）与数值/布尔常量（`tok-n`）语法角色，组件标签（`tok-t`）映射到品牌青玉色，重新生成三份代码高亮产物并同步 `scripts/component-catalog.test.mjs`。
+- **R6 Overview 与 Platforms 门面**：统一 `OverviewPage.tsx` 下半区「设计系统」与「Workbench 演示」的卡片语汇与图标盒承托，Hero 调色板 6 个色块支持点击复制 `--rd-*`，更新页脚基线说明；同步补齐 `PlatformsPage.tsx` 卡片图标与箭头微反馈。
+- **R7 组件微交互二轮精修**：`packages/react/src/styles.css` 补齐 `Checkbox` 勾选缩放、`Radio` 圆点入场、`Switch` 滑块投影与缓动、`Pagination` 等宽数字与当前页字重、`TagInput` 删除按钮悬停、`Upload` 列表项悬停与进度条过渡及 `Accordion` 缓动统一，全部纳入 `prefers-reduced-motion` 降级。
+- **验证证据**：`npm run build`、`npm run pack:verify` 通过；Playwright 交互断言增至 37 项（新增目录分组筛选、多角色高亮与色块点击复制断言），37/37 通过（全量中 1 项偶发 macOS 无头 Chrome 渲染进程退出，独立进程 692ms 通过）；Chrome 实图探针抓取 14 组 1440 / 390 / 320 明暗关键页截图（`output/ui-polish-r4-r7-2026-12-17/`），0 横向溢出、0 `pageerror`。待萝卜SAMA 视觉复审。
 
 ## 验收口径
 
