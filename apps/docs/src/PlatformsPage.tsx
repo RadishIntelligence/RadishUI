@@ -1,8 +1,8 @@
-import { Card, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
+import { Card, DescriptionList, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
 import { ArrowUpRight, Boxes, Code2, Layers, Package } from 'lucide-react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';
-import { siteVersion } from './site-version';
+import { latestReleaseTag, latestReleaseUrl, siteVersion } from './site-version';
 import './site-pages.css';
 
 export function PlatformsPage({ t }: { t: Translate }) {
@@ -11,17 +11,47 @@ export function PlatformsPage({ t }: { t: Translate }) {
     { icon: Code2, title: 'React', text: t(`31 个共享组件与 4 个页面原语，展示站直接引用 workspace 源码；${siteVersion} 已发布到受限 GitHub Packages。`, `The preview imports 31 shared components and 4 page primitives directly from the workspace; ${siteVersion} is published on restricted GitHub Packages.`), status: t('受限发行', 'Restricted release'), tone: 'success' as const, href: '#/catalog' },
     { icon: Layers, title: 'Flutter', text: t('预留主题与组件适配目录；等真实试点、范围和产物格式确认。', 'Reserved theme and component adapter directory, pending a real pilot, scope, and output format.'), status: t('待建设', 'Planned'), tone: 'neutral' as const, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/flutter' },
   ] as const;
+  const packageSpecs = [
+    { label: 'Registry', value: <code>npm.pkg.github.com</code> },
+    { label: t('React 包', 'React package'), value: <code>@radishintelligence/radish-ui-react</code> },
+    { label: t('Tokens 包', 'Tokens package'), value: <code>@radishintelligence/radish-ui-tokens</code> },
+    { label: t('最近发行', 'Latest release'), value: <a className="platform-inline-link" href={latestReleaseUrl}><code>v{siteVersion}</code> ({latestReleaseTag} ↗)</a> },
+    { label: t('支持范围', 'Runtime support'), value: 'React 19 · ESM · TypeScript · CSS' },
+  ];
+  const boundaries = [
+    { title: t('设计系统负责', 'Owned by RadishUI'), text: t('语义 token、视觉层级、通用交互组件与可访问性状态。', 'Semantic tokens, visual hierarchy, shared interactive components, and accessibility states.') },
+    { title: t('产品侧负责', 'Owned by products'), text: t('业务数据、接口请求、身份权限、路由与领域组件。', 'Business data, API requests, auth and permissions, routing, and domain components.') },
+    { title: t('显式版本升级', 'Explicit upgrades'), text: t('消费方按固定版本升级生效并保留回滚路径，不自动改写产品。', 'Consumers upgrade on pinned versions with rollback paths rather than receiving silent overrides.') },
+  ] as const;
   return <section className="platforms-page">
     <PageHeader title={t('平台与接入', 'Platforms & adoption')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
     <div className="platforms-grid">{platforms.map(({ icon: Icon, title, text, status, tone, href }) => <Card asChild key={title}><a className="platform-card" href={href}>
       <div className="platform-card-head"><span className="platform-icon"><Icon size={20} aria-hidden="true" /></span><StatusBadge tone={tone}>{status}</StatusBadge></div>
       <h2>{title}</h2><p>{text}</p><span className="platform-link">{t('查看范围', 'View scope')}<ArrowUpRight size={16} aria-hidden="true" /></span>
     </a></Card>)}</div>
-    <section className="platform-boundary" aria-labelledby="platform-boundary-title"><div><span className="platform-eyebrow">Boundary</span><h2 id="platform-boundary-title">{t('接入边界', 'Adoption boundary')}</h2></div><div>
-      <p>{t('RadishUI 是家族通用 UI 源；产品仓只读参考，不自动接入、不建迁移分支、不做 P2 外部试点。', 'RadishUI is the family UI source; product repos are read-only references. No automatic adoption, migration branch, or external P2 pilot.')}</p>
-      <div className="platform-tags"><Tag>{t('受限发行', 'Restricted release')}</Tag><Tag>GitHub Packages</Tag><Tag>{t('产品只读', 'Products read-only')}</Tag></div>
-      <a className="platforms-doc-link" href="https://github.com/RadishIntelligence/RadishUI/tree/master/docs">{t('阅读架构与接入文档', 'Read architecture and adoption docs')}<ArrowUpRight size={16} aria-hidden="true" /></a>
-    </div></section>
+    <div className="overview-section-head">
+      <h2>{t('接入与边界', 'Adoption & boundaries')}</h2>
+      <a className="overview-link" href="https://github.com/RadishIntelligence/RadishUI/tree/master/docs">{t('阅读架构与接入文档', 'Read architecture and adoption docs')}<ArrowUpRight size={16} aria-hidden="true" /></a>
+    </div>
+    <div className="platform-details-grid">
+      <Card className="platform-detail-card">
+        <div className="platform-detail-head">
+          <h3>{t('包坐标与支持范围', 'Package coordinates & support')}</h3>
+          <StatusBadge tone="info">{t('受限通道', 'Restricted')}</StatusBadge>
+        </div>
+        <DescriptionList items={packageSpecs} />
+        <div className="platform-tags"><Tag>GitHub Packages</Tag><Tag>@radishintelligence</Tag><Tag>ESM + DTS</Tag></div>
+      </Card>
+      <Card className="platform-detail-card">
+        <div className="platform-detail-head">
+          <h3>{t('职责分工与升级', 'Responsibilities & upgrades')}</h3>
+        </div>
+        <ul className="platform-rules">{boundaries.map(item => <li key={item.title}>
+          <strong>{item.title}</strong>
+          <span>{item.text}</span>
+        </li>)}</ul>
+      </Card>
+    </div>
     <div className="platform-footer-spacer" aria-hidden="true" />
     <div className="platform-footer"><a className="platform-footer-link" href="#/changelog">{t('工作区最新 / next', 'Workspace latest / next')} · {t('变更记录', 'Changelog')}</a><a className="platform-footer-link" href="#/icons">{t('图标参考', 'Icon reference')}</a><span>React 19 · v{siteVersion}</span><span><Boxes size={16} aria-hidden="true" />{t('Flutter 预留', 'Flutter reserved')}</span></div>
   </section>;
