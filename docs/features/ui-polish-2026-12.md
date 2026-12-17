@@ -47,7 +47,7 @@
 
 - **R4 剩余页面与移动底栏**：统一 `#/document`（`apps/docs/src/styles.css`）属性分隔线（`--rd-border-soft`）、文档标签柔和边框与 `.article-callout` 描边、正文标题字距及编辑区阴影；修复 `FoundationsPage.tsx` 的 `.foundation-type-ui` 类名断链与状态按钮英文文案，并将 28 个色块升级为可点击复制 `--rd-*` token 的交互项；为 `.mobile-navigation` 增加轻毛玻璃底面、阴影与切换过渡（补齐 `prefers-reduced-motion`）。
 - **R5 目录分组筛选与代码高亮**：`CatalogPage.tsx` 接入共享 `ToggleGroup`（`size="sm"`，单选）实现分组快捷筛选并与搜索框联动，顺手修正 390px 下工具栏计数居中对齐；`scripts/generate-code.mjs` 新增属性名（`tok-a`）与数值/布尔常量（`tok-n`）语法角色，组件标签（`tok-t`）映射到品牌青玉色，重新生成三份代码高亮产物并同步 `scripts/component-catalog.test.mjs`。
-- **R6 Overview 与 Platforms 门面**：统一 `OverviewPage.tsx` 下半区「设计系统」与「Workbench 演示」的卡片语汇与图标盒承托，Hero 调色板 6 个色块支持点击复制 `--rd-*`，更新页脚基线说明；同步补齐 `PlatformsPage.tsx` 卡片图标与箭头微反馈。
+- **R6 Overview 与 Platforms 门面**：统一 `OverviewPage.tsx` 下半区「设计系统」与「Workbench 演示」的卡片语汇与图标盒承托，Hero 调色板 6 个色块支持点击复制 `--rd-*`，更新页脚基线说明；现场复审后重构 `PlatformsPage.tsx` 下半部分为等高双卡（「包坐标与支持范围」采用共享 `DescriptionList`、「职责分工与升级」采用三段式细分隔列表），替代原先空荡的两栏「Boundary」区。
 - **R7 组件微交互二轮精修**：`packages/react/src/styles.css` 补齐 `Checkbox` 勾选缩放、`Radio` 圆点入场、`Switch` 滑块投影与缓动、`Pagination` 等宽数字与当前页字重、`TagInput` 删除按钮悬停、`Upload` 列表项悬停与进度条过渡及 `Accordion` 缓动统一，全部纳入 `prefers-reduced-motion` 降级。
 - **验证证据**：`npm run build`、`npm run pack:verify` 通过；Playwright 交互断言增至 37 项（新增目录分组筛选、多角色高亮与色块点击复制断言），37/37 通过（全量中 1 项偶发 macOS 无头 Chrome 渲染进程退出，独立进程 692ms 通过）；Chrome 实图探针抓取 14 组 1440 / 390 / 320 明暗关键页截图（`output/ui-polish-r4-r7-2026-12-17/`），0 横向溢出、0 `pageerror`。待萝卜SAMA 视觉复审。
 
