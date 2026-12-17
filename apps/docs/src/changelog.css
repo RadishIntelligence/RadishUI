@@ -13,6 +13,9 @@
 .changelog-items li::marker { color: var(--rd-border-control); }
 .changelog-items a { color: var(--rd-text-action); }
 .changelog-note { margin-top: var(--rd-space-5); padding-top: var(--rd-space-3); border-top: 1px solid var(--rd-border-soft); color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); line-height: 1.7; }
-.platform-footer-link { display: inline-flex; align-items: center; gap: 4px; color: inherit; font-size: inherit; text-decoration: none; }
+.platform-footer-link { display: inline-flex; align-items: center; gap: 4px; color: inherit; font-size: inherit; text-decoration: none; transition: color var(--rd-motion-fast) var(--rd-ease-enter); }
 .platform-footer-link:hover { color: var(--rd-text-action); }
 .platform-footer-link:focus-visible { outline: 1px solid var(--rd-focus-ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .platform-footer-link { transition: none; }
+}

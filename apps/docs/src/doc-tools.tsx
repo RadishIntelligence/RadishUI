@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Select } from '@radishintelligence/radish-ui-react';
 import type { Translate } from './model';
 import { CopyButton } from './CopyButton';
 
@@ -28,23 +29,25 @@ export function sectionScrollTop(root: HTMLElement, target: HTMLElement) {
 export function ExamplePreview({ title, preview, t }: { title: string; preview: ReactNode; t: Translate }) {
   const [theme, setTheme] = useState<PreviewTheme>('system');
   const [density, setDensity] = useState<PreviewDensity>('system');
+  const themeOptions = previewThemeOptions.map(option => ({ value: option.value, label: t(option.zh, option.en) }));
+  const densityOptions = previewDensityOptions.map(option => ({ value: option.value, label: t(option.zh, option.en) }));
   return <div className="doc-preview-shell">
     <div className="doc-preview-toolbar">
-      <span className="doc-preview-toolbar__hint">{t('预览设置', 'Preview settings')}</span>
-      <label className="doc-preview-control">
-        <span>{t('主题', 'Theme')}</span>
-        <select value={theme} aria-label={t(`预览主题：${title}`, `Preview theme: ${title}`)}
-          onChange={event => setTheme(event.target.value as PreviewTheme)}>
-          {previewThemeOptions.map(option => <option key={option.value} value={option.value}>{t(option.zh, option.en)}</option>)}
-        </select>
-      </label>
-      <label className="doc-preview-control">
-        <span>{t('密度', 'Density')}</span>
-        <select value={density} aria-label={t(`预览密度：${title}`, `Preview density: ${title}`)}
-          onChange={event => setDensity(event.target.value as PreviewDensity)}>
-          {previewDensityOptions.map(option => <option key={option.value} value={option.value}>{t(option.zh, option.en)}</option>)}
-        </select>
-      </label>
+      <span className="doc-preview-toolbar__hint">{t('预览', 'Preview')}</span>
+      <div className="doc-preview-controls">
+        <div className="doc-preview-control">
+          <span aria-hidden="true">{t('主题', 'Theme')}</span>
+          <Select size="sm" surface="filled" className="doc-preview-select" value={theme} options={themeOptions}
+            label={t(`预览主题：${title}`, `Preview theme: ${title}`)}
+            onValueChange={value => setTheme(value as PreviewTheme)} />
+        </div>
+        <div className="doc-preview-control">
+          <span aria-hidden="true">{t('密度', 'Density')}</span>
+          <Select size="sm" surface="filled" className="doc-preview-select" value={density} options={densityOptions}
+            label={t(`预览密度：${title}`, `Preview density: ${title}`)}
+            onValueChange={value => setDensity(value as PreviewDensity)} />
+        </div>
+      </div>
     </div>
     <div className="doc-preview" data-rd-theme={theme === 'system' ? undefined : theme}
       data-preview-density={density === 'system' ? undefined : density}>

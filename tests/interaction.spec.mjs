@@ -812,3 +812,35 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await page.goto('/#/components/button');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文组件页在 390 下横向溢出').toBe(false);
 });
+
+test('示例一体化舞台使用共享 Select 切换嵌套明暗与密度', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const root = await openComponent(page, 'tabs');
+  const first = example(root, 'basic');
+  const frame = first.locator('.doc-example__frame');
+  await expect(frame).toBeVisible();
+  await expect(frame.locator('.doc-preview-toolbar select')).toHaveCount(0);
+  const preview = frame.locator('.doc-preview');
+  const themeTrigger = frame.getByRole('combobox', { name: /预览主题：/ });
+  const densityTrigger = frame.getByRole('combobox', { name: /预览密度：/ });
+
+  const darkColors = await preview.locator('.rd-tabs-list').evaluate(list => ({
+    track: getComputedStyle(list).backgroundColor,
+    active: getComputedStyle(list.querySelector('.rd-tab[data-state="active"]')).backgroundColor,
+  }));
+  expect(darkColors.track).not.toBe(darkColors.active);
+
+  await themeTrigger.click();
+  await page.getByRole('option', { name: '明', exact: true }).click();
+  await expect(preview).toHaveAttribute('data-rd-theme', 'light');
+  await expect(preview.locator('.rd-tab[data-state="active"]')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const nestedLightColors = await preview.locator('.rd-tabs-list').evaluate(list => ({
+    track: getComputedStyle(list).backgroundColor,
+    active: getComputedStyle(list.querySelector('.rd-tab[data-state="active"]')).backgroundColor,
+  }));
+  expect(nestedLightColors.track).not.toBe(nestedLightColors.active);
+
+  await densityTrigger.click();
+  await page.getByRole('option', { name: '紧凑', exact: true }).click();
+  await expect(preview).toHaveAttribute('data-preview-density', 'compact');
+});

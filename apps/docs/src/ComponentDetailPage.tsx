@@ -93,8 +93,10 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
                 <h3>{title}</h3>
                 <p>{locale === 'en' ? example.descriptionEn : example.description}</p>
               </div>
-              <ExamplePreview title={title} preview={example.preview} t={t} />
-              <DocCode code={example.code} html={highlightedCode[`${entry.id}/${example.id}`]} label={t(`复制 ${example.title} 代码`, `Copy ${title} code`)} t={t} />
+              <div className="doc-example__frame">
+                <ExamplePreview title={title} preview={example.preview} t={t} />
+                <DocCode code={example.code} html={highlightedCode[`${entry.id}/${example.id}`]} label={t(`复制 ${example.title} 代码`, `Copy ${title} code`)} t={t} />
+              </div>
             </article>;
           })}
         </section>
