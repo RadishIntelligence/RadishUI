@@ -1,6 +1,6 @@
 # F-03：UI 质感与一致性精修（2026-12）
 
-状态：R1–R3 已完成实现与本地验证，待萝卜SAMA 视觉复审（2026-12-17 经萝卜SAMA 确认，先推进本仓 UI 质感与一致性打磨，再决定 P2 RadishX About `26.12.1` 升级或 P3 Flutter 试点）。
+状态：已完成并经萝卜SAMA 视觉复审签收（2026-12-17；含复审顺手清理组件目录与模式卡片中的冗余分类行）。
 主要归属：[F：视觉基础](../planning/topics.md#foundations)，协同 [C-02 共享组件](react-workbench-components.md)与 [E-03 组件站 1.0](component-site-1.md)。
 
 ## 目标与边界
@@ -35,7 +35,7 @@
 ## 2026-12-17 实施与验证摘要
 
 - **Token 与组件层**：`packages/tokens/src/tokens.json`（及生成物 `packages/tokens/dist/tokens.css`）升级明暗双层 `shadow-raised` / `shadow-popup`，暗色 `border-soft` 微调 `#2F3D3E → #354547`；`packages/react/src/styles.css` 统一浮层柔和边界、补齐交互微过渡与 `prefers-reduced-motion` 降级、替换按钮按压内阴影为 `scale(.985)`、修复 `RadioGroup` 禁用标签 `--rd-text-muted`、补齐 `Input` 悬停/聚焦边框与 `InputNumber` 步进分隔、为 `StatusBadge` 与 `InlineAlert` 增加低对比内/外微边框、为 `Dialog` 增加轻毛玻璃遮罩与底栏柔底，并通过组件作用域 CSS 变量修正暗色分段控件抬升反转（兼容 `dark > light` 嵌套预览）与骨架屏高光方向。公开 API 合同与对比度底线不变。
-- **展示站门面与舞台**：`apps/docs/src/doc-tools.tsx` 用共享 `Select`（`size="sm"`、`surface="filled"`）替换预览工具条的原生 `<select>`；`ComponentDetailPage.tsx` 与 `PatternDetailPage.tsx` 将预览与代码收口进一体化 `.doc-example__frame` 展示卡并配低强度点阵舞台（`forced-colors` 下自动隐藏）；同步精修 Overview / Catalog / Search / Settings / Foundations 卡片悬停、标题字距、API 与行为表头字重及代码标签胶囊样式。
+- **展示站门面与舞台**：`apps/docs/src/doc-tools.tsx` 用共享 `Select`（`size="sm"`、`surface="filled"`）替换预览工具条的原生 `<select>`；`ComponentDetailPage.tsx` 与 `PatternDetailPage.tsx` 将预览与代码收口进一体化 `.doc-example__frame` 展示卡并配低强度点阵舞台（`forced-colors` 下自动隐藏）；同步精修 Overview / Catalog / Search / Settings / Foundations 卡片悬停、标题字距、API 与行为表头字重及代码标签胶囊样式；现场复审后移除 `CatalogPage` 与 `PatternsPage` 卡片内与分组标题重复的分类行，并将 `预览` 徽标右对齐。
 - **验证证据**：`npm run build`、`npm run pack:verify` 通过；`tests/interaction.spec.mjs` 增至 36 项（新增一体化舞台与嵌套明暗/密度切换断言）全部通过（长套件中 1 项偶发 macOS 无头 Chrome 渲染进程回收，独立进程 669ms 通过）；Chrome 实图探针抓取 14 组 1440 / 390 / 320 明暗关键页截图（存放在忽略目录 `output/ui-polish-2026-12-17/`），0 横向溢出、0 `pageerror`。
 - **未覆盖面**：本轮未重跑 Safari / Firefox 跨端复验，真实屏幕阅读器（VoiceOver / NVDA）、Windows 高对比、实体设备与真实浏览器 200% 缩放仍待补。
 
