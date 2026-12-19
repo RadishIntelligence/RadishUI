@@ -37,7 +37,7 @@ const packages = [
     sourceForbidden: false,
   },
 ];
-const allowedImports = new Set(['react', 'react/jsx-runtime', 'react-dom', 'radix-ui', 'lucide-react']);
+const allowedImports = new Set(['react', 'react/jsx-runtime', 'react-dom', 'radix-ui']);
 
 assert(expectVersion === undefined || /^\d{2}\.\d{1,2}\.\d+$/.test(expectVersion), '--expect-version 必须是 YY.M.RELEASE');
 for (const file of ['packages/react/package.json', 'packages/tokens/package.json', 'apps/docs/package.json']) {

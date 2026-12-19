@@ -1,10 +1,10 @@
 # 当前规划
 
-2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收收口；[RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md) **Phase 0**（`da7d505`、`23fe59d`）已提交至 `dev`，**Phase 1–5（路线 1 精炼现代技术官网尺度与 12 个共享组件全站接入）** 已在 RadishX 本地 `master` 完成实施、Chrome 71/71 + Firefox 30/30 + Safari 30/30 三端验收与 `777a4ce` 回滚验证。
+2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 全站实现与三端验收已完成本地提交（RadishX `master` `94438df` + 顶栏 `28px` 对齐修正 `cc4ceda`）；按萝卜SAMA 决定（暂不开展 Flutter / Tauri），本仓 `dev` 已完成 **RadishX 实战反哺精修批次**（`packages/react` 解除 `lucide-react` 强依赖、补齐 `Button lg` / `Card interactive` / `ToggleGroup iconOnly & shape="rounded"` / `Toast offsetTop & triggerKey`、补充 `font-size-lg/xl/2xl` 与 `control-height-lg` token、平台页主题初始化标准范例）。
 
-**当前目标**　请萝卜SAMA 复审 RadishX 路线 1 全站视觉实图（或按需启动本地临时预览）并分别确认视觉与产品采用签收及两仓本地提交。
+**当前目标**　请萝卜SAMA 复审本仓 `dev` 实战反哺精修改动并确认本地提交；后续继续聚焦 React Web 底座与家族产品接入（Flutter / Tauri 暂不开展）。
 
-**接手动作**　等待萝卜SAMA 审阅 RadishX 路线 1 效果与双仓本地差异；确认后按授权在 RadishX 本地 `master` 与 RadishUI 本地 `dev` 分别提交，未获明确授权不推送、不发包、不触发生产部署。
+**接手动作**　等待萝卜SAMA 审阅本轮实战反哺改动与实图并确认本地提交至 `dev`；未获明确授权不推送、不发包、不触发生产部署。
 
 **完成条件**　Phase 0 共享组件增强、文档生成物与验证全绿；随后按阶段授权推进 RadishX Phase 1 → Phase 5 迁移、跨端与回滚验证，并分别验收技术、视觉与产品采用收益。
 
@@ -25,7 +25,7 @@
 
 - [组件站 1.0](../features/component-site-1.md) 已内部收口。优先完善本站共享组件、文档和视觉，Workbench 是唯一承载页面。页面通过业务参数和 `size` 使用组件，不堆叠尺寸覆盖。保留 lucide-react、Inter Variable / JetBrains Mono Variable 与 CJK 回退策略。
 - [P4 用量复核](../features/family-component-demand.md#2026-11-23-复核p4-下一项的真实用量与承载)后，其余组件等实际承载场景，优先组合现有能力。不以组件数量判断完成度。
-- RadishX 全站采用重构（本地验证完成，待视觉与采用签收）：已按[RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md)完成 Phase 0（`da7d505`、`23fe59d`）与 RadishX 本地 Phase 1–5（路线 1），将旧 `26.11.1` About 有限试点升级为全站消费 `@radishintelligence/radish-ui-*`（`26.12.1-dev.da7d505` 受控产物）12 个共享组件与青玉/雾蓝语义底座，待萝卜SAMA 审阅签收与确认本地提交。
+- RadishX 全站采用重构已完成本地提交（`94438df` 与顶栏 `28px` 对齐 `cc4ceda`），并反哺本仓完成一轮 React 依赖减负与组件/Token 补强；Flutter / Tauri 路线按萝卜SAMA 决定暂不启动。
 - [版本化文档评估](../features/versioned-docs.md)已完成；2026-12-14 已完成站点与 `llms` 的「工作区最新 / next」语义校准并链接 `v26.12.1-release` 发行说明。第二次正式发行前或出现外部旧版需求时，再确认 `26.12.1` 快照、`next` 与 `latest stable` 双通道及第 9 节的保留策略。目前暂不实施完整版本化。
 
 ## 当前停止线

@@ -22,6 +22,10 @@
 .foundation-type-body { max-width: 36em; font-size: var(--rd-font-size-body); line-height: 1.8; }
 .foundation-type-ui { font-size: var(--rd-font-size-sm); }
 .foundation-type-mono { overflow-wrap: anywhere; font-family: var(--rd-font-mono); font-size: var(--rd-font-size-sm); }
+.foundation-scale-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--rd-space-2); }
+.foundation-scale-item { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rd-space-2); padding: 8px 10px; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-control); background: var(--rd-bg-surface); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); }
+.foundation-scale-item code { color: var(--rd-text-primary); overflow-wrap: anywhere; }
+.foundation-scale-item span { color: var(--rd-text-secondary); flex-shrink: 0; }
 .foundation-font-stack { display: grid; gap: var(--rd-space-2); max-width: 760px; }
 .foundation-font-stack > div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--rd-space-3); align-items: baseline; }
 .foundation-font-stack strong { font-size: var(--rd-font-size-sm); font-weight: 500; }
@@ -46,6 +50,7 @@
 .foundation-state-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rd-space-2); }
 @media (max-width: 799px) {
   .foundation-theme-grid, .foundation-type-grid, .foundation-shape-grid { grid-template-columns: minmax(0, 1fr); }
+  .foundation-scale-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .foundation-swatches { grid-template-columns: minmax(0, 1fr); }
   .foundation-icon-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(40%, 8rem)), 1fr)); }
   .foundation-space-row code { width: 4rem; }

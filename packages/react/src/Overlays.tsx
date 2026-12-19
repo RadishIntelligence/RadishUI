@@ -1,6 +1,6 @@
 import { useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { Dialog as DialogPrimitive, DropdownMenu, Tooltip as TooltipPrimitive } from 'radix-ui';
-import { X } from 'lucide-react';
+import { XIcon } from './Icons';
 import { IconButton } from './Button';
 
 export interface DialogProps {
@@ -50,7 +50,7 @@ function DialogSurface({ open, onOpenChange, title, description, children, foote
           <div><DialogPrimitive.Title className="rd-dialog-title">{title}</DialogPrimitive.Title>
             {description && <DialogPrimitive.Description className="rd-dialog-description">{description}</DialogPrimitive.Description>}
           </div>
-          <DialogPrimitive.Close asChild><IconButton className="rd-dialog-close" label={closeLabel} disabled={closeDisabled}><X /></IconButton></DialogPrimitive.Close>
+          <DialogPrimitive.Close asChild><IconButton className="rd-dialog-close" label={closeLabel} disabled={closeDisabled}><XIcon /></IconButton></DialogPrimitive.Close>
         </header>
         <div className="rd-dialog-body">{children}</div>
         {footer && <footer className="rd-dialog-footer">{footer}</footer>}

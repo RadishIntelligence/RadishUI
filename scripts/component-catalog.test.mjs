@@ -8,7 +8,7 @@ import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
 import { behaviorSources, behaviorTopics } from '../apps/docs/src/component-api-types.ts';
 import { buildLlmsText, buildLlmsTextEn } from './generate-llms.mjs';
 import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
-import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources, buildIconGeneratedCode, buildIconHighlightedCode } from './generate-code.mjs';
+import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources, buildIconGeneratedCode, buildIconHighlightedCode, buildThemeGeneratedCode, buildThemeHighlightedCode } from './generate-code.mjs';
 
 test('component catalog has unique, routable ids and known groups', () => {
   assert.equal(componentCatalog.length, 35);
@@ -137,7 +137,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
   }
   const examples = readExampleMetadata();
   assert.equal(examples.size, componentCatalog.length);
-  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 124);
+  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 126);
   for (const component of componentCatalog) {
     const entries = examples.get(component.id);
     assert.ok(entries && entries.size >= 3, `${component.id} 的示例少于 3 个`);
@@ -186,8 +186,8 @@ test('API rows and behavior declarations carry English copy', () => {
       assert.notEqual(item.textEn, item.text, `${component.id} 的英文行为声明与中文相同`);
     }
   }
-  assert.equal(apiRows, 294);
-  assert.equal(behaviorEntries, 164);
+  assert.equal(apiRows, 299);
+  assert.equal(behaviorEntries, 165);
 });
 
 test('component-api.generated.ts matches component source types', () => {
@@ -253,6 +253,9 @@ test('descriptions and default values come from component source', () => {
   assert.equal(row('pagination', 'pageSizeOptions').defaultValue, '[5, 10, 20, 50]');
   assert.equal(row('table-of-contents', 'hrefFor').defaultValue, 'id => `#${id}`');
   assert.equal(row('card', 'tone').description, '表面角色：内容卡、弱化内嵌或预览画布。');
+  assert.equal(row('card', 'interactive').defaultValue, 'false');
+  assert.equal(row('toggle-group', 'iconOnly').defaultValue, 'false');
+  assert.equal(row('toggle-group', 'shape').defaultValue, "'pill'");
   assert.equal(row('section', 'size').description, 'md 阅读区块；sm 密集参考区。');
   assert.equal(row('table', 'label').description, '表格的可访问名称，渲染为视觉隐藏的 caption。');
   assert.equal(row('description-list', 'items').description, '标签 / 值条目；按数组顺序渲染为原生 dl 的分组。');
@@ -320,6 +323,17 @@ test('icon-code.generated.ts matches icon usage snippets', () => {
     assert.doesNotMatch(html.replace(/<span class="tok-[a-z]">|<\/span>/g, ''), /[<>]/, `icon.${locale} 的产物含未转义标记`);
   }
   for (const role of ['c', 'k', 's', 't']) assert.ok(roles.has(role), `图标示例缺少 token 角色 ${role}`);
+});
+
+test('theme-code.generated.ts matches theme initialization snippets', () => {
+  const file = new URL('../apps/docs/src/theme-code.generated.ts', import.meta.url);
+  assert.equal(readFileSync(file, 'utf8'), buildThemeGeneratedCode());
+  const { entries, roles } = buildThemeHighlightedCode();
+  assert.deepEqual(entries.map(([locale]) => locale), ['zh', 'en']);
+  for (const [locale, html] of entries) {
+    assert.doesNotMatch(html.replace(/<span class="tok-[a-z]">|<\/span>/g, ''), /[<>]/, `theme.${locale} 的产物含未转义标记`);
+  }
+  for (const role of ['c', 'k', 's']) assert.ok(roles.has(role), `主题范例缺少 token 角色 ${role}`);
 });
 
 test('component-code.generated.ts matches example sources', () => {

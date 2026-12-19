@@ -8,7 +8,7 @@
 export const apiDescriptionEn: Record<string, Record<string, string>> = {
   button: {
     variant: 'Sets the action hierarchy; keep only one primary action per region.',
-    size: 'Use sm for toolbars and compact rows, and md for page and form actions.',
+    size: 'Use sm for toolbars and compact rows, md for page and form actions, and lg for prominent primary actions.',
     loading: 'Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation.',
     asChild: 'Attaches button styling and interaction state to the single child element, such as a link, preserving its semantics without injecting a spinner.',
     disabled: 'Uses native disabled and stays out of the Tab order.',
@@ -276,6 +276,8 @@ export const apiDescriptionEn: Record<string, Record<string, string>> = {
     message: 'Sets the single-line message text.',
     label: 'Sets the region name, which is also used for the F8 shortcut hint.',
     closeLabel: 'Sets the accessible name for the close button.',
+    offsetTop: 'Sets the top viewport offset (for example to clear a sticky header); can also be set globally with --rd-toast-top.',
+    triggerKey: 'Identifies repeated triggers so changing it restarts the countdown and enter animation in place without unmounting Toast.',
   },
   tooltip: {
     content: 'Sets the tooltip text, which must not carry essential descriptions or errors.',
@@ -285,7 +287,7 @@ export const apiDescriptionEn: Record<string, Record<string, string>> = {
     label: 'Sets the accessible name, which is required when there is no visible text.',
     children: 'Renders the icon content, usually a lucide icon with a set size.',
     variant: 'Sets the action hierarchy; keep only one primary action per region.',
-    size: 'Use sm for toolbars and compact rows, and md for page and form actions.',
+    size: 'Use sm for toolbars and compact rows, md for page and form actions, and lg for prominent primary actions.',
     loading: 'Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation.',
     disabled: 'Uses native disabled and stays out of the Tab order.',
     type: 'Does not trigger form submit by default.',
@@ -321,6 +323,8 @@ export const apiDescriptionEn: Record<string, Record<string, string>> = {
     label: 'Sets the accessible name for the segmented group.',
     disabled: 'Disables the whole group.',
     size: 'Sets the segment size.',
+    iconOnly: 'Enables compact equal-width icon cells sized from the track height; supply ariaLabel on each item.',
+    shape: 'Sets the track shape: pill by default, or rounded for denser multi-row filter groups.',
     className: 'Adds a class name.',
   },
   pagination: {
@@ -346,6 +350,7 @@ export const apiDescriptionEn: Record<string, Record<string, string>> = {
     tone: 'Sets the surface role: content card, muted inset, or preview canvas.',
     padding: 'Sets the inner padding, with sm at 12px and md at 16px, while none leaves padding to the inner sections.',
     asChild: 'Attaches the surface to the single child, such as a link card, while preserving its original semantics.',
+    interactive: 'Adds interactive hover border, subtle elevation, and focus-visible ring, typically paired with asChild on link cards.',
     children: 'Renders the card content; complex cards that manage their own sections use padding="none".',
     className: 'Adds a class name without replacing tone / padding.',
     '其余属性': 'Passes through other native div props, which go to the child when asChild is set.',

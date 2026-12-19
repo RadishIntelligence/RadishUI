@@ -55,6 +55,7 @@
 .platform-card:hover .platform-link svg { transform: translate(1px, -1px); }
 .platform-details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-space-3); }
 .platform-detail-card { display: grid; align-content: start; gap: var(--rd-space-4); min-width: 0; }
+.platform-theme-card { margin-top: var(--rd-space-3); }
 .platform-detail-head { display: flex; align-items: center; justify-content: space-between; gap: var(--rd-space-2); }
 .platform-detail-head h3 { font-size: var(--rd-font-size-base); font-weight: 600; letter-spacing: -.01em; }
 .platform-detail-card .rd-description-list code { font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); color: var(--rd-text-primary); }

@@ -11,11 +11,13 @@ export interface CardProps extends ComponentPropsWithoutRef<'div'> {
   padding?: CardPadding;
   /** 把表面挂到唯一子元素，例如链接卡片，保留原有语义。 */
   asChild?: boolean;
+  /** 启用交互态：统一悬停描边、轻抬升与焦点环，常配合 asChild 用于链接卡片。 */
+  interactive?: boolean;
 }
 
-export function Card({ tone = 'surface', padding = 'md', asChild = false, className = '', ...props }: CardProps) {
+export function Card({ tone = 'surface', padding = 'md', asChild = false, interactive = false, className = '', ...props }: CardProps) {
   const Component: ElementType = asChild ? Slot.Slot : 'div';
-  return <Component {...props} className={`rd-card rd-card--${tone} rd-card--pad-${padding} ${className}`.trim()} />;
+  return <Component {...props} className={`rd-card rd-card--${tone} rd-card--pad-${padding}${interactive ? ' rd-card--interactive' : ''} ${className}`.trim()} />;
 }
 
 export interface DescriptionListItem {

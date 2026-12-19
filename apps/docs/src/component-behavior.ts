@@ -110,7 +110,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'keyboard', source: 'radix', text: '激活时由 Radix 切换 aria-pressed 与选中值。', textEn: 'On activation, Radix toggles aria-pressed and the selected value.' },
     { topic: 'keyboard', source: 'radix', text: '禁用项跳过；Tab 进入整组一次。', textEn: 'Disabled items are skipped; Tab enters the group once.' },
     { topic: 'aria', source: 'radix', text: '单选用 radiogroup / radio，多选用 toolbar / button + aria-pressed。', textEn: 'Single-select uses radiogroup / radio, while multi-select uses toolbar / button + aria-pressed.' },
-    { topic: 'aria', source: 'radish', text: '纯图标分段项可通过 ariaLabel 与 title 提供可访问名称和提示，不暴露空名称按钮。', textEn: 'Icon-only segmented items can pass ariaLabel and title for accessible names and tooltips rather than exposing unnamed buttons.' },
+    { topic: 'aria', source: 'radish', text: '纯图标分段项可通过 ariaLabel 与 title 提供可访问名称和提示，配合 iconOnly 保持等宽紧凑；多行折行筛选可切换 shape="rounded"。', textEn: 'Icon-only segmented items can pass ariaLabel and title for accessible names and tooltips with iconOnly for compact equal-width cells; multi-row filter groups can use shape="rounded".' },
     { topic: 'limitation', source: 'radish', text: '受控 value / onValueChange 由调用方维护。', textEn: 'The caller maintains the controlled value / onValueChange.' },
   ],
   checkbox: [
@@ -201,6 +201,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'focus', source: 'radish', text: '关闭后焦点先回到打开它的控件，其次回到进入提示前的位置；自动关闭不抢焦点。', textEn: 'After closing, focus first returns to the control that opened it, then to the position focus came from before entering the toast; auto-dismiss does not steal focus.' },
     { topic: 'aria', source: 'radish', text: '区域名随 label 本地化并带 F8 提示，viewport 使用 aria-label 命名。', textEn: 'The region name is localized with label and includes the F8 hint; the viewport is named with aria-label.' },
     { topic: 'limitation', source: 'radish', text: '非模态提示，不阻塞页面操作，也不替调用方声明保存成功。', textEn: 'It is a non-modal notification: it does not block page interaction and does not claim save success on the caller\'s behalf.' },
+    { topic: 'focus', source: 'radish', text: '重复触发时传入递增 triggerKey 可原地重启倒计时并保留焦点回溯上下文；吸顶顶栏站点可用 offsetTop 或 --rd-toast-top 避让。', textEn: 'Pass an incrementing triggerKey on repeated triggers to restart the countdown in place while preserving focus-return context; sites with sticky headers can clear them via offsetTop or --rd-toast-top.' },
   ],
   tooltip: [
     { topic: 'keyboard', source: 'radix', text: '悬停 400ms 或键盘聚焦显示；Escape 关闭。', textEn: 'The tooltip shows on hover after 400ms or on keyboard focus; Escape closes it.' },
@@ -224,7 +225,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
   card: [
     { topic: 'keyboard', source: 'native', text: '纯容器不承担键盘行为；asChild 链接卡片保留链接的 Tab 与 Enter。', textEn: 'A pure container adds no keyboard behavior; an asChild link card keeps the link\'s Tab stop and Enter activation.' },
     { topic: 'aria', source: 'radix', text: '默认渲染为 div；asChild 时把表面交给唯一子元素并保留其语义。', textEn: 'Card renders as a div by default; with asChild the surface is handed to the single child element and its semantics are preserved.' },
-    { topic: 'aria', source: 'radish', text: '卡片本身不加点击或 role，交互入口放在子元素上。', textEn: 'The card itself adds no click handler or role; interactive entry points live in child elements.' },
+    { topic: 'aria', source: 'radish', text: '卡片本身不加点击或 role，交互入口放在子元素上；传 interactive 可统一启用悬停描边、轻抬升与焦点环（减少动效下保持静态）。', textEn: 'The card itself adds no click handler or role; interactive entry points live in child elements, and interactive adds shared hover border, subtle elevation, and focus-visible ring (static under reduced motion).' },
     { topic: 'limitation', source: 'radish', text: '长内容与窄屏由内容决定高度，不固定卡片高度。', textEn: 'With long content and narrow screens the content determines height; card height is not fixed.' },
   ],
   section: [

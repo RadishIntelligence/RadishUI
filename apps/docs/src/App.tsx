@@ -131,7 +131,7 @@ export function App() {
   }
 
   return <Shell page={route.page} collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} onHelp={() => setHelpOpen(true)} t={t}
-    notice={<Toast key={notice.id} message={notice.message} open={toastOpen} onOpenChange={setToastOpen} label={t('通知', 'Notification')} closeLabel={t('关闭通知', 'Dismiss notification')} />}
+    notice={<Toast triggerKey={notice.id} message={notice.message} open={toastOpen} onOpenChange={setToastOpen} label={t('通知', 'Notification')} closeLabel={t('关闭通知', 'Dismiss notification')} />}
     onTheme={() => {
       if (dirty) { setPreferenceError(t('请先保存或取消当前更改，再切换快捷外观。', 'Save or cancel your edits before using the appearance shortcut.')); return; }
       const next = document.documentElement.dataset.rdTheme === 'dark' ? 'light' : 'dark';
@@ -150,7 +150,7 @@ export function App() {
         {route.page === 'patterns' && route.patternId && <PatternDetailPage id={route.patternId} section={route.patternSection} scrollRoot={main} t={t} locale={preferences.locale} />}
       </Suspense>
       {route.page === 'foundations' && <FoundationsPage t={t} />}
-      {route.page === 'platforms' && <PlatformsPage t={t} />}
+      {route.page === 'platforms' && <PlatformsPage t={t} locale={preferences.locale} />}
       <Suspense fallback={<p className="page-loading">{t('正在加载页面…', 'Loading page…')}</p>}>
         {route.page === 'changelog' && <ChangelogPage t={t} />}
         {route.page === 'icons' && <IconsPage t={t} locale={preferences.locale} />}

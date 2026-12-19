@@ -6,8 +6,8 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   /** 保留焦点，设置 aria-disabled / aria-busy，并拦截重复激活。 */
   loading?: boolean;
-  /** sm 用于工具栏与紧凑行，md 用于页面和表单操作。 */
-  size?: 'sm' | 'md';
+  /** sm 用于工具栏与紧凑行，md 用于页面和表单操作，lg 用于展示型主操作。 */
+  size?: 'sm' | 'md' | 'lg';
   /** 把按钮样式与交互状态挂到唯一子元素（如链接），保留子元素原有语义；不注入 spinner。 */
   asChild?: boolean;
 }

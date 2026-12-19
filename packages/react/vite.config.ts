@@ -16,7 +16,7 @@ export default defineConfig({
     minify: false,
     sourcemap: false,
     rollupOptions: {
-      external: [/^react($|\/)/, /^react-dom($|\/)/, 'radix-ui', 'lucide-react'],
+      external: [/^react($|\/)/, /^react-dom($|\/)/, 'radix-ui'],
     },
   },
 });

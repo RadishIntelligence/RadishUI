@@ -902,3 +902,51 @@ test('Button asChild 链接语义与 ToggleGroup 纯图标分段可访问名称'
   await expect(listRadio).toHaveAttribute('aria-checked', 'true');
   await expect(iconsEx.locator('.doc-example-note')).toHaveText('当前视图：list');
 });
+
+test('实战反哺增强：Button lg、Card interactive、ToggleGroup iconOnly/rounded、Toast 避让刷新与平台主题范例', async ({ page }) => {
+  const buttonRoot = await openComponent(page, 'button');
+  const sizesEx = example(buttonRoot, 'sizes');
+  const lgBtn = sizesEx.getByRole('button', { name: '展示主操作' });
+  await expect(lgBtn).toHaveClass(/rd-button--lg/);
+  const lgHeight = await lgBtn.evaluate(el => Math.round(el.getBoundingClientRect().height));
+  expect(lgHeight).toBe(38);
+
+  const cardRoot = await openComponent(page, 'card');
+  const linkEx = example(cardRoot, 'link');
+  const interactiveCard = linkEx.getByRole('link', { name: '打开组件目录 →' });
+  await expect(interactiveCard).toHaveClass(/rd-card--interactive/);
+
+  const toggleRoot = await openComponent(page, 'toggle-group');
+  const iconsEx = example(toggleRoot, 'icons');
+  const iconGroup = iconsEx.getByRole('radiogroup', { name: '内容视图' });
+  await expect(iconGroup).toHaveAttribute('data-icon-only', 'true');
+  const iconWidth = await iconsEx.getByRole('radio', { name: '文档视图' }).evaluate(el => Math.round(el.getBoundingClientRect().width));
+  expect(iconWidth).toBe(28);
+
+  const roundedEx = example(toggleRoot, 'rounded');
+  const roundedGroup = roundedEx.getByRole('radiogroup', { name: '项目分类' });
+  await expect(roundedGroup).toHaveAttribute('data-shape', 'rounded');
+  await expect(roundedGroup).toHaveCSS('border-top-left-radius', '10px');
+
+  const toastRoot = await openComponent(page, 'toast');
+  const refreshEx = example(toastRoot, 'refresh');
+  const triggerBtn = refreshEx.getByRole('button', { name: /复制链接/ });
+  await triggerBtn.click();
+  const toastEl = page.locator('.rd-toast');
+  await expect(toastEl).toContainText('第 1 次');
+  const toastTop = await refreshEx.locator('.rd-toast-viewport').evaluate(el => Math.round(el.getBoundingClientRect().top));
+  expect(toastTop).toBeGreaterThanOrEqual(60);
+  await triggerBtn.click();
+  await expect(toastEl).toContainText('第 2 次');
+
+  await page.goto('/#/platforms');
+  await expect(page.locator('.platform-detail-card').first()).toContainText('radix-ui · tokens');
+  const themeCard = page.locator('.platform-theme-card');
+  await expect(themeCard).toContainText('主题初始化与 theme-color 同步');
+  await expect(themeCard.locator('.doc-code code .tok-k').first()).toBeVisible();
+  await themeCard.getByRole('button', { name: '复制主题初始化范例' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('meta[name="theme-color"]');
+
+  await page.goto('/#/foundations');
+  await expect(page.locator('.foundation-scale-strip')).toContainText('--rd-font-size-2xl');
+});

@@ -42,6 +42,7 @@ function ButtonSizes() {
   return <div className="doc-example-row">
     <Button size="sm">小号操作</Button>
     <Button>标准操作</Button>
+    <Button size="lg">展示主操作</Button>
   </div>;
 }
 
@@ -711,6 +712,15 @@ function ToastManual() {
   </>;
 }
 
+function ToastRefresh() {
+  const [open, setOpen] = useState(false);
+  const [count, setCount] = useState(0);
+  return <>
+    <div className="doc-example-row"><Button variant="secondary" onClick={() => { setCount(value => value + 1); setOpen(true); }}>复制链接（第 {count} 次）</Button></div>
+    <Toast open={open} onOpenChange={setOpen} triggerKey={count} offsetTop={64} message={`已复制分享链接（第 ${count} 次）`} />
+  </>;
+}
+
 function TooltipBasic() {
   return <div className="doc-example-row"><Tooltip content="保存当前修改"><Button>保存</Button></Tooltip></div>;
 }
@@ -854,12 +864,26 @@ function ToggleGroupSizes() {
 function ToggleGroupIcons() {
   const [view, setView] = useState('doc');
   return <div className="doc-example-stack">
-    <ToggleGroup type="single" size="sm" label="内容视图" value={view} onValueChange={setView} items={[
+    <ToggleGroup type="single" size="sm" iconOnly label="内容视图" value={view} onValueChange={setView} items={[
       { value: 'doc', label: <FileText size={16} aria-hidden="true" />, ariaLabel: '文档视图', title: '文档视图' },
       { value: 'list', label: <ListChecks size={16} aria-hidden="true" />, ariaLabel: '清单视图', title: '清单视图' },
       { value: 'board', label: <PanelsTopLeft size={16} aria-hidden="true" />, ariaLabel: '看板视图', title: '看板视图' },
     ]} />
     <p className="doc-example-note">当前视图：{view}</p>
+  </div>;
+}
+
+function ToggleGroupRounded() {
+  const [category, setCategory] = useState('all');
+  return <div className="doc-example-stack">
+    <ToggleGroup type="single" size="sm" shape="rounded" label="项目分类" value={category} onValueChange={setCategory} items={[
+      { value: 'all', label: '全部 (14)' },
+      { value: 'community', label: '社区与创作' },
+      { value: 'tools', label: '工具与工作流' },
+      { value: 'games', label: '游戏与世界观' },
+      { value: 'infra', label: '研究与基础设施' },
+    ]} />
+    <p className="doc-example-note">当前分类：{category}</p>
   </div>;
 }
 
@@ -958,7 +982,7 @@ function CardTones() {
 }
 
 function CardLink() {
-  return <Card asChild padding="sm">
+  return <Card asChild interactive padding="sm">
     <a href="#/catalog">打开组件目录 →</a>
   </Card>;
 }
@@ -1279,10 +1303,11 @@ export const pilotExamples: Record<string, readonly PilotExample[]> = {
       id: 'sizes',
       title: '尺寸',
       titleEn: 'Sizes',
-      description: 'sm 用于工具栏和紧凑行，md 用于页面与表单操作。',
-      descriptionEn: 'Use sm for toolbars and compact rows, and md for page and form actions.',
+      description: 'sm 用于工具栏和紧凑行，md 用于页面与表单操作，lg 用于展示型主操作。',
+      descriptionEn: 'Use sm for toolbars and compact rows, md for page and form actions, and lg for prominent primary actions.',
       code: `<Button size="sm">小号操作</Button>
-<Button>标准操作</Button>`,
+<Button>标准操作</Button>
+<Button size="lg">展示主操作</Button>`,
       preview: <ButtonSizes />,
     },
     {
@@ -2671,6 +2696,23 @@ const [open, setOpen] = useState(false);
 </>`,
       preview: <ToastManual />,
     },
+    {
+      id: 'refresh',
+      title: '吸顶避让与重复刷新',
+      titleEn: 'Sticky offset and repeat refresh',
+      description: 'offsetTop 避让吸顶顶栏，递增 triggerKey 原地重启倒计时而不卸载组件。',
+      descriptionEn: 'offsetTop clears a sticky header, and incrementing triggerKey restarts the countdown in place without unmounting Toast.',
+      code: `const [open, setOpen] = useState(false);
+const [count, setCount] = useState(0);
+
+<>
+  <Button variant="secondary" onClick={() => { setCount(c => c + 1); setOpen(true); }}>
+    复制链接（第 {count} 次）
+  </Button>
+  <Toast open={open} onOpenChange={setOpen} triggerKey={count} offsetTop={64} message={\`已复制分享链接（第 \${count} 次）\`} />
+</>`,
+      preview: <ToastRefresh />,
+    },
   ],
   tooltip: [
     {
@@ -2928,16 +2970,33 @@ const [open, setOpen] = useState(false);
       id: 'icons',
       title: '纯图标分段',
       titleEn: 'Icon-only segments',
-      description: '纯图标项通过 ariaLabel 与 title 补齐可访问名称和悬停提示。',
-      descriptionEn: 'Icon-only items pass ariaLabel and title for accessible names and hover tooltips.',
+      description: 'iconOnly 对齐等宽图标格，配合 ariaLabel 与 title 补齐可访问名称和提示。',
+      descriptionEn: 'iconOnly creates compact equal-width icon cells, paired with ariaLabel and title for accessible names and tooltips.',
       code: `const [view, setView] = useState('doc');
 
-<ToggleGroup type="single" size="sm" label="内容视图" value={view} onValueChange={setView} items={[
+<ToggleGroup type="single" size="sm" iconOnly label="内容视图" value={view} onValueChange={setView} items={[
   { value: 'doc', label: <FileText size={16} aria-hidden="true" />, ariaLabel: '文档视图', title: '文档视图' },
   { value: 'list', label: <ListChecks size={16} aria-hidden="true" />, ariaLabel: '清单视图', title: '清单视图' },
   { value: 'board', label: <PanelsTopLeft size={16} aria-hidden="true" />, ariaLabel: '看板视图', title: '看板视图' },
 ]} />`,
       preview: <ToggleGroupIcons />,
+    },
+    {
+      id: 'rounded',
+      title: '圆角折行筛选',
+      titleEn: 'Rounded multi-row filter',
+      description: 'shape="rounded" 用于选项较多或窄屏折行的筛选条，保持边缘规整。',
+      descriptionEn: 'shape="rounded" keeps edges tidy for denser filter groups that wrap on narrow screens.',
+      code: `const [category, setCategory] = useState('all');
+
+<ToggleGroup type="single" size="sm" shape="rounded" label="项目分类" value={category} onValueChange={setCategory} items={[
+  { value: 'all', label: '全部 (14)' },
+  { value: 'community', label: '社区与创作' },
+  { value: 'tools', label: '工具与工作流' },
+  { value: 'games', label: '游戏与世界观' },
+  { value: 'infra', label: '研究与基础设施' },
+]} />`,
+      preview: <ToggleGroupRounded />,
     },
   ],
   pagination: [
@@ -3098,11 +3157,11 @@ const items = [
     },
     {
       id: 'link',
-      title: '链接卡片',
-      titleEn: 'Link card',
-      description: 'asChild 把表面挂到链接上，保留链接语义与键盘行为。',
-      descriptionEn: 'asChild puts the surface on a link, preserving link semantics and keyboard behavior.',
-      code: `<Card asChild padding="sm">
+      title: '可交互链接卡片',
+      titleEn: 'Interactive link card',
+      description: 'asChild 保留链接语义，interactive 补充统一的悬停描边、轻抬升与焦点环。',
+      descriptionEn: 'asChild preserves link semantics, while interactive adds shared hover border, subtle elevation, and focus-visible ring.',
+      code: `<Card asChild interactive padding="sm">
   <a href="#/catalog">打开组件目录 →</a>
 </Card>`,
       preview: <CardLink />,

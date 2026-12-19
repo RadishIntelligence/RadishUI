@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { X } from 'lucide-react';
+import { XIcon } from './Icons';
 import { Button, IconButton } from './Button';
 import { Tag } from './Display';
 import { Input } from './Fields';
@@ -59,7 +59,7 @@ export function TagInput({ value, onValueChange, draft, onDraftChange, onAdd, ad
       {value.map((tag, index) => <li key={index}>
         <Tag className="rd-tag-input__tag">
           <span className="rd-tag-input__text">{tag}</span>
-          <IconButton label={removeLabel(tag)} disabled={disabled} onClick={() => remove(index)}><X aria-hidden="true" /></IconButton>
+          <IconButton label={removeLabel(tag)} disabled={disabled} onClick={() => remove(index)}><XIcon aria-hidden="true" /></IconButton>
         </Tag>
       </li>)}
     </ul>}

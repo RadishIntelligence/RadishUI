@@ -14,7 +14,7 @@ import '@radishintelligence/radish-ui-tokens/tokens.css';
 import tokens from '@radishintelligence/radish-ui-tokens/json' with { type: 'json' };
 ```
 
-`@radishintelligence/radish-ui-react/styles.css` 已引入 token CSS；单独使用组件包时不需要再导入一次。
+`@radishintelligence/radish-ui-react/styles.css` 已引入 token CSS；单独使用组件包时不需要再导入一次。应用字阶提供 `--rd-font-size-xs / sm / base / body / lg / xl / 2xl / title`，控件高度提供 `--rd-control-height-sm / control-height / control-height-lg`。
 
 ## 生成与校验
 

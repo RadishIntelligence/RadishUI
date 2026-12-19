@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Toast as ToastPrimitive } from 'radix-ui';
-import { CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
+import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, XIcon } from './Icons';
 import { IconButton } from './Button';
 
 export interface InlineAlertProps {
@@ -14,7 +14,7 @@ export interface InlineAlertProps {
   className?: string;
 }
 export function InlineAlert({ tone = 'info', children, title, className = '' }: InlineAlertProps) {
-  const Icon = tone === 'danger' || tone === 'warning' ? TriangleAlert : tone === 'success' ? CircleCheck : Info;
+  const Icon = tone === 'danger' || tone === 'warning' ? TriangleAlertIcon : tone === 'success' ? CircleCheckIcon : InfoIcon;
   return <div className={`rd-alert rd-alert--${tone} ${className}`} role={tone === 'danger' ? 'alert' : 'status'}>
     <Icon size={18} aria-hidden="true" /><div>{title && <strong>{title}</strong>}{children}</div>
   </div>;
@@ -55,8 +55,12 @@ export interface ToastProps {
   label?: string;
   /** 关闭按钮的可访问名称。 */
   closeLabel?: string;
+  /** 顶部偏移（如避让吸顶顶栏）；也可通过 CSS 变量 --rd-toast-top 全局设置。 */
+  offsetTop?: number | string;
+  /** 重复触发标识；变化时原地重启倒计时与入场动效，无需卸载整个 Toast。 */
+  triggerKey?: string | number;
 }
-export function Toast({ open, onOpenChange, message, label = '通知', closeLabel = '关闭通知' }: ToastProps) {
+export function Toast({ open, onOpenChange, message, label = '通知', closeLabel = '关闭通知', offsetTop, triggerKey }: ToastProps) {
   const [paused, setPaused] = useState(false);
   const viewport = useRef<HTMLOListElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -65,6 +69,7 @@ export function Toast({ open, onOpenChange, message, label = '通知', closeLabe
   const wasOpen = useRef(false);
 
   useEffect(() => { trackActivation(); }, []);
+  useEffect(() => { setPaused(false); }, [triggerKey]);
 
   // A toast is non-modal: restore focus only when it was entered via F8 / Tab before
   // closing. Auto-dismissal while the user is elsewhere must not steal focus. Prefer the
@@ -94,22 +99,26 @@ export function Toast({ open, onOpenChange, message, label = '通知', closeLabe
     wasOpen.current = open;
   }, [open]);
 
+  const viewportStyle = offsetTop !== undefined
+    ? ({ '--rd-toast-top': typeof offsetTop === 'number' ? `${offsetTop}px` : offsetTop } as CSSProperties)
+    : undefined;
+
   return <ToastPrimitive.Provider duration={toastDuration} label={label} swipeDirection="up">
-    <ToastPrimitive.Root open={open} onOpenChange={onOpenChange} className="rd-toast" type="foreground"
+    <ToastPrimitive.Root key={triggerKey} open={open} onOpenChange={onOpenChange} className="rd-toast" type="foreground"
       onPause={() => setPaused(true)} onResume={() => setPaused(false)}
       data-paused={paused ? '' : undefined}
       style={{ '--rd-toast-duration': `${toastDuration}ms` } as CSSProperties}>
-      <CircleCheck size={16} aria-hidden="true" />
+      <CircleCheckIcon size={16} aria-hidden="true" />
       <ToastPrimitive.Title>{message}</ToastPrimitive.Title>
       <span className="rd-toast-close-wrap">
         <svg className="rd-toast-ring" viewBox="0 0 30 30" aria-hidden="true">
           <rect className="rd-toast-ring-track" x="0.75" y="0.75" width="28.5" height="28.5" rx="8.25" pathLength="1" />
           <rect className="rd-toast-ring-progress" x="0.75" y="0.75" width="28.5" height="28.5" rx="8.25" pathLength="1" />
         </svg>
-        <ToastPrimitive.Close asChild><IconButton className="rd-toast-close" label={closeLabel} size="sm"><X size={14} /></IconButton></ToastPrimitive.Close>
+        <ToastPrimitive.Close asChild><IconButton className="rd-toast-close" label={closeLabel} size="sm"><XIcon size={14} /></IconButton></ToastPrimitive.Close>
       </span>
     </ToastPrimitive.Root>
-    <ToastPrimitive.Viewport ref={viewport} className="rd-toast-viewport" label={`${label} ({hotkey})`}
+    <ToastPrimitive.Viewport ref={viewport} className="rd-toast-viewport" label={`${label} ({hotkey})`} style={viewportStyle}
       onFocus={event => {
         focusEntered.current = true;
         const from = event.relatedTarget;

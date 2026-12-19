@@ -12,6 +12,16 @@ const icons = [
   { Icon: Search, label: 'Search' }, { Icon: FileText, label: 'FileText' }, { Icon: ShieldCheck, label: 'ShieldCheck' },
 ] as const;
 const spaces = ['space-1', 'space-2', 'space-3', 'space-4', 'space-6'] as const;
+const fontScale = [
+  { token: 'font-size-xs', px: '12px' },
+  { token: 'font-size-sm', px: '13px' },
+  { token: 'font-size-base', px: '14px' },
+  { token: 'font-size-body', px: '16px' },
+  { token: 'font-size-lg', px: '18px' },
+  { token: 'font-size-xl', px: '20px' },
+  { token: 'font-size-2xl', px: '24px' },
+  { token: 'font-size-title', px: '28px' },
+] as const;
 const radii = ['radius-small', 'radius-control', 'radius-panel', 'radius-shell', 'radius-pill'] as const;
 
 export function FoundationsPage({ t }: { t: Translate }) {
@@ -64,11 +74,17 @@ export function FoundationsPage({ t }: { t: Translate }) {
         <Card className="foundation-type-card"><span className="foundation-meta">UI / small</span><p className="foundation-type-ui">{t('按钮、标签、表格和设置字段使用稳定的界面字号。', 'Buttons, labels, tables, and settings use a stable UI size.')}</p><code>--rd-font-size-sm</code></Card>
         <Card className="foundation-type-card"><span className="foundation-meta">Mono</span><p className="foundation-type-mono">v26.12.1 · #/foundations · 16 / 18 / 20</p><code>--rd-font-mono</code></Card>
       </div>
+      <div className="foundation-scale-strip" aria-label={t('字阶变量', 'Type scale tokens')}>
+        {fontScale.map(item => <div className="foundation-scale-item" key={item.token}>
+          <code>--rd-{item.token}</code>
+          <span>{item.px}</span>
+        </div>)}
+      </div>
       <div className="foundation-font-stack"><div><strong>Sans</strong><code>Inter Variable, Inter, system CJK</code></div><div><strong>Mono</strong><code>JetBrains Mono Variable, system mono</code></div></div>
     </Section>
 
     <Section eyebrow="03 / Icons" title={t('图标', 'Icons')}
-      description={t('运行时统一 lucide-react；16 / 18 / 20 三档，stroke 2，currentColor。品牌 Logo 与插画不进入通用图标。', 'Runtime icons use lucide-react only: 16 / 18 / 20, stroke 2, currentColor. Brand logos and illustrations are separate assets.')}>
+      description={t('组件包内置 11 个极轻基础 UI 图标（无 lucide-react 强依赖）；产品业务图标推荐按需选用 lucide-react（16 / 18 / 20，stroke 2，currentColor）。', 'The React package bundles 11 minimal built-in UI icons with no lucide-react runtime dependency; products can optionally use lucide-react (16 / 18 / 20, stroke 2, currentColor) for app icons.')}>
       <div className="foundation-icon-grid">{icons.map(({ Icon, label }) => <div className="foundation-icon" key={label}><Icon size={18} aria-hidden="true" /><span>{label}</span></div>)}</div>
       <div className="foundation-icon-sizes"><span><Check size={16} aria-hidden="true" />16</span><span><Check size={18} aria-hidden="true" />18</span><span><Check size={20} aria-hidden="true" />20</span></div>
     </Section>

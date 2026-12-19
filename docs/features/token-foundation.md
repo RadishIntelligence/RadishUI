@@ -57,3 +57,14 @@
 
 
 2026-11-08 字体栈更新：`font-sans` 优先 `'Inter Variable'` / Inter，`font-mono` 优先 `'JetBrains Mono Variable'` / JetBrains Mono，缺失时回退系统字体。Web 范例已引入 OFL fontsource 包；组件包发行时的字体依赖方式仍待单独确认。
+
+## 2026-12-19 实战反哺补充：应用标题字阶与 `control-height-lg`
+
+经 RadishX 真实站点重构验证，在既有 `font-size-xs (12px)` / `sm (13px)` / `base (14px)` / `body (16px)` 与 `title (28px)` 之间存在常见应用标题字阶缺口，同时展示型主 CTA 需要 `38px` 控件高度；本轮向 `shared` 新增 4 个向后兼容 token：
+
+| token | 值 | 用途 |
+| --- | --- | --- |
+| `font-size-lg` | `1.125rem`（18px） | 卡片 / 小节标题 |
+| `font-size-xl` | `1.25rem`（20px） | 区块标题 |
+| `font-size-2xl` | `1.5rem`（24px） | 紧凑页面主标题 |
+| `control-height-lg` | `38px` | `Button` / `IconButton` `size="lg"` 高度 |

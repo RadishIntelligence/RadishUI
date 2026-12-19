@@ -6,6 +6,9 @@
   --rd-font-size-sm: 0.8125rem;
   --rd-font-size-base: 0.875rem;
   --rd-font-size-body: 1rem;
+  --rd-font-size-lg: 1.125rem;
+  --rd-font-size-xl: 1.25rem;
+  --rd-font-size-2xl: 1.5rem;
   --rd-font-size-title: 1.75rem;
   --rd-radius-small: 8px;
   --rd-radius-control: 10px;
@@ -24,6 +27,7 @@
   --rd-ease-enter: cubic-bezier(.2, .8, .2, 1);
   --rd-control-height: 34px;
   --rd-control-height-sm: 30px;
+  --rd-control-height-lg: 38px;
   --rd-control-height-compact: 30px;
   --rd-control-height-standard: 34px;
   --rd-control-height-spacious: 38px;

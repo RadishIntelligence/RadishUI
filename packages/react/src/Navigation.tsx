@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
 import { Button, IconButton } from './Button';
 import { Input, Select } from './Fields';
 import { paginationRange, validatePage } from './pagination';
@@ -80,13 +80,13 @@ export function Pagination({ page, pageCount, pageSize, totalItems, onPageChange
         options={pageSizeOptions.map(size => ({ value: String(size), label: labels.pageSizeOption(size) }))} />
       {pageCount > 1 ? <>
         <div className="rd-pagination__buttons">
-          <IconButton label={labels.previous} disabled={page <= 1} onClick={() => onPageChange(page - 1)}><ChevronLeft /></IconButton>
+          <IconButton label={labels.previous} disabled={page <= 1} onClick={() => onPageChange(page - 1)}><ChevronLeftIcon /></IconButton>
           {paginationRange(page, pageCount).map((item, index) => item === 'gap'
             ? <span className="rd-pagination__gap" key={`gap-${index}`}>…</span>
             : <Button key={item} className="rd-pagination__number" variant={item === page ? 'primary' : 'ghost'}
               aria-current={item === page ? 'page' : undefined} aria-label={labels.page(item)} onClick={() => onPageChange(item)}>{item}</Button>)}
           {position}
-          <IconButton label={labels.next} disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}><ChevronRight /></IconButton>
+          <IconButton label={labels.next} disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}><ChevronRightIcon /></IconButton>
         </div>
         <form className="rd-pagination__jump" onSubmit={submit} noValidate>
           <label htmlFor={jumpId}>{labels.jump}</label>

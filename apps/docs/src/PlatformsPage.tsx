@@ -1,11 +1,15 @@
 import { Card, DescriptionList, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
 import { ArrowUpRight, Boxes, Code2, Layers, Package } from 'lucide-react';
-import type { Translate } from './model';
+import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
+import { DocCode } from './doc-tools';
 import { latestReleaseTag, latestReleaseUrl, siteVersion } from './site-version';
+import { themeInitCode } from './theme-init-code';
+import { themeHighlightedCode } from './theme-code.generated';
+import './component-site.css';
 import './site-pages.css';
 
-export function PlatformsPage({ t }: { t: Translate }) {
+export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: Locale }) {
   const platforms = [
     { icon: Package, title: 'Tokens', text: t('JSON 单一来源，生成 CSS 语义变量；颜色、字体、间距、圆角与状态共用一套角色。', 'A single JSON source generates CSS semantic variables for color, type, space, radius, and state.'), status: t('已建立', 'Established'), tone: 'success' as const, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/tokens' },
     { icon: Code2, title: 'React', text: t(`31 个共享组件与 4 个页面原语，展示站直接引用 workspace 源码；${siteVersion} 已发布到受限 GitHub Packages。`, `The preview imports 31 shared components and 4 page primitives directly from the workspace; ${siteVersion} is published on restricted GitHub Packages.`), status: t('受限发行', 'Restricted release'), tone: 'success' as const, href: '#/catalog' },
@@ -17,6 +21,7 @@ export function PlatformsPage({ t }: { t: Translate }) {
     { label: t('Tokens 包', 'Tokens package'), value: <code>@radishintelligence/radish-ui-tokens</code> },
     { label: t('最近发行', 'Latest release'), value: <a className="platform-inline-link" href={latestReleaseUrl}><code>v{siteVersion}</code> ({latestReleaseTag} ↗)</a> },
     { label: t('支持范围', 'Runtime support'), value: 'React 19 · ESM · TypeScript · CSS' },
+    { label: t('运行依赖', 'Runtime deps'), value: <code>radix-ui · tokens</code> },
   ];
   const boundaries = [
     { title: t('设计系统负责', 'Owned by RadishUI'), text: t('语义 token、视觉层级、通用交互组件与可访问性状态。', 'Semantic tokens, visual hierarchy, shared interactive components, and accessibility states.') },
@@ -40,7 +45,7 @@ export function PlatformsPage({ t }: { t: Translate }) {
           <StatusBadge tone="info">{t('受限通道', 'Restricted')}</StatusBadge>
         </div>
         <DescriptionList items={packageSpecs} />
-        <div className="platform-tags"><Tag>GitHub Packages</Tag><Tag>@radishintelligence</Tag><Tag>ESM + DTS</Tag></div>
+        <div className="platform-tags"><Tag>GitHub Packages</Tag><Tag>@radishintelligence</Tag><Tag>ESM + DTS</Tag><Tag>{t('内置基础图标', 'Bundled UI icons')}</Tag></div>
       </Card>
       <Card className="platform-detail-card">
         <div className="platform-detail-head">
@@ -52,6 +57,14 @@ export function PlatformsPage({ t }: { t: Translate }) {
         </li>)}</ul>
       </Card>
     </div>
+    <Card className="platform-detail-card platform-theme-card">
+      <div className="platform-detail-head">
+        <h3>{t('主题初始化与 theme-color 同步', 'Theme initialization & theme-color sync')}</h3>
+        <Tag>FOUC-free</Tag>
+      </div>
+      <DocCode code={themeInitCode[locale === 'en' ? 'en' : 'zh']} html={themeHighlightedCode[locale === 'en' ? 'en' : 'zh']}
+        label={t('复制主题初始化范例', 'Copy theme initialization snippet')} t={t} />
+    </Card>
     <div className="platform-footer-spacer" aria-hidden="true" />
     <div className="platform-footer"><a className="platform-footer-link" href="#/changelog">{t('工作区最新 / next', 'Workspace latest / next')} · {t('变更记录', 'Changelog')}</a><a className="platform-footer-link" href="#/icons">{t('图标参考', 'Icon reference')}</a><span>React 19 · v{siteVersion}</span><span><Boxes size={16} aria-hidden="true" />{t('Flutter 预留', 'Flutter reserved')}</span></div>
   </section>;

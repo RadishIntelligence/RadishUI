@@ -61,7 +61,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 Props:
 
 - `variant` — type `'primary' | 'secondary' | 'ghost' | 'danger'`; default `'primary'` — Sets the action hierarchy; keep only one primary action per region.
-- `size` — type `'sm' | 'md'`; default `'md'` — Use sm for toolbars and compact rows, and md for page and form actions.
+- `size` — type `'sm' | 'md' | 'lg'`; default `'md'` — Use sm for toolbars and compact rows, md for page and form actions, and lg for prominent primary actions.
 - `loading` — type `boolean`; default `false` — Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation.
 - `asChild` — type `boolean`; default `false` — Attaches button styling and interaction state to the single child element, such as a link, preserving its semantics without injecting a spinner.
 - `disabled` — type `boolean`; default `false` — Uses native disabled and stays out of the Tab order.
@@ -97,7 +97,7 @@ Props:
 - `label` — type `string`; required — Sets the accessible name, which is required when there is no visible text.
 - `children` — type `ReactNode`; required — Renders the icon content, usually a lucide icon with a set size.
 - `variant` — type `'primary' | 'secondary' | 'ghost' | 'danger'`; default `'ghost'` — Sets the action hierarchy; keep only one primary action per region.
-- `size` — type `'sm' | 'md'`; default `'md'` — Use sm for toolbars and compact rows, and md for page and form actions.
+- `size` — type `'sm' | 'md' | 'lg'`; default `'md'` — Use sm for toolbars and compact rows, md for page and form actions, and lg for prominent primary actions.
 - `loading` — type `boolean`; default `false` — Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation.
 - `disabled` — type `boolean`; default `false` — Uses native disabled and stays out of the Tab order.
 - `type` — type `'button' | 'submit' | 'reset'`; default `'button'` — Does not trigger form submit by default.
@@ -537,6 +537,8 @@ Props:
 - `label` — type `string`; required — Sets the accessible name for the segmented group.
 - `disabled` — type `boolean`; default `false` — Disables the whole group.
 - `size` — type `'sm' | 'md' | 'lg'` — Sets the segment size.
+- `iconOnly` — type `boolean`; default `false` — Enables compact equal-width icon cells sized from the track height; supply ariaLabel on each item.
+- `shape` — type `'pill' | 'rounded'`; default `'pill'` — Sets the track shape: pill by default, or rounded for denser multi-row filter groups.
 - `className` — type `string`; default `''` — Adds a class name.
 
 Behavior and accessibility:
@@ -547,7 +549,7 @@ Behavior and accessibility:
 - Keyboard · Radix: On activation, Radix toggles aria-pressed and the selected value.
 - Keyboard · Radix: Disabled items are skipped; Tab enters the group once.
 - ARIA · Radix: Single-select uses radiogroup / radio, while multi-select uses toolbar / button + aria-pressed.
-- ARIA · RadishUI: Icon-only segmented items can pass ariaLabel and title for accessible names and tooltips rather than exposing unnamed buttons.
+- ARIA · RadishUI: Icon-only segmented items can pass ariaLabel and title for accessible names and tooltips with iconOnly for compact equal-width cells; multi-row filter groups can use shape="rounded".
 - Known limitations · RadishUI: The caller maintains the controlled value / onValueChange.
 
 Related: Tabs, RadioGroup
@@ -964,6 +966,8 @@ Props:
 - `message` — type `string`; required — Sets the single-line message text.
 - `label` — type `string`; default `'通知'` — Sets the region name, which is also used for the F8 shortcut hint.
 - `closeLabel` — type `string`; default `'关闭通知'` — Sets the accessible name for the close button.
+- `offsetTop` — type `number | string` — Sets the top viewport offset (for example to clear a sticky header); can also be set globally with --rd-toast-top.
+- `triggerKey` — type `string | number` — Identifies repeated triggers so changing it restarts the countdown and enter animation in place without unmounting Toast.
 
 Behavior and accessibility:
 
@@ -972,6 +976,7 @@ Behavior and accessibility:
 - Focus · RadishUI: After closing, focus first returns to the control that opened it, then to the position focus came from before entering the toast; auto-dismiss does not steal focus.
 - ARIA · RadishUI: The region name is localized with label and includes the F8 hint; the viewport is named with aria-label.
 - Known limitations · RadishUI: It is a non-modal notification: it does not block page interaction and does not claim save success on the caller's behalf.
+- Focus · RadishUI: Pass an incrementing triggerKey on repeated triggers to restart the countdown in place while preserving focus-return context; sites with sticky headers can clear them via offsetTop or --rd-toast-top.
 
 Related: InlineAlert, Button
 
@@ -1082,6 +1087,7 @@ Props:
 - `tone` — type `CardTone`; default `'surface'` — Sets the surface role: content card, muted inset, or preview canvas.
 - `padding` — type `CardPadding`; default `'md'` — Sets the inner padding, with sm at 12px and md at 16px, while none leaves padding to the inner sections.
 - `asChild` — type `boolean`; default `false` — Attaches the surface to the single child, such as a link card, while preserving its original semantics.
+- `interactive` — type `boolean`; default `false` — Adds interactive hover border, subtle elevation, and focus-visible ring, typically paired with asChild on link cards.
 - `children` — type `ReactNode` — Renders the card content; complex cards that manage their own sections use padding="none".
 - `className` — type `string`; default `''` — Adds a class name without replacing tone / padding.
 - `Other props` — type `ComponentPropsWithoutRef<'div'>` — Passes through other native div props, which go to the child when asChild is set.
@@ -1090,7 +1096,7 @@ Behavior and accessibility:
 
 - Keyboard · Browser-native: A pure container adds no keyboard behavior; an asChild link card keeps the link's Tab stop and Enter activation.
 - ARIA · Radix: Card renders as a div by default; with asChild the surface is handed to the single child element and its semantics are preserved.
-- ARIA · RadishUI: The card itself adds no click handler or role; interactive entry points live in child elements.
+- ARIA · RadishUI: The card itself adds no click handler or role; interactive entry points live in child elements, and interactive adds shared hover border, subtle elevation, and focus-visible ring (static under reduced motion).
 - Known limitations · RadishUI: With long content and narrow screens the content determines height; card height is not fixed.
 
 Related: Section, Table

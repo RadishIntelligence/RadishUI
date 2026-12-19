@@ -61,7 +61,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 属性：
 
 - `variant` — 类型 `'primary' | 'secondary' | 'ghost' | 'danger'`；默认 'primary' — 操作层级；一个区域只保留一个主要操作。
-- `size` — 类型 `'sm' | 'md'`；默认 'md' — sm 用于工具栏与紧凑行，md 用于页面和表单操作。
+- `size` — 类型 `'sm' | 'md' | 'lg'`；默认 'md' — sm 用于工具栏与紧凑行，md 用于页面和表单操作，lg 用于展示型主操作。
 - `loading` — 类型 `boolean`；默认 false — 保留焦点，设置 aria-disabled / aria-busy，并拦截重复激活。
 - `asChild` — 类型 `boolean`；默认 false — 把按钮样式与交互状态挂到唯一子元素（如链接），保留子元素原有语义；不注入 spinner。
 - `disabled` — 类型 `boolean`；默认 false — 使用原生 disabled，不进入 Tab 顺序。
@@ -97,7 +97,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `label` — 类型 `string`；必填 — 可访问名称；没有可见文字时必须提供。
 - `children` — 类型 `ReactNode`；必填 — 图标内容；通常为 lucide 图标并设置尺寸。
 - `variant` — 类型 `'primary' | 'secondary' | 'ghost' | 'danger'`；默认 'ghost' — 操作层级；一个区域只保留一个主要操作。
-- `size` — 类型 `'sm' | 'md'`；默认 'md' — sm 用于工具栏与紧凑行，md 用于页面和表单操作。
+- `size` — 类型 `'sm' | 'md' | 'lg'`；默认 'md' — sm 用于工具栏与紧凑行，md 用于页面和表单操作，lg 用于展示型主操作。
 - `loading` — 类型 `boolean`；默认 false — 保留焦点，设置 aria-disabled / aria-busy，并拦截重复激活。
 - `disabled` — 类型 `boolean`；默认 false — 原生禁用，不进入 Tab 顺序。
 - `type` — 类型 `'button' | 'submit' | 'reset'`；默认 'button' — 默认不触发表单提交。
@@ -537,6 +537,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `label` — 类型 `string`；必填 — 分段组的可访问名称。
 - `disabled` — 类型 `boolean`；默认 false — 禁用整组。
 - `size` — 类型 `'sm' | 'md' | 'lg'` — 分段尺寸。
+- `iconOnly` — 类型 `boolean`；默认 false — 纯图标紧凑模式；项宽随轨道高度自动对齐，须为每项提供 ariaLabel。
+- `shape` — 类型 `'pill' | 'rounded'`；默认 'pill' — 轨道外观；pill 为默认胶囊，rounded 用于选项较多或窄屏折行场景。
 - `className` — 类型 `string`；默认 '' — 附加类名。
 
 行为与可访问性：
@@ -547,7 +549,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 键盘 · Radix：激活时由 Radix 切换 aria-pressed 与选中值。
 - 键盘 · Radix：禁用项跳过；Tab 进入整组一次。
 - ARIA · Radix：单选用 radiogroup / radio，多选用 toolbar / button + aria-pressed。
-- ARIA · RadishUI：纯图标分段项可通过 ariaLabel 与 title 提供可访问名称和提示，不暴露空名称按钮。
+- ARIA · RadishUI：纯图标分段项可通过 ariaLabel 与 title 提供可访问名称和提示，配合 iconOnly 保持等宽紧凑；多行折行筛选可切换 shape="rounded"。
 - 已知限制 · RadishUI：受控 value / onValueChange 由调用方维护。
 
 相关：Tabs、RadioGroup
@@ -964,6 +966,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `message` — 类型 `string`；必填 — 单行提示文案。
 - `label` — 类型 `string`；默认 '通知' — 区域名，同时用于 F8 快捷键提示。
 - `closeLabel` — 类型 `string`；默认 '关闭通知' — 关闭按钮的可访问名称。
+- `offsetTop` — 类型 `number | string` — 顶部偏移（如避让吸顶顶栏）；也可通过 CSS 变量 --rd-toast-top 全局设置。
+- `triggerKey` — 类型 `string | number` — 重复触发标识；变化时原地重启倒计时与入场动效，无需卸载整个 Toast。
 
 行为与可访问性：
 
@@ -972,6 +976,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 焦点 · RadishUI：关闭后焦点先回到打开它的控件，其次回到进入提示前的位置；自动关闭不抢焦点。
 - ARIA · RadishUI：区域名随 label 本地化并带 F8 提示，viewport 使用 aria-label 命名。
 - 已知限制 · RadishUI：非模态提示，不阻塞页面操作，也不替调用方声明保存成功。
+- 焦点 · RadishUI：重复触发时传入递增 triggerKey 可原地重启倒计时并保留焦点回溯上下文；吸顶顶栏站点可用 offsetTop 或 --rd-toast-top 避让。
 
 相关：InlineAlert、Button
 
@@ -1082,6 +1087,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `tone` — 类型 `CardTone`；默认 'surface' — 表面角色：内容卡、弱化内嵌或预览画布。
 - `padding` — 类型 `CardPadding`；默认 'md' — 内边距：sm 12px、md 16px；none 由内部分区自管。
 - `asChild` — 类型 `boolean`；默认 false — 把表面挂到唯一子元素，例如链接卡片，保留原有语义。
+- `interactive` — 类型 `boolean`；默认 false — 启用交互态：统一悬停描边、轻抬升与焦点环，常配合 asChild 用于链接卡片。
 - `children` — 类型 `ReactNode` — 卡片内容；复杂卡片自行分区时配合 padding="none"。
 - `className` — 类型 `string`；默认 '' — 附加类名，不替代 tone / padding。
 - `其余属性` — 类型 `ComponentPropsWithoutRef<'div'>` — 原生 div 属性透传；asChild 时交给子元素。
@@ -1090,7 +1096,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 - 键盘 · 浏览器原生：纯容器不承担键盘行为；asChild 链接卡片保留链接的 Tab 与 Enter。
 - ARIA · Radix：默认渲染为 div；asChild 时把表面交给唯一子元素并保留其语义。
-- ARIA · RadishUI：卡片本身不加点击或 role，交互入口放在子元素上。
+- ARIA · RadishUI：卡片本身不加点击或 role，交互入口放在子元素上；传 interactive 可统一启用悬停描边、轻抬升与焦点环（减少动效下保持静态）。
 - 已知限制 · RadishUI：长内容与窄屏由内容决定高度，不固定卡片高度。
 
 相关：Section、Table

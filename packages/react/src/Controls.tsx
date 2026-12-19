@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type FocusEvent, type ReactNode } from 'react';
 import { Accordion as AccordionPrimitive, Switch as SwitchPrimitive, Tabs as TabsPrimitive, ToggleGroup as ToggleGroupPrimitive } from 'radix-ui';
-import { Check, ChevronDown } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon } from './Icons';
 
 export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'type'> {
   /** 可见标签文字；无文字时必须提供可访问名称。 */
@@ -9,7 +9,7 @@ export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'typ
 export function Checkbox({ children, className = '', ...props }: CheckboxProps) {
   return <label className={`rd-checkbox ${className}`}>
     <input {...props} type="checkbox" />
-    <span className="rd-checkbox-box" aria-hidden="true"><Check size={12} /></span>
+    <span className="rd-checkbox-box" aria-hidden="true"><CheckIcon size={12} /></span>
     {children && <span>{children}</span>}
   </label>;
 }
@@ -91,13 +91,23 @@ export interface ToggleGroupItem {
   /** 悬停提示文本，常配合纯图标项使用。 */
   title?: string;
 }
-interface ToggleGroupBase { label: string; items: readonly ToggleGroupItem[]; disabled?: boolean; size?: 'sm' | 'md' | 'lg'; className?: string }
+interface ToggleGroupBase {
+  label: string;
+  items: readonly ToggleGroupItem[];
+  disabled?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  /** 纯图标紧凑模式；项宽随轨道高度自动对齐，须为每项提供 ariaLabel。 */
+  iconOnly?: boolean;
+  /** 轨道外观；pill 为默认胶囊，rounded 用于选项较多或窄屏折行场景。 */
+  shape?: 'pill' | 'rounded';
+  className?: string;
+}
 export interface ToggleGroupSingleProps extends ToggleGroupBase { type?: 'single'; value: string; onValueChange(value: string): void }
 export interface ToggleGroupMultipleProps extends ToggleGroupBase { type: 'multiple'; value: string[]; onValueChange(value: string[]): void }
 export type ToggleGroupProps = ToggleGroupSingleProps | ToggleGroupMultipleProps;
 
 export function ToggleGroup(props: ToggleGroupProps) {
-  const { label, items, disabled = false, className = '', size } = props;
+  const { label, items, disabled = false, className = '', size, iconOnly = false, shape = 'pill' } = props;
   // Keep pointer-driven focus from leaving a ring that keyboard focus would also get.
   const [pointerFocus, setPointerFocus] = useState(false);
   const focusProps = {
@@ -120,8 +130,9 @@ export function ToggleGroup(props: ToggleGroupProps) {
     </ToggleGroupPrimitive.Item>;
   });
   const cls = `rd-toggle-group ${className}`.trim();
-  if (isMultiple) return <ToggleGroupPrimitive.Root type="multiple" value={props.value} onValueChange={props.onValueChange} disabled={disabled} aria-label={label} className={cls} data-size={size} {...focusProps}>{content}</ToggleGroupPrimitive.Root>;
-  return <ToggleGroupPrimitive.Root type="single" value={props.value} onValueChange={value => { if (value) props.onValueChange(value); }} disabled={disabled} aria-label={label} className={cls} data-size={size} {...focusProps}>{content}</ToggleGroupPrimitive.Root>;
+  const dataProps = { 'data-size': size, 'data-icon-only': iconOnly || undefined, 'data-shape': shape === 'rounded' ? 'rounded' : undefined };
+  if (isMultiple) return <ToggleGroupPrimitive.Root type="multiple" value={props.value} onValueChange={props.onValueChange} disabled={disabled} aria-label={label} className={cls} {...dataProps} {...focusProps}>{content}</ToggleGroupPrimitive.Root>;
+  return <ToggleGroupPrimitive.Root type="single" value={props.value} onValueChange={value => { if (value) props.onValueChange(value); }} disabled={disabled} aria-label={label} className={cls} {...dataProps} {...focusProps}>{content}</ToggleGroupPrimitive.Root>;
 }
 
 export interface AccordionItem { value: string; label: ReactNode; content: ReactNode; disabled?: boolean }
@@ -133,7 +144,7 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps;
 function accordionItems(items: readonly AccordionItem[]) {
   return items.map(item => <AccordionPrimitive.Item key={item.value} value={item.value} disabled={item.disabled} className="rd-accordion__item">
     <AccordionPrimitive.Header className="rd-accordion__header">
-      <AccordionPrimitive.Trigger className="rd-accordion__trigger">{item.label}<ChevronDown size={16} aria-hidden="true" /></AccordionPrimitive.Trigger>
+      <AccordionPrimitive.Trigger className="rd-accordion__trigger">{item.label}<ChevronDownIcon size={16} aria-hidden="true" /></AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
     <AccordionPrimitive.Content className="rd-accordion__content"><div className="rd-accordion__content-inner">{item.content}</div></AccordionPrimitive.Content>
   </AccordionPrimitive.Item>);

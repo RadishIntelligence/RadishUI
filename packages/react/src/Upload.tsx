@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type DragEvent } from 'react';
-import { FileText, Trash2 } from 'lucide-react';
+import { FileTextIcon, Trash2Icon } from './Icons';
 import { IconButton } from './Button';
 import { useFieldContext } from './Fields';
 
@@ -107,12 +107,12 @@ export function Upload({ files, onFilesSelected, onRemove, removeLabel, prompt, 
       <input ref={input} id={inputId} className="rd-upload__input" type="file" accept={accept} multiple={multiple} disabled={disabled}
         required={required ?? field?.required} aria-label={label} aria-describedby={field?.describedBy}
         aria-invalid={field?.invalid || undefined} onChange={event => pick(event.currentTarget.files)} />
-      <FileText className="rd-upload__icon" size={20} aria-hidden="true" />
+      <FileTextIcon className="rd-upload__icon" size={20} aria-hidden="true" />
       <span className="rd-upload__prompt">{prompt}</span>
     </div>
     {files.length > 0 && <ul className="rd-upload__list" aria-label={field ? undefined : label}>
       {files.map((file, index) => <li key={file.id} className="rd-upload__item">
-        <FileText className="rd-upload__item-icon" size={16} aria-hidden="true" />
+        <FileTextIcon className="rd-upload__item-icon" size={16} aria-hidden="true" />
         <span className="rd-upload__name">{file.name}</span>
         <span className="rd-upload__size">{formatSize(file.size)}</span>
         {file.progress !== undefined && <span className="rd-upload__progress" role="progressbar" aria-label={file.name}
@@ -120,7 +120,7 @@ export function Upload({ files, onFilesSelected, onRemove, removeLabel, prompt, 
           <span className="rd-upload__progress-bar" style={{ width: `${clamp(file.progress)}%` }} />
         </span>}
         <IconButton className="rd-upload__remove" size="sm" label={removeLabel(file)} disabled={disabled}
-          ref={element => { removeButtons.current[index] = element; }} onClick={() => removeAt(index)}><Trash2 size={14} aria-hidden="true" /></IconButton>
+          ref={element => { removeButtons.current[index] = element; }} onClick={() => removeAt(index)}><Trash2Icon size={14} aria-hidden="true" /></IconButton>
       </li>)}
     </ul>}
   </div>;

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ComponentPropsWithRef, type FormEvent, type ReactNode } from 'react';
 import { RadioGroup as RadioGroupPrimitive, Select as SelectPrimitive } from 'radix-ui';
-import { Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from './Icons';
 
 interface FieldState { id: string; labelId: string; describedBy?: string; invalid: boolean; required?: boolean }
 export type FieldSurface = 'outline' | 'filled';
@@ -255,9 +255,9 @@ export function InputNumber({
       data-surface={surface} className="rd-input rd-input-number__input" />
     {controls && <span className="rd-input-number__controls">
       <button type="button" tabIndex={-1} aria-label={increaseLabel} disabled={disabled || readOnly || atMax}
-        onClick={() => stepBy(1)}><ChevronUp size={14} aria-hidden="true" /></button>
+        onClick={() => stepBy(1)}><ChevronUpIcon size={14} aria-hidden="true" /></button>
       <button type="button" tabIndex={-1} aria-label={decreaseLabel} disabled={disabled || readOnly || atMin}
-        onClick={() => stepBy(-1)}><ChevronDown size={14} aria-hidden="true" /></button>
+        onClick={() => stepBy(-1)}><ChevronDownIcon size={14} aria-hidden="true" /></button>
     </span>}
   </div>;
 }
@@ -319,7 +319,7 @@ export function Select({ value, onValueChange, options, id, name, label, placeho
       }}
       aria-invalid={field?.invalid || undefined} data-surface={surface} data-size={size} className={`rd-select ${className}`}>
       <SelectPrimitive.Value placeholder={placeholder} />
-      <SelectPrimitive.Icon><ChevronDown size={16} /></SelectPrimitive.Icon>
+      <SelectPrimitive.Icon><ChevronDownIcon size={16} /></SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content className="rd-select-content" data-size={size} position="popper" sideOffset={6} collisionPadding={12}
@@ -330,14 +330,14 @@ export function Select({ value, onValueChange, options, id, name, label, placeho
             event.preventDefault();
           }
         }}>
-        <SelectPrimitive.ScrollUpButton className="rd-select-scroll"><ChevronUp size={16} /></SelectPrimitive.ScrollUpButton>
+        <SelectPrimitive.ScrollUpButton className="rd-select-scroll"><ChevronUpIcon size={16} /></SelectPrimitive.ScrollUpButton>
         <SelectPrimitive.Viewport className="rd-select-viewport">
           {options.map(option => <SelectPrimitive.Item className="rd-select-item" key={option.value} value={option.value} disabled={option.disabled}>
             <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-            <SelectPrimitive.ItemIndicator><Check size={16} /></SelectPrimitive.ItemIndicator>
+            <SelectPrimitive.ItemIndicator><CheckIcon size={16} /></SelectPrimitive.ItemIndicator>
           </SelectPrimitive.Item>)}
         </SelectPrimitive.Viewport>
-        <SelectPrimitive.ScrollDownButton className="rd-select-scroll"><ChevronDown size={16} /></SelectPrimitive.ScrollDownButton>
+        <SelectPrimitive.ScrollDownButton className="rd-select-scroll"><ChevronDownIcon size={16} /></SelectPrimitive.ScrollDownButton>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   </SelectPrimitive.Root>;
