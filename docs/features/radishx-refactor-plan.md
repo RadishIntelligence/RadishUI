@@ -1,6 +1,6 @@
-# RadishX 采用 RadishUI 重构计划（草案）
+# RadishX 采用 RadishUI 重构计划
 
-状态：Phase 0 已在 RadishUI 本仓完成并验证（2026-12-19，萝卜SAMA 已确认 **方案 A + 路径 2A + 3A**）；等待萝卜SAMA 确认包交付方式（含 Vercel 私有包凭据策略）及 RadishX Phase 1 跨仓授权。
+状态：Phase 0（RadishUI `da7d505` / `23fe59d`）已提交；**Phase 1–5（RadishX 全站按「方案 A + 方式 A + 轻量系统字体 + 路线 1 精炼现代技术官网」完成重构、三端 Chrome 71/71 / Firefox 30/30 / Safari 30/30 验收与 `777a4ce` 回滚验证）已完成本地实施与验证**，待萝卜SAMA 视觉复审实图后决定本地提交与正式采用签收（RadishX 按单分支 `master` 规范保留本地工作树差异，未提交、未推送、未部署）。
 主要归属：[E：展示、页面范例与产品采用](../planning/topics.md#examples)（协同 [F：视觉基础](../planning/topics.md#foundations)、[C：跨平台通用组件](../planning/topics.md#components)、[G：工程协作与交付](../planning/topics.md#engineering)）。
 两仓分工：本文负责共享包输入、跨仓边界、RadishUI 侧前置增强与分阶段重构路线；RadishX 侧具体页面实施记录与上线验收继续归口 RadishX `docs/features/radishui-pilot.md`，不在两仓重复维护两份执行清单。
 
@@ -25,8 +25,8 @@
 
 | 归属 | 范围 |
 | --- | --- |
-| **迁移到 RadishUI 消费** | 语义 Token 底座、`Button` / `IconButton`、`Dialog`、`Drawer`、`ToggleGroup`、`Tabs` / `TabsList` / `TabsContent`、`StatusBadge`、`Tag`、`Card`、`DescriptionList`（按需）、`Empty`、`Toast`、`lucide-react` 通用图标 |
-| **保留在 RadishX 产品/品牌层** | 官网编辑式版式与品牌展示层（超大 `clamp()` 标题字阶、`1312px` 版心、`--rx-brand-stage` 萝小白深色展台、深墨页脚 `--rx-bg-ink`、衬线展示字体栈 `--rx-font-serif`）；14 个产品的领域展面组件（`ProjectArtwork.tsx`、`ProjectHeroArt.tsx`）；萝小白立绘 / 表情画廊 / 公众号二维码等品牌素材；客户端路由（`routes.ts`、`RouteLink.tsx`）、SEO `metadata.ts` 与项目内容数据（`data/*`） |
+| **迁移到 RadishUI 消费** | 语义 Token 底座、`Button`（含 `asChild`） / `IconButton`、`Dialog`、`Drawer`、`ToggleGroup`、`Tabs` / `TabsList` / `TabsContent`、`StatusBadge`、`Tag`、`Card`、`DescriptionList`、`Empty`、`Toast` |
+| **保留在 RadishX 产品/品牌层** | 路线 1 品牌展示层（`1184px` 精炼版心、`--rx-brand-stage` 萝小白与索引深青玉展台、深墨页脚 `--rx-bg-ink`、衬线展示字体栈 `--rx-font-serif`、本地 `Icons.tsx` 10 个轻量内联 SVG 以避免直接依赖传递包 `lucide-react`）；14 个产品的领域展面组件（`ProjectArtwork.tsx`、`ProjectHeroArt.tsx`）；萝小白立绘 / 表情画廊 / 公众号二维码等品牌素材；客户端路由（`routes.ts`、`RouteLink.tsx`）、SEO `metadata.ts` 与项目内容数据（`data/*`） |
 
 ## 3. 前置决策（2026-12-19 已由萝卜SAMA 确认：方案 A + 路径 2A + 3A）
 
@@ -58,6 +58,15 @@
 - **选项 3A（默认推荐 · 保持轻量系统回退）**：沿用 RadishUI `--rd-font-sans` / `--rd-font-mono` 栈但不额外安装 `@fontsource-variable/*` 字体包，保持官网首包轻量、无新增依赖。
 - **选项 3B（全栈字体一致）**：在 RadishX 引入 `@fontsource-variable/inter` 与 `@fontsource-variable/jetbrains-mono` 与 RadishUI 展示站保持字体渲染逐像素一致（需评估字体文件体积并单独确认依赖新增）。
 
+### 决策 4 · 视觉尺度与版式深度（2026-12-19 Phase 1 预览后确认：路线 1）
+
+Phase 1 本地预览复审指出旧版 R2.2 存在标题海报级膨胀（84–176px）、桌面顶栏/按钮过大（72px 顶栏 / 50px 主题段控 / 46px 按钮）与 9–10px 过小标注并存的问题；萝卜SAMA 确认采用 **路线 1（精炼现代技术官网）**：
+
+- 版心由 `1312px` 收敛至 `1184px`（与 RadishUI 展示站对齐）；顶栏收紧至 `56px`，主题切换直用 `ToggleGroup size="sm"`；
+- 字阶对齐现代精炼尺度：Hero H1 `40–48px`、内页 H1 `32–36px`（Mascot 衬线主标 ≤ `52px`）、H2 `22–26px`、H3 `16–18px`、正文 `14–15px`、辅助文字下限统一 `12px`；
+- 桌面按钮直接消费 RadishUI `Button`（`md` 34px / Hero 主按钮 38px / `sm` 30px），移动端由 RadishUI 内置粗指针热区保障 44px；
+- 首页 14 产品目录改为 `ToggleGroup` 分类筛选 + 规整 3 列等高 `Card` 网格；产品详情、About 与 Mascot 同步压缩留白并保留全部真实数据、图片资产与边界说明。
+
 ## 4. 逐模块与逐页面映射矩阵
 
 | RadishX 现状位置 | 目标 RadishUI 能力 | 迁移与清理动作 |
@@ -82,11 +91,11 @@
 | 阶段 | 仓库 | 核心交付 | 阶段出口与验收 |
 | --- | --- | --- | --- |
 | **Phase 0 · 前置决策与上游准备** | RadishUI | **已完成（2026-12-19）**：确认决策 1–3（方案 A + 路径 2A + 3A）；实现 `Button` `asChild` 与 `ToggleGroupItem` `ariaLabel`/`title`，`OverviewPage` 接入 `<Button asChild>`，补齐 API/高亮/双语 `llms` 产物、单测与第 38 项交互断言 | `npm run build`、`npm run pack:verify`（react 21 文件 / tokens 5 文件）、Playwright 38/38 通过；待确认交付包方式后进入 Phase 1 |
-| **Phase 1 · 依赖迁移与 Token 收口** | RadishX | 移除 `vendor/radish-ui/*.tgz`，接入 `@radishintelligence/radish-ui-*`；按决策 1 重构 `main.tsx` / `tokens.css` / `theme.ts` / `index.html`；升级 `RadishUIEntry`；修 **Q01**；核实本地与 Vercel 构建的私有包读取方案 | 干净安装、`npm run build`、`npm run check:local-release` 通过；记录首包/chunk 变化与实测回滚基线；明暗直达与切页 `theme-color` 无竞争 |
-| **Phase 2 · 全站壳层与基础控件重构** | RadishX | 重构 `ThemeToggle`（`ToggleGroup` + `lucide-react`）、`SiteHeader` 移动导航（`Drawer` + `IconButton`）、收口三套按钮样式、退役 `StatusChip`、`NotFoundPage` 迁至 `Empty` | 桌面/移动导航、主题切换、Drawer 焦点陷阱与回焦、404 均通过 1440 / 390 / 320 明暗与键盘验证 |
-| **Phase 3 · 首页与 14 个项目详情页重构** | RadishX | `HomeHero` 精选接入 `Tabs`；`HomeCollection` 与 `ProjectPage` 接入 `Card` / `Button` / `StatusBadge` / `Tag`；修 **Q03**（跨页/同页 hash 锚点焦点） | 首页 4 精选键盘/指针切换、14 条产品页路由渲染正常、零横向溢出，领域展面 `ProjectArtwork` / `ProjectHeroArt` 视觉无回归 |
-| **Phase 4 · About 与 Mascot 页面重构** | RadishX | `AboutPage` 仓库卡/域名卡/入口卡统一并修 **Q06**（QQ 号复制 + `Toast`）；`MascotPage` 卡片与徽标接入 `Card` / `StatusBadge` | About Dialog / Toast / 联系方式可用；Mascot 立绘舞台、10 表情与使用边界完整保留且明暗可读 |
-| **Phase 5 · 样式清理、全量验收与签收** | RadishX + RadishUI | 清理废弃 CSS 与死代码；按 **Q05** 复核明暗文字对比度 ≥ 4.5:1；执行 Chrome + Safari + Firefox 跨端与 17 条路由 + 404 验收、实际回滚演练；交萝卜SAMA 视觉与采用收益复审后同步两仓文档 | 技术、视觉、产品采用收益三项分别签收；形成真实迁移耗时、删除本地代码量、首包变化与遗留例外报告 |
+| **Phase 1 · 依赖迁移与 Token 收口** | RadishX | **已完成本地实现与验证（2026-12-19，待视觉复审）**：移除 `26.11.1` 旧 tarball 与 184 行过期 `family-ui-tokens.css`，切换为 `@radishintelligence/radish-ui-*` 受控产物（`da7d505`），按方案 A 收口 `tokens.css` / `theme.ts` / `index.html`，升级 `RadishUIEntry` 并修 **Q01** | `npm ci --offline`（101 包 / 1s / 0 漏洞）、`type-check`、`check:local-release`、`check:agent-guides`、HTTP smoke（18 路由 / 29 图）、Chrome 55/55（1440 / 390 / 320 × 明暗）与 `777a4ce` worktree 回滚全通；首包 JS+CSS gzip `98.27 → 97.35 kB`（`-0.92 kB`） |
+| **Phase 2 · 全站壳层与基础控件重构** | RadishX | **已完成本地实现与三端验证（2026-12-19）**：版心收敛至 `1184px`、顶栏收紧至 `56px`、`ThemeToggle` 接入 `ToggleGroup size="sm"`（28px）、`SiteHeader` 移动菜单接入 `IconButton` + `Drawer`、合并三套按钮为 `Button`（含 `asChild`）、退役 `StatusChip` 改用 `StatusBadge` + `Tag`、404 改用 `Empty`、新增本地 `Icons.tsx` 消除传递依赖、修 **Q03**（hash 聚焦） | Chrome 71/71、Firefox 30/30、Safari 30/30 覆盖 1440 / 390 / 320 明暗、移动 Drawer Escape 回焦与 Q03 聚焦全通 |
+| **Phase 3 · 首页与 14 个项目详情页重构** | RadishX | **已完成本地实现与三端验证（2026-12-19）**：`HomeHero` 接入 `Tabs` + `Card` + `Button asChild`；`HomeCollection` 改为 `ToggleGroup` 分类筛选（14 项 / 4 分类）+ 3 列等高 `Card asChild` 网格；`ProjectPage` 接入等高双 `Card`（`DescriptionList` + `StatusBadge`）、外链与 4 列关联卡；修复 Radish 详情展面底标重叠 | 18 路由 HTTP smoke、首页 `Tabs` 切换与 `ToggleGroup` 14→6→14 筛选、全部可见图加载与三端零溢出通过 |
+| **Phase 4 · About 与 Mascot 页面重构** | RadishX | **已完成本地实现与三端验证（2026-12-19）**：`AboutPage` 修 **Q06**（QQ `2101827166` 复制 + `Toast`）、17 仓库与 5 域名接入 3 列 `Card`、`RadishUIEntry` 直用 `Button` + `Dialog`；`MascotPage` 接入 `Card` / `StatusBadge` / `Tag` 并优化白底插画卡片圆角装裱 | 三端 QQ 复制 `Toast`、About `Dialog` 动效与 Escape 回焦、Mascot 3 形态 / 7 画廊 / 10 表情 / 4 边界均通过 |
+| **Phase 5 · 样式清理、全量验收与签收** | RadishX + RadishUI | **技术验证已完成（2026-12-19），待视觉与采用收益签收**：源码/样式净删 **2,528 行**（`+1,957 / -4,595` + 新增 110 行），CSS gzip `13.05 → 12.78 kB`（`-0.27 kB`），单入口全站 `123.08 kB` gzip（原全站含懒加载 `117.98 kB`，`+5.10 kB`）；全站可见字号下限统一 ≥ `12px`（收口 **Q05**）；完成 Chrome 71/71 + Firefox 30/30 + Safari 30/30 + `777a4ce` 回滚验证 | 技术消费与三端复验已通过；真实辅助技术、Windows 高对比、实体设备与 200% 整页缩放仍待补；待萝卜SAMA 视觉与采用收益分别签收 |
 
 ## 6. 关键风险与前置约束
 

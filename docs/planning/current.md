@@ -1,10 +1,10 @@
 # 当前规划
 
-2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 及现场复审重构已完成 Firefox 159.0.1（212/212）与 Safari 27.3（212/212）跨端复验并正式签收收口；萝卜SAMA 已确认 [RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md) 的三项前置决策（**方案 A 家族视觉统一 + 路径 2A 上游轻量增强 + 选项 3A 轻量系统字体**），**Phase 0**（`Button` `asChild` 与 `ToggleGroupItem` `ariaLabel` / `title`）已在本仓完成实现与验证。
+2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收收口；[RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md) **Phase 0**（`da7d505`、`23fe59d`）已提交至 `dev`，**Phase 1–5（路线 1 精炼现代技术官网尺度与 12 个共享组件全站接入）** 已在 RadishX 本地 `master` 完成实施、Chrome 71/71 + Firefox 30/30 + Safari 30/30 三端验收与 `777a4ce` 回滚验证。
 
-**当前目标**　收口 Phase 0 本地变更并确认包交付方式（含 RadishX 的 Vercel 私有包读取策略）及 Phase 1 跨仓授权，随后按 Phase 1 → Phase 5 推进 RadishX 重构。
+**当前目标**　请萝卜SAMA 复审 RadishX 路线 1 全站视觉实图（或按需启动本地临时预览）并分别确认视觉与产品采用签收及两仓本地提交。
 
-**接手动作**　等待萝卜SAMA 确认 Phase 0 本地提交、面向 RadishX 的共享包消费方式（受限 GitHub Packages + Vercel 凭据，或受控本地产物方案），以及授权进入 RadishX 独立分支实施 Phase 1。
+**接手动作**　等待萝卜SAMA 审阅 RadishX 路线 1 效果与双仓本地差异；确认后按授权在 RadishX 本地 `master` 与 RadishUI 本地 `dev` 分别提交，未获明确授权不推送、不发包、不触发生产部署。
 
 **完成条件**　Phase 0 共享组件增强、文档生成物与验证全绿；随后按阶段授权推进 RadishX Phase 1 → Phase 5 迁移、跨端与回滚验证，并分别验收技术、视觉与产品采用收益。
 
@@ -25,7 +25,7 @@
 
 - [组件站 1.0](../features/component-site-1.md) 已内部收口。优先完善本站共享组件、文档和视觉，Workbench 是唯一承载页面。页面通过业务参数和 `size` 使用组件，不堆叠尺寸覆盖。保留 lucide-react、Inter Variable / JetBrains Mono Variable 与 CJK 回退策略。
 - [P4 用量复核](../features/family-component-demand.md#2026-11-23-复核p4-下一项的真实用量与承载)后，其余组件等实际承载场景，优先组合现有能力。不以组件数量判断完成度。
-- RadishX About 目前仅在 Button / Dialog 使用 `@radish-ui/*` 的 `26.11.1` 本地包；[首版发行](../devlogs/2026-W49.md#26121-发行执行)已验证 `@radishintelligence/radish-ui-*` 的 `26.12.1` 受限安装。按萝卜SAMA 2026-12-19 安排，已起草 [RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md)（含前置决策、页面/组件映射、Phase 0–5 路线图与 Vercel 私有包风险），待确认决策与授权后按阶段实施并记录迁移收益与回滚证据。
+- RadishX 全站采用重构（本地验证完成，待视觉与采用签收）：已按[RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md)完成 Phase 0（`da7d505`、`23fe59d`）与 RadishX 本地 Phase 1–5（路线 1），将旧 `26.11.1` About 有限试点升级为全站消费 `@radishintelligence/radish-ui-*`（`26.12.1-dev.da7d505` 受控产物）12 个共享组件与青玉/雾蓝语义底座，待萝卜SAMA 审阅签收与确认本地提交。
 - [版本化文档评估](../features/versioned-docs.md)已完成；2026-12-14 已完成站点与 `llms` 的「工作区最新 / next」语义校准并链接 `v26.12.1-release` 发行说明。第二次正式发行前或出现外部旧版需求时，再确认 `26.12.1` 快照、`next` 与 `latest stable` 双通道及第 9 节的保留策略。目前暂不实施完整版本化。
 
 ## 当前停止线
