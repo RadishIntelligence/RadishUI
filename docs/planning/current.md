@@ -1,22 +1,23 @@
 # 当前规划
 
-2026-12-17 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R3（含目录/模式卡片复审去重）已提交；经萝卜SAMA 确认继续深化 UI 打磨，顺位推进 **R4–R7**（剩余页面与移动底栏、目录分组筛选与代码高亮层次、概览与平台门面、组件微交互二轮精修）。
+2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 及现场复审重构已完成 Firefox 159.0.1（212/212）与 Safari 27.3（212/212）跨端复验并正式签收收口；萝卜SAMA 已确认 [RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md) 的三项前置决策（**方案 A 家族视觉统一 + 路径 2A 上游轻量增强 + 选项 3A 轻量系统字体**），当前推进 **Phase 0**。
 
-**当前目标**　完成 [F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R4–R7，在不改共享 API 合同、不增依赖、守住对比度与可访问性底线的前提下，把整站各页面与组件细节统一到同一水准。
+**当前目标**　完成 [RadishX 重构计划](../features/radishx-refactor-plan.md) **Phase 0**：在 RadishUI 本仓补充 `Button` `asChild` 与 `ToggleGroupItem` 可选 `ariaLabel` / `title`（不破坏既有 API、不增依赖），补齐生成物、真实用例与测试，为 RadishX Phase 1 迁移打好上游基础。
 
-**接手动作**　按 R4 → R5 → R6 → R7 顺位实施，完成后跑全量 `npm run build`、`npm run pack:verify`、`npm run test:interaction` 与 1440 / 390 / 320 明暗视觉核对，交萝卜SAMA 复审。
+**接手动作**　实施 Phase 0 共享组件增强并跑通 `npm run build`、`npm run pack:verify`、`npm run test:interaction`；完成后与萝卜SAMA 确认包交付方式（含 Vercel 读取私有包策略）及 RadishX Phase 1 跨仓授权。
 
-**完成条件**　R4–R7 实现、测试与多视口明暗视觉核对通过，经萝卜SAMA 视觉复审后再决定后续出口（P2 RadishX About `26.12.1` 升级或 P3 Flutter 试点）。
+**完成条件**　Phase 0 共享组件增强、文档生成物与验证全绿；随后按阶段授权推进 RadishX Phase 1 → Phase 5 迁移、跨端与回滚验证，并分别验收技术、视觉与产品采用收益。
 
-**停止条件**　没有实际复用需求不新增组件或模式，没有真实弃用数据不加弃用徽标；不借视觉打磨破坏公开 API 或 WCAG 对比度底线；不未经授权扩大产品采用、启动跨仓操作或执行发行与部署。
+**停止条件**　未获跨仓与发行授权前不修改 RadishX 仓库、不新增依赖、不发包、不推送或部署；不把官网品牌/领域视觉搬入 RadishUI 通用层；不放宽 WCAG 对比度与可访问性底线。
 
-## 本轮已签收的复审项（2026-12-14）
+## 已签收的复审项
 
 | 复审入口 | 收口状态与证据 |
 | --- | --- |
-| [P5-⑤ 组件状态](../features/component-site-1.md#p5-status-2026-11-29) | 已签收；目录 32 内部稳定 / 3 预览、组件页与变更记录计数、Safari / Firefox 证据一致 |
-| [P5-⑥ 双语说明](../features/component-site-1.md#p5-llms-bilingual-2026-12-02) | 已签收；`llms.txt` / `llms-en.txt` 互链、通道口径与示例代码边界一致 |
-| [P5-⑧ 模式层](../features/component-site-1.md#p5-patterns-2026-12-03) | 已签收；4 张模式卡、7 个章节、95 条搜索、4 个组合示例与 2026-12-14 视觉 / DR-01 / DR-18 修订已通过[跨端复验](../features/component-site-1.md#cross-browser-patterns-polish-2026-12-14)（Chrome 35/35、Safari 153/153、Firefox 153/153） |
+| [P5-⑤ 组件状态](../features/component-site-1.md#p5-status-2026-11-29) | 2026-12-14 已签收；目录 32 内部稳定 / 3 预览、组件页与变更记录计数、Safari / Firefox 证据一致 |
+| [P5-⑥ 双语说明](../features/component-site-1.md#p5-llms-bilingual-2026-12-02) | 2026-12-14 已签收；`llms.txt` / `llms-en.txt` 互链、通道口径与示例代码边界一致 |
+| [P5-⑧ 模式层](../features/component-site-1.md#p5-patterns-2026-12-03) | 2026-12-14 已签收；4 张模式卡、7 个章节、95 条搜索、4 个组合示例与 2026-12-14 视觉 / DR-01 / DR-18 修订已通过[跨端复验](../features/component-site-1.md#cross-browser-patterns-polish-2026-12-14)（Chrome 35/35、Safari 153/153、Firefox 153/153） |
+| [F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md#2026-12-19-跨端复验与正式签收) | 2026-12-19 已签收；R1–R7 与平台页重构通过 `build`、`pack:verify`、Chrome Playwright 37/37 及 Firefox 212/212 + Safari 212/212 跨端复验（含 320px 窄屏与 14 张实图核对） |
 
 仅整理文档运行 `npm run check:repo`。若后续产生实现修订，按 [package.json](../../package.json) 选择 `npm run test:catalog`、`npm run test:workbench` 或相应交互检查。视觉变化复核 1440 / 390 / 320 与 200% 缩放、明暗、键盘和焦点。真实屏幕阅读器 VoiceOver / NVDA、Windows 高对比、实体设备及真实 200% 证据仍待补，不能据此扩大支持声明。
 
@@ -24,7 +25,7 @@
 
 - [组件站 1.0](../features/component-site-1.md) 已内部收口。优先完善本站共享组件、文档和视觉，Workbench 是唯一承载页面。页面通过业务参数和 `size` 使用组件，不堆叠尺寸覆盖。保留 lucide-react、Inter Variable / JetBrains Mono Variable 与 CJK 回退策略。
 - [P4 用量复核](../features/family-component-demand.md#2026-11-23-复核p4-下一项的真实用量与承载)后，其余组件等实际承载场景，优先组合现有能力。不以组件数量判断完成度。
-- RadishX About 只在 Button / Dialog 使用 `@radish-ui/*` 的 `26.11.1` 本地包。[首版发行](../devlogs/2026-W49.md#26121-发行执行)已验证 `@radishintelligence/radish-ui-*` 的 `26.12.1` 受限安装，消费方尚未迁移。等实际升级获确认后，在同一页面记录迁移耗时、替换掉的本地代码、仍需的例外、交互差异与回滚结果，再决定是否扩大采用范围。
+- RadishX About 目前仅在 Button / Dialog 使用 `@radish-ui/*` 的 `26.11.1` 本地包；[首版发行](../devlogs/2026-W49.md#26121-发行执行)已验证 `@radishintelligence/radish-ui-*` 的 `26.12.1` 受限安装。按萝卜SAMA 2026-12-19 安排，已起草 [RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md)（含前置决策、页面/组件映射、Phase 0–5 路线图与 Vercel 私有包风险），待确认决策与授权后按阶段实施并记录迁移收益与回滚证据。
 - [版本化文档评估](../features/versioned-docs.md)已完成；2026-12-14 已完成站点与 `llms` 的「工作区最新 / next」语义校准并链接 `v26.12.1-release` 发行说明。第二次正式发行前或出现外部旧版需求时，再确认 `26.12.1` 快照、`next` 与 `latest stable` 双通道及第 9 节的保留策略。目前暂不实施完整版本化。
 
 ## 当前停止线

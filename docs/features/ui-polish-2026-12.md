@@ -1,6 +1,6 @@
 # F-03：UI 质感与一致性精修（2026-12）
 
-状态：进行中（2026-12-17 R1–R3 与目录/模式卡片去重已提交，经萝卜SAMA 确认继续顺位推进 R4–R7 深化打磨）。
+状态：已完成并签收（2026-12-19，R1–R7 实现、现场复审重构与 Chrome / Safari / Firefox 跨端复验全部通过）。
 主要归属：[F：视觉基础](../planning/topics.md#foundations)，协同 [C-02 共享组件](react-workbench-components.md)与 [E-03 组件站 1.0](component-site-1.md)。
 
 ## 目标与边界
@@ -49,7 +49,14 @@
 - **R5 目录分组筛选与代码高亮**：`CatalogPage.tsx` 接入共享 `ToggleGroup`（`size="sm"`，单选）实现分组快捷筛选并与搜索框联动，顺手修正 390px 下工具栏计数居中对齐；`scripts/generate-code.mjs` 新增属性名（`tok-a`）与数值/布尔常量（`tok-n`）语法角色，组件标签（`tok-t`）映射到品牌青玉色，重新生成三份代码高亮产物并同步 `scripts/component-catalog.test.mjs`。
 - **R6 Overview 与 Platforms 门面**：统一 `OverviewPage.tsx` 下半区「设计系统」与「Workbench 演示」的卡片语汇与图标盒承托，Hero 调色板 6 个色块支持点击复制 `--rd-*`，更新页脚基线说明；现场复审后重构 `PlatformsPage.tsx` 下半部分为等高双卡（「包坐标与支持范围」采用共享 `DescriptionList`、「职责分工与升级」采用三段式细分隔列表），替代原先空荡的两栏「Boundary」区。
 - **R7 组件微交互二轮精修**：`packages/react/src/styles.css` 补齐 `Checkbox` 勾选缩放、`Radio` 圆点入场、`Switch` 滑块投影与缓动、`Pagination` 等宽数字与当前页字重、`TagInput` 删除按钮悬停、`Upload` 列表项悬停与进度条过渡及 `Accordion` 缓动统一，全部纳入 `prefers-reduced-motion` 降级。
-- **验证证据**：`npm run build`、`npm run pack:verify` 通过；Playwright 交互断言增至 37 项（新增目录分组筛选、多角色高亮与色块点击复制断言），37/37 通过（全量中 1 项偶发 macOS 无头 Chrome 渲染进程退出，独立进程 692ms 通过）；Chrome 实图探针抓取 14 组 1440 / 390 / 320 明暗关键页截图（`output/ui-polish-r4-r7-2026-12-17/`），0 横向溢出、0 `pageerror`。待萝卜SAMA 视觉复审。
+- **验证证据**：`npm run build`、`npm run pack:verify` 通过；Playwright 交互断言增至 37 项（新增目录分组筛选、多角色高亮与色块点击复制断言），37/37 通过（全量中 1 项偶发 macOS 无头 Chrome 渲染进程退出，独立进程 692ms 通过）；Chrome 实图探针抓取 14 组 1440 / 390 / 320 明暗关键页截图（`output/ui-polish-r4-r7-2026-12-17/`），0 横向溢出、0 `pageerror`。
+
+## 2026-12-19 跨端复验与正式签收
+
+- **复验基线与环境**：基于提交 `cc6583b`（R1–R7 及平台与接入页双卡重构完整基线）执行 `npm run build` 生产构建，通过本地 preview（4510）与加载期错误注入代理（4511），在 **Firefox 159.0.1**（headless BiDi 9224）与 **Safari 27.3**（safaridriver 4452，WebDriver BiDi + W3C HTTP）上跑完同一套跨端断言脚本（`output/cross-browser-2026-12-19/`）。
+- **覆盖矩阵**：7 组组合——1440×900 / 390×844 × 中英 × 明暗 6 组，另加 320×800 窄屏 1 组；逐项核对 R1/R2 双层阴影 token 与暗色 `#354547` 边框、R3 一体化示例舞台（0 原生 `<select>`、共享 `Select` 嵌套 `dark → light` 及密度切换、目录与模式卡片去重）、R4 文档页 callout、视觉基础 28 色块点击复制 / `.foundation-type-ui` 字号 / 英文按钮、移动底栏毛玻璃与 320px 零溢出、R5 目录 `ToggleGroup` 分组筛选与多角色代码高亮（`.tok-k` / `.tok-t` / `.tok-a`）、R6 概览页卡片与 6 色块复制 / 平台页等高双卡 `DescriptionList`、R7 设置页对齐与 Switch 切换 / 收起侧栏 56px×36 / 资源库表格与分页 / 图标 / 变更记录 / 搜索回归。
+- **结果与实图**：Firefox 212/212（0 失败）、Safari 212/212（0 失败），合计 **424/424 全部通过**，0 加载期与交互期错误、0 横向溢出；14 张 Safari / Firefox 关键页实图（暗色 Tabs 舞台、暗/亮色平台页双卡、390px 暗色目录与移动底栏、暗色视觉基础色块复制、亮色概览页）已目视核对通过；4510 / 4511 / 4452 / 9224 端口与临时 Firefox profile 均已清理。
+- **签收与未覆盖面**：F-03（R1–R7）按验收口径正式签收收口。真实屏幕阅读器（VoiceOver / NVDA）、Windows 真实高对比、实体设备与真实浏览器 200% 整页缩放仍待补，不据此扩大支持声明。
 
 ## 验收口径
 
