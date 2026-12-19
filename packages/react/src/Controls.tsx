@@ -1,6 +1,7 @@
 import { useState, type ComponentProps, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type FocusEvent, type ReactNode } from 'react';
 import { Accordion as AccordionPrimitive, Switch as SwitchPrimitive, Tabs as TabsPrimitive, ToggleGroup as ToggleGroupPrimitive } from 'radix-ui';
 import { CheckIcon, ChevronDownIcon } from './Icons';
+import { useSlidingIndicator } from './useSlidingIndicator';
 
 export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'type'> {
   /** 可见标签文字；无文字时必须提供可访问名称。 */
@@ -42,7 +43,8 @@ export function TabsList({ label, items, size, className = '' }: TabsListProps) 
   // Track pointer-driven focus so mouse clicks don't leave a ring that the toolbar
   // ToggleGroup does not show; keyboard focus still gets the regular ring.
   const [pointerFocus, setPointerFocus] = useState(false);
-  return <TabsPrimitive.List aria-label={label} className={`rd-tabs-list ${className}`} data-size={size}
+  const { containerRef, thumbRef } = useSlidingIndicator('.rd-tab', '.rd-tab[data-state="active"]', items.length > 1);
+  return <TabsPrimitive.List ref={containerRef} aria-label={label} className={`rd-tabs-list ${className}`} data-size={size}
     data-pointer-focus={pointerFocus || undefined}
     onPointerDownCapture={() => setPointerFocus(true)}
     onKeyDownCapture={() => setPointerFocus(false)}
@@ -60,6 +62,7 @@ export function TabsList({ label, items, size, className = '' }: TabsListProps) 
       });
     }}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPointerFocus(false); }}>
+    <span ref={thumbRef} className="rd-segmented-thumb" aria-hidden="true" />
     {items.map(item => <TabsPrimitive.Trigger key={item.value} className="rd-tab" value={item.value} disabled={item.disabled}>{item.label}</TabsPrimitive.Trigger>)}
   </TabsPrimitive.List>;
 }
@@ -117,6 +120,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
     onBlur: (event: FocusEvent<HTMLDivElement>) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPointerFocus(false); },
   };
   const isMultiple = props.type === 'multiple';
+  const { containerRef, thumbRef } = useSlidingIndicator('.rd-toggle-group__item', '.rd-toggle-group__item[data-state="on"]', !isMultiple && items.length > 1);
   const content = items.map(item => {
     // A single ToggleGroup exposes radio roles. Radix moves focus with the arrow keys but
     // does not check the focused item, so align it with the radio-group contract here.
@@ -132,7 +136,10 @@ export function ToggleGroup(props: ToggleGroupProps) {
   const cls = `rd-toggle-group ${className}`.trim();
   const dataProps = { 'data-size': size, 'data-icon-only': iconOnly || undefined, 'data-shape': shape === 'rounded' ? 'rounded' : undefined };
   if (isMultiple) return <ToggleGroupPrimitive.Root type="multiple" value={props.value} onValueChange={props.onValueChange} disabled={disabled} aria-label={label} className={cls} {...dataProps} {...focusProps}>{content}</ToggleGroupPrimitive.Root>;
-  return <ToggleGroupPrimitive.Root type="single" value={props.value} onValueChange={value => { if (value) props.onValueChange(value); }} disabled={disabled} aria-label={label} className={cls} {...dataProps} {...focusProps}>{content}</ToggleGroupPrimitive.Root>;
+  return <ToggleGroupPrimitive.Root ref={containerRef} type="single" value={props.value} onValueChange={value => { if (value) props.onValueChange(value); }} disabled={disabled} aria-label={label} className={cls} {...dataProps} {...focusProps}>
+    <span ref={thumbRef} className="rd-segmented-thumb" aria-hidden="true" />
+    {content}
+  </ToggleGroupPrimitive.Root>;
 }
 
 export interface AccordionItem { value: string; label: ReactNode; content: ReactNode; disabled?: boolean }

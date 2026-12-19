@@ -151,8 +151,8 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
       if (section === id) event.preventDefault();
       if (inDrawer) {
         setOutlineOpen(false);
-        // Radix returns focus to the trigger when the drawer closes; wait for that, then move focus to the heading.
-        window.setTimeout(() => scrollToHeading(id, true), 50);
+        // Radix returns focus to the trigger after the drawer exit animation; wait for that, then move focus to the heading.
+        window.setTimeout(() => scrollToHeading(id, true), 180);
       } else {
         scrollToHeading(id);
       }

@@ -824,20 +824,30 @@ test('示例一体化舞台使用共享 Select 切换嵌套明暗与密度', asy
   const themeTrigger = frame.getByRole('combobox', { name: /预览主题：/ });
   const densityTrigger = frame.getByRole('combobox', { name: /预览密度：/ });
 
-  const darkColors = await preview.locator('.rd-tabs-list').evaluate(list => ({
-    track: getComputedStyle(list).backgroundColor,
-    active: getComputedStyle(list.querySelector('.rd-tab[data-state="active"]')).backgroundColor,
-  }));
+  const darkColors = await preview.locator('.rd-tabs-list').evaluate(list => {
+    const activeSurface = list.hasAttribute('data-sliding')
+      ? list.querySelector('.rd-segmented-thumb')
+      : list.querySelector('.rd-tab[data-state="active"]');
+    return {
+      track: getComputedStyle(list).backgroundColor,
+      active: getComputedStyle(activeSurface).backgroundColor,
+    };
+  });
   expect(darkColors.track).not.toBe(darkColors.active);
 
   await themeTrigger.click();
   await page.getByRole('option', { name: '明', exact: true }).click();
   await expect(preview).toHaveAttribute('data-rd-theme', 'light');
-  await expect(preview.locator('.rd-tab[data-state="active"]')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  const nestedLightColors = await preview.locator('.rd-tabs-list').evaluate(list => ({
-    track: getComputedStyle(list).backgroundColor,
-    active: getComputedStyle(list.querySelector('.rd-tab[data-state="active"]')).backgroundColor,
-  }));
+  await expect(preview.locator('.rd-tabs-list[data-sliding] > .rd-segmented-thumb')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const nestedLightColors = await preview.locator('.rd-tabs-list').evaluate(list => {
+    const activeSurface = list.hasAttribute('data-sliding')
+      ? list.querySelector('.rd-segmented-thumb')
+      : list.querySelector('.rd-tab[data-state="active"]');
+    return {
+      track: getComputedStyle(list).backgroundColor,
+      active: getComputedStyle(activeSurface).backgroundColor,
+    };
+  });
   expect(nestedLightColors.track).not.toBe(nestedLightColors.active);
 
   await densityTrigger.click();
@@ -1003,4 +1013,74 @@ test('M1 视觉基线：Button 七变体、透明 Ghost、StatusBadge accent 及
 
   await radiusGroup.getByRole('radio', { name: 'md', exact: true }).click();
   await expect(primaryBtn).toHaveCSS('border-top-left-radius', '8px');
+});
+
+test('M2 动效引擎：分段滑块位移/折行降级、浮层对称退出回焦、Checkbox 勾绘与减少动态静音', async ({ page }) => {
+  // 1. Tabs single-row sliding indicator tracks active tab precisely
+  const tabsRoot = await openComponent(page, 'tabs');
+  const tabsList = example(tabsRoot, 'basic').locator('.rd-tabs-list');
+  await expect(tabsList).toHaveAttribute('data-sliding', 'animated');
+  const firstTab = tabsList.getByRole('tab').nth(0);
+  const secondTab = tabsList.getByRole('tab').nth(1);
+  const thumb = tabsList.locator('.rd-segmented-thumb');
+  const alignDelta = async (tab) => {
+    const [tRect, bRect] = await Promise.all([
+      thumb.evaluate(el => el.getBoundingClientRect().toJSON()),
+      tab.evaluate(el => el.getBoundingClientRect().toJSON()),
+    ]);
+    return Math.abs(tRect.left - bRect.left) + Math.abs(tRect.width - bRect.width);
+  };
+  expect(await alignDelta(firstTab)).toBeLessThanOrEqual(2);
+  await secondTab.click();
+  await page.waitForTimeout(300);
+  expect(await alignDelta(secondTab)).toBeLessThanOrEqual(2);
+
+  // 2. ToggleGroup single slides; multiple stays per-item without sliding thumb
+  const tgRoot = await openComponent(page, 'toggle-group');
+  await expect(example(tgRoot, 'single').locator('.rd-toggle-group')).toHaveAttribute('data-sliding', 'animated');
+  const multiGroup = example(tgRoot, 'multiple').locator('.rd-toggle-group');
+  await expect(multiGroup).not.toHaveAttribute('data-sliding', /.+/);
+  await expect(multiGroup.locator('.rd-segmented-thumb')).toHaveCount(0);
+
+  // 3. Checkbox SVG stroke-draw path animates dashoffset 24 -> 0
+  const chkRoot = await openComponent(page, 'checkbox');
+  const chkEx = example(chkRoot, 'basic');
+  const chkInput = chkEx.getByRole('checkbox', { name: '接收发布通知' });
+  const chkPath = chkEx.locator('.rd-checkbox-box path').first();
+  await expect(chkPath).toHaveCSS('stroke-dashoffset', '24px');
+  await chkInput.check();
+  await expect(chkPath).toHaveCSS('stroke-dashoffset', '0px');
+
+  // 4. Dialog plays enter animation and exits cleanly with focus restoration
+  const dialogRoot = await openComponent(page, 'dialog');
+  const dialogTrigger = example(dialogRoot, 'focus').getByRole('button', { name: '重命名资源' });
+  await dialogTrigger.click();
+  const dialog = page.getByRole('dialog', { name: '重命名资源' });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate(el => getComputedStyle(el).animationName)).toBe('rd-dialog-in');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(dialogTrigger).toBeFocused();
+
+  // 5. Wrapped multi-row ToggleGroup on 320px falls back gracefully (no sliding attr)
+  await page.setViewportSize({ width: 320, height: 800 });
+  const wrappedTgRoot = await openComponent(page, 'toggle-group');
+  const roundedFilter = example(wrappedTgRoot, 'rounded').getByRole('radiogroup', { name: '项目分类' });
+  await expect(roundedFilter).toBeVisible();
+  await expect(roundedFilter).not.toHaveAttribute('data-sliding', /.+/);
+  const activeItemBg = await roundedFilter.locator('.rd-toggle-group__item[data-state="on"]').evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(activeItemBg).not.toBe('rgba(0, 0, 0, 0)');
+
+  // 6. prefers-reduced-motion silences sliding thumb transition, checkbox stroke transition & dialog animation
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const rmTabsRoot = await openComponent(page, 'tabs');
+  await expect(example(rmTabsRoot, 'basic').locator('.rd-segmented-thumb')).toHaveCSS('transition-property', 'none');
+  const rmDialogRoot = await openComponent(page, 'dialog');
+  await example(rmDialogRoot, 'focus').getByRole('button', { name: '重命名资源' }).click();
+  const rmDialog = page.getByRole('dialog', { name: '重命名资源' });
+  await expect(rmDialog).toBeVisible();
+  expect(await rmDialog.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  await page.keyboard.press('Escape');
+  await expect(rmDialog).toBeHidden();
 });

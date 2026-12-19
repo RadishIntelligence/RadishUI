@@ -40,7 +40,8 @@ export function PatternDetailPage({ id, section, scrollRoot, t, locale }: {
       if (section === sectionId) event.preventDefault();
       if (inDrawer) {
         setOutlineOpen(false);
-        window.setTimeout(() => scrollToSection(sectionId, true), 50);
+        // Radix returns focus to the trigger after the drawer exit animation; wait for that, then move focus to the heading.
+        window.setTimeout(() => scrollToSection(sectionId, true), 180);
       } else {
         scrollToSection(sectionId);
       }

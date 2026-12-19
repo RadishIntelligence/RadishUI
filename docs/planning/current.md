@@ -1,12 +1,12 @@
 # 当前规划
 
-2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 已完成本地提交并完成首轮实战反哺批次（`2c9ef86`）。按萝卜SAMA 决定（暂不向外围产品扩散、暂不启动 Flutter / Tauri），当前重心转为 **[F-04 框架级视觉与组件体系演进（M1–M4）](../features/v2-framework-evolution.md)**，集中把 RadishUI 本体从工程 Demo 打磨为成熟 UI 框架；M1（方案 A：青玉主轴 + 4 套主题色 + 5 档圆角 + 材质与按钮层级升级）已获对照实验室审美确认并正式落地。
+2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 已完成本地提交并完成首轮实战反哺批次（`2c9ef86`）。按萝卜SAMA 决定（暂不向外围产品扩散、暂不启动 Flutter / Tauri），当前重心转为 **[F-04 框架级视觉与组件体系演进（M1–M4）](../features/v2-framework-evolution.md)**；**M1（方案 A 视觉底座、4 套主题色、5 档圆角与按钮七变体）已签收并本地提交（`d3ee009`）**，当前正在推进 **M2（动效引擎与触感微交互）**。
 
-**当前目标**　完成 M1 全量基线、打包与实图验收并交由萝卜SAMA 复审提交；随后依次推进 M2（动效引擎与触感微交互）、M3（框架级组件深度补全）与 M4（展示站「去 Demo 化」重构）。
+**当前目标**　完成 M2（浮层对称进出场动画、`Tabs`/`ToggleGroup` 物理滑动指示器与折行降级、Checkbox 路径勾绘与 Select 箭头旋转）的实现、全量交互回归与动效中间帧核验并交由萝卜SAMA 复审；随后依次推进 M3（框架级组件深度补全）与 M4（展示站「去 Demo 化」重构）。
 
-**接手动作**　完成 M1 本地验证、明暗/多预设实图自检与工作区交付核对，等待萝卜SAMA 审阅确认；未获明确授权不推送、不发包、不触发生产部署。
+**接手动作**　完成 M2 回归测试、中间帧实检与工作区核对，等待萝卜SAMA 审阅确认；未获明确授权不推送、不发包、不触发生产部署。
 
-**完成条件**　M1 Token 生成管线、React 共享组件变体与材质、展示站预设与生成产物、WCAG 对比度、全量构建 / 打包 / Playwright 回归与多端实图全部通过。
+**完成条件**　M2 浮层对称进出不破坏回焦、`Tabs`/`ToggleGroup` 单行滑动与窄屏折行自动回退、`prefers-reduced-motion` / `forced-colors` 全部守住底线，`build` / `pack:verify` / Playwright 回归与中间帧实图全通。
 
 **停止条件**　未获跨仓与发行授权前不修改 RadishX 仓库、不新增依赖、不发包、不推送或部署；不把官网品牌/领域视觉搬入 RadishUI 通用层；不放宽 WCAG 对比度与可访问性底线。
 

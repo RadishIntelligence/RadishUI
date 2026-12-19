@@ -20,7 +20,7 @@ function baseProps(size: number, props: IconProps) {
 }
 
 export function CheckIcon({ size = 16, ...props }: IconProps) {
-  return <svg {...baseProps(size, props)}><path d="M20 6 9 17l-5-5" /></svg>;
+  return <svg {...baseProps(size, props)}><path d="M4 12l5 5L20 6" /></svg>;
 }
 
 export function ChevronDownIcon({ size = 16, ...props }: IconProps) {

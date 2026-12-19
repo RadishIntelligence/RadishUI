@@ -44,7 +44,7 @@ function DialogSurface({ open, onOpenChange, title, description, children, foote
         }}
         onCloseAutoFocus={event => {
           const target = menuTriggerFocus.current?.isConnected ? menuTriggerFocus.current : previousFocus.current;
-          if (target?.isConnected) { event.preventDefault(); target.focus(); }
+          if (target?.isConnected) { event.preventDefault(); target.focus({ preventScroll: true }); }
         }}>
         <header className="rd-dialog-header">
           <div><DialogPrimitive.Title className="rd-dialog-title">{title}</DialogPrimitive.Title>

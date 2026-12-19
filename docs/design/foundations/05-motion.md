@@ -58,3 +58,35 @@ Pen 稿只表示静态状态，没有验证动画、系统偏好、过渡中断�
 - **验证**：Chrome 157.0.8103.51 无头，`Animation.setPlaybackRate(0.1)` 取中间帧——分组 tabs 切换时旧项 `rgba(255,255,255,.19)`、新项 `rgba(255,255,255,.68)`，落定后分别为透明 / `rgb(255,255,255)`；资源筛选同一路径；Safari 27.0.1 / Firefox 159.0.1 以 2s 过渡覆盖取中间帧；减少动态下 `transition-duration: 0s`、`transition-property: none`；无 pageerror。证据在忽略目录 `output/segmented-fade-2026-11-15/` 与 `output/motion-dialog-accordion-2026-11-15/`。
 - **A 的后续条件**：若需要滑动的空间关系，先做单行版本，并把换行 / 200% 降级、RTL、初始挂载和共享 hook 写入合同；不在本轮把 A 落进共享组件。
 - **边界**：真机、低帧率设备、Flutter 与 Safari / Firefox 的减少动态未实机验证。所有者 2026-11-15 已确认 B 方案，纳入 F-02.4 运行基线补充。
+
+## 2026-12-19 M2 动效引擎与触感微交互
+
+2026-12-19 按 [F-04 框架级演进计划](../../features/v2-framework-evolution.md) M2 落地，基于 M1 引入的三档时长（`motion-fast 120ms` / `motion-base 180ms` / `motion-slow 240ms`）与三套曲线（`ease-enter` / `ease-spring` / `ease-exit`），将动效体系升级为「对称进出 + 物理空间指示 + 触感反馈」，同时守住不阻塞键盘、焦点回焦与系统降级底线：
+
+### 1. 浮层对称进出场动画
+
+| 组件 | 进场（`data-state="open"`） | 退出（`data-state="closed"`） |
+| --- | --- | --- |
+| `Dialog` / 遮罩 | 面板 `210ms ease-spring`（`opacity 0→1`、`scale .96→1`、`translate 0 6px→0`）；遮罩 `180ms ease-enter` | 面板与遮罩 `140ms ease-exit` + `pointer-events: none` |
+| `Drawer`（右侧 / 底部） | `220ms ease-enter`（右侧 `translate 24px 0→0`；底部 `translate 0 24px→0`） | `150ms ease-exit` + `pointer-events: none` |
+| `Select` / `Menu` | `180ms ease-spring`（基于 Radix `--radix-*-transform-origin` 原点缩放 `.96→1`） | `130ms ease-exit` + `pointer-events: none` |
+| `Tooltip` | `120ms ease-enter`（原点缩放 `.96→1`） | `100ms ease-exit` + `pointer-events: none` |
+| `Accordion` | `200ms ease-enter` 高度展开 + 箭头旋转 `220ms` | `160ms ease-exit` 高度收起 |
+
+- 退出动画由 Radix 内置 `Presence` 监听 `animationend` 后自然卸载并执行 `onCloseAutoFocus`，`pointer-events: none` 防止退场期间误点；`prefers-reduced-motion: reduce` 下所有进出场均设 `animation: none`，即时卸载不延迟。
+
+### 2. 分段物理滑动指示器（`TabsList` 与单选 `ToggleGroup`）
+
+满足 2026-11-15 记录的方案 A 全部前置条件，由内部 Hook `packages/react/src/useSlidingIndicator.ts` 统一承载，不新增公开 API：
+
+- **零首帧跳变**：首次 `useLayoutEffect` 测量即定位 `data-sliding="ready"`（无过渡），两帧后切换 `data-sliding="animated"`，此后切换使用 `240ms ease-spring` 物理滑移 `transform` / `width` / `height`。
+- **局部布局坐标系**：使用 `offsetLeft` / `offsetTop` / `offsetWidth` / `offsetHeight`，天然免疫外层浮层 `scale` 变换影响并兼容 LTR / RTL。
+- **自动降级**：通过 `ResizeObserver`、`MutationObserver` 与 `document.fonts.ready` 持续同步；当多选模式（`ToggleGroup type="multiple"`）、窄屏或 200% 缩放发生折行（任一项 `offsetTop` 偏差 > `4px`）或控件隐藏时，自动移除 `data-sliding` 隐藏共享滑块并回退到单项药丸背景。
+- **无障碍与偏好**：`prefers-reduced-motion: reduce` 下以同权重选择器禁用滑块过渡；`forced-colors: active` 下隐藏滑块并保留既有 `2px solid Highlight` 系统轮廓。
+
+### 3. 控件触感微交互
+
+- `Checkbox`：`CheckIcon` 路径方向调整为左向右（`M4 12l5 5L20 6`），勾选时以 `stroke-dashoffset 24 → 0`（`200ms ease-enter`）自然勾绘，静息态隐藏 SVG 防端帽噪点；按压轻缩 `scale(.93)`。
+- `Switch`：保留 `240ms ease-spring` 滑移与按压微拉伸弹性（`prefers-reduced-motion` 下静态）。
+- `RadioGroup`：中心圆点 `180ms ease-spring` 弹出，按压轻缩 `scale(.93)`。
+- `Select`：触发器展开（`data-state="open"`）时箭头平滑旋转 `180deg`。

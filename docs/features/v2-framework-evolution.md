@@ -8,8 +8,8 @@
 
 | 阶段 | 核心目标 | 当前状态 |
 | --- | --- | --- |
-| **M1 视觉语言与材质底座重塑** | 方案 A：提纯青玉主轴、微冷陶瓷浅色与深炭黑暗色中性面、4 套官方主题色预设、5 档全局圆角预设、Button 七变体、顶部微高光与焦点光环 | 已实现并进入验证 |
-| **M2 动效引擎与触感微交互** | 浮层对称进出场动画、`Tabs` / `ToggleGroup` 真实物理滑动指示器（含折行与 200% 降级）、Checkbox 路径勾绘、Switch 按压拉伸、`prefers-reduced-motion` 全链路 | 待启动 |
+| **M1 视觉语言与材质底座重塑** | 方案 A：提纯青玉主轴、微冷陶瓷浅色与深炭黑暗色中性面、4 套官方主题色预设、5 档全局圆角预设、Button 七变体、顶部微高光与焦点光环 | 已签收并提交（`d3ee009`） |
+| **M2 动效引擎与触感微交互** | 浮层对称进出场动画、`Tabs` / `ToggleGroup` 真实物理滑动指示器（含折行与 200% 降级）、Checkbox 路径勾绘、Switch 按压拉伸、Select 箭头旋转与 `prefers-reduced-motion` 全链路 | 已实现并进入验证 |
 | **M3 框架级组件深度补全** | `Toaster` 堆叠队列 + 命令式 `toast()`；新增 `Popover`、`Command / Combobox`、`Slider`、`Progress`、`Separator`、`Breadcrumb`；增强 `Input` 前后缀/清除、`Select` 分组/图标、`Table` 排序/选择、`Card` 复合结构与 `<Theme>` 配置 | 待启动 |
 | **M4 展示站「去 Demo 化」品牌重构** | 清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground | 待启动 |
 
@@ -50,6 +50,15 @@
 
 - `FoundationsPage` 新增实时 `data-rd-accent`（4 套主题色）与 `data-rd-radius`（5 档圆角）切换条，并补全新增色板、圆角与 7 变体按钮预览。
 - `Button` 与 `StatusBadge` 文档示例、Shiki 语法高亮主题映射（`.tok-k` 映射到 `--rd-state-info`）、`theme-init-code.ts`（`#F7F9F8` / `#0D1110`）、`component-api.generated.ts`、`component-code.generated.ts`、`llms.txt` / `llms-en.txt` 全链路重新生成并保持一致。
+
+---
+
+## M2 动效引擎与触感微交互（已实现并验证）
+
+- **对称进出场动画**：`Dialog` / `Drawer`（右侧与底部）/ `Select` / `Menu` / `Tooltip` 全部补齐 `data-state="closed"` 退场动画（`100–150ms ease-exit` + `pointer-events: none`），配合 Radix `Presence` 在 `animationend` 后干净卸载并恢复焦点，同时避免与居中 `transform` 冲突；`Accordion` 展开 `200ms` / 收起 `160ms` 区分进出节奏。
+- **物理滑动指示器**：新增内部 Hook [`packages/react/src/useSlidingIndicator.ts`](../../packages/react/src/useSlidingIndicator.ts) 接入 `TabsList` 与单选 `ToggleGroup`（多选自动保持单项药丸），使用局部 `offset*` 坐标、双帧无跳变挂载（`ready → animated`）、`MutationObserver` + `ResizeObserver` + `document.fonts.ready` 自动同步；窄屏或 200% 缩放折行时自动回退单项背景，不出现错位滑块。
+- **触感微交互**：`Checkbox` 采用自然左向右 SVG 路径勾绘动画（`CheckIcon` 路径方向优化 + `stroke-dashoffset`），`RadioGroup` 弹簧圆点与按压反馈，`Select` 展开箭头平滑旋转 `180deg`。
+- **可访问性与降级**：`prefers-reduced-motion: reduce` 下所有进出场动画、滑块过渡与按压形变完全静音；`forced-colors: active` 下隐藏共享滑块并保留 `2px solid Highlight` 系统轮廓。详细参数见[05 动效](../design/foundations/05-motion.md#2026-12-19-m2-动效引擎与触感微交互)。
 
 ## 验收与边界
 
