@@ -3,7 +3,7 @@ import { Slot } from 'radix-ui';
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   /** 操作层级；一个区域只保留一个主要操作。 */
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft';
   /** 保留焦点，设置 aria-disabled / aria-busy，并拦截重复激活。 */
   loading?: boolean;
   /** sm 用于工具栏与紧凑行，md 用于页面和表单操作，lg 用于展示型主操作。 */

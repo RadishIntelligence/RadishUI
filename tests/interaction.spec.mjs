@@ -950,3 +950,57 @@ test('实战反哺增强：Button lg、Card interactive、ToggleGroup iconOnly/r
   await page.goto('/#/foundations');
   await expect(page.locator('.foundation-scale-strip')).toContainText('--rd-font-size-2xl');
 });
+
+test('M1 视觉基线：Button 七变体、透明 Ghost、StatusBadge accent 及 Foundations 主题色/圆角实时预设', async ({ page }) => {
+  const buttonRoot = await openComponent(page, 'button');
+  const variantsEx = example(buttonRoot, 'variants');
+  for (const [cls, label] of [
+    ['rd-button--primary', '发布资源'],
+    ['rd-button--soft', '保存草稿'],
+    ['rd-button--secondary', '预览'],
+    ['rd-button--outline', '导出'],
+    ['rd-button--ghost', '取消'],
+    ['rd-button--danger', '删除'],
+    ['rd-button--danger-soft', '撤销'],
+  ]) {
+    await expect(variantsEx.locator(`button.${cls}`, { hasText: label })).toBeVisible();
+  }
+  await expect(variantsEx.locator('button.rd-button--primary')).toHaveCSS('border-top-left-radius', '8px');
+  await expect(variantsEx.locator('button.rd-button--ghost')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  const badgeRoot = await openComponent(page, 'status-badge');
+  const tonesEx = example(badgeRoot, 'tones');
+  await expect(tonesEx.locator('.rd-badge--accent')).toHaveText('青玉主轴');
+  await expect(tonesEx.locator('.rd-badge--info')).toHaveText('审核中');
+
+  await page.goto('/#/foundations');
+  const accentGroup = page.getByRole('radiogroup', { name: '切换全站主题色预设' });
+  const radiusGroup = page.getByRole('radiogroup', { name: '切换全局圆角档位' });
+  const primaryBtn = page.locator('.foundation-state-card button.rd-button--primary').first();
+  const lightActionSwatch = page.locator('.foundation-theme-card[data-rd-theme="light"] button[aria-label="复制 --rd-action-primary"] .foundation-swatch-color');
+  const darkActionSwatch = page.locator('.foundation-theme-card[data-rd-theme="dark"] button[aria-label="复制 --rd-action-primary"] .foundation-swatch-color');
+
+  const jadeLight = await lightActionSwatch.evaluate(el => getComputedStyle(el).backgroundColor);
+  const jadeDark = await darkActionSwatch.evaluate(el => getComputedStyle(el).backgroundColor);
+
+  await accentGroup.getByRole('radio', { name: '钴蓝', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-rd-accent', 'cobalt');
+  const cobaltLight = await lightActionSwatch.evaluate(el => getComputedStyle(el).backgroundColor);
+  const cobaltDark = await darkActionSwatch.evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(cobaltLight).not.toBe(jadeLight);
+  expect(cobaltDark).not.toBe(jadeDark);
+
+  await accentGroup.getByRole('radio', { name: '青玉', exact: true }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-rd-accent', /.+/);
+
+  await radiusGroup.getByRole('radio', { name: '0', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-rd-radius', 'none');
+  await expect(primaryBtn).toHaveCSS('border-top-left-radius', '0px');
+
+  await radiusGroup.getByRole('radio', { name: 'pill', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-rd-radius', 'full');
+  await expect(primaryBtn).toHaveCSS('border-top-left-radius', '999px');
+
+  await radiusGroup.getByRole('radio', { name: 'md', exact: true }).click();
+  await expect(primaryBtn).toHaveCSS('border-top-left-radius', '8px');
+});

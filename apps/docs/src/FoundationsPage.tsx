@@ -1,12 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card, FormField, Input, Section, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
+import { Button, Card, FormField, Input, Section, StatusBadge, Tag, ToggleGroup } from '@radishintelligence/radish-ui-react';
 import { Check, FileText, Palette, Search, ShieldCheck, SlidersHorizontal, SunMoon } from 'lucide-react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { copyText } from './CopyButton';
 import './foundations.css';
 
-const colorTokens = ['brand-primary', 'action-primary', 'bg-app', 'bg-surface', 'bg-muted', 'bg-selected', 'text-primary', 'text-secondary', 'text-action', 'border-soft', 'border-control', 'state-success', 'state-warning', 'state-danger'] as const;
+const colorTokens = [
+  'brand-primary', 'action-primary', 'action-soft', 'bg-app', 'bg-surface', 'bg-elevated',
+  'bg-muted', 'bg-selected', 'text-primary', 'text-secondary', 'text-action', 'border-soft',
+  'border-control', 'state-success', 'state-warning', 'state-danger', 'danger-solid', 'state-info',
+] as const;
+const accentOptions = [
+  { value: 'jade', zh: '青玉', en: 'Jade' },
+  { value: 'slate', zh: '深墨', en: 'Slate' },
+  { value: 'cobalt', zh: '钴蓝', en: 'Cobalt' },
+  { value: 'amber', zh: '琥珀', en: 'Amber' },
+] as const;
+const radiusOptions = [
+  { value: 'none', label: '0' },
+  { value: 'sm', label: 'sm' },
+  { value: 'md', label: 'md' },
+  { value: 'lg', label: 'lg' },
+  { value: 'full', label: 'pill' },
+] as const;
 const icons = [
   { Icon: Palette, label: 'Palette' }, { Icon: SunMoon, label: 'SunMoon' }, { Icon: SlidersHorizontal, label: 'Sliders' },
   { Icon: Search, label: 'Search' }, { Icon: FileText, label: 'FileText' }, { Icon: ShieldCheck, label: 'ShieldCheck' },
@@ -22,12 +39,26 @@ const fontScale = [
   { token: 'font-size-2xl', px: '24px' },
   { token: 'font-size-title', px: '28px' },
 ] as const;
-const radii = ['radius-small', 'radius-control', 'radius-panel', 'radius-shell', 'radius-pill'] as const;
+const radii = ['radius-xs', 'radius-small', 'radius-control', 'radius-button', 'radius-panel', 'radius-shell', 'radius-pill'] as const;
 
 export function FoundationsPage({ t }: { t: Translate }) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [accent, setAccent] = useState<string>(() => (typeof document !== 'undefined' ? document.documentElement.dataset.rdAccent || 'jade' : 'jade'));
+  const [radius, setRadius] = useState<string>(() => (typeof document !== 'undefined' ? document.documentElement.dataset.rdRadius || 'md' : 'md'));
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const handleAccentChange = (next: string) => {
+    setAccent(next);
+    if (next === 'jade') delete document.documentElement.dataset.rdAccent;
+    else document.documentElement.dataset.rdAccent = next;
+  };
+
+  const handleRadiusChange = (next: string) => {
+    setRadius(next);
+    if (next === 'md') delete document.documentElement.dataset.rdRadius;
+    else document.documentElement.dataset.rdRadius = next;
+  };
 
   const handleCopyToken = async (key: string, token: string) => {
     try {
@@ -44,7 +75,17 @@ export function FoundationsPage({ t }: { t: Translate }) {
     <PageHeader title={t('视觉基础', 'Foundations')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
 
     <Section eyebrow="01 / Color" title={t('语义颜色', 'Semantic color')}
-      description={t('浅色 / 深色使用同一组角色名；品牌色负责识别，操作色负责操作，状态色只表达状态。', 'Light and dark share the same role names. Brand identifies, action acts, and state colors only describe state.')}>
+      description={t('浅色 / 深色使用同一组角色名；默认青玉主轴统一品牌与核心操作，支持 4 套官方主题色预设，状态色与品牌色严格解耦。', 'Light and dark share the same role names. Jade unifies brand and primary actions by default, with 4 official accent presets strictly separated from semantic states.')}>
+      <div className="foundation-preset-bar">
+        <span className="foundation-preset-label">{t('主题色预设', 'Accent preset')}<code>data-rd-accent</code></span>
+        <ToggleGroup
+          label={t('切换全站主题色预设', 'Switch accent preset')}
+          size="sm"
+          value={accent}
+          onValueChange={handleAccentChange}
+          items={accentOptions.map(item => ({ value: item.value, label: t(item.zh, item.en) }))}
+        />
+      </div>
       <div className="foundation-theme-grid">
         {(['light', 'dark'] as const).map(theme => <Card tone="app" className="foundation-theme-card" data-rd-theme={theme} key={theme}>
           <div className="foundation-theme-head"><strong>{theme === 'light' ? t('浅色', 'Light') : t('深色', 'Dark')}</strong><code>data-rd-theme=&quot;{theme}&quot;</code></div>
@@ -90,7 +131,18 @@ export function FoundationsPage({ t }: { t: Translate }) {
     </Section>
 
     <Section eyebrow="04 / Space & shape" title={t('空间、圆角与层级', 'Space, radius & elevation')}
-      description={t('4px 基础网格；圆角按控件、面板和外壳分层；阴影只用来表达浮层与抬升。', 'A 4px base grid; radii separate controls, panels, and shells; shadows only express layers and elevation.')}>
+      description={t('4px 基础网格；圆角按控件、按钮、面板与外壳分层并支持 5 档全局切换；阴影只用来表达浮层与抬升。', 'A 4px base grid; radii separate controls, buttons, panels, and shells with 5 global presets; shadows express layers and elevation.')}>
+      <div className="foundation-preset-bar">
+        <span className="foundation-preset-label">{t('全局圆角档位', 'Radius preset')}<code>data-rd-radius</code></span>
+        <ToggleGroup
+          label={t('切换全局圆角档位', 'Switch global radius preset')}
+          size="sm"
+          shape="rounded"
+          value={radius}
+          onValueChange={handleRadiusChange}
+          items={radiusOptions.map(item => ({ value: item.value, label: item.label }))}
+        />
+      </div>
       <div className="foundation-shape-grid">
         <Card className="foundation-shape-card"><span className="foundation-meta">{t('间距', 'Spacing')}</span>{spaces.map(space => <div className="foundation-space-row" key={space}><code>{space}</code><span className="foundation-space-bar" style={{ width: `var(--rd-${space})` }} aria-hidden="true" /></div>)}</Card>
         <Card className="foundation-shape-card"><span className="foundation-meta">{t('圆角', 'Radius')}</span><div className="foundation-radius-grid">{radii.map(radius => <div className="foundation-radius" key={radius} style={{ borderRadius: `var(--rd-${radius})` }}><code>{radius}</code></div>)}</div></Card>
@@ -101,9 +153,9 @@ export function FoundationsPage({ t }: { t: Translate }) {
     <Section eyebrow="05 / States" title={t('组件状态', 'Component states')}
       description={t('状态不只靠颜色：动作、文字、边框和焦点共同说明当前可做什么。', 'State is not color alone: action, text, border, and focus together explain what can be done.')}>
       <div className="foundation-state-grid">
-        <Card className="foundation-state-card"><span className="foundation-meta">{t('按钮', 'Buttons')}</span><div className="foundation-state-row"><Button>{t('主要', 'Primary')}</Button><Button variant="secondary">{t('次要', 'Secondary')}</Button><Button variant="ghost">{t('幽灵', 'Ghost')}</Button><Button variant="danger">{t('危险', 'Danger')}</Button><Button loading>{t('处理中', 'Loading')}</Button><Button disabled>{t('不可用', 'Disabled')}</Button></div></Card>
+        <Card className="foundation-state-card"><span className="foundation-meta">{t('按钮', 'Buttons')}</span><div className="foundation-state-row"><Button>{t('主要', 'Primary')}</Button><Button variant="soft">{t('柔底', 'Soft')}</Button><Button variant="secondary">{t('次要', 'Secondary')}</Button><Button variant="outline">{t('描边', 'Outline')}</Button><Button variant="ghost">{t('幽灵', 'Ghost')}</Button><Button variant="danger">{t('危险', 'Danger')}</Button><Button variant="danger-soft">{t('柔危', 'Danger Soft')}</Button><Button loading>{t('处理中', 'Loading')}</Button><Button disabled>{t('不可用', 'Disabled')}</Button></div></Card>
         <Card className="foundation-state-card"><FormField label={t('错误字段', 'Invalid field')} error={t('请补充适用范围。', 'Add the applicable scope.')}><Input readOnly value={t('保留输入，说明原因', 'Input stays, explain why')} /></FormField></Card>
-        <Card className="foundation-state-card"><span className="foundation-meta">{t('标签与状态', 'Tags & status')}</span><div className="foundation-state-row"><Tag>排版</Tag><Tag>English tag</Tag><StatusBadge tone="success">已就绪</StatusBadge><StatusBadge tone="warning">草稿</StatusBadge><StatusBadge tone="danger">失败</StatusBadge></div></Card>
+        <Card className="foundation-state-card"><span className="foundation-meta">{t('标签与状态', 'Tags & status')}</span><div className="foundation-state-row"><Tag>排版</Tag><Tag>English tag</Tag><StatusBadge tone="accent">{t('主轴', 'Accent')}</StatusBadge><StatusBadge tone="info">{t('信息', 'Info')}</StatusBadge><StatusBadge tone="success">{t('已就绪', 'Ready')}</StatusBadge><StatusBadge tone="warning">{t('草稿', 'Draft')}</StatusBadge><StatusBadge tone="danger">{t('失败', 'Failed')}</StatusBadge></div></Card>
       </div>
     </Section>
   </section>;

@@ -32,9 +32,12 @@ const longOptions = [
 function ButtonVariants() {
   return <div className="doc-example-row">
     <Button>发布资源</Button>
-    <Button variant="secondary">保存草稿</Button>
+    <Button variant="soft">保存草稿</Button>
+    <Button variant="secondary">预览</Button>
+    <Button variant="outline">导出</Button>
     <Button variant="ghost">取消</Button>
     <Button variant="danger">删除</Button>
+    <Button variant="danger-soft">撤销</Button>
   </div>;
 }
 
@@ -807,6 +810,7 @@ function TagInline() {
 
 function StatusBadgeTones() {
   return <div className="doc-example-row">
+    <StatusBadge tone="accent">青玉主轴</StatusBadge>
     <StatusBadge tone="neutral">草稿</StatusBadge>
     <StatusBadge tone="info">审核中</StatusBadge>
     <StatusBadge tone="success">已发布</StatusBadge>
@@ -1294,9 +1298,12 @@ export const pilotExamples: Record<string, readonly PilotExample[]> = {
       description: '一个区域只保留一个主要操作；危险操作使用 danger。',
       descriptionEn: 'Keep one primary action per area; use danger for destructive actions.',
       code: `<Button>发布资源</Button>
-<Button variant="secondary">保存草稿</Button>
+<Button variant="soft">保存草稿</Button>
+<Button variant="secondary">预览</Button>
+<Button variant="outline">导出</Button>
 <Button variant="ghost">取消</Button>
-<Button variant="danger">删除</Button>`,
+<Button variant="danger">删除</Button>
+<Button variant="danger-soft">撤销</Button>`,
       preview: <ButtonVariants />,
     },
     {
@@ -2882,9 +2889,10 @@ const [count, setCount] = useState(0);
       id: 'tones',
       title: '状态层级',
       titleEn: 'Tone levels',
-      description: '五个语气；文字本身要能说明状态，不能只靠颜色。',
-      descriptionEn: 'Five tones; the text itself must convey the status, so color alone is not enough.',
+      description: '六个语气（含主轴 accent 与信息 info 分离）；文字本身要能说明状态，不能只靠颜色。',
+      descriptionEn: 'Six tones (separating accent from info); the text itself must convey the status, so color alone is not enough.',
       code: `<div>
+  <StatusBadge tone="accent">青玉主轴</StatusBadge>
   <StatusBadge tone="neutral">草稿</StatusBadge>
   <StatusBadge tone="info">审核中</StatusBadge>
   <StatusBadge tone="success">已发布</StatusBadge>

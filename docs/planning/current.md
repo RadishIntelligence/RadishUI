@@ -1,12 +1,12 @@
 # 当前规划
 
-2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 全站实现与三端验收已完成本地提交（RadishX `master` `94438df` + 顶栏 `28px` 对齐修正 `cc4ceda`）；按萝卜SAMA 决定（暂不开展 Flutter / Tauri），本仓 `dev` 已完成 **RadishX 实战反哺精修批次**（`packages/react` 解除 `lucide-react` 强依赖、补齐 `Button lg` / `Card interactive` / `ToggleGroup iconOnly & shape="rounded"` / `Toast offsetTop & triggerKey`、补充 `font-size-lg/xl/2xl` 与 `control-height-lg` token、平台页主题初始化标准范例）。
+2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 已完成本地提交并完成首轮实战反哺批次（`2c9ef86`）。按萝卜SAMA 决定（暂不向外围产品扩散、暂不启动 Flutter / Tauri），当前重心转为 **[F-04 框架级视觉与组件体系演进（M1–M4）](../features/v2-framework-evolution.md)**，集中把 RadishUI 本体从工程 Demo 打磨为成熟 UI 框架；M1（方案 A：青玉主轴 + 4 套主题色 + 5 档圆角 + 材质与按钮层级升级）已获对照实验室审美确认并正式落地。
 
-**当前目标**　请萝卜SAMA 复审本仓 `dev` 实战反哺精修改动并确认本地提交；后续继续聚焦 React Web 底座与家族产品接入（Flutter / Tauri 暂不开展）。
+**当前目标**　完成 M1 全量基线、打包与实图验收并交由萝卜SAMA 复审提交；随后依次推进 M2（动效引擎与触感微交互）、M3（框架级组件深度补全）与 M4（展示站「去 Demo 化」重构）。
 
-**接手动作**　等待萝卜SAMA 审阅本轮实战反哺改动与实图并确认本地提交至 `dev`；未获明确授权不推送、不发包、不触发生产部署。
+**接手动作**　完成 M1 本地验证、明暗/多预设实图自检与工作区交付核对，等待萝卜SAMA 审阅确认；未获明确授权不推送、不发包、不触发生产部署。
 
-**完成条件**　Phase 0 共享组件增强、文档生成物与验证全绿；随后按阶段授权推进 RadishX Phase 1 → Phase 5 迁移、跨端与回滚验证，并分别验收技术、视觉与产品采用收益。
+**完成条件**　M1 Token 生成管线、React 共享组件变体与材质、展示站预设与生成产物、WCAG 对比度、全量构建 / 打包 / Playwright 回归与多端实图全部通过。
 
 **停止条件**　未获跨仓与发行授权前不修改 RadishX 仓库、不新增依赖、不发包、不推送或部署；不把官网品牌/领域视觉搬入 RadishUI 通用层；不放宽 WCAG 对比度与可访问性底线。
 
@@ -25,7 +25,7 @@
 
 - [组件站 1.0](../features/component-site-1.md) 已内部收口。优先完善本站共享组件、文档和视觉，Workbench 是唯一承载页面。页面通过业务参数和 `size` 使用组件，不堆叠尺寸覆盖。保留 lucide-react、Inter Variable / JetBrains Mono Variable 与 CJK 回退策略。
 - [P4 用量复核](../features/family-component-demand.md#2026-11-23-复核p4-下一项的真实用量与承载)后，其余组件等实际承载场景，优先组合现有能力。不以组件数量判断完成度。
-- RadishX 全站采用重构已完成本地提交（`94438df` 与顶栏 `28px` 对齐 `cc4ceda`），并反哺本仓完成一轮 React 依赖减负与组件/Token 补强；Flutter / Tauri 路线按萝卜SAMA 决定暂不启动。
+- RadishX 全站采用重构已完成本地提交（`94438df` 与顶栏 `28px` 对齐 `cc4ceda`），并反哺本仓完成首轮 React 依赖减负与组件/Token 补强（`2c9ef86`）；当前暂停新增外部试点与 Flutter / Tauri，按 [F-04 框架级演进计划](../features/v2-framework-evolution.md) 先完成本体 M1 → M4 升级。
 - [版本化文档评估](../features/versioned-docs.md)已完成；2026-12-14 已完成站点与 `llms` 的「工作区最新 / next」语义校准并链接 `v26.12.1-release` 发行说明。第二次正式发行前或出现外部旧版需求时，再确认 `26.12.1` 快照、`next` 与 `latest stable` 双通道及第 9 节的保留策略。目前暂不实施完整版本化。
 
 ## 当前停止线

@@ -69,7 +69,7 @@ export function TabsContent({ className = '', ...props }: TabsContentProps) {
   return <TabsPrimitive.Content {...props} className={`rd-tabs-content ${className}`} />;
 }
 
-export type StatusTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+export type StatusTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
 export interface StatusBadgeProps {
   /** 状态语义；由文字与图标共同表达时不要只靠颜色。 */
   tone?: StatusTone;

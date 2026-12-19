@@ -1,5 +1,8 @@
 .foundations-page { max-width: 1184px; min-width: 0; }
 .foundations-back { display: inline-flex; align-items: center; gap: 4px; }
+.foundation-preset-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rd-space-2) var(--rd-space-3); padding: var(--rd-space-2) var(--rd-space-3); border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-control); background: var(--rd-bg-surface); box-shadow: var(--rd-specular-surface), var(--rd-shadow-xs); }
+.foundation-preset-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--rd-space-2); font-size: var(--rd-font-size-xs); font-weight: 500; color: var(--rd-text-primary); }
+.foundation-preset-label code { padding: 1px 6px; border-radius: var(--rd-radius-xs); background: var(--rd-bg-muted); color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); }
 .foundation-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-space-3); }
 .foundation-theme-card { min-width: 0; box-shadow: var(--rd-shadow-raised); }
 .foundation-theme-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rd-space-1) var(--rd-space-3); margin-bottom: var(--rd-space-3); }

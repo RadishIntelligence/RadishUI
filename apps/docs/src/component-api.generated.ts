@@ -5,7 +5,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
   button: {
     importCode: "import { Button } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [
-      { name: "variant", type: "'primary' | 'secondary' | 'ghost' | 'danger'", defaultValue: "'primary'", required: false, description: "操作层级；一个区域只保留一个主要操作。", descriptionEn: "Sets the action hierarchy; keep only one primary action per region." },
+      { name: "variant", type: "'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'", defaultValue: "'primary'", required: false, description: "操作层级；一个区域只保留一个主要操作。", descriptionEn: "Sets the action hierarchy; keep only one primary action per region." },
       { name: "size", type: "'sm' | 'md' | 'lg'", defaultValue: "'md'", required: false, description: "sm 用于工具栏与紧凑行，md 用于页面和表单操作，lg 用于展示型主操作。", descriptionEn: "Use sm for toolbars and compact rows, md for page and form actions, and lg for prominent primary actions." },
       { name: "loading", type: "boolean", defaultValue: "false", required: false, description: "保留焦点，设置 aria-disabled / aria-busy，并拦截重复激活。", descriptionEn: "Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation." },
       { name: "asChild", type: "boolean", defaultValue: "false", required: false, description: "把按钮样式与交互状态挂到唯一子元素（如链接），保留子元素原有语义；不注入 spinner。", descriptionEn: "Attaches button styling and interaction state to the single child element, such as a link, preserving its semantics without injecting a spinner." },
@@ -542,7 +542,7 @@ export const pilotDocs: Record<string, PilotDoc> = {
     api: [
       { name: "label", type: "string", required: true, description: "可访问名称；没有可见文字时必须提供。", descriptionEn: "Sets the accessible name, which is required when there is no visible text." },
       { name: "children", type: "ReactNode", required: true, description: "图标内容；通常为 lucide 图标并设置尺寸。", descriptionEn: "Renders the icon content, usually a lucide icon with a set size." },
-      { name: "variant", type: "'primary' | 'secondary' | 'ghost' | 'danger'", defaultValue: "'ghost'", required: false, description: "操作层级；一个区域只保留一个主要操作。", descriptionEn: "Sets the action hierarchy; keep only one primary action per region." },
+      { name: "variant", type: "'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'", defaultValue: "'ghost'", required: false, description: "操作层级；一个区域只保留一个主要操作。", descriptionEn: "Sets the action hierarchy; keep only one primary action per region." },
       { name: "size", type: "'sm' | 'md' | 'lg'", defaultValue: "'md'", required: false, description: "sm 用于工具栏与紧凑行，md 用于页面和表单操作，lg 用于展示型主操作。", descriptionEn: "Use sm for toolbars and compact rows, md for page and form actions, and lg for prominent primary actions." },
       { name: "loading", type: "boolean", defaultValue: "false", required: false, description: "保留焦点，设置 aria-disabled / aria-busy，并拦截重复激活。", descriptionEn: "Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation." },
       { name: "disabled", type: "boolean", defaultValue: "false", required: false, description: "原生禁用，不进入 Tab 顺序。", descriptionEn: "Uses native disabled and stays out of the Tab order." },

@@ -50,7 +50,7 @@ This file is generated from `apps/docs/src/component-catalog.ts`, the props type
 ### Button
 
 - Page: https://ui.radishx.com/#/components/button
-- Summary: Primary, secondary, ghost, and danger actions; sm / md sizes; loading keeps focus and blocks repeated activation.
+- Summary: Seven action variants (including soft / outline / danger-soft) and sm / md / lg sizes; loading keeps focus and blocks repeated activation.
 - Import:
 
 ```ts
@@ -60,7 +60,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 Props:
 
-- `variant` — type `'primary' | 'secondary' | 'ghost' | 'danger'`; default `'primary'` — Sets the action hierarchy; keep only one primary action per region.
+- `variant` — type `'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'`; default `'primary'` — Sets the action hierarchy; keep only one primary action per region.
 - `size` — type `'sm' | 'md' | 'lg'`; default `'md'` — Use sm for toolbars and compact rows, md for page and form actions, and lg for prominent primary actions.
 - `loading` — type `boolean`; default `false` — Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation.
 - `asChild` — type `boolean`; default `false` — Attaches button styling and interaction state to the single child element, such as a link, preserving its semantics without injecting a spinner.
@@ -96,7 +96,7 @@ Props:
 
 - `label` — type `string`; required — Sets the accessible name, which is required when there is no visible text.
 - `children` — type `ReactNode`; required — Renders the icon content, usually a lucide icon with a set size.
-- `variant` — type `'primary' | 'secondary' | 'ghost' | 'danger'`; default `'ghost'` — Sets the action hierarchy; keep only one primary action per region.
+- `variant` — type `'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'`; default `'ghost'` — Sets the action hierarchy; keep only one primary action per region.
 - `size` — type `'sm' | 'md' | 'lg'`; default `'md'` — Use sm for toolbars and compact rows, md for page and form actions, and lg for prominent primary actions.
 - `loading` — type `boolean`; default `false` — Keeps focus, sets aria-disabled / aria-busy, and blocks repeated activation.
 - `disabled` — type `boolean`; default `false` — Uses native disabled and stays out of the Tab order.

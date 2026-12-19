@@ -34,8 +34,8 @@ export const componentGroups: readonly { id: ComponentGroupId; label: string; la
 export const componentCatalog: readonly ComponentEntry[] = [
   {
     id: 'button', name: 'Button', group: 'actions', status: 'stable', detail: true,
-    summary: '主要、次要、幽灵与危险操作；sm / md 两档，loading 保留焦点并拦截重复激活。',
-    summaryEn: 'Primary, secondary, ghost, and danger actions; sm / md sizes; loading keeps focus and blocks repeated activation.',
+    summary: '七档操作层级（含 soft / outline / danger-soft）与 sm / md / lg 三档尺寸；loading 保留焦点并拦截重复激活。',
+    summaryEn: 'Seven action variants (including soft / outline / danger-soft) and sm / md / lg sizes; loading keeps focus and blocks repeated activation.',
   },
   {
     id: 'icon-button', name: 'IconButton', group: 'actions', status: 'stable', detail: true,

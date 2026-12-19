@@ -50,7 +50,7 @@
 ### Button
 
 - 页面：https://ui.radishx.com/#/components/button
-- 摘要：主要、次要、幽灵与危险操作；sm / md 两档，loading 保留焦点并拦截重复激活。
+- 摘要：七档操作层级（含 soft / outline / danger-soft）与 sm / md / lg 三档尺寸；loading 保留焦点并拦截重复激活。
 - 导入：
 
 ```ts
@@ -60,7 +60,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 属性：
 
-- `variant` — 类型 `'primary' | 'secondary' | 'ghost' | 'danger'`；默认 'primary' — 操作层级；一个区域只保留一个主要操作。
+- `variant` — 类型 `'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'`；默认 'primary' — 操作层级；一个区域只保留一个主要操作。
 - `size` — 类型 `'sm' | 'md' | 'lg'`；默认 'md' — sm 用于工具栏与紧凑行，md 用于页面和表单操作，lg 用于展示型主操作。
 - `loading` — 类型 `boolean`；默认 false — 保留焦点，设置 aria-disabled / aria-busy，并拦截重复激活。
 - `asChild` — 类型 `boolean`；默认 false — 把按钮样式与交互状态挂到唯一子元素（如链接），保留子元素原有语义；不注入 spinner。
@@ -96,7 +96,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 - `label` — 类型 `string`；必填 — 可访问名称；没有可见文字时必须提供。
 - `children` — 类型 `ReactNode`；必填 — 图标内容；通常为 lucide 图标并设置尺寸。
-- `variant` — 类型 `'primary' | 'secondary' | 'ghost' | 'danger'`；默认 'ghost' — 操作层级；一个区域只保留一个主要操作。
+- `variant` — 类型 `'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'`；默认 'ghost' — 操作层级；一个区域只保留一个主要操作。
 - `size` — 类型 `'sm' | 'md' | 'lg'`；默认 'md' — sm 用于工具栏与紧凑行，md 用于页面和表单操作，lg 用于展示型主操作。
 - `loading` — 类型 `boolean`；默认 false — 保留焦点，设置 aria-disabled / aria-busy，并拦截重复激活。
 - `disabled` — 类型 `boolean`；默认 false — 原生禁用，不进入 Tab 顺序。
