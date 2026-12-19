@@ -1,10 +1,10 @@
 # 当前规划
 
-2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 及现场复审重构已完成 Firefox 159.0.1（212/212）与 Safari 27.3（212/212）跨端复验并正式签收收口；萝卜SAMA 已确认 [RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md) 的三项前置决策（**方案 A 家族视觉统一 + 路径 2A 上游轻量增强 + 选项 3A 轻量系统字体**），当前推进 **Phase 0**。
+2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 及现场复审重构已完成 Firefox 159.0.1（212/212）与 Safari 27.3（212/212）跨端复验并正式签收收口；萝卜SAMA 已确认 [RadishX 采用 RadishUI 重构计划](../features/radishx-refactor-plan.md) 的三项前置决策（**方案 A 家族视觉统一 + 路径 2A 上游轻量增强 + 选项 3A 轻量系统字体**），**Phase 0**（`Button` `asChild` 与 `ToggleGroupItem` `ariaLabel` / `title`）已在本仓完成实现与验证。
 
-**当前目标**　完成 [RadishX 重构计划](../features/radishx-refactor-plan.md) **Phase 0**：在 RadishUI 本仓补充 `Button` `asChild` 与 `ToggleGroupItem` 可选 `ariaLabel` / `title`（不破坏既有 API、不增依赖），补齐生成物、真实用例与测试，为 RadishX Phase 1 迁移打好上游基础。
+**当前目标**　收口 Phase 0 本地变更并确认包交付方式（含 RadishX 的 Vercel 私有包读取策略）及 Phase 1 跨仓授权，随后按 Phase 1 → Phase 5 推进 RadishX 重构。
 
-**接手动作**　实施 Phase 0 共享组件增强并跑通 `npm run build`、`npm run pack:verify`、`npm run test:interaction`；完成后与萝卜SAMA 确认包交付方式（含 Vercel 读取私有包策略）及 RadishX Phase 1 跨仓授权。
+**接手动作**　等待萝卜SAMA 确认 Phase 0 本地提交、面向 RadishX 的共享包消费方式（受限 GitHub Packages + Vercel 凭据，或受控本地产物方案），以及授权进入 RadishX 独立分支实施 Phase 1。
 
 **完成条件**　Phase 0 共享组件增强、文档生成物与验证全绿；随后按阶段授权推进 RadishX Phase 1 → Phase 5 迁移、跨端与回滚验证，并分别验收技术、视觉与产品采用收益。
 

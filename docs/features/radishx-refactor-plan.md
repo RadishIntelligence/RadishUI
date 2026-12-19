@@ -1,6 +1,6 @@
 # RadishX 采用 RadishUI 重构计划（草案）
 
-状态：前置决策已确认（2026-12-19，萝卜SAMA 确认采用 **方案 A + 路径 2A + 3A**），进入 Phase 0（RadishUI 本仓轻量增强）；RadishX 跨仓实施与包交付/发版仍需按阶段另行授权。
+状态：Phase 0 已在 RadishUI 本仓完成并验证（2026-12-19，萝卜SAMA 已确认 **方案 A + 路径 2A + 3A**）；等待萝卜SAMA 确认包交付方式（含 Vercel 私有包凭据策略）及 RadishX Phase 1 跨仓授权。
 主要归属：[E：展示、页面范例与产品采用](../planning/topics.md#examples)（协同 [F：视觉基础](../planning/topics.md#foundations)、[C：跨平台通用组件](../planning/topics.md#components)、[G：工程协作与交付](../planning/topics.md#engineering)）。
 两仓分工：本文负责共享包输入、跨仓边界、RadishUI 侧前置增强与分阶段重构路线；RadishX 侧具体页面实施记录与上线验收继续归口 RadishX `docs/features/radishui-pilot.md`，不在两仓重复维护两份执行清单。
 
@@ -81,7 +81,7 @@
 
 | 阶段 | 仓库 | 核心交付 | 阶段出口与验收 |
 | --- | --- | --- | --- |
-| **Phase 0 · 前置决策与上游准备** | RadishUI | 确认决策 1–3；若选路径 2A，在 RadishUI `dev` 实现 `Button` `asChild`（及可选 `ToggleGroupItem` `ariaLabel`/`title`），补齐生成物、单测与交互断言，并确定受控消费交付方式 | RadishUI `npm run build`、`npm run pack:verify`、`npm run test:interaction` 全绿；前置决策落盘 |
+| **Phase 0 · 前置决策与上游准备** | RadishUI | **已完成（2026-12-19）**：确认决策 1–3（方案 A + 路径 2A + 3A）；实现 `Button` `asChild` 与 `ToggleGroupItem` `ariaLabel`/`title`，`OverviewPage` 接入 `<Button asChild>`，补齐 API/高亮/双语 `llms` 产物、单测与第 38 项交互断言 | `npm run build`、`npm run pack:verify`（react 21 文件 / tokens 5 文件）、Playwright 38/38 通过；待确认交付包方式后进入 Phase 1 |
 | **Phase 1 · 依赖迁移与 Token 收口** | RadishX | 移除 `vendor/radish-ui/*.tgz`，接入 `@radishintelligence/radish-ui-*`；按决策 1 重构 `main.tsx` / `tokens.css` / `theme.ts` / `index.html`；升级 `RadishUIEntry`；修 **Q01**；核实本地与 Vercel 构建的私有包读取方案 | 干净安装、`npm run build`、`npm run check:local-release` 通过；记录首包/chunk 变化与实测回滚基线；明暗直达与切页 `theme-color` 无竞争 |
 | **Phase 2 · 全站壳层与基础控件重构** | RadishX | 重构 `ThemeToggle`（`ToggleGroup` + `lucide-react`）、`SiteHeader` 移动导航（`Drawer` + `IconButton`）、收口三套按钮样式、退役 `StatusChip`、`NotFoundPage` 迁至 `Empty` | 桌面/移动导航、主题切换、Drawer 焦点陷阱与回焦、404 均通过 1440 / 390 / 320 明暗与键盘验证 |
 | **Phase 3 · 首页与 14 个项目详情页重构** | RadishX | `HomeHero` 精选接入 `Tabs`；`HomeCollection` 与 `ProjectPage` 接入 `Card` / `Button` / `StatusBadge` / `Tag`；修 **Q03**（跨页/同页 hash 锚点焦点） | 首页 4 精选键盘/指针切换、14 条产品页路由渲染正常、零横向溢出，领域展面 `ProjectArtwork` / `ProjectHeroArt` 视觉无回归 |
