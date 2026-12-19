@@ -82,7 +82,15 @@ export function StatusBadge({ tone = 'neutral', children, className = '' }: Stat
   return <span className={`rd-badge rd-badge--${tone} ${className}`}>{children}</span>;
 }
 
-export interface ToggleGroupItem { value: string; label: ReactNode; disabled?: boolean }
+export interface ToggleGroupItem {
+  value: string;
+  label: ReactNode;
+  disabled?: boolean;
+  /** 纯图标项的可访问名称；有可见文字时可省略。 */
+  ariaLabel?: string;
+  /** 悬停提示文本，常配合纯图标项使用。 */
+  title?: string;
+}
 interface ToggleGroupBase { label: string; items: readonly ToggleGroupItem[]; disabled?: boolean; size?: 'sm' | 'md' | 'lg'; className?: string }
 export interface ToggleGroupSingleProps extends ToggleGroupBase { type?: 'single'; value: string; onValueChange(value: string): void }
 export interface ToggleGroupMultipleProps extends ToggleGroupBase { type: 'multiple'; value: string[]; onValueChange(value: string[]): void }
@@ -106,6 +114,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
       ? () => (props as ToggleGroupSingleProps).onValueChange(item.value)
       : undefined;
     return <ToggleGroupPrimitive.Item key={item.value} value={item.value} disabled={item.disabled || disabled}
+      aria-label={item.ariaLabel} title={item.title}
       className="rd-toggle-group__item" onFocus={selectOnFocus}>
       {item.label}
     </ToggleGroupPrimitive.Item>;

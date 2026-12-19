@@ -137,7 +137,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
   }
   const examples = readExampleMetadata();
   assert.equal(examples.size, componentCatalog.length);
-  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 122);
+  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 124);
   for (const component of componentCatalog) {
     const entries = examples.get(component.id);
     assert.ok(entries && entries.size >= 3, `${component.id} 的示例少于 3 个`);
@@ -186,8 +186,8 @@ test('API rows and behavior declarations carry English copy', () => {
       assert.notEqual(item.textEn, item.text, `${component.id} 的英文行为声明与中文相同`);
     }
   }
-  assert.equal(apiRows, 293);
-  assert.equal(behaviorEntries, 162);
+  assert.equal(apiRows, 294);
+  assert.equal(behaviorEntries, 164);
 });
 
 test('component-api.generated.ts matches component source types', () => {
@@ -246,6 +246,7 @@ test('descriptions and default values come from component source', () => {
   };
   assert.equal(row('button', 'variant').description, '操作层级；一个区域只保留一个主要操作。');
   assert.equal(row('button', 'variant').defaultValue, "'primary'");
+  assert.equal(row('button', 'asChild').defaultValue, 'false');
   assert.equal(row('icon-button', 'variant').defaultValue, "'ghost'");
   assert.equal(row('icon-button', 'size').defaultValue, "'md'");
   assert.equal(row('dialog', 'role').defaultValue, "'dialog'");

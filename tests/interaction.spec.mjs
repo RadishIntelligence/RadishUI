@@ -871,3 +871,34 @@ test('目录分组筛选、多角色代码高亮与色块点击复制', async ({
   await expect(overviewSwatch).toContainText('已复制');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('--rd-action-primary');
 });
+
+test('Button asChild 链接语义与 ToggleGroup 纯图标分段可访问名称', async ({ page }) => {
+  await page.goto('/#/overview');
+  const demoLink = page.locator('.overview-actions a.rd-button--primary');
+  await expect(demoLink).toHaveAttribute('href', '#/resources');
+  await expect(demoLink).not.toHaveAttribute('type', /.+/);
+  await expect(demoLink).toHaveCSS('text-decoration-line', 'none');
+
+  const buttonRoot = await openComponent(page, 'button');
+  const asChildEx = example(buttonRoot, 'as-child');
+  const linkBtn = asChildEx.getByRole('link', { name: '进入资源库' });
+  await expect(linkBtn).toHaveClass(/rd-button--primary/);
+  const disabledLink = asChildEx.getByRole('link', { name: '暂不可用' });
+  await expect(disabledLink).toHaveAttribute('aria-disabled', 'true');
+  await expect(disabledLink).not.toHaveAttribute('disabled');
+  const hashBefore = await page.evaluate(() => location.hash);
+  await disabledLink.click({ force: true });
+  await disabledLink.focus();
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => location.hash)).toBe(hashBefore);
+
+  const toggleRoot = await openComponent(page, 'toggle-group');
+  const iconsEx = example(toggleRoot, 'icons');
+  const docRadio = iconsEx.getByRole('radio', { name: '文档视图' });
+  const listRadio = iconsEx.getByRole('radio', { name: '清单视图' });
+  await expect(docRadio).toHaveAttribute('title', '文档视图');
+  await expect(docRadio).toHaveAttribute('aria-checked', 'true');
+  await listRadio.click();
+  await expect(listRadio).toHaveAttribute('aria-checked', 'true');
+  await expect(iconsEx.locator('.doc-example-note')).toHaveText('当前视图：list');
+});

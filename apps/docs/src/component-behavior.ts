@@ -18,6 +18,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'focus', source: 'radish', text: 'loading 时保留焦点，重复激活被拦截。', textEn: 'loading keeps focus and blocks repeated activation.' },
     { topic: 'aria', source: 'radish', text: 'loading 时设置 aria-disabled / aria-busy。', textEn: 'loading sets aria-disabled / aria-busy.' },
     { topic: 'keyboard', source: 'native', text: 'disabled 使用原生 disabled，不进入 Tab 顺序。', textEn: 'disabled uses the native disabled attribute and stays out of the Tab order.' },
+    { topic: 'aria', source: 'radix', text: 'asChild 时通过 Radix Slot 把样式与状态交给唯一子元素并保留原有语义，不注入 spinner；disabled / loading 以 aria-disabled 表达并拦截点击。', textEn: 'With asChild, Radix Slot passes styles and state to the single child element while preserving its semantics without injecting a spinner; disabled / loading are expressed via aria-disabled and block clicks.' },
   ],
   'icon-button': [
     { topic: 'keyboard', source: 'native', text: 'Tab 聚焦，Enter / Space 触发。', textEn: 'Tab moves focus to the button; Enter / Space activates it.' },
@@ -109,6 +110,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'keyboard', source: 'radix', text: '激活时由 Radix 切换 aria-pressed 与选中值。', textEn: 'On activation, Radix toggles aria-pressed and the selected value.' },
     { topic: 'keyboard', source: 'radix', text: '禁用项跳过；Tab 进入整组一次。', textEn: 'Disabled items are skipped; Tab enters the group once.' },
     { topic: 'aria', source: 'radix', text: '单选用 radiogroup / radio，多选用 toolbar / button + aria-pressed。', textEn: 'Single-select uses radiogroup / radio, while multi-select uses toolbar / button + aria-pressed.' },
+    { topic: 'aria', source: 'radish', text: '纯图标分段项可通过 ariaLabel 与 title 提供可访问名称和提示，不暴露空名称按钮。', textEn: 'Icon-only segmented items can pass ariaLabel and title for accessible names and tooltips rather than exposing unnamed buttons.' },
     { topic: 'limitation', source: 'radish', text: '受控 value / onValueChange 由调用方维护。', textEn: 'The caller maintains the controlled value / onValueChange.' },
   ],
   checkbox: [

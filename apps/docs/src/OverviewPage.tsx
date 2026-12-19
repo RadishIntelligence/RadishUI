@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Card, StatusBadge } from '@radishintelligence/radish-ui-react';
+import { Button, Card, StatusBadge } from '@radishintelligence/radish-ui-react';
 import { ArrowRight, ArrowUpRight, FileText, FolderOpen, Layers, Palette, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Translate } from './model';
 import { componentCatalog } from './component-catalog';
@@ -45,8 +45,8 @@ export function OverviewPage({ t }: { t: Translate }) {
         <h1>{t('共同的设计，', 'Shared design,')}<br /><span>{t('落在每个细节。', 'in every detail.')}</span></h1>
         <p>{t('Radish 家族的共享设计系统。从视觉基础到真实组件，让每个产品拥有熟悉而连贯的体验。', 'The shared design system for the Radish family. From visual foundations to real components, every product should feel familiar and coherent.')}</p>
         <div className="overview-actions">
-          <a className="rd-button rd-button--primary rd-button--md" href="#/resources">{t('进入演示', 'Open the demo')}<ArrowRight size={16} aria-hidden="true" /></a>
-          <a className="rd-button rd-button--secondary rd-button--md" href="#/catalog">{t('浏览组件', 'Browse components')}</a>
+          <Button asChild><a href="#/resources">{t('进入演示', 'Open the demo')}<ArrowRight size={16} aria-hidden="true" /></a></Button>
+          <Button asChild variant="secondary"><a href="#/catalog">{t('浏览组件', 'Browse components')}</a></Button>
         </div>
       </div>
       <Card padding="sm" className="overview-palette" aria-label={t('视觉基础颜色', 'Foundation colors')}>

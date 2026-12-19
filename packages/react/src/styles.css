@@ -23,10 +23,10 @@
 .rd-button:focus-visible, .rd-input:focus-visible, .rd-select:focus-visible, .rd-switch:focus-visible,
 .rd-tab:focus-visible, .rd-tabs-content:focus-visible, .rd-checkbox:has(input:focus-visible) { outline: 1px solid var(--rd-focus-ring); outline-offset: 3px; }
 .rd-button {
-  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: var(--rd-space-2);
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: var(--rd-space-2);
   min-height: var(--rd-control-height); padding: 0 var(--rd-space-3); border: 1px solid transparent; border-radius: var(--rd-radius-pill);
   font-size: var(--rd-font-size-sm); font-weight: 500; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%;
-  background: var(--rd-action-primary); color: var(--rd-text-on-action);
+  text-decoration: none; background: var(--rd-action-primary); color: var(--rd-text-on-action);
   transition: background-color var(--rd-motion-fast) var(--rd-ease-enter), border-color var(--rd-motion-fast) var(--rd-ease-enter), color var(--rd-motion-fast) var(--rd-ease-enter), box-shadow var(--rd-motion-fast) var(--rd-ease-enter), transform var(--rd-motion-fast) var(--rd-ease-enter);
 }
 .rd-button svg, .rd-select svg, .rd-menu svg, .rd-badge svg { flex-shrink: 0; width: var(--rd-icon-size); height: var(--rd-icon-size); }
@@ -185,6 +185,7 @@
   transition: background-color var(--rd-motion-base) var(--rd-ease-enter), box-shadow var(--rd-motion-base) var(--rd-ease-enter), color var(--rd-motion-base) var(--rd-ease-enter);
 }
 .rd-tab { flex-shrink: 0; }
+.rd-toggle-group__item svg { flex-shrink: 0; }
 .rd-tab[data-state="active"], .rd-toggle-group__item[data-state="on"] { background: var(--rd-surface-segmented-active); color: var(--rd-text-primary); font-weight: 500; box-shadow: var(--rd-surface-segmented-active-shadow); }
 .rd-tab:hover:not(:disabled), .rd-toggle-group__item:hover:not(:disabled) { color: var(--rd-text-primary); }
 .rd-tab:focus-visible, .rd-toggle-group__item:focus-visible { outline: 1px solid var(--rd-focus-ring); outline-offset: 3px; }

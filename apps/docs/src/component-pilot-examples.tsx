@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Copy, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Copy, FileText, ListChecks, PanelsTopLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Accordion, Avatar, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, RadioGroup, Section, Select, Skeleton, StatusBadge, Switch, Table, TableOfContents, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Toast, ToggleGroup, Tooltip, Upload, type UploadFile } from '@radishintelligence/radish-ui-react';
 
 export interface PilotExample {
@@ -49,6 +49,14 @@ function ButtonStates() {
   return <div className="doc-example-row">
     <Button loading>保存中</Button>
     <Button disabled>不可用</Button>
+  </div>;
+}
+
+function ButtonAsChild() {
+  return <div className="doc-example-row">
+    <Button asChild><a href="#/resources">进入资源库</a></Button>
+    <Button asChild variant="secondary"><a href="#/catalog">浏览组件目录</a></Button>
+    <Button asChild variant="ghost" disabled><a href="#/catalog">暂不可用</a></Button>
   </div>;
 }
 
@@ -843,6 +851,18 @@ function ToggleGroupSizes() {
   </div>;
 }
 
+function ToggleGroupIcons() {
+  const [view, setView] = useState('doc');
+  return <div className="doc-example-stack">
+    <ToggleGroup type="single" size="sm" label="内容视图" value={view} onValueChange={setView} items={[
+      { value: 'doc', label: <FileText size={16} aria-hidden="true" />, ariaLabel: '文档视图', title: '文档视图' },
+      { value: 'list', label: <ListChecks size={16} aria-hidden="true" />, ariaLabel: '清单视图', title: '清单视图' },
+      { value: 'board', label: <PanelsTopLeft size={16} aria-hidden="true" />, ariaLabel: '看板视图', title: '看板视图' },
+    ]} />
+    <p className="doc-example-note">当前视图：{view}</p>
+  </div>;
+}
+
 function PaginationBasic() {
   const [page, setPage] = useState(2);
   const [pageSize, setPageSize] = useState(10);
@@ -1299,6 +1319,17 @@ const [submitted, setSubmitted] = useState('');
   <p>已提交：{submitted || '尚未提交。'}</p>
 </form>`,
       preview: <ButtonFormSubmit />,
+    },
+    {
+      id: 'as-child',
+      title: '链接按钮（asChild）',
+      titleEn: 'Link button (asChild)',
+      description: 'asChild 将按钮样式与禁用语义交给链接子元素，保留原生导航。',
+      descriptionEn: 'asChild applies button styles and disabled state to a link child while preserving native navigation.',
+      code: `<Button asChild><a href="#/resources">进入资源库</a></Button>
+<Button asChild variant="secondary"><a href="#/catalog">浏览组件目录</a></Button>
+<Button asChild variant="ghost" disabled><a href="#/catalog">暂不可用</a></Button>`,
+      preview: <ButtonAsChild />,
     },
   ],
   'form-field': [
@@ -2892,6 +2923,21 @@ const [open, setOpen] = useState(false);
   { value: 'year', label: '年', disabled: true },
 ]} />`,
       preview: <ToggleGroupSizes />,
+    },
+    {
+      id: 'icons',
+      title: '纯图标分段',
+      titleEn: 'Icon-only segments',
+      description: '纯图标项通过 ariaLabel 与 title 补齐可访问名称和悬停提示。',
+      descriptionEn: 'Icon-only items pass ariaLabel and title for accessible names and hover tooltips.',
+      code: `const [view, setView] = useState('doc');
+
+<ToggleGroup type="single" size="sm" label="内容视图" value={view} onValueChange={setView} items={[
+  { value: 'doc', label: <FileText size={16} aria-hidden="true" />, ariaLabel: '文档视图', title: '文档视图' },
+  { value: 'list', label: <ListChecks size={16} aria-hidden="true" />, ariaLabel: '清单视图', title: '清单视图' },
+  { value: 'board', label: <PanelsTopLeft size={16} aria-hidden="true" />, ariaLabel: '看板视图', title: '看板视图' },
+]} />`,
+      preview: <ToggleGroupIcons />,
     },
   ],
   pagination: [
