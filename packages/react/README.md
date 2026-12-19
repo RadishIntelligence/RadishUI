@@ -31,7 +31,8 @@ import '@radishintelligence/radish-ui-tokens/tokens.css';
 - 当前稳定 Chrome / Safari / Firefox；旧版浏览器、实体设备与真实屏幕阅读器未覆盖。
 - 字体由消费者提供 Inter / JetBrains 或回退；组件包不打包字体。
 - 组件内置 11 个基础 UI 图标（SVG），不再将 `lucide-react` 作为运行时强依赖；业务图标由消费方按需选用。
-- 接入站点建议在首屏内联设置 `data-rd-theme` 并同步 `<meta name="theme-color">`（浅 `#F4F8F6` / 深 `#181F20`），避免暗色首屏闪烁与浏览器栏色漂移；标准范例见展示站 `#/platforms`。
+- 支持通过根节点属性切换 4 套官方主题色（`data-rd-accent="jade | slate | cobalt | amber"`，默认 `jade`）与 5 档全局圆角（`data-rd-radius="none | sm | md | lg | full"`，默认 `md` `8px`）。
+- 接入站点建议在首屏内联设置 `data-rd-theme` 并同步 `<meta name="theme-color">`（浅 `#F7F9F8` / 深 `#0D1110`），避免暗色首屏闪烁与浏览器栏色漂移；标准范例见展示站 `#/platforms`。
 
 ## 构建与打包
 

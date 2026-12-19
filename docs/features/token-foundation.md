@@ -68,3 +68,12 @@
 | `font-size-xl` | `1.25rem`（20px） | 区块标题 |
 | `font-size-2xl` | `1.5rem`（24px） | 紧凑页面主标题 |
 | `control-height-lg` | `38px` | `Button` / `IconButton` `size="lg"` 高度 |
+
+## 2026-12-19 F-04 M1 方案 A：主题色预设、圆角预设与材质动效扩展
+
+在保持全部既有 `--rd-*` 变量名向后兼容的前提下，[F-04 M1](v2-framework-evolution.md)（`d3ee009`）将 `packages/tokens/src/tokens.json` 与 `scripts/generate-tokens.mjs` 扩展为四段结构（`shared`、`radii`、`light`/`dark`、`accents`）：
+
+- **明暗三层中性与青玉主轴**：浅色陶瓷底 `#F7F9F8` / `#FFFFFF`、深色炭黑三层 `#0D1110` / `#141A18` / `#1C2421`（新增 `bg-elevated`、`bg-muted-hover`、`text-tertiary`、`border-default`、`border-control-hover`、`specular-surface`、`specular-action`、`focus-halo`、`shadow-xs`）；默认 `jade` 青玉主轴统一 `brand-primary` 与 `action-primary`，语义状态独立拆分叶绿 `state-success`、蓝系 `state-info`、文字/边框 `state-danger` 与实心深绯红 `danger-solid` + `text-on-danger`。
+- **5 档全局圆角预设（`data-rd-radius`）**：`none` / `sm` / `md`（默认：`radius-button` 与 `radius-control` 为 `8px`，`radius-panel` 为 `14px`）/ `lg` / `full`（按钮 `999px`），生成器校验所有预设键均存在于 `shared`。
+- **4 套官方主题色预设（`data-rd-accent`）**：`jade`（默认）/ `slate` / `cobalt` / `amber`，生成器校验每套预设的亮暗键对称性且均属于 `light`/`dark` 合法角色，并生成支持嵌套 `[data-rd-theme]` 的选择器。
+- **M2 动效语义 token**：新增 `motion-slow (240ms)`、`ease-spring` 与 `ease-exit`，并将 `motion-base` 调整为 `180ms`，由 M2（`9eb3c66`）浮层对称退场与物理滑动指示器直接消费。详细色值与 43/43 WCAG 2.1 核验见 [02 色彩](../design/foundations/02-color.md#2026-12-19-m1-方案-a青玉主轴四套主题色与五档圆角)。

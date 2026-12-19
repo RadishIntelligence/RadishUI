@@ -1,12 +1,17 @@
 # 当前规划
 
-2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 已完成本地提交并完成首轮实战反哺批次（`2c9ef86`）。按萝卜SAMA 决定（暂不向外围产品扩散、暂不启动 Flutter / Tauri），当前重心转为 **[F-04 框架级视觉与组件体系演进（M1–M4）](../features/v2-framework-evolution.md)**；**M1（方案 A 视觉底座、4 套主题色、5 档圆角与按钮七变体）已签收并本地提交（`d3ee009`）**，当前正在推进 **M2（动效引擎与触感微交互）**。
+2026-12-19 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 已完成本地提交与三端验收并完成首轮实战反哺批次（`2c9ef86`）。按萝卜SAMA 决定（暂不向外围产品扩散、暂不启动 Flutter / Tauri），当前主线为 **[F-04 框架级视觉与组件体系演进（M1–M4）](../features/v2-framework-evolution.md)**：**M1（视觉底座、4 主题色、5 圆角与按钮七变体，`d3ee009`）与 M2（浮层对称进出场、物理滑动指示器与触感微交互，`9eb3c66`）均已完成本地提交**，下次继续按序启动 **M3**。
 
-**当前目标**　完成 M2（浮层对称进出场动画、`Tabs`/`ToggleGroup` 物理滑动指示器与折行降级、Checkbox 路径勾绘与 Select 箭头旋转）的实现、全量交互回归与动效中间帧核验并交由萝卜SAMA 复审；随后依次推进 M3（框架级组件深度补全）与 M4（展示站「去 Demo 化」重构）。
+**当前目标**　进入 **F-04 M3（框架级组件深度补全）**，按可独立验收的三个子批次依次落地核心缺失组件与既有高频组件深度增强，随后推进 **M4（展示站「去 Demo 化」品牌重构）**。
 
-**接手动作**　完成 M2 回归测试、中间帧实检与工作区核对，等待萝卜SAMA 审阅确认；未获明确授权不推送、不发包、不触发生产部署。
+**接下来的事项（接手清单）**
+1. **M3-A（优先启动）**：新增 `<Theme>` 运行时主题/圆角配置壳、堆叠队列 `Toaster` + 命令式 `toast()` API（向后兼容旧 `<Toast>`）、`Popover`、`Separator` 与 `Breadcrumb`。
+2. **M3-B**：新增 `Command / Combobox`（`⌘K` 快捷命令与可搜索选择）、`Slider` 与 `Progress`。
+3. **M3-C**：向后兼容增强既有组件——`Input` 前后缀/一键清除、`Select` 选项分组与图标、`Table` 排序/选择、`Card` 复合插槽。
+4. **M4（M3 收口后）**：展示站清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground。
+5. **跨端统一复验节点**：在 M3 / M4 关键收口节点补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。
 
-**完成条件**　M2 浮层对称进出不破坏回焦、`Tabs`/`ToggleGroup` 单行滑动与窄屏折行自动回退、`prefers-reduced-motion` / `forced-colors` 全部守住底线，`build` / `pack:verify` / Playwright 回归与中间帧实图全通。
+**完成条件**　M3 每个子批次均保持向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 
 **停止条件**　未获跨仓与发行授权前不修改 RadishX 仓库、不新增依赖、不发包、不推送或部署；不把官网品牌/领域视觉搬入 RadishUI 通用层；不放宽 WCAG 对比度与可访问性底线。
 

@@ -6,7 +6,7 @@ Workbench 是 Web 范例的单一入口，包含概览、站点搜索、视觉�
 
 React 组件和语义 token 的首版 `26.12.1` 已通过受限 GitHub Packages 发布。认证、安装与支持范围见 [RadishUI 26.12.1 发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)。
 
-组件站 1.0（P0–P5）已于 2026-11-25 完成内部收口，收口后追加 P4-⑥ Upload（文件附件字段，资源新建与详情采用）。外部采用、Flutter、后续发行与部署按任务另行确认。[组件站 1.0](docs/features/component-site-1.md#closeout-2026-11-25)
+组件站 1.0（P0–P5）已于 2026-11-25 完成内部收口，收口后追加 P4-⑥ Upload（文件附件字段，资源新建与详情采用）。2026-12-19 起本地 `dev` 已解除 `packages/react` 对 `lucide-react` 的运行时强依赖（内置 11 个基础 SVG 图标），并沿 [F-04 框架级演进计划](docs/features/v2-framework-evolution.md) 完成 **M1 视觉语言与材质底座（方案 A：青玉主轴 + 4 套主题色 + 5 档圆角 + 按钮七变体）** 与 **M2 动效引擎与触感微交互（浮层对称退场 + 分段物理滑动指示器 + Checkbox 勾绘）**；下一步将推进 M3 框架级组件深度补全与 M4 展示站重构。外部采用、Flutter、后续发行与部署按任务另行确认。[组件站 1.0](docs/features/component-site-1.md#closeout-2026-11-25)
 
 ## 项目结构
 
