@@ -4,12 +4,37 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { checkCommit, checkHistory, checkReleaseWorkflow, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, markdownTargets, workflowJobs } from './check-repo.mjs';
+import { AGENTS_MAX_BYTES, AGENTS_MAX_LINES, CLAUDE_ENTRY_TEMPLATE, checkAgentEntries, checkCommit, checkHistory, checkReleaseWorkflow, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, createErrorCollector, markdownTargets, workflowJobs } from './check-repo.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const workflow = read('.github/workflows/pr-check.yml');
 const releaseWorkflow = read('.github/workflows/release.yml');
 const ruleset = () => JSON.parse(read('.github/rulesets/master-protection.json'));
+
+test('根入口校验要求 CLAUDE.md 为 @AGENTS.md 指针模板且 AGENTS.md 满足防爆阀预算', () => {
+  checkAgentEntries(read('AGENTS.md'), read('CLAUDE.md'));
+  checkAgentEntries(`${Array(AGENTS_MAX_LINES).fill('line').join('\n')}\n`, CLAUDE_ENTRY_TEMPLATE);
+  checkAgentEntries(`${'a'.repeat(AGENTS_MAX_BYTES - 1)}\n`, CLAUDE_ENTRY_TEMPLATE);
+  assert.throws(() => checkAgentEntries('# AGENTS\n', '# AGENTS\n'), /指针模板/);
+  assert.throws(() => checkAgentEntries('# AGENTS\n', CLAUDE_ENTRY_TEMPLATE.trimEnd()), /指针模板/);
+  assert.throws(() => checkAgentEntries('# AGENTS\n', CLAUDE_ENTRY_TEMPLATE.replace(/\n/g, '\r\n')), /指针模板/);
+  assert.throws(() => checkAgentEntries('   \n', CLAUDE_ENTRY_TEMPLATE), /不能为空/);
+  assert.throws(() => checkAgentEntries(`${Array(AGENTS_MAX_LINES + 1).fill('line').join('\n')}\n`, CLAUDE_ENTRY_TEMPLATE), /300 行/);
+  assert.throws(() => checkAgentEntries(`${'a'.repeat(AGENTS_MAX_BYTES)}\n`, CLAUDE_ENTRY_TEMPLATE), /20480 字节/);
+  assert.throws(() => checkAgentEntries(`${'字'.repeat(Math.floor(AGENTS_MAX_BYTES / 3) + 1)}\n`, CLAUDE_ENTRY_TEMPLATE), /20480 字节/);
+});
+
+test('错误收集器一次性聚合多项失败而不是遇错即停', () => {
+  const collector = createErrorCollector();
+  collector.check(false, '错误 A');
+  collector.run(() => { throw new Error('错误 B'); });
+  collector.check(true, '不应记录');
+  collector.run(() => checkText('bad.mjs', 'trailing \n'));
+  assert.equal(collector.errors.length, 3);
+  assert.equal(collector.errors[0], '错误 A');
+  assert.equal(collector.errors[1], '错误 B');
+  assert.match(collector.errors[2], /尾随空白/);
+});
 
 test('文本拒绝 BOM、CRLF、缺少换行、空白、冲突和损坏 JSON', () => {
   checkText('valid.json', '{"ok":true}\n');
