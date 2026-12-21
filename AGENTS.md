@@ -17,6 +17,7 @@
 | 当前阶段、阻塞、下一步 | [当前规划](docs/planning/current.md) |
 | 整体目标、能力归属、子专题与进度 | [整体规划](docs/planning/roadmap.md)、[专题地图](docs/planning/topics.md)及对应子专题 |
 | 执行、授权、文档层级与交接 | [协作规范](docs/development/collaboration.md) |
+| 文档编写标准、元数据与 A/B/C 同步 | [文档编写标准](docs/STANDARDS.md) |
 | Git、组织成员协作、PR、CI 与 Rulesets | [仓库治理](docs/development/repository-governance.md)、[ADR 0001](docs/adr/0001-branch-and-pr-governance.md) |
 | token、组件、视觉和产品接入 | [设计系统契约](docs/development/design-system.md)、对应子专题 |
 | 页面、控件文案与说明文字 | [设计条例](docs/design/design-rules.md)（DR-01、DR-18）、[表单可用性规则](docs/design/patterns/forms.md) |

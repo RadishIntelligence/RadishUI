@@ -11,7 +11,7 @@ export const AGENTS_MAX_BYTES = 20480;
 const required = [
   'AGENTS.md', 'CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md',
   '.editorconfig', '.gitattributes', '.gitignore', '.node-version', 'package-lock.json',
-  'docs/README.md', 'docs/planning/current.md', 'docs/planning/roadmap.md', 'docs/planning/topics.md',
+  'docs/README.md', 'docs/STANDARDS.md', 'docs/planning/current.md', 'docs/planning/roadmap.md', 'docs/planning/topics.md',
   'docs/features/token-foundation.md', 'docs/features/react-button.md', 'docs/features/docs-preview.md',
   'docs/development/collaboration.md',
   'docs/development/repository-governance.md', 'docs/development/design-system.md',
@@ -62,6 +62,80 @@ export function checkText(file, source) {
     assert(!/[\t ]+$/.test(line), `${file}：存在尾随空白`);
   }
   if (file.endsWith('.json')) JSON.parse(source);
+}
+
+const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
+const FRONTMATTER_KEY_RE = /^([A-Za-z_][A-Za-z0-9_-]*):(.*)$/;
+const ALLOWED_FRONTMATTER_MAINTENANCE = new Set(['frozen', 'living', 'normative']);
+const ALLOWED_FRONTMATTER_STATUS = new Set(['open', 'partial', 'done', 'blocked', 'closed']);
+
+function parseFrontmatterValue(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith('#')) return '';
+  if (trimmed.startsWith('"')) {
+    const match = trimmed.match(/^"((?:[^"\\]|\\.)*)"(?:\s+#.*)?$/);
+    if (match) return match[1].trim();
+  }
+  if (trimmed.startsWith("'")) {
+    const match = trimmed.match(/^'((?:[^']|'')*)'(?:\s+#.*)?$/);
+    if (match) return match[1].replace(/''/g, "'").trim();
+  }
+  const withoutComment = trimmed.replace(/\s+#.*$/, '').trim();
+  if (withoutComment === 'null' || withoutComment === '~') return '';
+  return withoutComment;
+}
+
+function extractFrontmatter(source) {
+  const match = source.match(FRONTMATTER_RE);
+  if (!match) return null;
+  const fields = Object.create(null);
+  for (const line of match[1].split(/\r?\n/)) {
+    if (!line.trim() || line.trimStart().startsWith('#')) continue;
+    if (line[0] === ' ' || line[0] === '\t') continue;
+    const keyMatch = line.match(FRONTMATTER_KEY_RE);
+    if (keyMatch) fields[keyMatch[1]] = parseFrontmatterValue(keyMatch[2]);
+  }
+  return fields;
+}
+
+export function checkDocFrontmatter(file, source, collector) {
+  const target = collector ?? createErrorCollector();
+  const fields = extractFrontmatter(source);
+  if (!fields) return target.errors;
+  if (Object.hasOwn(fields, 'maintenance')) {
+    target.check(
+      ALLOWED_FRONTMATTER_MAINTENANCE.has(fields.maintenance),
+      `${file}：frontmatter maintenance 值无效（${fields.maintenance || '<empty>'}），允许值：frozen / living / normative`,
+    );
+  }
+  const hasStatus = Object.hasOwn(fields, 'status');
+  const hasStatusNote = Object.hasOwn(fields, 'statusNote');
+  const status = hasStatus ? fields.status : '';
+  const statusNote = hasStatusNote ? fields.statusNote : '';
+  if (hasStatus) {
+    target.check(
+      ALLOWED_FRONTMATTER_STATUS.has(status),
+      `${file}：frontmatter status 值无效（${status || '<empty>'}），允许值：open / partial / done / blocked / closed`,
+    );
+  }
+  if (hasStatusNote) {
+    target.check(hasStatus, `${file}：frontmatter 存在 statusNote 时必须同时声明 status`);
+  }
+  if (status === 'partial' || status === 'blocked') {
+    target.check(
+      Boolean(statusNote),
+      `${file}：frontmatter status 为 ${status} 时必须提供非空 statusNote`,
+    );
+  } else if (hasStatusNote) {
+    target.check(Boolean(statusNote), `${file}：frontmatter statusNote 不能为空`);
+  }
+  if (Object.hasOwn(fields, 'authority')) {
+    target.check(
+      fields.authority === 'reference',
+      `${file}：frontmatter authority 值无效（${fields.authority || '<empty>'}），允许值：reference`,
+    );
+  }
+  return target.errors;
 }
 
 export function markdownTargets(source) {
@@ -258,6 +332,9 @@ function main() {
       continue;
     }
     collector.run(() => checkText(file, source));
+    if (file.startsWith('docs/') && file.endsWith('.md')) {
+      checkDocFrontmatter(file, source, collector);
+    }
     if (file.endsWith('.md')) for (const target of markdownTargets(source)) {
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(target)) continue;
       const path = decodeURIComponent(target.split(/[?#]/)[0]);

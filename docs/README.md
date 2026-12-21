@@ -5,6 +5,7 @@
 - [当前规划](planning/current.md)：当前状态、顺位与停止线。
 - [架构](architecture/overview.md)：目录职责、技术与依赖边界。
 - [协作](development/collaboration.md)：任务执行、授权、文档归位与交接。
+- [文档编写标准](STANDARDS.md)：文档元数据、同步分级与索引约定。
 - [仓库治理](development/repository-governance.md)：基础文件、Git / PR、验证与 CI 契约。
 - [设计系统契约](development/design-system.md)：通用边界、token、组件、视觉验收和版本采用。
 - [版本策略](development/versioning.md)：家族日历版本、npm 映射、tag 与发布前置。

@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { AGENTS_MAX_BYTES, AGENTS_MAX_LINES, CLAUDE_ENTRY_TEMPLATE, checkAgentEntries, checkCommit, checkHistory, checkReleaseWorkflow, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, createErrorCollector, markdownTargets, workflowJobs } from './check-repo.mjs';
+import { AGENTS_MAX_BYTES, AGENTS_MAX_LINES, CLAUDE_ENTRY_TEMPLATE, checkAgentEntries, checkCommit, checkDocFrontmatter, checkHistory, checkReleaseWorkflow, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, createErrorCollector, markdownTargets, workflowJobs } from './check-repo.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const workflow = read('.github/workflows/pr-check.yml');
@@ -34,6 +34,52 @@ test('错误收集器一次性聚合多项失败而不是遇错即停', () => {
   assert.equal(collector.errors[0], '错误 A');
   assert.equal(collector.errors[1], '错误 B');
   assert.match(collector.errors[2], /尾随空白/);
+});
+
+test('文档 Frontmatter 校验放行存量与合法受控值，并通过错误收集器聚合多项违规', () => {
+  assert.deepEqual(checkDocFrontmatter('docs/STANDARDS.md', read('docs/STANDARDS.md')), []);
+  assert.deepEqual(checkDocFrontmatter('docs/legacy.md', '# 存量文档\n'), []);
+  assert.deepEqual(checkDocFrontmatter('docs/unclosed.md', '---\nmaintenance: invalid\n'), []);
+  for (const valid of [
+    '---\nmaintenance: frozen\n---\n# Title\n',
+    '---\nmaintenance: living\nstatus: open\n---\n',
+    '---\nmaintenance: normative\nstatus: done\nauthority: reference\n---\n',
+    '---\nmaintenance: living\nstatus: closed\n---\n',
+    '---\nmaintenance: living\nstatus: partial\nstatusNote: 等待上游确认\n---\n',
+    '---\nmaintenance: "living" # 注释\nstatus: \'blocked\'\nstatusNote: "等待依赖 #2"\nauthority: reference\ntitle: 其他字段\n---\n',
+    '---\nstatus: open\nstatusNote: 补充背景说明\n---\n',
+  ]) {
+    assert.deepEqual(checkDocFrontmatter('docs/valid.md', valid), [], valid);
+  }
+  for (const [invalid, pattern] of [
+    ['---\nmaintenance: active\n---\n', /maintenance/],
+    ['---\nmaintenance:\n---\n', /maintenance/],
+    ['---\nstatus: wip\n---\n', /status 值无效/],
+    ['---\nstatus: partial\n---\n', /statusNote/],
+    ['---\nstatus: partial\nstatusNote:   \n---\n', /statusNote/],
+    ['---\nstatus: blocked\nstatusNote: ""\n---\n', /statusNote/],
+    ['---\nstatus: blocked\nstatusNote: null\n---\n', /statusNote/],
+    ['---\nstatusNote: 孤立说明\n---\n', /同时声明 status/],
+    ['---\nstatus: open\nstatusNote:\n---\n', /statusNote 不能为空/],
+    ['---\nauthority: official\n---\n', /authority/],
+  ]) {
+    const errors = checkDocFrontmatter('docs/invalid.md', invalid);
+    assert.ok(errors.length > 0, `expected error for:\n${invalid}`);
+    assert.match(errors.join('\n'), pattern);
+  }
+  const collector = createErrorCollector();
+  checkDocFrontmatter(
+    'docs/multi-invalid.md',
+    '---\nmaintenance: wrong\nstatus: unknown\nstatusNote:\nauthority: custom\n---\n',
+    collector,
+  );
+  checkDocFrontmatter('docs/partial-invalid.md', '---\nstatus: partial\n---\n', collector);
+  assert.equal(collector.errors.length, 5);
+  assert.match(collector.errors.join('\n'), /maintenance/);
+  assert.match(collector.errors.join('\n'), /status 值无效/);
+  assert.match(collector.errors.join('\n'), /statusNote 不能为空/);
+  assert.match(collector.errors.join('\n'), /authority/);
+  assert.match(collector.errors.join('\n'), /partial/);
 });
 
 test('文本拒绝 BOM、CRLF、缺少换行、空白、冲突和损坏 JSON', () => {
