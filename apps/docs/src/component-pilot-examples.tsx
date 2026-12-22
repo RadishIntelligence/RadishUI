@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Copy, FileText, ListChecks, PanelsTopLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Accordion, Avatar, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, RadioGroup, Section, Select, Skeleton, StatusBadge, Switch, Table, TableOfContents, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Toast, ToggleGroup, Tooltip, Upload, type UploadFile } from '@radishintelligence/radish-ui-react';
+import { Accordion, Avatar, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, Popover, RadioGroup, Section, Select, Separator, Skeleton, StatusBadge, Switch, Table, TableOfContents, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, toast, type UploadFile } from '@radishintelligence/radish-ui-react';
 
 export interface PilotExample {
   id: string;
@@ -691,27 +691,37 @@ function SkeletonCard() {
   </div>;
 }
 
+function ToastQueueDemo() {
+  return <div className="doc-example-row">
+    <Button onClick={() => toast.success('配置已保存')}>成功通知</Button>
+    <Button variant="secondary" onClick={() => toast.info('已同步工作区索引')}>信息提示</Button>
+    <Button variant="secondary" onClick={() => toast.warning('本地存储空间接近上限')}>警告提示</Button>
+    <Button variant="danger-soft" onClick={() => toast.error('保存失败，请检查网络连接')}>错误通知</Button>
+  </div>;
+}
+
+function ToastActionDemo() {
+  const [restored, setRestored] = useState(0);
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <Button variant="secondary" onClick={() => toast({
+        id: 'archive-doc',
+        title: '已归档「发布检查清单」',
+        description: '可在回收区恢复或立即撤销。',
+        tone: 'info',
+        action: { label: '撤销', onClick: () => setRestored(value => value + 1) },
+      })}>归档资源</Button>
+      <Button variant="ghost" onClick={() => toast.dismiss()}>清空通知</Button>
+    </div>
+    {restored > 0 && <span className="doc-example-note">已撤销归档（{restored} 次）</span>}
+  </div>;
+}
+
 function ToastBasic() {
   const [open, setOpen] = useState(false);
   return <>
     <div className="doc-example-row"><Button onClick={() => setOpen(true)}>显示通知</Button></div>
     <Toast open={open} onOpenChange={setOpen} message="资源已保存" />
-  </>;
-}
-
-function ToastLabel() {
-  const [open, setOpen] = useState(false);
-  return <>
-    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>显示发布通知</Button></div>
-    <Toast open={open} onOpenChange={setOpen} message="发布完成" label="发布通知" closeLabel="关闭发布通知" />
-  </>;
-}
-
-function ToastManual() {
-  const [open, setOpen] = useState(false);
-  return <>
-    <div className="doc-example-row"><Button onClick={() => setOpen(true)}>显示可关闭通知</Button></div>
-    <Toast open={open} onOpenChange={setOpen} message="标签已添加，可在列表继续编辑" closeLabel="关闭标签通知" />
   </>;
 }
 
@@ -722,6 +732,170 @@ function ToastRefresh() {
     <div className="doc-example-row"><Button variant="secondary" onClick={() => { setCount(value => value + 1); setOpen(true); }}>复制链接（第 {count} 次）</Button></div>
     <Toast open={open} onOpenChange={setOpen} triggerKey={count} offsetTop={64} message={`已复制分享链接（第 ${count} 次）`} />
   </>;
+}
+
+function PopoverBasic() {
+  return <div className="doc-example-row">
+    <Popover
+      arrow
+      ariaLabel="工作区状态"
+      trigger={<Button variant="secondary">查看状态</Button>}>
+      <div className="doc-example-stack">
+        <strong>工作区已就绪</strong>
+        <span className="doc-example-note">所有本地变更仅保存在当前浏览器。</span>
+      </div>
+    </Popover>
+  </div>;
+}
+
+function PopoverPlacement() {
+  return <div className="doc-example-row">
+    <Popover side="top" align="start" arrow ariaLabel="上方提示" trigger={<Button variant="secondary">上方展开</Button>}>
+      <span className="doc-example-note">优先向上弹出，空间不足时自动翻转。</span>
+    </Popover>
+    <Popover side="right" align="center" arrow ariaLabel="右侧提示" trigger={<Button variant="secondary">右侧展开</Button>}>
+      <span className="doc-example-note">从触发器右侧展开并保留 12px 碰撞留白。</span>
+    </Popover>
+  </div>;
+}
+
+function PopoverControlled() {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState('v26.12.1 验收备注');
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <Popover open={open} onOpenChange={setOpen} align="start" ariaLabel="快速备注"
+        trigger={<Button>编辑备注</Button>}>
+        <div className="doc-example-stack">
+          <FormField label="备注内容">
+            <Input value={note} onChange={event => setNote(event.target.value)} />
+          </FormField>
+          <div className="doc-example-row">
+            <Button size="sm" onClick={() => setOpen(false)}>完成</Button>
+            <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>取消</Button>
+          </div>
+        </div>
+      </Popover>
+    </div>
+    <span className="doc-example-note">当前备注：{note}</span>
+  </div>;
+}
+
+function BreadcrumbBasic() {
+  return <Breadcrumb items={[
+    { label: '工作区', href: '#/overview' },
+    { label: '组件目录', href: '#/catalog' },
+    { label: 'Breadcrumb' },
+  ]} />;
+}
+
+function BreadcrumbSeparator() {
+  return <Breadcrumb separator="/" label="文档路径" items={[
+    { label: '设计基础', href: '#/foundations' },
+    { label: '组件规范', href: '#/catalog' },
+    { label: '导航模式' },
+  ]} />;
+}
+
+function BreadcrumbInteractive() {
+  const [trail, setTrail] = useState(['资源库', '设计规范', '2026-12 评审']);
+  return <div className="doc-example-stack">
+    <Breadcrumb label="交互路径" items={trail.map((label, index) => ({
+      label,
+      onClick: index < trail.length - 1 ? () => setTrail(trail.slice(0, index + 1)) : undefined,
+    }))} />
+    {trail.length < 3 && <div><Button size="sm" variant="secondary" onClick={() => setTrail(['资源库', '设计规范', '2026-12 评审'])}>恢复完整路径</Button></div>}
+  </div>;
+}
+
+function SeparatorHorizontal() {
+  return <div className="doc-example-stack">
+    <span>基础信息</span>
+    <Separator />
+    <span className="doc-example-note">次要元数据区域</span>
+  </div>;
+}
+
+function SeparatorVertical() {
+  return <div className="doc-example-row">
+    <Button size="sm" variant="ghost">新建</Button>
+    <Separator orientation="vertical" />
+    <Button size="sm" variant="ghost">导出</Button>
+    <Separator orientation="vertical" />
+    <Button size="sm" variant="ghost">归档</Button>
+  </div>;
+}
+
+function SeparatorSemantic() {
+  return <div className="doc-example-stack">
+    <div className="doc-example-row"><strong>已启用模块</strong><StatusBadge tone="success">3 项</StatusBadge></div>
+    <Separator decorative={false} aria-label="已启用与待配置分界" />
+    <div className="doc-example-row"><strong>待配置模块</strong><StatusBadge tone="neutral">1 项</StatusBadge></div>
+  </div>;
+}
+
+function ThemeIsolated() {
+  return <div className="doc-example-row">
+    <Theme theme="light" asChild>
+      <Card tone="app" padding="sm">
+        <div className="doc-example-row">
+          <StatusBadge tone="accent">浅色隔离区</StatusBadge>
+          <Button size="sm">确认</Button>
+        </div>
+      </Card>
+    </Theme>
+    <Theme theme="dark" asChild>
+      <Card tone="app" padding="sm">
+        <div className="doc-example-row">
+          <StatusBadge tone="accent">深色隔离区</StatusBadge>
+          <Button size="sm">确认</Button>
+        </div>
+      </Card>
+    </Theme>
+  </div>;
+}
+
+function ThemePresets() {
+  const [accent, setAccent] = useState<'jade' | 'slate' | 'cobalt' | 'amber'>('cobalt');
+  const [radius, setRadius] = useState<'none' | 'sm' | 'md' | 'lg' | 'full'>('lg');
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <ToggleGroup label="局部主题色" size="sm" value={accent} onValueChange={value => setAccent(value as typeof accent)}
+        items={[{ value: 'jade', label: '青玉' }, { value: 'slate', label: '深墨' }, { value: 'cobalt', label: '钴蓝' }, { value: 'amber', label: '琥珀' }]} />
+      <ToggleGroup label="局部圆角" size="sm" shape="rounded" value={radius} onValueChange={value => setRadius(value as typeof radius)}
+        items={[{ value: 'none', label: '0' }, { value: 'sm', label: 'sm' }, { value: 'md', label: 'md' }, { value: 'lg', label: 'lg' }, { value: 'full', label: 'pill' }]} />
+    </div>
+    <Theme accent={accent} radius={radius} asChild>
+      <Card padding="sm">
+        <div className="doc-example-row">
+          <Button>主操作</Button>
+          <Button variant="soft">柔底按钮</Button>
+          <StatusBadge tone="accent">{accent} / {radius}</StatusBadge>
+        </div>
+      </Card>
+    </Theme>
+  </div>;
+}
+
+function ThemeDensity() {
+  return <div className="doc-example-row">
+    <Theme density="compact" asChild>
+      <Card tone="muted" padding="sm">
+        <div className="doc-example-row">
+          <Input defaultValue="紧凑密度" aria-label="紧凑密度示例" />
+          <Button variant="secondary">提交</Button>
+        </div>
+      </Card>
+    </Theme>
+    <Theme density="spacious" asChild>
+      <Card tone="muted" padding="sm">
+        <div className="doc-example-row">
+          <Input defaultValue="宽松密度" aria-label="宽松密度示例" />
+          <Button variant="secondary">提交</Button>
+        </div>
+      </Card>
+    </Theme>
+  </div>;
 }
 
 function TooltipBasic() {
@@ -2660,11 +2834,45 @@ const [message, setMessage] = useState('');
   ],
   toast: [
     {
+      id: 'queue',
+      title: '命令式队列与语义层级',
+      titleEn: 'Imperative queue and tones',
+      description: '在应用根部挂载一次 Toaster，任意位置调用 toast.success / info / warning / error 堆叠弹出。',
+      descriptionEn: 'Mount Toaster once at the app root and call toast.success / info / warning / error from anywhere to stack notifications.',
+      code: `import { Button, Toaster, toast } from '@radishintelligence/radish-ui-react';
+
+// 在应用根部挂载一次
+<Toaster position="bottom-right" />
+
+// 任意位置命令式触发
+<Button onClick={() => toast.success('配置已保存')}>成功通知</Button>
+<Button variant="secondary" onClick={() => toast.info('已同步工作区索引')}>信息提示</Button>
+<Button variant="secondary" onClick={() => toast.warning('本地存储空间接近上限')}>警告提示</Button>
+<Button variant="danger-soft" onClick={() => toast.error('保存失败，请检查网络连接')}>错误通知</Button>`,
+      preview: <ToastQueueDemo />,
+    },
+    {
+      id: 'action',
+      title: '说明文案、操作按钮与清空',
+      titleEn: 'Description, action, and dismiss',
+      description: '传入稳定 id 可原地更新对应条目；action 按钮触发后自动关闭，toast.dismiss() 可清空队列。',
+      descriptionEn: 'Pass a stable id to update an entry in place; clicking action dismisses it, and toast.dismiss() clears the queue.',
+      code: `<Button variant="secondary" onClick={() => toast({
+  id: 'archive-doc',
+  title: '已归档「发布检查清单」',
+  description: '可在回收区恢复或立即撤销。',
+  tone: 'info',
+  action: { label: '撤销', onClick: handleUndo },
+})}>归档资源</Button>
+<Button variant="ghost" onClick={() => toast.dismiss()}>清空通知</Button>`,
+      preview: <ToastActionDemo />,
+    },
+    {
       id: 'basic',
-      title: '基础通知',
-      titleEn: 'Basic notification',
-      description: 'open / onOpenChange 控制显示；4.5 秒后自动关闭。',
-      descriptionEn: 'open / onOpenChange control visibility; it closes automatically after 4.5 seconds.',
+      title: '受控单条 Toast（向后兼容）',
+      titleEn: 'Controlled single Toast',
+      description: '已有受控 API 保持兼容；open / onOpenChange 控制显示，4.5 秒后自动关闭。',
+      descriptionEn: 'The controlled API remains compatible; open / onOpenChange manage visibility with a 4.5-second auto-dismiss.',
       code: `import { useState } from 'react';
 
 const [open, setOpen] = useState(false);
@@ -2674,34 +2882,6 @@ const [open, setOpen] = useState(false);
   <Toast open={open} onOpenChange={setOpen} message="资源已保存" />
 </>`,
       preview: <ToastBasic />,
-    },
-    {
-      id: 'label',
-      title: '自定义区域名',
-      titleEn: 'Custom region label',
-      description: 'label 同时用于区域名与 F8 提示。',
-      descriptionEn: 'label names both the region and the F8 shortcut hint.',
-      code: `const [open, setOpen] = useState(false);
-
-<>
-  <div><Button onClick={() => setOpen(true)}>显示发布通知</Button></div>
-  <Toast open={open} onOpenChange={setOpen} message="发布完成" label="发布通知" closeLabel="关闭发布通知" />
-</>`,
-      preview: <ToastLabel />,
-    },
-    {
-      id: 'manual',
-      title: '手动关闭',
-      titleEn: 'Manual dismissal',
-      description: '关闭按钮显示剩余时间；悬停或聚焦暂停倒计时。',
-      descriptionEn: 'The close button shows the remaining time; hovering or focusing pauses the countdown.',
-      code: `const [open, setOpen] = useState(false);
-
-<>
-  <div><Button onClick={() => setOpen(true)}>显示可关闭通知</Button></div>
-  <Toast open={open} onOpenChange={setOpen} message="标签已添加，可在列表继续编辑" closeLabel="关闭标签通知" />
-</>`,
-      preview: <ToastManual />,
     },
     {
       id: 'refresh',
@@ -2719,6 +2899,52 @@ const [count, setCount] = useState(0);
   <Toast open={open} onOpenChange={setOpen} triggerKey={count} offsetTop={64} message={\`已复制分享链接（第 \${count} 次）\`} />
 </>`,
       preview: <ToastRefresh />,
+    },
+  ],
+  popover: [
+    {
+      id: 'basic',
+      title: '基础浮层与箭头',
+      titleEn: 'Basic popover with arrow',
+      description: '点击或键盘激活触发器展开，Escape 或点击外部关闭并回焦。',
+      descriptionEn: 'Opens from the trigger via pointer or keyboard; Escape or outside click closes and returns focus.',
+      code: `<Popover arrow ariaLabel="工作区状态" trigger={<Button variant="secondary">查看状态</Button>}>
+  <strong>工作区已就绪</strong>
+  <p>所有本地变更仅保存在当前浏览器。</p>
+</Popover>`,
+      preview: <PopoverBasic />,
+    },
+    {
+      id: 'placement',
+      title: '方位与对齐',
+      titleEn: 'Side and alignment',
+      description: 'side 与 align 指定首选弹出方向，接近视口边缘时自动碰撞翻转。',
+      descriptionEn: 'side and align set the preferred placement, flipping automatically when close to viewport edges.',
+      code: `<Popover side="top" align="start" arrow trigger={<Button variant="secondary">上方展开</Button>}>
+  优先向上弹出，空间不足时自动翻转。
+</Popover>
+<Popover side="right" align="center" arrow trigger={<Button variant="secondary">右侧展开</Button>}>
+  从触发器右侧展开并保留 12px 碰撞留白。
+</Popover>`,
+      preview: <PopoverPlacement />,
+    },
+    {
+      id: 'controlled',
+      title: '受控短表单',
+      titleEn: 'Controlled inline form',
+      description: '受控 open / onOpenChange 适合带提交或取消按钮的轻表单操作。',
+      descriptionEn: 'Controlled open / onOpenChange fits lightweight inline forms with explicit confirm or cancel actions.',
+      code: `const [open, setOpen] = useState(false);
+const [note, setNote] = useState('v26.12.1 验收备注');
+
+<Popover open={open} onOpenChange={setOpen} align="start" ariaLabel="快速备注"
+  trigger={<Button>编辑备注</Button>}>
+  <FormField label="备注内容">
+    <Input value={note} onChange={event => setNote(event.target.value)} />
+  </FormField>
+  <Button size="sm" onClick={() => setOpen(false)}>完成</Button>
+</Popover>`,
+      preview: <PopoverControlled />,
     },
   ],
   tooltip: [
@@ -3338,6 +3564,130 @@ const items = [
   </tbody>
 </Table>`,
       preview: <TableActions />,
+    },
+  ],
+  breadcrumb: [
+    {
+      id: 'basic',
+      title: '基础层级路径',
+      titleEn: 'Basic hierarchy path',
+      description: '末项默认标记 aria-current="page"，其余项提供 href 渲染为链接。',
+      descriptionEn: 'The last item defaults to aria-current="page", while earlier entries with href render as links.',
+      code: `<Breadcrumb items={[
+  { label: '工作区', href: '#/overview' },
+  { label: '组件目录', href: '#/catalog' },
+  { label: 'Breadcrumb' },
+]} />`,
+      preview: <BreadcrumbBasic />,
+    },
+    {
+      id: 'separator',
+      title: '自定义分隔符',
+      titleEn: 'Custom separator',
+      description: 'separator 可替换为斜杠或其他符号，辅助技术自动忽略分隔节点。',
+      descriptionEn: 'separator can be replaced with a slash or another symbol and stays hidden from assistive technology.',
+      code: `<Breadcrumb separator="/" label="文档路径" items={[
+  { label: '设计基础', href: '#/foundations' },
+  { label: '组件规范', href: '#/catalog' },
+  { label: '导航模式' },
+]} />`,
+      preview: <BreadcrumbSeparator />,
+    },
+    {
+      id: 'interactive',
+      title: '按钮回调导航',
+      titleEn: 'Button callback navigation',
+      description: '省略 href 并传入 onClick 时渲染为原生按钮，适合应用内状态切换。',
+      descriptionEn: 'Omitting href and passing onClick renders a native button for in-app state navigation.',
+      code: `<Breadcrumb label="交互路径" items={trail.map((label, index) => ({
+  label,
+  onClick: index < trail.length - 1 ? () => setTrail(trail.slice(0, index + 1)) : undefined,
+}))} />`,
+      preview: <BreadcrumbInteractive />,
+    },
+  ],
+  separator: [
+    {
+      id: 'horizontal',
+      title: '水平分隔',
+      titleEn: 'Horizontal divider',
+      description: '默认水平 1px 细线，使用 --rd-border-soft 与表面层次保持克制。',
+      descriptionEn: 'Defaults to a horizontal 1px hairline using --rd-border-soft to stay quiet against surfaces.',
+      code: `<div>
+  <span>基础信息</span>
+  <Separator />
+  <span>次要元数据区域</span>
+</div>`,
+      preview: <SeparatorHorizontal />,
+    },
+    {
+      id: 'vertical',
+      title: '垂直工具条分隔',
+      titleEn: 'Vertical toolbar divider',
+      description: '在 flex 行内设置 orientation="vertical" 自动随容器拉伸高度。',
+      descriptionEn: 'Set orientation="vertical" inside a flex row to stretch automatically to the row height.',
+      code: `<div className="toolbar">
+  <Button size="sm" variant="ghost">新建</Button>
+  <Separator orientation="vertical" />
+  <Button size="sm" variant="ghost">导出</Button>
+  <Separator orientation="vertical" />
+  <Button size="sm" variant="ghost">归档</Button>
+</div>`,
+      preview: <SeparatorVertical />,
+    },
+    {
+      id: 'semantic',
+      title: '语义分隔角色',
+      titleEn: 'Semantic separator role',
+      description: '设置 decorative={false} 时暴露 role="separator" 与方向给辅助技术。',
+      descriptionEn: 'Set decorative={false} to expose role="separator" and orientation to assistive technology.',
+      code: `<Separator decorative={false} aria-label="已启用与待配置分界" />`,
+      preview: <SeparatorSemantic />,
+    },
+  ],
+  theme: [
+    {
+      id: 'isolated',
+      title: '局部亮暗隔离',
+      titleEn: 'Scoped light and dark',
+      description: '在同一页面内声明式嵌套明暗子树，配合 asChild 避免多余包装节点。',
+      descriptionEn: 'Declaratively nest light and dark subtrees on the same page, using asChild to avoid extra wrapper nodes.',
+      code: `<Theme theme="light" asChild>
+  <Card tone="app" padding="sm"><Button size="sm">浅色隔离区</Button></Card>
+</Theme>
+<Theme theme="dark" asChild>
+  <Card tone="app" padding="sm"><Button size="sm">深色隔离区</Button></Card>
+</Theme>`,
+      preview: <ThemeIsolated />,
+    },
+    {
+      id: 'presets',
+      title: '主题色与圆角预设',
+      titleEn: 'Accent and radius presets',
+      description: '通过 accent 与 radius 动态覆盖局部主题色与全局圆角档位。',
+      descriptionEn: 'Override local accent color and radius presets dynamically via accent and radius.',
+      code: `<Theme accent="cobalt" radius="lg" asChild>
+  <Card padding="sm">
+    <Button>主操作</Button>
+    <Button variant="soft">柔底按钮</Button>
+    <StatusBadge tone="accent">cobalt / lg</StatusBadge>
+  </Card>
+</Theme>`,
+      preview: <ThemePresets />,
+    },
+    {
+      id: 'density',
+      title: '局部密度切换',
+      titleEn: 'Scoped density',
+      description: 'density 控制子树内控件与表格高度，未传属性继续继承外层主题。',
+      descriptionEn: 'density adjusts control and table heights within the subtree while omitted props inherit from outer scopes.',
+      code: `<Theme density="compact" asChild>
+  <Card tone="muted" padding="sm">
+    <Input defaultValue="紧凑密度" aria-label="紧凑密度示例" />
+    <Button variant="secondary">提交</Button>
+  </Card>
+</Theme>`,
+      preview: <ThemeDensity />,
     },
   ],
 };

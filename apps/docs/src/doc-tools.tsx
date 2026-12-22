@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Select } from '@radishintelligence/radish-ui-react';
+import { Select, Theme } from '@radishintelligence/radish-ui-react';
 import type { Translate } from './model';
 import { CopyButton } from './CopyButton';
 
@@ -49,10 +49,10 @@ export function ExamplePreview({ title, preview, t }: { title: string; preview: 
         </div>
       </div>
     </div>
-    <div className="doc-preview" data-rd-theme={theme === 'system' ? undefined : theme}
-      data-preview-density={density === 'system' ? undefined : density}>
+    <Theme className="doc-preview" theme={theme === 'system' ? undefined : theme}
+      density={density === 'system' ? undefined : density}>
       {preview}
-    </div>
+    </Theme>
   </div>;
 }
 

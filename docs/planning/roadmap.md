@@ -19,9 +19,9 @@ React 与 Flutter 分别实现，共享设计语义与关键状态；egui、自�
 | P2 React 有限复用 | RadishX About 的 Button / Dialog 已用 `26.11.1` 完成有限试点；组件站 1.0 于 2026-11-25 内部收口；2026-12-19 RadishX 全站路线 1 重构完成本地提交与三端验收（`94438df`、`cc4ceda`）并反哺本仓解除 `lucide-react` 强依赖（`2c9ef86`）。当前暂缓向外围扩展，集中完成 F-04 本体框架级升级（M1–M4） | [跨平台组件](topics.md#components)、[范例与接入](topics.md#examples)、[RadishX 重构](../features/radishx-refactor-plan.md) |
 | P3 Flutter 验证 | 2026-11-17 起暂缓；2026-12-19 经所有者再次确认暂不启动 Flutter / Tauri，待 React Web 底座成熟后再评估试点和产物格式 | [跨平台组件](topics.md#components) |
 | P4 正式发行 | 先取得相应发行授权，并确认包名、构建与导出、支持矩阵、回滚及发布门禁；版本策略已定，见[版本策略](../development/versioning.md)；2026-12-02 首版 `26.12.1` 已通过受限 GitHub Packages 发布（tag `v26.12.1-release`），后续版本与版本化文档另行评估 | [工程与交付](topics.md#engineering)、[设计系统契约](../development/design-system.md#版本产品采用与回滚) |
-| F-04 本体框架升级（M1–M4） | 2026-12-19 立项：从工程 Demo 迈向成熟 UI 框架。**M1 视觉与材质底座（`d3ee009`）与 M2 动效引擎与触感微交互（`9eb3c66`）已完成**；下一步推进 M3 框架级组件深度补全与 M4 展示站「去 Demo 化」重构 | [F-04 演进计划](../features/v2-framework-evolution.md) |
+| F-04 本体框架升级（M1–M4） | 2026-12-19 立项：从工程 Demo 迈向成熟 UI 框架。**M1 视觉与材质底座（`d3ee009`）、M2 动效引擎与触感微交互（`9eb3c66`）已完成提交，M3-A 运行时主题壳与高频反馈/浮层基础（2026-12-22）已完成本地验证**；下一步推进 M3-B / M3-C 与 M4 展示站「去 Demo 化」重构 | [F-04 演进计划](../features/v2-framework-evolution.md) |
 
-## 当前演进进度图（2026-12-19）
+## 当前演进进度图（2026-12-22）
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ flowchart LR
   P4R --> RX["RadishX 路线 1\n本地验收 + 反哺 2c9ef86"]
   RX --> M1["F-04 M1 视觉与材质\n已完成 d3ee009"]
   M1 --> M2["F-04 M2 动效与滑块\n已完成 9eb3c66"]
-  M2 --> M3["F-04 M3 组件深度补全\n下一步"]
+  M2 --> M3["F-04 M3 组件深度补全\nM3-A 已完 · 推进 M3-B"]
   M3 --> M4["F-04 M4 展示站重构\n待启动"]
   M4 -. 按授权评估 .-> P3["P3 Flutter / 后续发行\n暂缓"]
 ```

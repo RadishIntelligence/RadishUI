@@ -44,17 +44,28 @@ const typeMap = {
     { component: 'Menu', type: 'MenuProps' },
     { component: 'MenuItem', type: 'MenuItem' },
   ],
+  popover: ['PopoverProps'],
   'inline-alert': ['InlineAlertProps'],
   empty: ['EmptyProps'],
   skeleton: ['SkeletonProps'],
-  toast: ['ToastProps'],
+  toast: [
+    { component: 'Toaster', type: 'ToasterProps' },
+    { component: 'ToastOptions', type: 'ToastOptions' },
+    { component: 'Toast', type: 'ToastProps' },
+  ],
   tooltip: ['TooltipProps'],
   pagination: ['PaginationProps'],
   'table-of-contents': ['TableOfContentsProps'],
+  breadcrumb: [
+    { component: 'Breadcrumb', type: 'BreadcrumbProps' },
+    { component: 'BreadcrumbItem', type: 'BreadcrumbItem' },
+  ],
   card: ['CardProps'],
   section: ['SectionProps'],
   'description-list': ['DescriptionListProps'],
   table: ['TableProps'],
+  separator: ['SeparatorProps'],
+  theme: ['ThemeProps'],
 };
 
 const files = ts.sys.readDirectory(sourceRoot, ['.ts', '.tsx']);

@@ -1,5 +1,5 @@
 import { useId, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from 'react';
-import { Slot } from 'radix-ui';
+import { Separator as SeparatorPrimitive, Slot } from 'radix-ui';
 
 export type CardTone = 'surface' | 'muted' | 'app';
 export type CardPadding = 'none' | 'sm' | 'md';
@@ -62,4 +62,20 @@ export function Section({ title, eyebrow, description, size = 'md', className = 
     </header>
     {children}
   </section>;
+}
+
+export interface SeparatorProps extends ComponentPropsWithoutRef<'div'> {
+  /** 分隔线方向：水平或垂直。 */
+  orientation?: 'horizontal' | 'vertical';
+  /** 仅作视觉分隔时设为 true，不向辅助技术暴露 separator 角色。 */
+  decorative?: boolean;
+}
+
+export function Separator({ orientation = 'horizontal', decorative = true, className = '', ...props }: SeparatorProps) {
+  return <SeparatorPrimitive.Root
+    {...props}
+    orientation={orientation}
+    decorative={decorative}
+    className={`rd-separator ${className}`.trim()}
+  />;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card, FormField, Input, Section, StatusBadge, Tag, ToggleGroup } from '@radishintelligence/radish-ui-react';
-import { Check, FileText, Palette, Search, ShieldCheck, SlidersHorizontal, SunMoon } from 'lucide-react';
+import { Button, Card, FormField, Input, Popover, Section, StatusBadge, Tag, Theme, ToggleGroup } from '@radishintelligence/radish-ui-react';
+import { Check, Copy, FileText, Palette, Search, ShieldCheck, SlidersHorizontal, SunMoon } from 'lucide-react';
 import type { Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { copyText } from './CopyButton';
@@ -71,8 +71,42 @@ export function FoundationsPage({ t }: { t: Translate }) {
     }
   };
 
+  const [copiedPreset, setCopiedPreset] = useState(false);
+  const presetSnippet = `<Theme${accent !== 'jade' ? ` accent="${accent}"` : ''}${radius !== 'md' ? ` radius="${radius}"` : ''}>`;
+
   return <section className="foundations-page">
-    <PageHeader title={t('视觉基础', 'Foundations')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
+    <PageHeader
+      title={t('视觉基础', 'Foundations')}
+      breadcrumb={[
+        { label: t('概览', 'Overview'), href: '#/overview' },
+        { label: t('视觉基础', 'Foundations') },
+      ]}
+      breadcrumbLabel={t('面包屑导航', 'Breadcrumb')}
+      actions={<Popover
+        align="end"
+        arrow
+        ariaLabel={t('当前主题预设', 'Current theme preset')}
+        trigger={<Button variant="secondary" size="sm"><SlidersHorizontal size={15} />{t('当前预设', 'Active preset')}</Button>}>
+        <div className="foundation-preset-popover">
+          <strong>{t('当前运行时预设', 'Active runtime preset')}</strong>
+          <code className="foundation-preset-code">{presetSnippet}</code>
+          <div className="foundation-preset-actions">
+            <Button size="sm" variant="secondary" onClick={async () => {
+              try {
+                await copyText(presetSnippet);
+                setCopiedPreset(true);
+                window.setTimeout(() => setCopiedPreset(false), 1600);
+              } catch {
+                // Clipboard may be unavailable outside secure contexts.
+              }
+            }}>{copiedPreset ? <Check size={14} /> : <Copy size={14} />}{copiedPreset ? t('已复制', 'Copied') : t('复制标签', 'Copy tag')}</Button>
+            {(accent !== 'jade' || radius !== 'md') && <Button size="sm" variant="ghost" onClick={() => { handleAccentChange('jade'); handleRadiusChange('md'); }}>
+              {t('恢复默认', 'Reset')}
+            </Button>}
+          </div>
+        </div>
+      </Popover>}
+    />
 
     <Section eyebrow="01 / Color" title={t('语义颜色', 'Semantic color')}
       description={t('浅色 / 深色使用同一组角色名；默认青玉主轴统一品牌与核心操作，支持 4 套官方主题色预设，状态色与品牌色严格解耦。', 'Light and dark share the same role names. Jade unifies brand and primary actions by default, with 4 official accent presets strictly separated from semantic states.')}>
@@ -87,23 +121,25 @@ export function FoundationsPage({ t }: { t: Translate }) {
         />
       </div>
       <div className="foundation-theme-grid">
-        {(['light', 'dark'] as const).map(theme => <Card tone="app" className="foundation-theme-card" data-rd-theme={theme} key={theme}>
-          <div className="foundation-theme-head"><strong>{theme === 'light' ? t('浅色', 'Light') : t('深色', 'Dark')}</strong><code>data-rd-theme=&quot;{theme}&quot;</code></div>
-          <div className="foundation-swatches">{colorTokens.map(token => {
-            const key = `${theme}:${token}`;
-            const copied = copiedKey === key;
-            return <button type="button" className={`foundation-swatch${copied ? ' is-copied' : ''}`} key={token}
-              aria-label={t(`复制 --rd-${token}`, `Copy --rd-${token}`)}
-              onClick={() => handleCopyToken(key, token)}>
-              <span className="foundation-swatch-color" style={{ background: `var(--rd-${token})` }} aria-hidden="true" />
-              <span className="foundation-swatch-meta">
-                <strong>{token}</strong>
-                <code>{copied ? t('已复制', 'Copied') : `--rd-${token}`}</code>
-              </span>
-              {copied && <Check className="foundation-swatch-check" size={14} aria-hidden="true" />}
-            </button>;
-          })}</div>
-        </Card>)}
+        {(['light', 'dark'] as const).map(theme => <Theme asChild theme={theme} key={theme}>
+          <Card tone="app" className="foundation-theme-card">
+            <div className="foundation-theme-head"><strong>{theme === 'light' ? t('浅色', 'Light') : t('深色', 'Dark')}</strong><code>data-rd-theme=&quot;{theme}&quot;</code></div>
+            <div className="foundation-swatches">{colorTokens.map(token => {
+              const key = `${theme}:${token}`;
+              const copied = copiedKey === key;
+              return <button type="button" className={`foundation-swatch${copied ? ' is-copied' : ''}`} key={token}
+                aria-label={t(`复制 --rd-${token}`, `Copy --rd-${token}`)}
+                onClick={() => handleCopyToken(key, token)}>
+                <span className="foundation-swatch-color" style={{ background: `var(--rd-${token})` }} aria-hidden="true" />
+                <span className="foundation-swatch-meta">
+                  <strong>{token}</strong>
+                  <code>{copied ? t('已复制', 'Copied') : `--rd-${token}`}</code>
+                </span>
+                {copied && <Check className="foundation-swatch-check" size={14} aria-hidden="true" />}
+              </button>;
+            })}</div>
+          </Card>
+        </Theme>)}
       </div>
     </Section>
 

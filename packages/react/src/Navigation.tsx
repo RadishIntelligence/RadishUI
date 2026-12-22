@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ComponentPropsWithoutRef, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
 import { Button, IconButton } from './Button';
 import { Input, Select } from './Fields';
@@ -129,5 +129,47 @@ export function TableOfContents({ label, items, currentId, hrefFor = id => `#${i
       <a href={hrefFor(item.id)} aria-current={currentId === item.id ? 'location' : undefined}
         onClick={event => onNavigate?.(item.id, event)}>{item.text}</a>
     </li>)}</ol>
+  </nav>;
+}
+
+export interface BreadcrumbItem {
+  /** 路径节点显示文案。 */
+  label: ReactNode;
+  /** 链接目标；当前页或纯文本节点可省略。 */
+  href?: string;
+  /** 点击回调；用于按钮式导航或拦截默认跳转。 */
+  onClick?: (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void;
+  /** 显式标记为当前页；全部省略时默认末项为当前页。 */
+  current?: boolean;
+}
+
+export interface BreadcrumbProps extends Omit<ComponentPropsWithoutRef<'nav'>, 'children'> {
+  /** 路径节点列表，按层级从根到当前排列。 */
+  items: readonly BreadcrumbItem[];
+  /** 导航区域的可访问名称。 */
+  label?: string;
+  /** 自定义节点间分隔符，默认使用右尖括号图标。 */
+  separator?: ReactNode;
+}
+
+export function Breadcrumb({ items, label = '面包屑导航', separator, className = '', ...props }: BreadcrumbProps) {
+  const hasExplicitCurrent = items.some(item => item.current);
+  return <nav {...props} className={`rd-breadcrumb ${className}`.trim()} aria-label={label}>
+    <ol>
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        const isCurrent = hasExplicitCurrent ? Boolean(item.current) : isLast;
+        return <li key={index}>
+          {isCurrent
+            ? <span className="rd-breadcrumb__current" aria-current="page">{item.label}</span>
+            : item.href
+              ? <a className="rd-breadcrumb__link" href={item.href} onClick={item.onClick}>{item.label}</a>
+              : item.onClick
+                ? <button type="button" className="rd-breadcrumb__link" onClick={item.onClick}>{item.label}</button>
+                : <span className="rd-breadcrumb__text">{item.label}</span>}
+          {!isLast && <span className="rd-breadcrumb__separator" aria-hidden="true">{separator ?? <ChevronRightIcon size={14} />}</span>}
+        </li>;
+      })}
+    </ol>
   </nav>;
 }

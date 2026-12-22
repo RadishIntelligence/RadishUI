@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Button, ConfirmDialog, Dialog, InlineAlert, Toast } from '@radishintelligence/radish-ui-react';
+import { Button, ConfirmDialog, Dialog, InlineAlert, Toaster, toast } from '@radishintelligence/radish-ui-react';
 import { Shell } from './Shell';
 import { SettingsPage } from './SettingsPage';
 import { ResourcesPage } from './ResourcesPage';
@@ -37,8 +37,6 @@ export function App() {
   const updateDirty = useCallback((value: boolean) => { dirtyRef.current = value; setDirty(value); }, []);
   const currentHash = useRef(window.location.hash);
   const [pendingNavigation, setPendingNavigation] = useState<string>();
-  const [notice, setNotice] = useState({ id: 0, message: '' });
-  const [toastOpen, setToastOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   const t = useCallback((zh: string, en: string) => preferences.locale === 'en' ? en : zh, [preferences.locale]);
 
@@ -115,7 +113,7 @@ export function App() {
 
   function notify(message: string, enabled = preferences.notifications) {
     if (!enabled) return;
-    setNotice({ id: Date.now(), message }); setToastOpen(true);
+    toast.success(message);
   }
   function savePreferences(next: Preferences) {
     if (externalChange) return t('其他标签页已更新，请重新载入后再保存。', 'Another tab made changes. Reload before saving.');
@@ -131,7 +129,7 @@ export function App() {
   }
 
   return <Shell page={route.page} collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} onHelp={() => setHelpOpen(true)} t={t}
-    notice={<Toast triggerKey={notice.id} message={notice.message} open={toastOpen} onOpenChange={setToastOpen} label={t('通知', 'Notification')} closeLabel={t('关闭通知', 'Dismiss notification')} />}
+    notice={<Toaster position="bottom-right" label={t('通知', 'Notification')} closeLabel={t('关闭通知', 'Dismiss notification')} />}
     onTheme={() => {
       if (dirty) { setPreferenceError(t('请先保存或取消当前更改，再切换快捷外观。', 'Save or cancel your edits before using the appearance shortcut.')); return; }
       const next = document.documentElement.dataset.rdTheme === 'dark' ? 'light' : 'dark';

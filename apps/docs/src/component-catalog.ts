@@ -153,6 +153,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Named menu on a trigger, supporting disabled items, danger items, links, and separators; focus is maintained by the behavior foundation.',
   },
   {
+    id: 'popover', name: 'Popover', group: 'feedback', status: 'stable', detail: true,
+    summary: '轻交互浮层面板，支持方位、对齐、箭头、碰撞避让与对称进出动效；Escape 或点击外部关闭并回焦。',
+    summaryEn: 'Lightweight interactive overlay supporting side, alignment, arrow, collision avoidance, and symmetric motion; Escape or outside click closes and returns focus.',
+  },
+  {
     id: 'inline-alert', name: 'InlineAlert', group: 'feedback', status: 'stable', detail: true,
     summary: '持久的上下文提示；danger 用 alert，其余状态用 status 播报。',
     summaryEn: 'Persistent contextual alert; danger is announced with alert, and the other tones with status.',
@@ -169,8 +174,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'toast', name: 'Toast', group: 'feedback', status: 'stable', detail: true,
-    summary: '顶部胶囊短时反馈，关闭按钮显示剩余时间；F8 进入、关闭回焦并自动消失。',
-    summaryEn: 'Short-lived capsule feedback at the top; the close button shows the remaining time; F8 enters, closing returns focus, and it dismisses automatically.',
+    summary: '提供堆叠队列 Toaster 与命令式 toast() API（含语义层级与操作按钮），并保留受控单条 Toast 兼容；F8 进入、关闭回焦并自动消失。',
+    summaryEn: 'Provides the stacked Toaster queue and imperative toast() API (with semantic tones and action buttons) alongside the controlled Toast; F8 enters, closing returns focus, and items dismiss automatically.',
   },
   {
     id: 'tooltip', name: 'Tooltip', group: 'feedback', status: 'stable', detail: true,
@@ -186,6 +191,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'table-of-contents', name: 'TableOfContents', group: 'navigation', status: 'stable', detail: true,
     summary: '文档目录，当前章节用 aria-current；hrefFor 与 onNavigate 交回页面处理。',
     summaryEn: 'Document outline with aria-current on the current section; hrefFor and onNavigate leave navigation to the page.',
+  },
+  {
+    id: 'breadcrumb', name: 'Breadcrumb', group: 'navigation', status: 'stable', detail: true,
+    summary: '层级路径导航，原生 nav / ol 语义；当前页用 aria-current="page"，支持链接、按钮回调与自定义分隔符。',
+    summaryEn: 'Hierarchical path navigation with native nav / ol semantics; marks the active item with aria-current="page" and supports links, button callbacks, and custom separators.',
   },
   {
     id: 'card', name: 'Card', group: 'primitives', status: 'stable', detail: true,
@@ -206,6 +216,16 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'table', name: 'Table', group: 'primitives', status: 'stable', detail: true,
     summary: '原生表格：可访问名称与可选吸顶表头。',
     summaryEn: 'Native table with an accessible name and an optional sticky header.',
+  },
+  {
+    id: 'separator', name: 'Separator', group: 'primitives', status: 'stable', detail: true,
+    summary: '水平或垂直语义分隔线，支持 decorative 控制是否向辅助技术暴露分隔角色。',
+    summaryEn: 'Horizontal or vertical semantic divider, with decorative controlling whether the separator role is exposed to assistive technology.',
+  },
+  {
+    id: 'theme', name: 'Theme', group: 'primitives', status: 'stable', detail: true,
+    summary: '运行时主题配置壳：声明式设置亮暗外观、主题色、圆角与密度，支持嵌套隔离与 asChild。',
+    summaryEn: 'Runtime theme configuration shell that declaratively sets light/dark mode, accent, radius, and density with nested isolation and asChild support.',
   },
 ] as const;
 

@@ -4,7 +4,7 @@
 
 - Docs channel: Workspace latest / next (latest release: 26.12.1, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 - Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.1). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
-- Entries: 35 (31 components + 4 page primitives)
+- Entries: 39 (33 components + 6 page primitives)
 - Patterns: 4
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -862,6 +862,41 @@ Behavior and accessibility:
 
 Related: Dialog, Tooltip
 
+### Popover
+
+- Page: https://ui.radishx.com/#/components/popover
+- Summary: Lightweight interactive overlay supporting side, alignment, arrow, collision avoidance, and symmetric motion; Escape or outside click closes and returns focus.
+- Import:
+
+```ts
+import { Popover } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `trigger` — type `ReactElement`; required — Renders the trigger element, which must be focusable and have an accessible name.
+- `children` — type `ReactNode`; required — Renders the popover content.
+- `open` — type `boolean` — Sets the controlled open state.
+- `defaultOpen` — type `boolean` — Sets the initial uncontrolled open state.
+- `onOpenChange` — type `(open: boolean) => void` — Calls the callback when the open state changes.
+- `side` — type `'top' | 'right' | 'bottom' | 'left'`; default `'bottom'` — Sets the preferred side relative to the trigger.
+- `align` — type `'start' | 'center' | 'end'`; default `'center'` — Sets the alignment relative to the trigger.
+- `sideOffset` — type `number`; default `8` — Sets the distance in pixels from the trigger.
+- `arrow` — type `boolean`; default `false` — Shows an arrow pointing toward the trigger when enabled.
+- `modal` — type `boolean`; default `false` — Makes the popover modal, restricting outside pointer interactions.
+- `ariaLabel` — type `string` — Sets the accessible name for the popover region.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Click or press Enter / Space to open; Tab moves through focusable controls inside the popover, and Escape closes it.
+- Focus · RadishUI: Closing returns focus to the trigger without unexpected scrolling; non-modal mode lets outside clicks dismiss it.
+- ARIA · Radix: The trigger links to the popover through aria-expanded and aria-controls; pass ariaLabel to name the popover region.
+- Known limitations · RadishUI: Suited to lightweight supporting controls or short forms; use Dialog or Drawer for blocking or multi-step workflows.
+
+Related: Menu, Tooltip, Dialog
+
 ### InlineAlert
 
 - Page: https://ui.radishx.com/#/components/inline-alert
@@ -952,23 +987,35 @@ Related: Avatar, InlineAlert
 ### Toast
 
 - Page: https://ui.radishx.com/#/components/toast
-- Summary: Short-lived capsule feedback at the top; the close button shows the remaining time; F8 enters, closing returns focus, and it dismisses automatically.
+- Summary: Provides the stacked Toaster queue and imperative toast() API (with semantic tones and action buttons) alongside the controlled Toast; F8 enters, closing returns focus, and items dismiss automatically.
 - Import:
 
 ```ts
-import { Toast } from '@radishintelligence/radish-ui-react';
+import { Toaster, toast, Toast } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 Props:
 
-- `open` — type `boolean`; required — Sets the controlled visibility; it closes automatically on a timer after mounting.
-- `onOpenChange` — type `(open: boolean) => void`; required — Calls the close request callback on timeout, Esc, or the close button.
-- `message` — type `string`; required — Sets the single-line message text.
-- `label` — type `string`; default `'通知'` — Sets the region name, which is also used for the F8 shortcut hint.
-- `closeLabel` — type `string`; default `'关闭通知'` — Sets the accessible name for the close button.
-- `offsetTop` — type `number | string` — Sets the top viewport offset (for example to clear a sticky header); can also be set globally with --rd-toast-top.
-- `triggerKey` — type `string | number` — Identifies repeated triggers so changing it restarts the countdown and enter animation in place without unmounting Toast.
+- `Toaster.position` — type `ToastPosition`; default `'bottom-right'` — Sets the viewport corner or edge where stacked toasts appear; narrow viewports center horizontally.
+- `Toaster.maxVisible` — type `number`; default `4` — Limits the maximum number of simultaneously open toasts; older entries dismiss gracefully.
+- `Toaster.duration` — type `number`; default `toastDuration` — Sets the default auto-dismiss duration in milliseconds.
+- `Toaster.offset` — type `number | string` — Sets the viewport edge offset, for example to clear a sticky header or mobile bottom bar.
+- `Toaster.label` — type `string`; default `'通知'` — Sets the accessible region name, which is also used for the F8 shortcut hint.
+- `Toaster.closeLabel` — type `string`; default `'关闭通知'` — Sets the accessible name for each dismiss button.
+- `ToastOptions.id` — type `string` — Sets a stable identifier; passing an existing id updates that toast in place.
+- `ToastOptions.title` — type `string`; required — Sets the primary toast message.
+- `ToastOptions.description` — type `string` — Sets optional supplementary text below the title.
+- `ToastOptions.tone` — type `ToastTone` — Sets the semantic level, which determines the icon and accent color.
+- `ToastOptions.duration` — type `number` — Sets the auto-dismiss duration in milliseconds; pass Infinity to keep the toast open until dismissed.
+- `ToastOptions.action` — type `ToastAction` — Renders an optional action button inside the toast.
+- `Toast.open` — type `boolean`; required — Sets the controlled visibility; it closes automatically on a timer after mounting.
+- `Toast.onOpenChange` — type `(open: boolean) => void`; required — Calls the close request callback on timeout, Esc, or the close button.
+- `Toast.message` — type `string`; required — Sets the single-line message text.
+- `Toast.label` — type `string`; default `'通知'` — Sets the region name, which is also used for the F8 shortcut hint.
+- `Toast.closeLabel` — type `string`; default `'关闭通知'` — Sets the accessible name for the close button.
+- `Toast.offsetTop` — type `number | string` — Sets the top viewport offset (for example to clear a sticky header); can also be set globally with --rd-toast-top.
+- `Toast.triggerKey` — type `string | number` — Identifies repeated triggers so changing it restarts the countdown and enter animation in place without unmounting Toast.
 
 Behavior and accessibility:
 
@@ -978,6 +1025,7 @@ Behavior and accessibility:
 - ARIA · RadishUI: The region name is localized with label and includes the F8 hint; the viewport is named with aria-label.
 - Known limitations · RadishUI: It is a non-modal notification: it does not block page interaction and does not claim save success on the caller's behalf.
 - Focus · RadishUI: Pass an incrementing triggerKey on repeated triggers to restart the countdown in place while preserving focus-return context; sites with sticky headers can clear them via offsetTop or --rd-toast-top.
+- ARIA · RadishUI: The Toaster queue matches icons and announcing priority to tone (danger announces immediately) and dismisses older entries past maxVisible; mount a single Toaster at the app root.
 
 Related: InlineAlert, Button
 
@@ -1069,6 +1117,36 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Outline updates are controlled by a page-driven currentId; the component does not listen to scrolling.
 
 Related: Pagination, Tabs
+
+### Breadcrumb
+
+- Page: https://ui.radishx.com/#/components/breadcrumb
+- Summary: Hierarchical path navigation with native nav / ol semantics; marks the active item with aria-current="page" and supports links, button callbacks, and custom separators.
+- Import:
+
+```ts
+import { Breadcrumb } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Breadcrumb.items` — type `readonly BreadcrumbItem[]`; required — Provides the ordered path entries from root to the current page.
+- `Breadcrumb.label` — type `string`; default `'面包屑导航'` — Sets the accessible name for the breadcrumb navigation landmark.
+- `Breadcrumb.separator` — type `ReactNode` — Overrides the visual separator between items; defaults to a chevron icon.
+- `Breadcrumb.className` — type `string`; default `''` — Adds a class name.
+- `BreadcrumbItem.label` — type `ReactNode`; required — Renders the visible text or node for the path entry.
+- `BreadcrumbItem.href` — type `string` — Sets the link destination; omit for the current page or static entries.
+- `BreadcrumbItem.onClick` — type `(event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void` — Calls the click handler for button navigation or intercepting link clicks.
+- `BreadcrumbItem.current` — type `boolean` — Explicitly marks the current page; when omitted, the last item defaults to current.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Links and buttons in the path are reached with Tab in DOM order and activated with Enter; the current page text stays out of the Tab order.
+- ARIA · RadishUI: Uses native nav with aria-label and an ordered list ol, marks the active entry with aria-current="page", and hides separators with aria-hidden.
+- Known limitations · RadishUI: Wraps naturally on narrow viewports without hard truncation; routing stays with the caller through href or onClick.
+
+Related: TableOfContents, Pagination
 
 ## Page primitives
 
@@ -1186,3 +1264,59 @@ Behavior and accessibility:
 - Known limitations · RadishUI: The component does not provide sorting, filtering, or virtual scrolling.
 
 Related: TableOfContents, Card
+
+### Separator
+
+- Page: https://ui.radishx.com/#/components/separator
+- Summary: Horizontal or vertical semantic divider, with decorative controlling whether the separator role is exposed to assistive technology.
+- Import:
+
+```ts
+import { Separator } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `orientation` — type `'horizontal' | 'vertical'`; default `'horizontal'` — Sets horizontal or vertical divider orientation.
+- `decorative` — type `boolean`; default `true` — Hides the separator role from assistive technology when used purely for visual grouping.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'div'>` — Passes through other native div props.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: A purely structural divider that stays out of the Tab order.
+- ARIA · Radix: Outputs role="none" when decorative is true, and role="separator" with aria-orientation when false.
+- Known limitations · RadishUI: Vertical separators rely on parent flex or grid stretch height (or an explicit height), and stay visible using system foreground color under forced colors.
+
+Related: Section, Card
+
+### Theme
+
+- Page: https://ui.radishx.com/#/components/theme
+- Summary: Runtime theme configuration shell that declaratively sets light/dark mode, accent, radius, and density with nested isolation and asChild support.
+- Import:
+
+```ts
+import { Theme } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `theme` — type `ThemeMode` — Sets the light or dark appearance; omit to inherit from the outer theme.
+- `accent` — type `ThemeAccent` — Sets the accent color preset; omit to inherit from the outer scope.
+- `radius` — type `ThemeRadius` — Sets the global radius preset; omit to inherit from the outer scope.
+- `density` — type `ThemeDensity` — Sets control and table density; omit to inherit from the outer scope.
+- `asChild` — type `boolean`; default `false` — Merges theme attributes onto the single child element without adding an extra div wrapper.
+- `children` — type `ReactNode` — Renders the subtree inside the theme scope.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'div'>` — Passes through other native div props, which merge onto the child when asChild is set.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The theme container does not intercept keyboard events or enter the Tab order; asChild preserves the child element's native interaction.
+- ARIA · RadishUI: Writes only data-rd-theme / data-rd-accent / data-rd-radius / data-rd-density attributes without injecting extra ARIA roles.
+- Known limitations · RadishUI: Applies via CSS variable scoping to its subtree only; omitted props inherit from outer scopes and are not persisted automatically to browser storage.
+
+Related: Card, Button

@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | **M1 视觉语言与材质底座重塑** | 方案 A：提纯青玉主轴、微冷陶瓷浅色与深炭黑暗色中性面、4 套官方主题色预设、5 档全局圆角预设、Button 七变体、顶部微高光与焦点光环 | 已签收并提交（`d3ee009`） |
 | **M2 动效引擎与触感微交互** | 浮层对称进出场动画、`Tabs` / `ToggleGroup` 真实物理滑动指示器（含折行与 200% 降级）、Checkbox 路径勾绘、Switch 按压拉伸、Select 箭头旋转与 `prefers-reduced-motion` 全链路 | 已实现并提交（`9eb3c66`） |
-| **M3 框架级组件深度补全** | `Toaster` 堆叠队列 + 命令式 `toast()`；新增 `Popover`、`Command / Combobox`、`Slider`、`Progress`、`Separator`、`Breadcrumb`；增强 `Input` 前后缀/清除、`Select` 分组/图标、`Table` 排序/选择、`Card` 复合结构与 `<Theme>` 运行时配置 | 下一步（待启动） |
+| **M3 框架级组件深度补全** | `Toaster` 堆叠队列 + 命令式 `toast()`；新增 `<Theme>`、`Popover`、`Separator`、`Breadcrumb`（**M3-A 已完成本地验证**）；待推进 `Command / Combobox`、`Slider`、`Progress`（M3-B）与 `Input` / `Select` / `Table` / `Card` 增强（M3-C） | 进行中（M3-A 完成，下一步 M3-B） |
 | **M4 展示站「去 Demo 化」品牌重构** | 清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground | 待启动 |
 
 ---
@@ -62,17 +62,25 @@
 
 ---
 
-## 下一步：M3 框架级组件深度补全（待启动，建议拆为 3 个可独立验收的小批次）
+## M3-A 运行时主题壳与高频反馈/浮层基础（2026-12-22 · 已完成本地实现与验收）
 
-1. **M3-A：运行时主题壳与高频反馈/浮层基础**
-   - `<Theme accent radius theme density>` 声明式运行时配置组件（同时兼容手动 `data-rd-*` 属性）；
-   - `Toaster` 多条堆叠队列 + 命令式 `toast()` / `toast.success()` / `toast.error()` / `toast.dismiss()` API（保留旧 `<Toast>` 向后兼容）；
-   - `Popover`（基于 Radix Popover，带对称进出动画、碰撞避让与箭头）；
-   - `Separator` 与 `Breadcrumb`（语义分隔与导航路径）。
-2. **M3-B：高阶交互与数据展示组件**
+零新增依赖（复用既有 `radix-ui@1.8.1` 与内置 `Icons.tsx`），100% 保持向后兼容：
+
+- **`<Theme>`（[`packages/react/src/Theme.tsx`](../../packages/react/src/Theme.tsx)）**：声明式设置 `theme` / `accent` / `radius` / `density` 并支持 `asChild`；同时在 `packages/react/src/styles.css` 统一落地 `[data-rd-density="compact|standard|spacious"]` 控件/表格高度与粗指针触控映射（兼容既有 `html[data-density]`）。展示站 `doc-tools.tsx` 局部示例画布与 `FoundationsPage` 明暗对比卡已切换采用。
+- **`Toaster` + 命令式 `toast()`（[`packages/react/src/Feedback.tsx`](../../packages/react/src/Feedback.tsx)）**：模块级 `useSyncExternalStore` 队列，支持 `toast()` / `toast.success()` / `toast.info()` / `toast.warning()` / `toast.error()` / `toast.dismiss()`、同 `id` 原地更新、4 方位定位（默认 `bottom-right`，窄屏自动居中并避让移动底栏）、`maxVisible` 优雅让位、操作按钮 `action`、悬停/聚焦暂停倒计时环、F8 进入与非模态回焦保护以及多 `<Toaster>` 挂载去重；完整保留旧受控 `<Toast>` 向后兼容。展示站 `App.tsx` 已切至 `<Toaster />` + `toast.success()`。
+- **`Popover`（[`packages/react/src/Overlays.tsx`](../../packages/react/src/Overlays.tsx)）**：基于 `radix-ui` `Popover`，支持受控/非受控、`side` / `align` / `sideOffset` / `arrow` / `modal` / `ariaLabel`，复用 M1 `--rd-bg-elevated` 三层暗色抬升面与 M2 对称进出场动效（`rd-layer-in` / `rd-layer-out`）及无滚动回焦。展示站 `FoundationsPage` 页头已接入「当前预设」弹出面板。
+- **`Separator`（[`packages/react/src/Layout.tsx`](../../packages/react/src/Layout.tsx)）**：基于 `radix-ui` `Separator`，支持 `horizontal` / `vertical` 与 `decorative` 语义、`forced-colors` 可见降级。展示站 `ArticlePage` 侧栏目录与文档属性间已采用。
+- **`Breadcrumb`（[`packages/react/src/Navigation.tsx`](../../packages/react/src/Navigation.tsx)）**：原生 `<nav aria-label>` + `<ol>` 语义，默认末项 `aria-current="page"`，支持 `href` 链接、`onClick` 按钮回调与自定义 `separator`，窄屏自然折行。展示站 `PageHeader`、`FoundationsPage` 与 `ComponentDetailPage` 已真实采用。
+- **契约与验证**：组件目录增至 39 条（36 内部稳定 / 3 预览）、138 个示例、343 行双语 API、179 条行为声明、99 条搜索索引；`npm run build`、`npm run pack:verify`（`@radishintelligence/radish-ui-react` 24 文件 / `40.6 kB`）、Playwright 42/42 与 9 组 1440 / 390 / 320 明暗实图核对全部通过（详见 [2026-W52 开发记录](../devlogs/2026-W52.md)）。
+
+---
+
+## 下一步：M3 剩余子批次（M3-B / M3-C）
+
+1. **M3-B（下一步）：高阶交互与数据展示组件**
    - `Command` / `Combobox`（`⌘K` 快捷命令面板与可搜索选择器，支持键盘导航、分组、快捷键提示与空态）；
    - `Slider`（基于 Radix Slider，单值/区间、键盘步进与焦点光环）与 `Progress`（确定态与不定态进度条）。
-3. **M3-C：既有高频组件深度增强（全量向后兼容）**
+2. **M3-C：既有高频组件深度增强（全量向后兼容）**
    - `Input` 支持 `prefix` / `suffix` / `clearable`；
    - `Select` 支持选项分组（`groups`）与项前图标；
    - `Table` 支持列排序指示、多选复选框行与紧凑/常规密度统一；

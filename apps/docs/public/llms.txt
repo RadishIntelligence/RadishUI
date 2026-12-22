@@ -4,7 +4,7 @@
 
 - 文档通道：工作区最新 / next（最近正式发行：26.12.1，https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release）
 - 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 26.12.1）的新组件、页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 `package.json` 中实际安装的 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 版本。
-- 条目：35 个（31 个组件 + 4 个页面原语）
+- 条目：39 个（33 个组件 + 6 个页面原语）
 - 模式：4
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -862,6 +862,41 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：Dialog、Tooltip
 
+### Popover
+
+- 页面：https://ui.radishx.com/#/components/popover
+- 摘要：轻交互浮层面板，支持方位、对齐、箭头、碰撞避让与对称进出动效；Escape 或点击外部关闭并回焦。
+- 导入：
+
+```ts
+import { Popover } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `trigger` — 类型 `ReactElement`；必填 — 触发器元素；需可聚焦并具备可访问名称。
+- `children` — 类型 `ReactNode`；必填 — 浮层内容。
+- `open` — 类型 `boolean` — 受控打开状态。
+- `defaultOpen` — 类型 `boolean` — 非受控默认打开状态。
+- `onOpenChange` — 类型 `(open: boolean) => void` — 打开状态变化回调。
+- `side` — 类型 `'top' | 'right' | 'bottom' | 'left'`；默认 'bottom' — 相对触发器的弹出方位。
+- `align` — 类型 `'start' | 'center' | 'end'`；默认 'center' — 相对触发器的对齐方式。
+- `sideOffset` — 类型 `number`；默认 8 — 与触发器的间距（像素）。
+- `arrow` — 类型 `boolean`；默认 false — 是否显示指向触发器的箭头。
+- `modal` — 类型 `boolean`；默认 false — 是否作为模态浮层限制外部指针交互。
+- `ariaLabel` — 类型 `string` — 浮层区域的可访问名称。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · Radix：点击或 Enter / Space 打开浮层；Tab 在浮层内部可聚焦控件间移动，Escape 关闭。
+- 焦点 · RadishUI：关闭后焦点自动回到触发器且不触发意外滚动；非模态模式允许直接点击外部关闭。
+- ARIA · Radix：触发器通过 aria-expanded 与 aria-controls 关联浮层内容，可通过 ariaLabel 为浮层区域提供名称。
+- 已知限制 · RadishUI：适合轻量补充操作或短表单；需要强阻断或长流程时应改用 Dialog 或 Drawer。
+
+相关：Menu、Tooltip、Dialog
+
 ### InlineAlert
 
 - 页面：https://ui.radishx.com/#/components/inline-alert
@@ -952,23 +987,35 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Toast
 
 - 页面：https://ui.radishx.com/#/components/toast
-- 摘要：顶部胶囊短时反馈，关闭按钮显示剩余时间；F8 进入、关闭回焦并自动消失。
+- 摘要：提供堆叠队列 Toaster 与命令式 toast() API（含语义层级与操作按钮），并保留受控单条 Toast 兼容；F8 进入、关闭回焦并自动消失。
 - 导入：
 
 ```ts
-import { Toast } from '@radishintelligence/radish-ui-react';
+import { Toaster, toast, Toast } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 属性：
 
-- `open` — 类型 `boolean`；必填 — 受控显示状态；挂载后自动计时关闭。
-- `onOpenChange` — 类型 `(open: boolean) => void`；必填 — 关闭请求回调；超时、Esc 与关闭按钮都会触发。
-- `message` — 类型 `string`；必填 — 单行提示文案。
-- `label` — 类型 `string`；默认 '通知' — 区域名，同时用于 F8 快捷键提示。
-- `closeLabel` — 类型 `string`；默认 '关闭通知' — 关闭按钮的可访问名称。
-- `offsetTop` — 类型 `number | string` — 顶部偏移（如避让吸顶顶栏）；也可通过 CSS 变量 --rd-toast-top 全局设置。
-- `triggerKey` — 类型 `string | number` — 重复触发标识；变化时原地重启倒计时与入场动效，无需卸载整个 Toast。
+- `Toaster.position` — 类型 `ToastPosition`；默认 'bottom-right' — 通知堆叠位置；窄屏下自动水平居中。
+- `Toaster.maxVisible` — 类型 `number`；默认 4 — 同时展示的最大条数；超出时最早条目自动关闭。
+- `Toaster.duration` — 类型 `number`；默认 toastDuration — 默认自动关闭时长（毫秒）。
+- `Toaster.offset` — 类型 `number | string` — 视口边沿偏移（如避让顶栏或移动底栏）。
+- `Toaster.label` — 类型 `string`；默认 '通知' — 通知区域的可访问名称，同时用于 F8 快捷键提示。
+- `Toaster.closeLabel` — 类型 `string`；默认 '关闭通知' — 关闭按钮的可访问名称。
+- `ToastOptions.id` — 类型 `string` — 稳定标识；传入相同 id 时原地更新对应条目。
+- `ToastOptions.title` — 类型 `string`；必填 — 通知主文案。
+- `ToastOptions.description` — 类型 `string` — 可选补充说明。
+- `ToastOptions.tone` — 类型 `ToastTone` — 语义层级，决定图标与强调色。
+- `ToastOptions.duration` — 类型 `number` — 自动关闭时长（毫秒）；传入 Infinity 时不自动关闭。
+- `ToastOptions.action` — 类型 `ToastAction` — 可选操作按钮。
+- `Toast.open` — 类型 `boolean`；必填 — 受控显示状态；挂载后自动计时关闭。
+- `Toast.onOpenChange` — 类型 `(open: boolean) => void`；必填 — 关闭请求回调；超时、Esc 与关闭按钮都会触发。
+- `Toast.message` — 类型 `string`；必填 — 单行提示文案。
+- `Toast.label` — 类型 `string`；默认 '通知' — 区域名，同时用于 F8 快捷键提示。
+- `Toast.closeLabel` — 类型 `string`；默认 '关闭通知' — 关闭按钮的可访问名称。
+- `Toast.offsetTop` — 类型 `number | string` — 顶部偏移（如避让吸顶顶栏）；也可通过 CSS 变量 --rd-toast-top 全局设置。
+- `Toast.triggerKey` — 类型 `string | number` — 重复触发标识；变化时原地重启倒计时与入场动效，无需卸载整个 Toast。
 
 行为与可访问性：
 
@@ -978,6 +1025,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - ARIA · RadishUI：区域名随 label 本地化并带 F8 提示，viewport 使用 aria-label 命名。
 - 已知限制 · RadishUI：非模态提示，不阻塞页面操作，也不替调用方声明保存成功。
 - 焦点 · RadishUI：重复触发时传入递增 triggerKey 可原地重启倒计时并保留焦点回溯上下文；吸顶顶栏站点可用 offsetTop 或 --rd-toast-top 避让。
+- ARIA · RadishUI：Toaster 堆叠队列支持按 tone 区分图标与语义（danger 立即播报），超出 maxVisible 时旧条目优雅退出；全应用只需挂载一个 Toaster。
 
 相关：InlineAlert、Button
 
@@ -1069,6 +1117,36 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：目录更新由页面驱动的 currentId 控制，组件不监听滚动。
 
 相关：Pagination、Tabs
+
+### Breadcrumb
+
+- 页面：https://ui.radishx.com/#/components/breadcrumb
+- 摘要：层级路径导航，原生 nav / ol 语义；当前页用 aria-current="page"，支持链接、按钮回调与自定义分隔符。
+- 导入：
+
+```ts
+import { Breadcrumb } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `Breadcrumb.items` — 类型 `readonly BreadcrumbItem[]`；必填 — 路径节点列表，按层级从根到当前排列。
+- `Breadcrumb.label` — 类型 `string`；默认 '面包屑导航' — 导航区域的可访问名称。
+- `Breadcrumb.separator` — 类型 `ReactNode` — 自定义节点间分隔符，默认使用右尖括号图标。
+- `Breadcrumb.className` — 类型 `string`；默认 '' — 附加类名。
+- `BreadcrumbItem.label` — 类型 `ReactNode`；必填 — 路径节点显示文案。
+- `BreadcrumbItem.href` — 类型 `string` — 链接目标；当前页或纯文本节点可省略。
+- `BreadcrumbItem.onClick` — 类型 `(event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void` — 点击回调；用于按钮式导航或拦截默认跳转。
+- `BreadcrumbItem.current` — 类型 `boolean` — 显式标记为当前页；全部省略时默认末项为当前页。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：路径中的链接与按钮按 DOM 顺序 Tab 到达，Enter 激活；当前页文本不进入 Tab 顺序。
+- ARIA · RadishUI：使用原生 nav + aria-label 与有序列表 ol，当前节点带 aria-current="page"，分隔符统一 aria-hidden。
+- 已知限制 · RadishUI：窄屏下自动折行而不做硬截断；组件不托管路由，跳转由 href 或 onClick 交回页面处理。
+
+相关：TableOfContents、Pagination
 
 ## 页面原语（Page primitives）
 
@@ -1186,3 +1264,59 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：组件不提供排序、筛选或虚拟滚动。
 
 相关：TableOfContents、Card
+
+### Separator
+
+- 页面：https://ui.radishx.com/#/components/separator
+- 摘要：水平或垂直语义分隔线，支持 decorative 控制是否向辅助技术暴露分隔角色。
+- 导入：
+
+```ts
+import { Separator } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `orientation` — 类型 `'horizontal' | 'vertical'`；默认 'horizontal' — 分隔线方向：水平或垂直。
+- `decorative` — 类型 `boolean`；默认 true — 仅作视觉分隔时设为 true，不向辅助技术暴露 separator 角色。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+- `其余属性` — 类型 `ComponentPropsWithoutRef<'div'>` — 原生 div 属性透传。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：纯结构分隔元素，不进入 Tab 顺序。
+- ARIA · Radix：decorative 为 true 时输出 role="none"；为 false 时输出 role="separator" 与 aria-orientation。
+- 已知限制 · RadishUI：垂直分隔线依赖父级 flex / grid 拉伸高度或显式高度，强制颜色模式下以系统前景色保持可见。
+
+相关：Section、Card
+
+### Theme
+
+- 页面：https://ui.radishx.com/#/components/theme
+- 摘要：运行时主题配置壳：声明式设置亮暗外观、主题色、圆角与密度，支持嵌套隔离与 asChild。
+- 导入：
+
+```ts
+import { Theme } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `theme` — 类型 `ThemeMode` — 亮暗外观；不传则继承外层主题。
+- `accent` — 类型 `ThemeAccent` — 主题色预设；不传则继承外层设置。
+- `radius` — 类型 `ThemeRadius` — 全局圆角档位；不传则继承外层设置。
+- `density` — 类型 `ThemeDensity` — 控件与表格密度；不传则继承外层设置。
+- `asChild` — 类型 `boolean`；默认 false — 将主题属性透传到唯一子元素，不额外包裹 div。
+- `children` — 类型 `ReactNode` — 主题作用域内的子树内容。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+- `其余属性` — 类型 `ComponentPropsWithoutRef<'div'>` — 原生 div 属性透传；asChild 时交给唯一子元素。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：主题配置容器不拦截键盘事件，也不进入 Tab 顺序；asChild 时保留子元素原有交互。
+- ARIA · RadishUI：只写入 data-rd-theme / data-rd-accent / data-rd-radius / data-rd-density 属性，不注入多余 ARIA 角色。
+- 已知限制 · RadishUI：通过 CSS 变量作用域生效，仅影响容器内子树；未传入的属性继续继承外层配置，不自动持久化到浏览器存储。
+
+相关：Card、Button

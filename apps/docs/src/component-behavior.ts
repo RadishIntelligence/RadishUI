@@ -202,6 +202,13 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radish', text: '区域名随 label 本地化并带 F8 提示，viewport 使用 aria-label 命名。', textEn: 'The region name is localized with label and includes the F8 hint; the viewport is named with aria-label.' },
     { topic: 'limitation', source: 'radish', text: '非模态提示，不阻塞页面操作，也不替调用方声明保存成功。', textEn: 'It is a non-modal notification: it does not block page interaction and does not claim save success on the caller\'s behalf.' },
     { topic: 'focus', source: 'radish', text: '重复触发时传入递增 triggerKey 可原地重启倒计时并保留焦点回溯上下文；吸顶顶栏站点可用 offsetTop 或 --rd-toast-top 避让。', textEn: 'Pass an incrementing triggerKey on repeated triggers to restart the countdown in place while preserving focus-return context; sites with sticky headers can clear them via offsetTop or --rd-toast-top.' },
+    { topic: 'aria', source: 'radish', text: 'Toaster 堆叠队列支持按 tone 区分图标与语义（danger 立即播报），超出 maxVisible 时旧条目优雅退出；全应用只需挂载一个 Toaster。', textEn: 'The Toaster queue matches icons and announcing priority to tone (danger announces immediately) and dismisses older entries past maxVisible; mount a single Toaster at the app root.' },
+  ],
+  popover: [
+    { topic: 'keyboard', source: 'radix', text: '点击或 Enter / Space 打开浮层；Tab 在浮层内部可聚焦控件间移动，Escape 关闭。', textEn: 'Click or press Enter / Space to open; Tab moves through focusable controls inside the popover, and Escape closes it.' },
+    { topic: 'focus', source: 'radish', text: '关闭后焦点自动回到触发器且不触发意外滚动；非模态模式允许直接点击外部关闭。', textEn: 'Closing returns focus to the trigger without unexpected scrolling; non-modal mode lets outside clicks dismiss it.' },
+    { topic: 'aria', source: 'radix', text: '触发器通过 aria-expanded 与 aria-controls 关联浮层内容，可通过 ariaLabel 为浮层区域提供名称。', textEn: 'The trigger links to the popover through aria-expanded and aria-controls; pass ariaLabel to name the popover region.' },
+    { topic: 'limitation', source: 'radish', text: '适合轻量补充操作或短表单；需要强阻断或长流程时应改用 Dialog 或 Drawer。', textEn: 'Suited to lightweight supporting controls or short forms; use Dialog or Drawer for blocking or multi-step workflows.' },
   ],
   tooltip: [
     { topic: 'keyboard', source: 'radix', text: '悬停 400ms 或键盘聚焦显示；Escape 关闭。', textEn: 'The tooltip shows on hover after 400ms or on keyboard focus; Escape closes it.' },
@@ -247,5 +254,20 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'limitation', source: 'radish', text: '表头吸顶只影响滚动呈现，不改变阅读顺序。', textEn: 'A sticky header only affects scroll presentation and does not change reading order.' },
     { topic: 'limitation', source: 'native', text: '列宽与对齐由原生 table 布局和页面 CSS 决定。', textEn: 'Column widths and alignment are determined by native table layout and page CSS.' },
     { topic: 'limitation', source: 'radish', text: '组件不提供排序、筛选或虚拟滚动。', textEn: 'The component does not provide sorting, filtering, or virtual scrolling.' },
+  ],
+  breadcrumb: [
+    { topic: 'keyboard', source: 'native', text: '路径中的链接与按钮按 DOM 顺序 Tab 到达，Enter 激活；当前页文本不进入 Tab 顺序。', textEn: 'Links and buttons in the path are reached with Tab in DOM order and activated with Enter; the current page text stays out of the Tab order.' },
+    { topic: 'aria', source: 'radish', text: '使用原生 nav + aria-label 与有序列表 ol，当前节点带 aria-current="page"，分隔符统一 aria-hidden。', textEn: 'Uses native nav with aria-label and an ordered list ol, marks the active entry with aria-current="page", and hides separators with aria-hidden.' },
+    { topic: 'limitation', source: 'radish', text: '窄屏下自动折行而不做硬截断；组件不托管路由，跳转由 href 或 onClick 交回页面处理。', textEn: 'Wraps naturally on narrow viewports without hard truncation; routing stays with the caller through href or onClick.' },
+  ],
+  separator: [
+    { topic: 'keyboard', source: 'native', text: '纯结构分隔元素，不进入 Tab 顺序。', textEn: 'A purely structural divider that stays out of the Tab order.' },
+    { topic: 'aria', source: 'radix', text: 'decorative 为 true 时输出 role="none"；为 false 时输出 role="separator" 与 aria-orientation。', textEn: 'Outputs role="none" when decorative is true, and role="separator" with aria-orientation when false.' },
+    { topic: 'limitation', source: 'radish', text: '垂直分隔线依赖父级 flex / grid 拉伸高度或显式高度，强制颜色模式下以系统前景色保持可见。', textEn: 'Vertical separators rely on parent flex or grid stretch height (or an explicit height), and stay visible using system foreground color under forced colors.' },
+  ],
+  theme: [
+    { topic: 'keyboard', source: 'native', text: '主题配置容器不拦截键盘事件，也不进入 Tab 顺序；asChild 时保留子元素原有交互。', textEn: 'The theme container does not intercept keyboard events or enter the Tab order; asChild preserves the child element\'s native interaction.' },
+    { topic: 'aria', source: 'radish', text: '只写入 data-rd-theme / data-rd-accent / data-rd-radius / data-rd-density 属性，不注入多余 ARIA 角色。', textEn: 'Writes only data-rd-theme / data-rd-accent / data-rd-radius / data-rd-density attributes without injecting extra ARIA roles.' },
+    { topic: 'limitation', source: 'radish', text: '通过 CSS 变量作用域生效，仅影响容器内子树；未传入的属性继续继承外层配置，不自动持久化到浏览器存储。', textEn: 'Applies via CSS variable scoping to its subtree only; omitted props inherit from outer scopes and are not persisted automatically to browser storage.' },
   ],
 };

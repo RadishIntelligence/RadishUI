@@ -60,7 +60,12 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
     }} />;
 
   return <section className="component-doc" data-component={entry.id}>
-    <PageHeader title={entry.name} back={{ href: '#/catalog', label: t('组件目录', 'Component catalog') }}
+    <PageHeader title={entry.name}
+      breadcrumb={[
+        { label: t('组件目录', 'Component catalog'), href: '#/catalog' },
+        { label: entry.name },
+      ]}
+      breadcrumbLabel={t('面包屑导航', 'Breadcrumb')}
       actions={<div className="component-doc__actions">
         <IconButton className="component-doc__outline-trigger" label={t('本页内容', 'On this page')} title={t('本页内容', 'On this page')}
           aria-haspopup="dialog" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(true)}><ListTree /></IconButton>

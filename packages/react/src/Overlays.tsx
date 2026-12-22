@@ -1,5 +1,5 @@
 import { useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
-import { Dialog as DialogPrimitive, DropdownMenu, Tooltip as TooltipPrimitive } from 'radix-ui';
+import { Dialog as DialogPrimitive, DropdownMenu, Popover as PopoverPrimitive, Tooltip as TooltipPrimitive } from 'radix-ui';
 import { XIcon } from './Icons';
 import { IconButton } from './Button';
 
@@ -123,4 +123,72 @@ export function Tooltip({ content, children }: TooltipProps) {
       {content}<TooltipPrimitive.Arrow className="rd-tooltip-arrow" />
     </TooltipPrimitive.Content></TooltipPrimitive.Portal>
   </TooltipPrimitive.Root></TooltipPrimitive.Provider>;
+}
+
+export interface PopoverProps {
+  /** 触发器元素；需可聚焦并具备可访问名称。 */
+  trigger: ReactElement;
+  /** 浮层内容。 */
+  children: ReactNode;
+  /** 受控打开状态。 */
+  open?: boolean;
+  /** 非受控默认打开状态。 */
+  defaultOpen?: boolean;
+  /** 打开状态变化回调。 */
+  onOpenChange?(open: boolean): void;
+  /** 相对触发器的弹出方位。 */
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  /** 相对触发器的对齐方式。 */
+  align?: 'start' | 'center' | 'end';
+  /** 与触发器的间距（像素）。 */
+  sideOffset?: number;
+  /** 是否显示指向触发器的箭头。 */
+  arrow?: boolean;
+  /** 是否作为模态浮层限制外部指针交互。 */
+  modal?: boolean;
+  /** 浮层区域的可访问名称。 */
+  ariaLabel?: string;
+  /** 附加类名。 */
+  className?: string;
+}
+export function Popover({
+  trigger,
+  children,
+  open,
+  defaultOpen,
+  onOpenChange,
+  side = 'bottom',
+  align = 'center',
+  sideOffset = 8,
+  arrow = false,
+  modal = false,
+  ariaLabel,
+  className = '',
+}: PopoverProps) {
+  const triggerRef = useRef<HTMLElement | null>(null);
+  return <PopoverPrimitive.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} modal={modal}>
+    <PopoverPrimitive.Trigger asChild>{trigger}</PopoverPrimitive.Trigger>
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content
+        className={`rd-popover ${className}`.trim()}
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        collisionPadding={12}
+        aria-label={ariaLabel}
+        onOpenAutoFocus={() => {
+          triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={event => {
+          const target = triggerRef.current;
+          if (target?.isConnected) {
+            event.preventDefault();
+            target.focus({ preventScroll: true });
+          }
+        }}>
+        {children}
+        {arrow && <PopoverPrimitive.Arrow className="rd-popover-arrow" width={12} height={6} />}
+      </PopoverPrimitive.Content>
+    </PopoverPrimitive.Portal>
+  </PopoverPrimitive.Root>;
 }
