@@ -46,9 +46,16 @@ export function CatalogPage({ t, locale }: { t: Translate; locale: Locale }) {
     <PageHeader title={t('组件目录', 'Component catalog')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
     <div className="catalog-toolbar">
       <div className="catalog-search">
-        <Search size={16} aria-hidden="true" />
-        <Input aria-label={t('搜索组件', 'Search components')} value={query} onChange={event => setQuery(event.target.value)}
-          placeholder={t('搜索名称、说明或分组', 'Search name, summary, or group')} />
+        <Input
+          aria-label={t('搜索组件', 'Search components')}
+          prefix={<Search size={16} />}
+          clearable
+          clearLabel={t('清空输入', 'Clear input')}
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          onClear={() => setQuery('')}
+          placeholder={t('搜索名称、说明或分组', 'Search name, summary, or group')}
+        />
       </div>
       <span className="catalog-count" role="status">{t(`${entries.length} 个组件`, `${entries.length} components`)}</span>
       {hasFilter && <Button variant="ghost" size="sm" onClick={clearFilters}>{t('清除', 'Clear')}</Button>}

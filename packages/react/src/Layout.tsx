@@ -20,6 +20,39 @@ export function Card({ tone = 'surface', padding = 'md', asChild = false, intera
   return <Component {...props} className={`rd-card rd-card--${tone} rd-card--pad-${padding}${interactive ? ' rd-card--interactive' : ''} ${className}`.trim()} />;
 }
 
+export interface CardHeaderProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {
+  /** 可选卡片标题。 */
+  title?: ReactNode;
+  /** 可选简短副说明；产品页面按 DR-18 保持克制。 */
+  description?: ReactNode;
+  /** 可选右侧操作或状态徽标。 */
+  action?: ReactNode;
+}
+
+export function CardHeader({ title, description, action, className = '', children, ...props }: CardHeaderProps) {
+  return <div {...props} className={`rd-card__header ${className}`.trim()}>
+    {children ?? <>
+      <div className="rd-card__header-main">
+        {title && <div className="rd-card__title">{title}</div>}
+        {description && <div className="rd-card__description">{description}</div>}
+      </div>
+      {action && <div className="rd-card__action">{action}</div>}
+    </>}
+  </div>;
+}
+
+export interface CardBodyProps extends ComponentPropsWithoutRef<'div'> {}
+
+export function CardBody({ className = '', ...props }: CardBodyProps) {
+  return <div {...props} className={`rd-card__body ${className}`.trim()} />;
+}
+
+export interface CardFooterProps extends ComponentPropsWithoutRef<'div'> {}
+
+export function CardFooter({ className = '', ...props }: CardFooterProps) {
+  return <div {...props} className={`rd-card__footer ${className}`.trim()} />;
+}
+
 export interface DescriptionListItem {
   /** 条目标签：短名词，用来说明值的含义。 */
   label: ReactNode;

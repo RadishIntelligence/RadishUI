@@ -179,7 +179,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Input
 
 - 页面：https://ui.radishx.com/#/components/input
-- 摘要：单行文本输入，outline / filled 表面；原生 input 属性与 ref 透传。
+- 摘要：单行文本输入，支持 outline / filled 表面、前后缀插槽与一键清除；原生属性与 ref 透传。
 - 导入：
 
 ```ts
@@ -194,6 +194,11 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `onChange` — 类型 `ChangeEventHandler<HTMLInputElement>` — 输入变化回调；其余原生 input 事件透传。
 - `placeholder` — 类型 `string` — 空值提示；不替代字段标签。
 - `surface` — 类型 `FieldSurface`；默认 'outline' — 输入表面；filled 用于强调或分组背景。
+- `prefix` — 类型 `ReactNode` — 输入框前置图标或短文本。
+- `suffix` — 类型 `ReactNode` — 输入框后置图标或单位文本。
+- `clearable` — 类型 `boolean`；默认 false — 启用一键清除按钮；有值且可编辑时显示。
+- `clearLabel` — 类型 `string`；默认 '清除' — 清除按钮的可访问名称。
+- `onClear` — 类型 `() => void` — 点击清除按钮回调；未传时也会触发原生输入清空。
 - `id` — 类型 `string` — 控件 id；在 FormField 内自动继承。
 - `required` — 类型 `boolean` — 未传时继承 FormField 的 required。
 - `aria-describedby` — 类型 `string` — 与字段说明 / 错误合并，不覆盖字段上下文。
@@ -207,6 +212,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - ARIA · RadishUI：错误以 role=alert 播报，说明与错误通过 aria-describedby 关联。
 - ARIA · 浏览器原生：required 使用原生属性，由表单校验与辅助技术识别。
 - ARIA · RadishUI：在 FormField 内自动继承 id、required、aria-describedby 与 aria-invalid。
+- 焦点 · RadishUI：启用 clearable 时清除按钮可键盘聚焦激活，清空后自动将焦点还给输入框；未传前缀/后缀/clearable 时保持纯原生 input 结构。
 
 相关：FormField、Textarea、InputOTP
 
@@ -326,7 +332,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Select
 
 - 页面：https://ui.radishx.com/#/components/select
-- 摘要：受控选择器，键盘高亮、碰撞避让与字段关联；chrome 用 sm，表单用 md。
+- 摘要：受控选择器，支持选项分组、项前图标、键盘高亮与字段关联；chrome 用 sm，表单用 md。
 - 导入：
 
 ```ts
@@ -338,7 +344,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 - `value` — 类型 `string`；必填 — 受控当前值；空字符串表示未选择。
 - `onValueChange` — 类型 `(value: string) => void`；必填 — 选择变化回调；由调用方保存状态。
-- `options` — 类型 `readonly SelectOption[]`；必填 — 选项列表；禁用项会跳过键盘移动。
+- `options` — 类型 `readonly SelectOption[]`；默认 [] — 扁平选项列表；与 groups 二选一。
+- `groups` — 类型 `readonly SelectOptionGroup[]` — 分组选项列表；每组渲染分组标题与分隔线。
 - `label` — 类型 `string` — 独立使用时的可访问名称；在 FormField 内由字段标签关联。
 - `placeholder` — 类型 `string` — 未选择时的触发器文案。
 - `disabled` — 类型 `boolean`；默认 false — 触发器不可用，不进入 Tab 顺序。
@@ -355,6 +362,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 键盘 · Radix：Enter 确认，Escape 关闭并把焦点还给触发器。
 - 焦点 · Radix：选项的键盘焦点由 Radix 设置 data-highlighted 表达。
 - ARIA · RadishUI：选项高亮不叠加 1px 环；强制颜色下改用 2px 系统色描边。
+- ARIA · Radix：groups 通过 Radix Select Group / Label 组织分组语义，项前图标统一 aria-hidden 并在选中后同步显示。
 
 相关：FormField、RadioGroup
 
@@ -1313,23 +1321,31 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Card
 
 - 页面：https://ui.radishx.com/#/components/card
-- 摘要：内容表面：默认、muted 与 app 三种角色；padding 与 asChild 链接卡片。
+- 摘要：内容表面：默认、muted 与 app 三种角色，支持交互态、asChild 与 CardHeader / CardBody / CardFooter 复合插槽。
 - 导入：
 
 ```ts
-import { Card } from '@radishintelligence/radish-ui-react';
+import { Card, CardHeader, CardBody, CardFooter } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 属性：
 
-- `tone` — 类型 `CardTone`；默认 'surface' — 表面角色：内容卡、弱化内嵌或预览画布。
-- `padding` — 类型 `CardPadding`；默认 'md' — 内边距：sm 12px、md 16px；none 由内部分区自管。
-- `asChild` — 类型 `boolean`；默认 false — 把表面挂到唯一子元素，例如链接卡片，保留原有语义。
-- `interactive` — 类型 `boolean`；默认 false — 启用交互态：统一悬停描边、轻抬升与焦点环，常配合 asChild 用于链接卡片。
-- `children` — 类型 `ReactNode` — 卡片内容；复杂卡片自行分区时配合 padding="none"。
-- `className` — 类型 `string`；默认 '' — 附加类名，不替代 tone / padding。
-- `其余属性` — 类型 `ComponentPropsWithoutRef<'div'>` — 原生 div 属性透传；asChild 时交给子元素。
+- `Card.tone` — 类型 `CardTone`；默认 'surface' — 表面角色：内容卡、弱化内嵌或预览画布。
+- `Card.padding` — 类型 `CardPadding`；默认 'md' — 内边距：sm 12px、md 16px；none 由内部分区自管。
+- `Card.asChild` — 类型 `boolean`；默认 false — 把表面挂到唯一子元素，例如链接卡片，保留原有语义。
+- `Card.interactive` — 类型 `boolean`；默认 false — 启用交互态：统一悬停描边、轻抬升与焦点环，常配合 asChild 用于链接卡片。
+- `Card.children` — 类型 `ReactNode` — 卡片内容；组合 CardHeader / CardBody / CardFooter 时推荐配合 padding="none"。
+- `Card.className` — 类型 `string`；默认 '' — 附加类名，不替代 tone / padding。
+- `CardHeader.title` — 类型 `ReactNode` — 可选卡片标题。
+- `CardHeader.description` — 类型 `ReactNode` — 可选简短副说明；产品页面按 DR-18 保持克制。
+- `CardHeader.action` — 类型 `ReactNode` — 可选右侧操作或状态徽标。
+- `CardHeader.children` — 类型 `ReactNode` — 自定义头部内容；传入时覆盖默认 title / description / action 布局。
+- `CardHeader.className` — 类型 `string`；默认 '' — 附加类名。
+- `CardBody.children` — 类型 `ReactNode` — 卡片主体内容。
+- `CardBody.className` — 类型 `string`；默认 '' — 附加类名。
+- `CardFooter.children` — 类型 `ReactNode` — 底部操作区内容，默认右对齐排列。
+- `CardFooter.className` — 类型 `string`；默认 '' — 附加类名。
 
 行为与可访问性：
 
@@ -1337,6 +1353,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - ARIA · Radix：默认渲染为 div；asChild 时把表面交给唯一子元素并保留其语义。
 - ARIA · RadishUI：卡片本身不加点击或 role，交互入口放在子元素上；传 interactive 可统一启用悬停描边、轻抬升与焦点环（减少动效下保持静态）。
 - 已知限制 · RadishUI：长内容与窄屏由内容决定高度，不固定卡片高度。
+- ARIA · RadishUI：CardHeader / CardBody / CardFooter 提供结构化插槽但不强制标题级别，语义标题可按页面层级传入。
 
 相关：Section、Table
 
@@ -1400,20 +1417,29 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Table
 
 - 页面：https://ui.radishx.com/#/components/table
-- 摘要：原生表格：可访问名称与可选吸顶表头。
+- 摘要：原生表格：可访问名称、可选吸顶表头、组件级密度与可组合列排序 / 多选复选框原语。
 - 导入：
 
 ```ts
-import { Table } from '@radishintelligence/radish-ui-react';
+import { Table, TableSortButton, TableSelectCheckbox } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 属性：
 
-- `label` — 类型 `string`；必填 — 表格的可访问名称，渲染为视觉隐藏的 caption。
-- `stickyHeader` — 类型 `boolean`；默认 true — 表头吸顶；页面级滚动退化时关闭。
-- `className` — 类型 `string`；默认 '' — 附加类名。
-- `其余属性` — 类型 `ComponentPropsWithoutRef<'table'>` — 原生 table 属性透传；列宽与对齐由页面决定。
+- `Table.label` — 类型 `string`；必填 — 表格的可访问名称，渲染为视觉隐藏的 caption。
+- `Table.stickyHeader` — 类型 `boolean`；默认 true — 表头吸顶；页面级滚动退化时关闭。
+- `Table.density` — 类型 `TableDensity` — 组件级密度覆盖；未传时继承外层 Theme 或站点密度。
+- `Table.className` — 类型 `string`；默认 '' — 附加类名。
+- `TableSortButton.direction` — 类型 `TableSortDirection`；默认 'none' — 当前列排序方向。
+- `TableSortButton.onSort` — 类型 `() => void`；必填 — 点击切换排序回调。
+- `TableSortButton.children` — 类型 `ReactNode`；必填 — 表头列标题。
+- `TableSortButton.className` — 类型 `string`；默认 '' — 附加类名。
+- `TableSelectCheckbox.checked` — 类型 `boolean | 'indeterminate'`；必填 — 选中状态；全选表头可传 indeterminate 表达部分选中。
+- `TableSelectCheckbox.onCheckedChange` — 类型 `(checked: boolean) => void`；必填 — 勾选变化回调。
+- `TableSelectCheckbox.label` — 类型 `string`；必填 — 复选框的可访问名称（如「全选」或「选择某行」）。
+- `TableSelectCheckbox.disabled` — 类型 `boolean`；默认 false — 禁用选择。
+- `TableSelectCheckbox.className` — 类型 `string`；默认 '' — 附加类名。
 
 行为与可访问性：
 
@@ -1421,7 +1447,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - ARIA · RadishUI：caption 对视觉隐藏但对辅助技术可见，始终提供 label。
 - 已知限制 · RadishUI：表头吸顶只影响滚动呈现，不改变阅读顺序。
 - 已知限制 · 浏览器原生：列宽与对齐由原生 table 布局和页面 CSS 决定。
-- 已知限制 · RadishUI：组件不提供排序、筛选或虚拟滚动。
+- 已知限制 · RadishUI：排序与多选状态由调用方持有；TableSortButton 与 TableSelectCheckbox 提供标准交互、aria-checked="mixed" 半选态与焦点样式，不含虚拟滚动。
 
 相关：TableOfContents、Card
 

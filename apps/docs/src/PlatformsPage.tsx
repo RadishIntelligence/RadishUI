@@ -4,15 +4,18 @@ import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { DocCode } from './doc-tools';
 import { latestReleaseTag, latestReleaseUrl, siteVersion } from './site-version';
+import { componentCatalog } from './component-catalog';
 import { themeInitCode } from './theme-init-code';
 import { themeHighlightedCode } from './theme-code.generated';
 import './component-site.css';
 import './site-pages.css';
 
 export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: Locale }) {
+  const primitiveCount = componentCatalog.filter(item => item.group === 'primitives').length;
+  const componentCount = componentCatalog.length - primitiveCount;
   const platforms = [
     { icon: Package, title: 'Tokens', text: t('JSON 单一来源，生成 CSS 语义变量；颜色、字体、间距、圆角与状态共用一套角色。', 'A single JSON source generates CSS semantic variables for color, type, space, radius, and state.'), status: t('已建立', 'Established'), tone: 'success' as const, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/tokens' },
-    { icon: Code2, title: 'React', text: t(`31 个共享组件与 4 个页面原语，展示站直接引用 workspace 源码；${siteVersion} 已发布到受限 GitHub Packages。`, `The preview imports 31 shared components and 4 page primitives directly from the workspace; ${siteVersion} is published on restricted GitHub Packages.`), status: t('受限发行', 'Restricted release'), tone: 'success' as const, href: '#/catalog' },
+    { icon: Code2, title: 'React', text: t(`${componentCount} 个共享组件与 ${primitiveCount} 个页面原语，展示站直接引用 workspace 源码；${siteVersion} 已发布到受限 GitHub Packages。`, `The preview imports ${componentCount} shared components and ${primitiveCount} page primitives directly from the workspace; ${siteVersion} is published on restricted GitHub Packages.`), status: t('受限发行', 'Restricted release'), tone: 'success' as const, href: '#/catalog' },
     { icon: Layers, title: 'Flutter', text: t('预留主题与组件适配目录；等真实试点、范围和产物格式确认。', 'Reserved theme and component adapter directory, pending a real pilot, scope, and output format.'), status: t('待建设', 'Planned'), tone: 'neutral' as const, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/flutter' },
   ] as const;
   const packageSpecs = [

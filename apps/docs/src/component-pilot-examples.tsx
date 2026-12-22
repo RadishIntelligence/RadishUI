@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Copy, FileText, ListChecks, PanelsTopLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Accordion, Avatar, Breadcrumb, Button, Card, Checkbox, Combobox, Command, CommandDialog, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, Popover, Progress, RadioGroup, Section, Select, Separator, Skeleton, Slider, StatusBadge, Switch, Table, TableOfContents, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, toast, type UploadFile } from '@radishintelligence/radish-ui-react';
+import { Accordion, Avatar, Breadcrumb, Button, Card, CardBody, CardFooter, CardHeader, Checkbox, Combobox, Command, CommandDialog, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, Popover, Progress, RadioGroup, Section, Select, Separator, Skeleton, Slider, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, toast, type TableSortDirection, type UploadFile } from '@radishintelligence/radish-ui-react';
 
 export interface PilotExample {
   id: string;
@@ -1031,6 +1031,116 @@ function CommandControlled() {
   </div>;
 }
 
+function InputAffixes() {
+  const [query, setQuery] = useState('RadishUI');
+  const [domain, setDomain] = useState('ui');
+  return <div className="doc-example-stack">
+    <FormField label="站内关键词">
+      <Input prefix={<Search size={15} />} clearable clearLabel="清除关键词" value={query} onChange={event => setQuery(event.target.value)} onClear={() => setQuery('')} placeholder="输入关键词" />
+    </FormField>
+    <FormField label="子域名">
+      <Input prefix="https://" suffix=".radishx.com" value={domain} onChange={event => setDomain(event.target.value)} />
+    </FormField>
+  </div>;
+}
+
+const groupedSelectOptions = [
+  {
+    label: '内容类型',
+    options: [
+      { value: 'document', label: '文档', icon: <FileText size={15} /> },
+      { value: 'checklist', label: '检查清单', icon: <ListChecks size={15} /> },
+    ],
+  },
+  {
+    label: '界面产物',
+    options: [
+      { value: 'example', label: '页面范例', icon: <PanelsTopLeft size={15} /> },
+      { value: 'archived', label: '已归档模板', icon: <Trash2 size={15} />, disabled: true },
+    ],
+  },
+];
+
+function SelectGroupsIcons() {
+  const [value, setValue] = useState('document');
+  return <FormField label="资源分类">
+    <Select value={value} onValueChange={setValue} groups={groupedSelectOptions} />
+  </FormField>;
+}
+
+function CardSlots() {
+  return <Card padding="none">
+    <CardHeader title="受限包发布检查" description="核对产物清单、语义版本与变更记录。" action={<StatusBadge tone="accent">v26.12.1</StatusBadge>} />
+    <CardBody>
+      <DescriptionList items={[
+        { label: 'React 包', value: '@radishintelligence/radish-ui-react' },
+        { label: 'Tokens 包', value: '@radishintelligence/radish-ui-tokens' },
+      ]} />
+    </CardBody>
+    <CardFooter>
+      <Button size="sm" variant="secondary">查看清单</Button>
+      <Button size="sm">继续验收</Button>
+    </CardFooter>
+  </Card>;
+}
+
+const sortableRows = [
+  { id: 'r1', name: '设计令牌契约', count: 43, status: '已就绪' },
+  { id: 'r2', name: '交互回归套件', count: 44, status: '已就绪' },
+  { id: 'r3', name: '跨端复验记录', count: 12, status: '待补跑' },
+] as const;
+
+function TableSortSelect() {
+  const [sort, setSort] = useState<TableSortDirection>('none');
+  const [selected, setSelected] = useState<string[]>(['r1']);
+  const [density, setDensity] = useState<'compact' | 'standard'>('compact');
+
+  const rows = [...sortableRows].sort((a, b) => {
+    if (sort === 'asc') return a.count - b.count;
+    if (sort === 'desc') return b.count - a.count;
+    return 0;
+  });
+  const allSelected = selected.length === rows.length;
+  const headerChecked: boolean | 'indeterminate' = allSelected ? true : selected.length > 0 ? 'indeterminate' : false;
+  const nextSort = (): TableSortDirection => (sort === 'none' ? 'asc' : sort === 'asc' ? 'desc' : 'none');
+
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <ToggleGroup label="表格密度" size="sm" value={density} onValueChange={value => setDensity(value as 'compact' | 'standard')}
+        items={[{ value: 'compact', label: '紧凑' }, { value: 'standard', label: '标准' }]} />
+      <span className="doc-example-note">已选 {selected.length} / {rows.length} 项</span>
+    </div>
+    <Table label="可排序多选表格" density={density} stickyHeader={false}>
+      <thead>
+        <tr>
+          <th scope="col" style={{ width: 44 }}>
+            <TableSelectCheckbox checked={headerChecked} label="全选行" onCheckedChange={checked => setSelected(checked ? rows.map(r => r.id) : [])} />
+          </th>
+          <th scope="col">模块</th>
+          <th scope="col" aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : 'none'}>
+            <TableSortButton direction={sort} onSort={() => setSort(nextSort())}>条目数</TableSortButton>
+          </th>
+          <th scope="col">状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(row => {
+          const isSelected = selected.includes(row.id);
+          return <tr key={row.id} data-selected={isSelected ? '' : undefined}>
+            <td>
+              <TableSelectCheckbox checked={isSelected} label={`选择 ${row.name}`}
+                onCheckedChange={checked => setSelected(prev => checked ? [...prev, row.id] : prev.filter(id => id !== row.id))} />
+            </td>
+            <td>{row.name}</td>
+            <td>{row.count}</td>
+            <td><StatusBadge tone={row.status === '已就绪' ? 'success' : 'warning'}>{row.status}</StatusBadge></td>
+          </tr>;
+        })}
+      </tbody>
+    </Table>
+  </div>;
+}
+
 function TooltipBasic() {
   return <div className="doc-example-row"><Tooltip content="保存当前修改"><Button>保存</Button></Tooltip></div>;
 }
@@ -1836,6 +1946,16 @@ const limit = 20;
 </div>`,
       preview: <InputControlled />,
     },
+    {
+      id: 'affixes',
+      title: '前后缀与一键清除',
+      titleEn: 'Affixes and clear button',
+      description: '通过 prefix / suffix 添加图标或单位，clearable 在有值时展示清除按钮并清空后自动回焦。',
+      descriptionEn: 'Add icons or units via prefix / suffix; clearable reveals a clear button when non-empty and returns focus to the input.',
+      code: `<Input prefix={<Search size={15} />} clearable clearLabel="清除关键词" value={query} onChange={e => setQuery(e.target.value)} onClear={() => setQuery('')} />
+<Input prefix="https://" suffix=".radishx.com" value={domain} onChange={e => setDomain(e.target.value)} />`,
+      preview: <InputAffixes />,
+    },
   ],
   'input-number': [
     {
@@ -2036,6 +2156,29 @@ const [filter, setFilter] = useState('document');
   </FormField>
 </div>`,
       preview: <SelectSurfaceSize />,
+    },
+    {
+      id: 'groups-icons',
+      title: '选项分组与项前图标',
+      titleEn: 'Option groups and icons',
+      description: '通过 groups 渲染分组标题与分隔线；option.icon 在下拉列表与选中触发器中同步呈现。',
+      descriptionEn: 'Render labeled option groups and separators via groups; option.icon appears in both the list and the selected trigger.',
+      code: `<Select value={value} onValueChange={setValue} groups={[
+  {
+    label: '内容类型',
+    options: [
+      { value: 'document', label: '文档', icon: <FileText size={15} /> },
+      { value: 'checklist', label: '检查清单', icon: <ListChecks size={15} /> },
+    ],
+  },
+  {
+    label: '界面产物',
+    options: [
+      { value: 'example', label: '页面范例', icon: <PanelsTopLeft size={15} /> },
+    ],
+  },
+]} />`,
+      preview: <SelectGroupsIcons />,
     },
   ],
   tabs: [
@@ -3553,6 +3696,22 @@ const items = [
 </Card>`,
       preview: <CardActions />,
     },
+    {
+      id: 'slots',
+      title: '复合结构插槽',
+      titleEn: 'Compound layout slots',
+      description: '配合 padding="none" 组合 CardHeader / CardBody / CardFooter，与现有平铺 Card 完全兼容。',
+      descriptionEn: 'Pair padding="none" with CardHeader, CardBody, and CardFooter while keeping flat Card usage compatible.',
+      code: `<Card padding="none">
+  <CardHeader title="受限包发布检查" description="核对产物清单、语义版本与变更记录。" action={<StatusBadge tone="accent">v26.12.1</StatusBadge>} />
+  <CardBody>...</CardBody>
+  <CardFooter>
+    <Button size="sm" variant="secondary">查看清单</Button>
+    <Button size="sm">继续验收</Button>
+  </CardFooter>
+</Card>`,
+      preview: <CardSlots />,
+    },
   ],
   section: [
     {
@@ -3697,6 +3856,26 @@ const items = [
   </tbody>
 </Table>`,
       preview: <TableActions />,
+    },
+    {
+      id: 'sort-select',
+      title: '列排序、多选行与组件级密度',
+      titleEn: 'Sorting, row selection, and density',
+      description: '组合 TableSortButton、TableSelectCheckbox（支持半选态）与 density 属性控制紧凑/常规密度。',
+      descriptionEn: 'Compose TableSortButton, TableSelectCheckbox (with indeterminate state), and density for compact or standard rows.',
+      code: `<Table label="可排序多选表格" density="compact" stickyHeader={false}>
+  <thead>
+    <tr>
+      <th><TableSelectCheckbox checked={headerChecked} label="全选行" onCheckedChange={toggleAll} /></th>
+      <th>模块</th>
+      <th aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : 'none'}>
+        <TableSortButton direction={sort} onSort={toggleSort}>条目数</TableSortButton>
+      </th>
+    </tr>
+  </thead>
+  <tbody>...</tbody>
+</Table>`,
+      preview: <TableSortSelect />,
     },
   ],
   breadcrumb: [

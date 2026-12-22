@@ -1,14 +1,14 @@
 # 当前规划
 
-2026-12-22 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 已完成本地提交与三端验收并完成首轮实战反哺批次（`2c9ef86`）。按萝卜SAMA 决定（暂不向外围产品扩散、暂不启动 Flutter / Tauri），当前主线为 **[F-04 框架级视觉与组件体系演进（M1–M4）](../features/v2-framework-evolution.md)**：**M1（`d3ee009`）、M2（`9eb3c66`）与 M3-A（`94bfcb5`）均已完成本地提交，M3-B（`Command / CommandDialog`、`Combobox`、`Slider`、`Progress`）已完成本地实现、全链路验证与实图核对**，下一步按序启动 **M3-C**。
+2026-12-22 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 已完成本地提交与三端验收并完成首轮实战反哺批次（`2c9ef86`）。按萝卜SAMA 决定（暂不向外围产品扩散、暂不启动 Flutter / Tauri），当前主线为 **[F-04 框架级视觉与组件体系演进（M1–M4）](../features/v2-framework-evolution.md)**：**M1（`d3ee009`）、M2（`9eb3c66`）、M3-A（`94bfcb5`）与 M3-B（`bd015ce`）均已完成本地提交，M3-C（`Input` / `Select` / `Table` / `Card` 深度增强）已完成本地实现、全链路验证与实图核对（M3 全三批收口）**，下一步按序进入 **M4（展示站「去 Demo 化」品牌重构）**。
 
-**当前目标**　推进 **F-04 M3-C**（既有高频组件深度增强），随后进入 **M4（展示站「去 Demo 化」品牌重构）**。
+**当前目标**　完成 M3-C 本地提交与 M3 阶段性跨端复验评估，随后推进 **F-04 M4（展示站「去 Demo 化」品牌重构）**。
 
 **接下来的事项（接手清单）**
 1. **M3-A（已本地提交 `94bfcb5`）**：已交付 `<Theme>`、`Toaster` + `toast()`、`Popover`、`Separator`、`Breadcrumb` 与展示站真实采用。
-2. **M3-B（已完成本地差异，待审阅/提交）**：已交付 `Command` / `CommandDialog`（全站 `⌘K` 快捷命令面板）、`Combobox`、`Slider`、`Progress` 与展示站真实采用及全链路生成物/回归（目录增至 43 条 / 40 稳定 / 3 预览，详见 [2026-W52 开发记录](../devlogs/2026-W52.md)）。
-3. **M3-C（下一步）**：向后兼容增强既有组件——`Input` 前后缀/一键清除、`Select` 选项分组与图标、`Table` 排序/选择、`Card` 复合插槽。
-4. **M4（M3 收口后）**：展示站清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground。
+2. **M3-B（已本地提交 `bd015ce`）**：已交付 `Command` / `CommandDialog`（全站 `⌘K` 快捷命令面板）、`Combobox`、`Slider`、`Progress` 与展示站真实采用。
+3. **M3-C（已完成本地差异，待审阅/提交）**：已交付 `Input` 前后缀/一键清除、`Select` 选项分组与图标、`Table` 排序/多选/密度、`Card` 复合插槽及展示站采用与回归（43 条目 / 40 稳定 / 3 预览 / 154 示例 / 435 API 行 / Playwright 44/44，详见 [2026-W52 开发记录](../devlogs/2026-W52.md)）。
+4. **M4（下一步主线）**：展示站清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground。
 5. **跨端统一复验节点**：在 M3 / M4 关键收口节点补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。
 
 **完成条件**　M3 每个子批次均保持向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。

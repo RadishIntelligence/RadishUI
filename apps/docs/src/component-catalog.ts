@@ -54,8 +54,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'input', name: 'Input', group: 'fields', status: 'stable', detail: true,
-    summary: '单行文本输入，outline / filled 表面；原生 input 属性与 ref 透传。',
-    summaryEn: 'Single-line text input with outline / filled surfaces; native input attributes and ref are passed through.',
+    summary: '单行文本输入，支持 outline / filled 表面、前后缀插槽与一键清除；原生属性与 ref 透传。',
+    summaryEn: 'Single-line text input with outline / filled surfaces, prefix / suffix affixes, and one-click clear; native attributes and ref pass through.',
   },
   {
     id: 'input-number', name: 'InputNumber', group: 'fields', status: 'stable', detail: true,
@@ -74,8 +74,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'select', name: 'Select', group: 'fields', status: 'stable', detail: true,
-    summary: '受控选择器，键盘高亮、碰撞避让与字段关联；chrome 用 sm，表单用 md。',
-    summaryEn: 'Controlled select with keyboard highlighting, collision avoidance, and field association; sm for chrome, md for forms.',
+    summary: '受控选择器，支持选项分组、项前图标、键盘高亮与字段关联；chrome 用 sm，表单用 md。',
+    summaryEn: 'Controlled select supporting option groups, leading icons, keyboard highlighting, and field association; sm for chrome, md for forms.',
   },
   {
     id: 'combobox', name: 'Combobox', group: 'fields', status: 'stable', detail: true,
@@ -219,8 +219,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'card', name: 'Card', group: 'primitives', status: 'stable', detail: true,
-    summary: '内容表面：默认、muted 与 app 三种角色；padding 与 asChild 链接卡片。',
-    summaryEn: 'Content surface with default, muted, and app roles; padding options and asChild link cards.',
+    summary: '内容表面：默认、muted 与 app 三种角色，支持交互态、asChild 与 CardHeader / CardBody / CardFooter 复合插槽。',
+    summaryEn: 'Content surface with default, muted, and app roles, supporting interactive elevation, asChild, and CardHeader / CardBody / CardFooter slots.',
   },
   {
     id: 'section', name: 'Section', group: 'primitives', status: 'stable', detail: true,
@@ -234,8 +234,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'table', name: 'Table', group: 'primitives', status: 'stable', detail: true,
-    summary: '原生表格：可访问名称与可选吸顶表头。',
-    summaryEn: 'Native table with an accessible name and an optional sticky header.',
+    summary: '原生表格：可访问名称、可选吸顶表头、组件级密度与可组合列排序 / 多选复选框原语。',
+    summaryEn: 'Native table with an accessible name, optional sticky header, component density, and composable sort / row-selection primitives.',
   },
   {
     id: 'separator', name: 'Separator', group: 'primitives', status: 'stable', detail: true,

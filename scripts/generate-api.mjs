@@ -71,10 +71,19 @@ const typeMap = {
     { component: 'CommandDialog', type: 'CommandDialogProps' },
     { component: 'CommandItem', type: 'CommandItem' },
   ],
-  card: ['CardProps'],
+  card: [
+    { component: 'Card', type: 'CardProps' },
+    { component: 'CardHeader', type: 'CardHeaderProps' },
+    { component: 'CardBody', type: 'CardBodyProps' },
+    { component: 'CardFooter', type: 'CardFooterProps' },
+  ],
   section: ['SectionProps'],
   'description-list': ['DescriptionListProps'],
-  table: ['TableProps'],
+  table: [
+    { component: 'Table', type: 'TableProps' },
+    { component: 'TableSortButton', type: 'TableSortButtonProps' },
+    { component: 'TableSelectCheckbox', type: 'TableSelectCheckboxProps' },
+  ],
   separator: ['SeparatorProps'],
   theme: ['ThemeProps'],
 };

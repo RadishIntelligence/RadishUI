@@ -139,7 +139,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
   }
   const examples = readExampleMetadata();
   assert.equal(examples.size, componentCatalog.length);
-  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 150);
+  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 154);
   for (const component of componentCatalog) {
     const entries = examples.get(component.id);
     assert.ok(entries && entries.size >= 3, `${component.id} 的示例少于 3 个`);
@@ -188,8 +188,8 @@ test('API rows and behavior declarations carry English copy', () => {
       assert.notEqual(item.textEn, item.text, `${component.id} 的英文行为声明与中文相同`);
     }
   }
-  assert.equal(apiRows, 412);
-  assert.equal(behaviorEntries, 194);
+  assert.equal(apiRows, 435);
+  assert.equal(behaviorEntries, 197);
 });
 
 test('component-api.generated.ts matches component source types', () => {
@@ -273,6 +273,9 @@ test('descriptions and default values come from component source', () => {
   assert.equal(row('progress', 'size').defaultValue, "'md'");
   assert.equal(row('combobox', 'surface', 'Combobox').defaultValue, "'outline'");
   assert.equal(row('command', 'enableShortcut', 'CommandDialog').defaultValue, 'true');
+  assert.equal(row('input', 'clearable').defaultValue, 'false');
+  assert.equal(row('table', 'direction', 'TableSortButton').defaultValue, "'none'");
+  assert.equal(row('table', 'disabled', 'TableSelectCheckbox').defaultValue, 'false');
   assert.equal(row('table', 'label').description, '表格的可访问名称，渲染为视觉隐藏的 caption。');
   assert.equal(row('description-list', 'items').description, '标签 / 值条目；按数组顺序渲染为原生 dl 的分组。');
   assert.equal(row('description-list', 'items').type, 'readonly DescriptionListItem[]');

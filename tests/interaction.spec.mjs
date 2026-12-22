@@ -513,7 +513,7 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.goto('/#/catalog');
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
-  await page.getByRole('button', { name: '清除搜索' }).click();
+  await page.getByRole('button', { name: '清空输入' }).click();
   await expect(page.locator('a.catalog-card')).toHaveCount(43);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
@@ -1226,4 +1226,57 @@ test('M3-B 组件补全：Combobox、Slider、Progress 与 Command / ⌘K 面板
   const rmProgRoot = await openComponent(page, 'progress');
   const rmIndet = example(rmProgRoot, 'indeterminate').locator('.rd-progress__indicator');
   expect(await rmIndet.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+});
+
+test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Table 排序多选与 Card 复合插槽', async ({ page }) => {
+  // 1. Input prefix/suffix/clearable + CatalogPage search clearable adoption
+  const inputRoot = await openComponent(page, 'input');
+  const affixes = example(inputRoot, 'affixes');
+  const keywordInput = affixes.getByLabel('站内关键词');
+  await expect(keywordInput).toHaveValue('RadishUI');
+  await affixes.getByRole('button', { name: '清除关键词' }).click();
+  await expect(keywordInput).toHaveValue('');
+  await expect(keywordInput).toBeFocused();
+
+  await page.goto('/#/catalog');
+  const catalogInput = page.getByLabel('搜索组件');
+  await catalogInput.fill('Slider');
+  await expect(page.locator('.catalog-count')).toHaveText('1 个组件');
+  await page.getByRole('button', { name: '清空输入' }).click();
+  await expect(catalogInput).toHaveValue('');
+  await expect(catalogInput).toBeFocused();
+  await expect(page.locator('.catalog-count')).toHaveText('43 个组件');
+
+  // 2. Select groups & leading icons
+  const selectRoot = await openComponent(page, 'select');
+  const groupEx = example(selectRoot, 'groups-icons');
+  const selectTrigger = groupEx.locator('.doc-preview [role="combobox"]');
+  await expect(selectTrigger.locator('.rd-select-option__icon svg')).toHaveCount(1);
+  await selectTrigger.click();
+  await expect(page.locator('.rd-select-group-label')).toHaveCount(2);
+  await page.getByRole('option', { name: '页面范例' }).click();
+  await expect(selectTrigger).toContainText('页面范例');
+
+  // 3. Table sort button, indeterminate select-all checkbox & component-level density
+  const tableRoot = await openComponent(page, 'table');
+  const sortEx = example(tableRoot, 'sort-select');
+  const selectAll = sortEx.getByRole('checkbox', { name: '全选行' });
+  await expect(selectAll).toHaveAttribute('aria-checked', 'mixed');
+  await selectAll.check();
+  await expect(sortEx).toContainText('已选 3 / 3 项');
+  const sortBtn = sortEx.getByRole('button', { name: '条目数' });
+  await sortBtn.click();
+  await expect(sortBtn).toHaveAttribute('data-direction', 'asc');
+  await expect(sortEx.locator('tbody tr').first()).toContainText('跨端复验记录');
+  await sortBtn.click();
+  await expect(sortBtn).toHaveAttribute('data-direction', 'desc');
+  await expect(sortEx.locator('tbody tr').first()).toContainText('交互回归套件');
+  await expect(sortEx.locator('.rd-table')).toHaveAttribute('data-density', 'compact');
+
+  // 4. Card compound slots (CardHeader / CardBody / CardFooter)
+  const cardRoot = await openComponent(page, 'card');
+  const slotsEx = example(cardRoot, 'slots');
+  await expect(slotsEx.locator('.rd-card__header')).toBeVisible();
+  await expect(slotsEx.locator('.rd-card__body')).toBeVisible();
+  await expect(slotsEx.locator('.rd-card__footer')).toBeVisible();
 });

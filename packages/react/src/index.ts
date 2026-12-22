@@ -1,5 +1,5 @@
 export { Button, IconButton, type ButtonProps, type IconButtonProps } from './Button';
-export { Input, InputNumber, Textarea, Form, FormField, Select, RadioGroup, type FormErrors, type FormProps, type FormFieldProps, type SelectProps, type SelectOption, type RadioGroupProps, type RadioOption, type InputProps, type InputNumberProps, type TextareaProps, type FieldSurface } from './Fields';
+export { Input, InputNumber, Textarea, Form, FormField, Select, RadioGroup, type FormErrors, type FormProps, type FormFieldProps, type SelectProps, type SelectOption, type SelectOptionGroup, type RadioGroupProps, type RadioOption, type InputProps, type InputNumberProps, type TextareaProps, type FieldSurface } from './Fields';
 export { Accordion, Checkbox, Switch, Tabs, TabsList, TabsContent, ToggleGroup, StatusBadge, type AccordionProps, type AccordionItem, type CheckboxProps, type TabOption, type TabsListProps, type TabsProps, type TabsContentProps, type SwitchProps, type ToggleGroupProps, type ToggleGroupItem, type StatusTone, type StatusBadgeProps } from './Controls';
 export { Dialog, Drawer, Menu, Popover, Tooltip, type DialogProps, type DrawerProps, type MenuProps, type MenuItem, type PopoverProps, type TooltipProps } from './Overlays';
 export { InlineAlert, Toast, Toaster, toast, type InlineAlertProps, type ToastProps, type ToasterProps, type ToastOptions, type ToastTone, type ToastPosition, type ToastAction, type ToastFunction } from './Feedback';
@@ -10,8 +10,8 @@ export { TagInput, type TagInputProps } from './TagInput';
 export { Upload, type UploadFile, type UploadProps } from './Upload';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { Breadcrumb, Pagination, TableOfContents, defaultPaginationLabels, type BreadcrumbItem, type BreadcrumbProps, type PaginationProps, type PaginationLabels, type TableOfContentsProps, type TableOfContentsItem } from './Navigation';
-export { Card, DescriptionList, Section, Separator, type CardProps, type CardTone, type CardPadding, type DescriptionListItem, type DescriptionListProps, type SectionProps, type SeparatorProps } from './Layout';
-export { Table, type TableProps } from './Table';
+export { Card, CardHeader, CardBody, CardFooter, DescriptionList, Section, Separator, type CardProps, type CardHeaderProps, type CardBodyProps, type CardFooterProps, type CardTone, type CardPadding, type DescriptionListItem, type DescriptionListProps, type SectionProps, type SeparatorProps } from './Layout';
+export { Table, TableSortButton, TableSelectCheckbox, type TableProps, type TableDensity, type TableSortDirection, type TableSortButtonProps, type TableSelectCheckboxProps } from './Table';
 export { Theme, type ThemeProps, type ThemeMode, type ThemeAccent, type ThemeRadius, type ThemeDensity } from './Theme';
 export { Slider, type SliderProps } from './Slider';
 export { Progress, type ProgressProps, type ProgressTone, type ProgressSize } from './Progress';

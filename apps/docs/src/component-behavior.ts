@@ -43,6 +43,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radish', text: '错误以 role=alert 播报，说明与错误通过 aria-describedby 关联。', textEn: 'Errors are announced with role=alert, and both the description and the error are associated through aria-describedby.' },
     { topic: 'aria', source: 'native', text: 'required 使用原生属性，由表单校验与辅助技术识别。', textEn: 'required uses the native attribute and is recognized by form validation and assistive technology.' },
     { topic: 'aria', source: 'radish', text: '在 FormField 内自动继承 id、required、aria-describedby 与 aria-invalid。', textEn: 'Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid.' },
+    { topic: 'focus', source: 'radish', text: '启用 clearable 时清除按钮可键盘聚焦激活，清空后自动将焦点还给输入框；未传前缀/后缀/clearable 时保持纯原生 input 结构。', textEn: 'With clearable, the clear button is keyboard-focusable and returns focus to the input after clearing; without affixes or clearable, Input renders a plain native input.' },
   ],
   'input-number': [
     { topic: 'keyboard', source: 'native', text: '输入框沿用原生文本编辑：Tab 聚焦，Home / End 与编辑快捷键按浏览器处理。', textEn: 'The input follows native text editing: Tab focuses it, while Home / End and editing shortcuts are handled by the browser.' },
@@ -63,6 +64,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'keyboard', source: 'radix', text: 'Enter 确认，Escape 关闭并把焦点还给触发器。', textEn: 'Enter confirms, and Escape closes it and returns focus to the trigger.' },
     { topic: 'focus', source: 'radix', text: '选项的键盘焦点由 Radix 设置 data-highlighted 表达。', textEn: 'Keyboard focus on an option is expressed by data-highlighted, which Radix sets.' },
     { topic: 'aria', source: 'radish', text: '选项高亮不叠加 1px 环；强制颜色下改用 2px 系统色描边。', textEn: 'The option highlight does not add a 1px ring; under forced colors it uses a 2px system-color outline instead.' },
+    { topic: 'aria', source: 'radix', text: 'groups 通过 Radix Select Group / Label 组织分组语义，项前图标统一 aria-hidden 并在选中后同步显示。', textEn: 'groups render through Radix Select Group and Label semantics, while leading option icons stay aria-hidden and mirror into the selected trigger.' },
   ],
   'input-otp': [
     { topic: 'keyboard', source: 'radish', text: '输入数字自动进入下一位；粘贴多位数字会从当前位起填充。', textEn: 'Typing a digit advances to the next slot automatically; pasting multiple digits fills from the current slot onward.' },
@@ -234,6 +236,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radix', text: '默认渲染为 div；asChild 时把表面交给唯一子元素并保留其语义。', textEn: 'Card renders as a div by default; with asChild the surface is handed to the single child element and its semantics are preserved.' },
     { topic: 'aria', source: 'radish', text: '卡片本身不加点击或 role，交互入口放在子元素上；传 interactive 可统一启用悬停描边、轻抬升与焦点环（减少动效下保持静态）。', textEn: 'The card itself adds no click handler or role; interactive entry points live in child elements, and interactive adds shared hover border, subtle elevation, and focus-visible ring (static under reduced motion).' },
     { topic: 'limitation', source: 'radish', text: '长内容与窄屏由内容决定高度，不固定卡片高度。', textEn: 'With long content and narrow screens the content determines height; card height is not fixed.' },
+    { topic: 'aria', source: 'radish', text: 'CardHeader / CardBody / CardFooter 提供结构化插槽但不强制标题级别，语义标题可按页面层级传入。', textEn: 'CardHeader, CardBody, and CardFooter provide structured layout slots without locking heading levels, so callers keep semantic heading order.' },
   ],
   section: [
     { topic: 'keyboard', source: 'native', text: '区块是地标容器，不进入 Tab 顺序。', textEn: 'The section is a landmark container and stays out of the Tab order.' },
@@ -253,7 +256,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radish', text: 'caption 对视觉隐藏但对辅助技术可见，始终提供 label。', textEn: 'The caption is visually hidden but available to assistive technology; a label is always provided.' },
     { topic: 'limitation', source: 'radish', text: '表头吸顶只影响滚动呈现，不改变阅读顺序。', textEn: 'A sticky header only affects scroll presentation and does not change reading order.' },
     { topic: 'limitation', source: 'native', text: '列宽与对齐由原生 table 布局和页面 CSS 决定。', textEn: 'Column widths and alignment are determined by native table layout and page CSS.' },
-    { topic: 'limitation', source: 'radish', text: '组件不提供排序、筛选或虚拟滚动。', textEn: 'The component does not provide sorting, filtering, or virtual scrolling.' },
+    { topic: 'limitation', source: 'radish', text: '排序与多选状态由调用方持有；TableSortButton 与 TableSelectCheckbox 提供标准交互、aria-checked="mixed" 半选态与焦点样式，不含虚拟滚动。', textEn: 'Sorting and row-selection state stay with the caller; TableSortButton and TableSelectCheckbox provide standard controls, aria-checked="mixed" indeterminate state, and focus rings without virtual scrolling.' },
   ],
   breadcrumb: [
     { topic: 'keyboard', source: 'native', text: '路径中的链接与按钮按 DOM 顺序 Tab 到达，Enter 激活；当前页文本不进入 Tab 顺序。', textEn: 'Links and buttons in the path are reached with Tab in DOM order and activated with Enter; the current page text stays out of the Tab order.' },

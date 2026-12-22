@@ -179,7 +179,7 @@ Related: FormField, Input
 ### Input
 
 - Page: https://ui.radishx.com/#/components/input
-- Summary: Single-line text input with outline / filled surfaces; native input attributes and ref are passed through.
+- Summary: Single-line text input with outline / filled surfaces, prefix / suffix affixes, and one-click clear; native attributes and ref pass through.
 - Import:
 
 ```ts
@@ -194,6 +194,11 @@ Props:
 - `onChange` — type `ChangeEventHandler<HTMLInputElement>` — Calls the input change callback and passes through all other native input events.
 - `placeholder` — type `string` — Shows a hint when the value is empty; it does not replace the field label.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the input surface; use filled for emphasis or a grouped background.
+- `prefix` — type `ReactNode` — Renders a leading icon or short text affix inside the input.
+- `suffix` — type `ReactNode` — Renders a trailing icon or unit text affix inside the input.
+- `clearable` — type `boolean`; default `false` — Shows a one-click clear button when the input has a value and is editable.
+- `clearLabel` — type `string`; default `'清除'` — Sets the accessible name for the clear button.
+- `onClear` — type `() => void` — Calls the callback when cleared; native input clearing is also dispatched.
 - `id` — type `string` — Sets the control id, inherited automatically inside FormField.
 - `required` — type `boolean` — Inherits required from FormField when omitted.
 - `aria-describedby` — type `string` — Merges with the field description / error without overriding the field context.
@@ -207,6 +212,7 @@ Behavior and accessibility:
 - ARIA · RadishUI: Errors are announced with role=alert, and both the description and the error are associated through aria-describedby.
 - ARIA · Browser-native: required uses the native attribute and is recognized by form validation and assistive technology.
 - ARIA · RadishUI: Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid.
+- Focus · RadishUI: With clearable, the clear button is keyboard-focusable and returns focus to the input after clearing; without affixes or clearable, Input renders a plain native input.
 
 Related: FormField, Textarea, InputOTP
 
@@ -326,7 +332,7 @@ Related: Input, FormField
 ### Select
 
 - Page: https://ui.radishx.com/#/components/select
-- Summary: Controlled select with keyboard highlighting, collision avoidance, and field association; sm for chrome, md for forms.
+- Summary: Controlled select supporting option groups, leading icons, keyboard highlighting, and field association; sm for chrome, md for forms.
 - Import:
 
 ```ts
@@ -338,7 +344,8 @@ Props:
 
 - `value` — type `string`; required — Sets the controlled current value, where an empty string means nothing is selected.
 - `onValueChange` — type `(value: string) => void`; required — Calls the selection change callback, and the caller stores the state.
-- `options` — type `readonly SelectOption[]`; required — Provides the option list; disabled options are skipped by keyboard movement.
+- `options` — type `readonly SelectOption[]`; default `[]` — Provides a flat option list; use with or instead of groups.
+- `groups` — type `readonly SelectOptionGroup[]` — Provides grouped option sections rendered with group labels and separators.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
 - `placeholder` — type `string` — Sets the trigger text shown when nothing is selected.
 - `disabled` — type `boolean`; default `false` — Makes the trigger unavailable and keeps it out of the Tab order.
@@ -355,6 +362,7 @@ Behavior and accessibility:
 - Keyboard · Radix: Enter confirms, and Escape closes it and returns focus to the trigger.
 - Focus · Radix: Keyboard focus on an option is expressed by data-highlighted, which Radix sets.
 - ARIA · RadishUI: The option highlight does not add a 1px ring; under forced colors it uses a 2px system-color outline instead.
+- ARIA · Radix: groups render through Radix Select Group and Label semantics, while leading option icons stay aria-hidden and mirror into the selected trigger.
 
 Related: FormField, RadioGroup
 
@@ -1313,23 +1321,31 @@ Related: Combobox, Dialog, Menu
 ### Card
 
 - Page: https://ui.radishx.com/#/components/card
-- Summary: Content surface with default, muted, and app roles; padding options and asChild link cards.
+- Summary: Content surface with default, muted, and app roles, supporting interactive elevation, asChild, and CardHeader / CardBody / CardFooter slots.
 - Import:
 
 ```ts
-import { Card } from '@radishintelligence/radish-ui-react';
+import { Card, CardHeader, CardBody, CardFooter } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 Props:
 
-- `tone` — type `CardTone`; default `'surface'` — Sets the surface role: content card, muted inset, or preview canvas.
-- `padding` — type `CardPadding`; default `'md'` — Sets the inner padding, with sm at 12px and md at 16px, while none leaves padding to the inner sections.
-- `asChild` — type `boolean`; default `false` — Attaches the surface to the single child, such as a link card, while preserving its original semantics.
-- `interactive` — type `boolean`; default `false` — Adds interactive hover border, subtle elevation, and focus-visible ring, typically paired with asChild on link cards.
-- `children` — type `ReactNode` — Renders the card content; complex cards that manage their own sections use padding="none".
-- `className` — type `string`; default `''` — Adds a class name without replacing tone / padding.
-- `Other props` — type `ComponentPropsWithoutRef<'div'>` — Passes through other native div props, which go to the child when asChild is set.
+- `Card.tone` — type `CardTone`; default `'surface'` — Sets the surface role: content card, muted inset, or preview canvas.
+- `Card.padding` — type `CardPadding`; default `'md'` — Sets the inner padding, with sm at 12px and md at 16px, while none leaves padding to inner slots.
+- `Card.asChild` — type `boolean`; default `false` — Attaches the surface to the single child, such as a link card, while preserving its original semantics.
+- `Card.interactive` — type `boolean`; default `false` — Adds interactive hover border, subtle elevation, and focus-visible ring, typically paired with asChild on link cards.
+- `Card.children` — type `ReactNode` — Renders the card content; pair with padding="none" when composing CardHeader, CardBody, and CardFooter.
+- `Card.className` — type `string`; default `''` — Adds a class name without replacing tone / padding.
+- `CardHeader.title` — type `ReactNode` — Renders the optional header title.
+- `CardHeader.description` — type `ReactNode` — Renders optional concise header copy; stay restrained per DR-18 on product pages.
+- `CardHeader.action` — type `ReactNode` — Renders optional trailing actions or status badges.
+- `CardHeader.children` — type `ReactNode` — Overrides the default title / description / action header layout when provided.
+- `CardHeader.className` — type `string`; default `''` — Adds a class name.
+- `CardBody.children` — type `ReactNode` — Renders the card body content.
+- `CardBody.className` — type `string`; default `''` — Adds a class name.
+- `CardFooter.children` — type `ReactNode` — Renders footer actions, right-aligned by default.
+- `CardFooter.className` — type `string`; default `''` — Adds a class name.
 
 Behavior and accessibility:
 
@@ -1337,6 +1353,7 @@ Behavior and accessibility:
 - ARIA · Radix: Card renders as a div by default; with asChild the surface is handed to the single child element and its semantics are preserved.
 - ARIA · RadishUI: The card itself adds no click handler or role; interactive entry points live in child elements, and interactive adds shared hover border, subtle elevation, and focus-visible ring (static under reduced motion).
 - Known limitations · RadishUI: With long content and narrow screens the content determines height; card height is not fixed.
+- ARIA · RadishUI: CardHeader, CardBody, and CardFooter provide structured layout slots without locking heading levels, so callers keep semantic heading order.
 
 Related: Section, Table
 
@@ -1400,20 +1417,29 @@ Related: Card, Section, Table
 ### Table
 
 - Page: https://ui.radishx.com/#/components/table
-- Summary: Native table with an accessible name and an optional sticky header.
+- Summary: Native table with an accessible name, optional sticky header, component density, and composable sort / row-selection primitives.
 - Import:
 
 ```ts
-import { Table } from '@radishintelligence/radish-ui-react';
+import { Table, TableSortButton, TableSelectCheckbox } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 Props:
 
-- `label` — type `string`; required — Sets the accessible name for the table, rendered as a visually hidden caption.
-- `stickyHeader` — type `boolean`; default `true` — Turns the sticky header on or off; turn it off when page-level scrolling degrades the sticky behavior.
-- `className` — type `string`; default `''` — Adds a class name.
-- `Other props` — type `ComponentPropsWithoutRef<'table'>` — Passes through other native table props, while column widths and alignment are decided by the page.
+- `Table.label` — type `string`; required — Sets the accessible name for the table, rendered as a visually hidden caption.
+- `Table.stickyHeader` — type `boolean`; default `true` — Turns the sticky header on or off; turn it off when page-level scrolling degrades the sticky behavior.
+- `Table.density` — type `TableDensity` — Overrides table row and header density locally when set; otherwise inherits Theme or site density.
+- `Table.className` — type `string`; default `''` — Adds a class name.
+- `TableSortButton.direction` — type `TableSortDirection`; default `'none'` — Sets the current sort direction indicator.
+- `TableSortButton.onSort` — type `() => void`; required — Calls the sort toggle callback when activated.
+- `TableSortButton.children` — type `ReactNode`; required — Renders the sortable column heading text.
+- `TableSortButton.className` — type `string`; default `''` — Adds a class name.
+- `TableSelectCheckbox.checked` — type `boolean | 'indeterminate'`; required — Sets checked or indeterminate state for header select-all and row checkboxes.
+- `TableSelectCheckbox.onCheckedChange` — type `(checked: boolean) => void`; required — Calls the callback when the checkbox toggles.
+- `TableSelectCheckbox.label` — type `string`; required — Sets the required accessible name for the selection checkbox.
+- `TableSelectCheckbox.disabled` — type `boolean`; default `false` — Disables the selection checkbox.
+- `TableSelectCheckbox.className` — type `string`; default `''` — Adds a class name.
 
 Behavior and accessibility:
 
@@ -1421,7 +1447,7 @@ Behavior and accessibility:
 - ARIA · RadishUI: The caption is visually hidden but available to assistive technology; a label is always provided.
 - Known limitations · RadishUI: A sticky header only affects scroll presentation and does not change reading order.
 - Known limitations · Browser-native: Column widths and alignment are determined by native table layout and page CSS.
-- Known limitations · RadishUI: The component does not provide sorting, filtering, or virtual scrolling.
+- Known limitations · RadishUI: Sorting and row-selection state stay with the caller; TableSortButton and TableSelectCheckbox provide standard controls, aria-checked="mixed" indeterminate state, and focus rings without virtual scrolling.
 
 Related: TableOfContents, Card
 

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ComponentPropsWithRef, type FormEvent, type ReactNode } from 'react';
 import { RadioGroup as RadioGroupPrimitive, Select as SelectPrimitive } from 'radix-ui';
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from './Icons';
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, XIcon } from './Icons';
 
 interface FieldState { id: string; labelId: string; describedBy?: string; invalid: boolean; required?: boolean }
 export type FieldSurface = 'outline' | 'filled';
@@ -132,15 +132,108 @@ export function RadioGroup({ value, onValueChange, options, label, name, disable
   </RadioGroupPrimitive.Root>;
 }
 
-export interface InputProps extends ComponentPropsWithRef<'input'> {
+export interface InputProps extends Omit<ComponentPropsWithRef<'input'>, 'prefix'> {
   /** 输入表面；filled 用于强调或分组背景。 */
   surface?: FieldSurface;
+  /** 输入框前置图标或短文本。 */
+  prefix?: ReactNode;
+  /** 输入框后置图标或单位文本。 */
+  suffix?: ReactNode;
+  /** 启用一键清除按钮；有值且可编辑时显示。 */
+  clearable?: boolean;
+  /** 清除按钮的可访问名称。 */
+  clearLabel?: string;
+  /** 点击清除按钮回调；未传时也会触发原生输入清空。 */
+  onClear?: () => void;
 }
-export function Input({ className = '', surface = 'outline', id, required, 'aria-describedby': description, 'aria-invalid': invalid, ...props }: InputProps) {
+export function Input({
+  className = '',
+  surface = 'outline',
+  prefix,
+  suffix,
+  clearable = false,
+  clearLabel = '清除',
+  onClear,
+  id,
+  required,
+  disabled,
+  readOnly,
+  value,
+  defaultValue,
+  onChange,
+  ref,
+  'aria-describedby': description,
+  'aria-invalid': invalid,
+  ...props
+}: InputProps) {
   const field = useContext(FieldContext);
-  return <input {...props} id={id ?? field?.id} required={required ?? field?.required}
-    aria-describedby={[description, field?.describedBy].filter(Boolean).join(' ') || undefined}
-    aria-invalid={invalid ?? (field?.invalid || undefined)} data-surface={surface} className={`rd-input ${className}`} />;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isControlled = value !== undefined;
+  const [uncontrolledText, setUncontrolledText] = useState(() => (defaultValue !== undefined ? String(defaultValue) : ''));
+
+  const assignRef = (node: HTMLInputElement | null) => {
+    inputRef.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) (ref as { current: HTMLInputElement | null }).current = node;
+  };
+
+  const resolvedDescribedBy = [description, field?.describedBy].filter(Boolean).join(' ') || undefined;
+  const resolvedInvalid = invalid ?? (field?.invalid || undefined);
+  const resolvedId = id ?? field?.id;
+  const resolvedRequired = required ?? field?.required;
+
+  const enhanced = prefix !== undefined || suffix !== undefined || clearable;
+  if (!enhanced) {
+    return <input {...props} ref={ref} id={resolvedId} required={resolvedRequired} disabled={disabled} readOnly={readOnly}
+      value={value} defaultValue={defaultValue} onChange={onChange}
+      aria-describedby={resolvedDescribedBy} aria-invalid={resolvedInvalid}
+      data-surface={surface} className={`rd-input ${className}`} />;
+  }
+
+  const hasValue = isControlled ? String(value ?? '').length > 0 : uncontrolledText.length > 0;
+  const showClear = clearable && hasValue && !disabled && !readOnly;
+
+  function handleClear() {
+    const node = inputRef.current;
+    if (node) {
+      if (!isControlled) setUncontrolledText('');
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      setter?.call(node, '');
+      node.dispatchEvent(new Event('input', { bubbles: true }));
+      node.focus();
+    }
+    onClear?.();
+  }
+
+  return <span
+    className={`rd-input-group ${className}`.trim()}
+    data-surface={surface}
+    data-disabled={disabled || undefined}
+    data-readonly={readOnly || undefined}
+    data-invalid={resolvedInvalid ? '' : undefined}>
+    {prefix !== undefined && <span className="rd-input-group__affix rd-input-group__prefix" aria-hidden="true">{prefix}</span>}
+    <input
+      {...props}
+      ref={assignRef}
+      id={resolvedId}
+      required={resolvedRequired}
+      disabled={disabled}
+      readOnly={readOnly}
+      value={value}
+      defaultValue={defaultValue}
+      onChange={event => {
+        if (!isControlled) setUncontrolledText(event.target.value);
+        onChange?.(event);
+      }}
+      aria-describedby={resolvedDescribedBy}
+      aria-invalid={resolvedInvalid}
+      className="rd-input-group__input"
+    />
+    {showClear && <button type="button" className="rd-input-group__clear" aria-label={clearLabel} onClick={handleClear}>
+      <XIcon size={14} />
+    </button>}
+    {suffix !== undefined && <span className="rd-input-group__affix rd-input-group__suffix" aria-hidden="true">{suffix}</span>}
+  </span>;
 }
 
 export interface InputNumberProps extends Omit<ComponentPropsWithRef<'input'>, 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step'> {
@@ -273,14 +366,31 @@ export function Textarea({ className = '', surface = 'outline', id, required, 'a
     aria-invalid={invalid ?? (field?.invalid || undefined)} data-surface={surface} className={`rd-input rd-textarea ${className}`} />;
 }
 
-export interface SelectOption { value: string; label: string; disabled?: boolean }
+export interface SelectOption {
+  /** 选项值。 */
+  value: string;
+  /** 选项文案。 */
+  label: string;
+  /** 可选前置图标。 */
+  icon?: ReactNode;
+  /** 禁用该项并跳过键盘移动。 */
+  disabled?: boolean;
+}
+export interface SelectOptionGroup {
+  /** 分组标题。 */
+  label: string;
+  /** 分组内选项列表。 */
+  options: readonly SelectOption[];
+}
 export interface SelectProps {
   /** 受控当前值；空字符串表示未选择。 */
   value: string;
   /** 选择变化回调；由调用方保存状态。 */
   onValueChange(value: string): void;
-  /** 选项列表；禁用项会跳过键盘移动。 */
-  options: readonly SelectOption[];
+  /** 扁平选项列表；与 groups 二选一。 */
+  options?: readonly SelectOption[];
+  /** 分组选项列表；每组渲染分组标题与分隔线。 */
+  groups?: readonly SelectOptionGroup[];
   /** 触发器 id；在 FormField 内自动生成。 */
   id?: string;
   /** 表单提交用的隐藏字段名。 */
@@ -301,7 +411,18 @@ export interface SelectProps {
   size?: 'sm' | 'md';
 }
 
-export function Select({ value, onValueChange, options, id, name, label, placeholder, disabled, required, className = '', surface = 'outline', size = 'md' }: SelectProps) {
+function renderSelectItem(option: SelectOption) {
+  return <SelectPrimitive.Item className="rd-select-item" key={option.value} value={option.value} disabled={option.disabled}>
+    <SelectPrimitive.ItemText>
+      {option.icon
+        ? <span className="rd-select-option"><span className="rd-select-option__icon" aria-hidden="true">{option.icon}</span><span>{option.label}</span></span>
+        : option.label}
+    </SelectPrimitive.ItemText>
+    <SelectPrimitive.ItemIndicator><CheckIcon size={16} /></SelectPrimitive.ItemIndicator>
+  </SelectPrimitive.Item>;
+}
+
+export function Select({ value, onValueChange, options = [], groups, id, name, label, placeholder, disabled, required, className = '', surface = 'outline', size = 'md' }: SelectProps) {
   const field = useContext(FieldContext);
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -332,10 +453,13 @@ export function Select({ value, onValueChange, options, id, name, label, placeho
         }}>
         <SelectPrimitive.ScrollUpButton className="rd-select-scroll"><ChevronUpIcon size={16} /></SelectPrimitive.ScrollUpButton>
         <SelectPrimitive.Viewport className="rd-select-viewport">
-          {options.map(option => <SelectPrimitive.Item className="rd-select-item" key={option.value} value={option.value} disabled={option.disabled}>
-            <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-            <SelectPrimitive.ItemIndicator><CheckIcon size={16} /></SelectPrimitive.ItemIndicator>
-          </SelectPrimitive.Item>)}
+          {groups && groups.length > 0
+            ? groups.map((group, index) => <SelectPrimitive.Group key={group.label}>
+              {index > 0 && <SelectPrimitive.Separator className="rd-select-separator" />}
+              <SelectPrimitive.Label className="rd-select-group-label">{group.label}</SelectPrimitive.Label>
+              {group.options.map(renderSelectItem)}
+            </SelectPrimitive.Group>)
+            : options.map(renderSelectItem)}
         </SelectPrimitive.Viewport>
         <SelectPrimitive.ScrollDownButton className="rd-select-scroll"><ChevronDownIcon size={16} /></SelectPrimitive.ScrollDownButton>
       </SelectPrimitive.Content>

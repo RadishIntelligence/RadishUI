@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | **M1 视觉语言与材质底座重塑** | 方案 A：提纯青玉主轴、微冷陶瓷浅色与深炭黑暗色中性面、4 套官方主题色预设、5 档全局圆角预设、Button 七变体、顶部微高光与焦点光环 | 已签收并提交（`d3ee009`） |
 | **M2 动效引擎与触感微交互** | 浮层对称进出场动画、`Tabs` / `ToggleGroup` 真实物理滑动指示器（含折行与 200% 降级）、Checkbox 路径勾绘、Switch 按压拉伸、Select 箭头旋转与 `prefers-reduced-motion` 全链路 | 已实现并提交（`9eb3c66`） |
-| **M3 框架级组件深度补全** | `Toaster` + `toast()`、`<Theme>`、`Popover`、`Separator`、`Breadcrumb`（**M3-A 已提交 `94bfcb5`**）；`Command / CommandDialog`、`Combobox`、`Slider`、`Progress`（**M3-B 已完成本地验证**）；待推进 `Input` / `Select` / `Table` / `Card` 增强（M3-C） | 进行中（M3-A/B 完成，下一步 M3-C） |
-| **M4 展示站「去 Demo 化」品牌重构** | 清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground | 待启动 |
+| **M3 框架级组件深度补全** | `Toaster` + `toast()`、`<Theme>`、`Popover`、`Separator`、`Breadcrumb`（**M3-A `94bfcb5`**）；`Command / CommandDialog`、`Combobox`、`Slider`、`Progress`（**M3-B `bd015ce`**）；`Input` / `Select` / `Table` / `Card` 深度增强（**M3-C 本地验证完成**） | 已完成本地实现与验收 |
+| **M4 展示站「去 Demo 化」品牌重构** | 清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground | 下一步（待启动） |
 
 ---
 
@@ -75,7 +75,7 @@
 
 ---
 
-## M3-B 高阶交互与数据展示组件（2026-12-22 · 已完成本地实现与验收）
+## M3-B 高阶交互与数据展示组件（2026-12-22 · 已本地提交 `bd015ce`）
 
 零新增依赖（复用既有 `radix-ui@1.8.1` 内置 `Slider` / `Progress` / `Dialog` / `Popover` 原语，仅在 `Icons.tsx` 新增 1 个内置 `SearchIcon` 保持零 `lucide-react` 强依赖）：
 
@@ -87,13 +87,23 @@
 
 ---
 
-## 下一步：M3-C（既有高频组件深度增强）
+## M3-C 既有高频组件深度增强（2026-12-22 · 已完成本地实现与验收）
 
-1. **M3-C（下一步，全量向后兼容）**：
-   - `Input` 支持 `prefix` / `suffix` / `clearable`；
-   - `Select` 支持选项分组（`groups`）与项前图标；
-   - `Table` 支持列排序指示、多选复选框行与紧凑/常规密度统一；
-   - `Card` 支持复合结构插槽（`CardHeader` / `CardBody` / `CardFooter`）与现有平铺用法兼容。
+零新增依赖、100% 向后兼容既有 DOM 结构与调用方签名：
+
+- **`Input`（[`packages/react/src/Fields.tsx`](../../packages/react/src/Fields.tsx)）**：新增 `prefix` / `suffix` / `clearable` / `clearLabel` / `onClear`；未启用增强时保持纯原生 `<input>` 零结构变化，启用时渲染 `.rd-input-group`（3px `:focus-within` 光环、清除后自动回焦并触发原生输入事件）。展示站 `CatalogPage` 搜索框已直接采用。
+- **`Select`（[`packages/react/src/Fields.tsx`](../../packages/react/src/Fields.tsx)）**：新增 `groups`（`SelectOptionGroup`）与 `SelectOption.icon`；通过 Radix `Select.Group` / `Label` / `Separator` 渲染分组，项前图标同步映射到触发器选中态。
+- **`Table`（[`packages/react/src/Table.tsx`](../../packages/react/src/Table.tsx)）**：新增组件级 `density`（`compact` / `standard` / `spacious`）与可组合原语 `TableSortButton`、`TableSelectCheckbox`（支持 `indeterminate` 半选态、`aria-checked="mixed"` 与选中行柔底）；同步修复 `.rd-checkbox-box` 增加 `pointer-events: none` 消除子元素指针拦截。
+- **`Card`（[`packages/react/src/Layout.tsx`](../../packages/react/src/Layout.tsx)）**：新增 `CardHeader`（`title` / `description` / `action` 或自由子内容）、`CardBody`、`CardFooter` 复合插槽，与现有平铺 `<Card>` 用法 100% 兼容。
+- **契约与验证**：43 个目录条目（40 内部稳定 / 3 预览）、154 个示例、435 行双语 API、197 条行为声明、103 条搜索索引；顺手将 `PlatformsPage` 写死的旧组件计数改为动态读取 `componentCatalog`；`npm run build`、`npm run pack:verify`（`@radishintelligence/radish-ui-react` 27 文件 / `49.1 kB`）、Playwright 44/44 与 6 组 1440 / 390 / 320 明暗实图核对全部通过（详见 [2026-W52 开发记录](../devlogs/2026-W52.md)）。
+
+---
+
+## 下一步：M4 展示站「去 Demo 化」品牌重构（待启动）
+
+- 清理展示站面向外部访问者的内部工程代号（如 `F-02.4` / `E-03`），分离「设计系统主站」与「演示工作台」体验；
+- Bento 真实组件交互首页、全站浮动 Theme Studio（基于 `<Theme>` 与 `<Popover>`）、可视缩略图目录与交互式 Props Playground；
+- 在 M3 / M4 收口节点统一补跑 Safari / Firefox 全量跨端复验。
 
 > M3 每批完成后同步补齐组件目录、中英双语 API / 行为声明 / 示例、`llms.txt` 与 Playwright 交互断言；待 M3 收口后进入 **M4（展示站去 Demo 化、Bento 首页、全站浮动 Theme Studio、可视目录缩略图与 Props Playground）**，并在 M3/M4 关键里程碑节点统一补做 Safari / Firefox 跨端复验。
 
