@@ -92,10 +92,10 @@ const componentAliases = {
   input: ['输入框', '文本输入'], textarea: ['文本域', '多行输入'], 'input-otp': ['验证码', '一次性密码'],
   select: ['选择器', '下拉'], combobox: ['可搜索选择', '组合框', '自动补全', '筛选选择'], slider: ['滑块', '滑动条', '区间滑块'], 'tag-input': ['标签输入'], 'radio-group': ['单选'], checkbox: ['复选框', '多选'],
   switch: ['开关'], tabs: ['标签页'], 'toggle-group': ['分段', '切换组'], dialog: ['对话框', '模态'],
-  'confirm-dialog': ['确认对话框'], drawer: ['抽屉'], menu: ['菜单', '下拉菜单'], popover: ['浮层', '气泡面板', '弹出层'], 'inline-alert': ['提示', '警告'],
-  skeleton: ['骨架屏'], progress: ['进度条', '加载进度'], toast: ['通知', '提示', 'toaster', '队列'], tooltip: ['工具提示'], pagination: ['分页'],
+  'confirm-dialog': ['确认对话框'], drawer: ['抽屉'], menu: ['菜单', '下拉菜单'], popover: ['浮层', '气泡面板', '弹出层'], popconfirm: ['气泡确认', '确认浮层'], 'context-menu': ['右键菜单', '上下文菜单'], 'hover-card': ['悬停卡片', '预览卡'], 'inline-alert': ['提示', '警告'],
+  skeleton: ['骨架屏'], progress: ['进度条', '加载进度'], spin: ['加载中', '旋转加载', '遮罩加载', 'loading'], toast: ['通知', '提示', 'toaster', '队列'], tooltip: ['工具提示'], pagination: ['分页'],
   'table-of-contents': ['页面目录', '目录'], breadcrumb: ['面包屑', '路径', '层级导航'], command: ['快捷命令', '命令面板', 'cmd+k', 'ctrl+k'], card: ['卡片'], section: ['区块', '分区'],
-  'description-list': ['描述列表', '属性列表'], table: ['表格'], separator: ['分隔线', '分割线', 'divider'], theme: ['主题', '外观', '预设', '圆角', '密度'], avatar: ['头像'], tag: ['标签'],
+  'description-list': ['描述列表', '属性列表'], table: ['表格'], separator: ['分隔线', '分割线', 'divider'], theme: ['主题', '外观', '预设', '圆角', '密度'], 'config-provider': ['全局配置', '国际化', '语言包', 'locale'], 'scroll-area': ['滚动区域', '滚动条'], avatar: ['头像', '头像组'], badge: ['角标', '徽章', '红点', '未读数'], tag: ['标签'],
   'status-badge': ['状态', '徽标'],
 };
 

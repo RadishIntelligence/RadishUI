@@ -4,7 +4,7 @@
 
 - 文档通道：工作区最新 / next（最近正式发行：26.12.1，https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release）
 - 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 26.12.1）的新组件、页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 `package.json` 中实际安装的 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 版本。
-- 条目：43 个（37 个组件 + 6 个页面原语）
+- 条目：50 个（42 个组件 + 8 个页面原语）
 - 模式：4
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -549,24 +549,28 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Avatar
 
 - 页面：https://ui.radishx.com/#/components/avatar
-- 摘要：首字 / 图片头像，圆形或方形，三档尺寸；纯展示不进入 Tab 顺序。
+- 摘要：首字 / 图片头像与 AvatarGroup 叠堆（支持 max 与 +N 溢出胶囊），三档尺寸；纯展示不进入 Tab 顺序。
 - 导入：
 
 ```ts
-import { Avatar } from '@radishintelligence/radish-ui-react';
+import { Avatar, AvatarGroup } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 属性：
 
-- `name` — 类型 `string`；必填 — 可访问名称与首字回退来源。
-- `src` — 类型 `string` — 头像图片；加载失败回退到首字。
-- `fallback` — 类型 `ReactNode` — 自定义回退内容；未传时取名字首字。
-- `shape` — 类型 `'circle' | 'square'`；默认 'circle' — 圆形或圆角方形。
-- `size` — 类型 `'sm' | 'md' | 'lg'`；默认 'md' — 三档尺寸。
-- `decorative` — 类型 `boolean`；默认 false — 纯装饰：移除 role 与 aria-label 并 aria-hidden。
-- `className` — 类型 `string`；默认 '' — 附加类名。
-- `其余属性` — 类型 `ComponentPropsWithoutRef<'span'>` — 原生 span 属性透传。
+- `Avatar.name` — 类型 `string`；必填 — 可访问名称与首字回退来源。
+- `Avatar.src` — 类型 `string` — 头像图片；加载失败回退到首字。
+- `Avatar.fallback` — 类型 `ReactNode` — 自定义回退内容；未传时取名字首字。
+- `Avatar.shape` — 类型 `'circle' | 'square'`；默认 'circle' — 圆形或圆角方形。
+- `Avatar.size` — 类型 `'sm' | 'md' | 'lg'`；默认 'md' — 三档尺寸。
+- `Avatar.decorative` — 类型 `boolean`；默认 false — 纯装饰：移除 role 与 aria-label 并 aria-hidden。
+- `Avatar.className` — 类型 `string`；默认 '' — 附加类名。
+- `AvatarGroup.max` — 类型 `number` — 最多直接显示的头像数；超出部分折叠为 +N 头像。
+- `AvatarGroup.size` — 类型 `'sm' | 'md' | 'lg'`；默认 'md' — 统一子头像与溢出胶囊的尺寸。
+- `AvatarGroup.shape` — 类型 `'circle' | 'square'`；默认 'circle' — 统一子头像与溢出胶囊的形状。
+- `AvatarGroup.children` — 类型 `ReactNode`；必填 — 组内 Avatar 子元素。
+- `AvatarGroup.className` — 类型 `string`；默认 '' — 附加类名。
 
 行为与可访问性：
 
@@ -574,8 +578,40 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - ARIA · RadishUI：name 提供可访问名称；decorative 时移除 role / aria-label 并 aria-hidden。
 - ARIA · RadishUI：decorative 时旁边需有等价的可见名称。
 - 已知限制 · RadishUI：图片加载失败时保留布局并回退到首字；重试由调用方替换 src 触发。
+- ARIA · RadishUI：AvatarGroup 使用 role="group" 组织叠堆头像，超出 max 时渲染带可访问名称的 +N 溢出胶囊。
 
-相关：Tag、Skeleton
+相关：Badge、Tag、Skeleton
+
+### Badge
+
+- 页面：https://ui.radishx.com/#/components/badge
+- 摘要：数字角标、99+ 封顶、状态红点与行内状态点；六档语义色，区分于文字状态标签 StatusBadge。
+- 导入：
+
+```ts
+import { Badge } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `count` — 类型 `number | ReactNode` — 数字或短文本角标；超出 overflowCount 自动截断为 N+。
+- `overflowCount` — 类型 `number`；默认 99 — 数字封顶值，超过显示为 overflowCount+。
+- `dot` — 类型 `boolean`；默认 false — 仅展示状态圆点，不展示数字。
+- `showZero` — 类型 `boolean`；默认 false — count 为 0 时是否仍然展示。
+- `tone` — 类型 `BadgeTone`；默认 'danger' — 语义色阶。
+- `text` — 类型 `ReactNode` — 独立状态点旁的文字说明；传入时渲染为行内状态指示。
+- `children` — 类型 `ReactNode` — 目标包裹元素；传入时角标定位在其右上角。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+- `其余属性` — 类型 `ComponentPropsWithoutRef<'span'>` — 原生 span 属性透传。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：徽标为纯状态展示元素，不进入 Tab 顺序；包裹的按钮或链接保持原有键盘交互。
+- ARIA · RadishUI：状态圆点 aria-hidden；如需向屏幕阅读器播报未读数，请在触发控件的 aria-label 中包含计数。
+- 已知限制 · RadishUI：仅用于计数、红点或极短角标；多词状态文案请改用 StatusBadge。
+
+相关：StatusBadge、Avatar、Tag
 
 ### Tag
 
@@ -982,6 +1018,98 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：Menu、Tooltip、Dialog
 
+### Popconfirm
+
+- 页面：https://ui.radishx.com/#/components/popconfirm
+- 摘要：原地轻量气泡确认，支持 warning / danger / info 语义与异步 Promise 自动 loading 拦截关闭。
+- 导入：
+
+```ts
+import { Popconfirm } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `trigger` — 类型 `ReactElement`；必填 — 触发气泡确认的控件；需可聚焦。
+- `title` — 类型 `ReactNode`；必填 — 确认主问题文案。
+- `description` — 类型 `ReactNode` — 可选补充后果说明。
+- `onConfirm` — 类型 `() => void | Promise<unknown>` — 确认回调；返回 Promise 时自动显示 loading 并在结束前拦截关闭。
+- `onCancel` — 类型 `() => void` — 取消回调。
+- `confirmLabel` — 类型 `string` — 确认按钮文案；默认跟随 ConfigProvider 语言包。
+- `cancelLabel` — 类型 `string` — 取消按钮文案；默认跟随 ConfigProvider 语言包。
+- `tone` — 类型 `PopconfirmTone`；默认 'warning' — 语义层级；danger 时确认按钮自动切为危险实心样式。
+- `side` — 类型 `'top' | 'right' | 'bottom' | 'left'`；默认 'top' — 相对触发器的弹出方位。
+- `align` — 类型 `'start' | 'center' | 'end'`；默认 'center' — 相对触发器的对齐方式。
+- `disabled` — 类型 `boolean`；默认 false — 禁用时不响应弹出。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · Radix：触发器支持 Enter / Space 弹出；Tab 在取消与确认按钮间移动，Escape 关闭并回焦。
+- 焦点 · RadishUI：异步 onConfirm 执行期间禁用取消并拦截关闭，完成后自动关闭并无滚动回焦给触发器。
+- 已知限制 · RadishUI：适合单步轻量确认；高风险不可逆操作或需阅读较长说明时应使用 ConfirmDialog。
+
+相关：ConfirmDialog、Popover、Button
+
+### ContextMenu
+
+- 页面：https://ui.radishx.com/#/components/context-menu
+- 摘要：右键上下文菜单，复用 MenuItem 契约（图标、链接、禁用、危险与分隔线）与对称进出动效。
+- 导入：
+
+```ts
+import { ContextMenu } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `children` — 类型 `ReactNode`；必填 — 右键触发区域内容。
+- `items` — 类型 `readonly MenuItem[]`；必填 — 菜单项定义；复用 MenuItem 契约（禁用、危险、链接与分隔）。
+- `label` — 类型 `string` — 可选菜单分组标题。
+- `disabled` — 类型 `boolean`；默认 false — 禁用右键菜单。
+- `className` — 类型 `string`；默认 '' — 附加类名，作用于菜单浮层。
+
+行为与可访问性：
+
+- 键盘 · Radix：支持右键及键盘 ContextMenu / Shift+F10 唤起，方向键与 Home / End 移动并跳过禁用项，Enter 触发，Escape 关闭。
+- 焦点 · Radix：菜单项以 data-highlighted 表达焦点，关闭后焦点回到触发区域。
+- 已知限制 · RadishUI：移动端触屏缺少稳定右键交互，重要操作同时提供可见 Menu 或按钮入口。
+
+相关：Menu、Popover
+
+### HoverCard
+
+- 页面：https://ui.radishx.com/#/components/hover-card
+- 摘要：富内容悬停预览卡片，支持展开/收起延迟、方位对齐与对称进出动效。
+- 导入：
+
+```ts
+import { HoverCard } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `trigger` — 类型 `ReactElement`；必填 — 悬停或聚焦触发元素；应为可聚焦的链接或按钮。
+- `children` — 类型 `ReactNode`；必填 — 预览卡片内容。
+- `openDelay` — 类型 `number`；默认 300 — 悬停后展开延迟（毫秒）。
+- `closeDelay` — 类型 `number`；默认 150 — 移出后收起延迟（毫秒）。
+- `side` — 类型 `'top' | 'right' | 'bottom' | 'left'`；默认 'bottom' — 相对触发器的弹出方位。
+- `align` — 类型 `'start' | 'center' | 'end'`；默认 'center' — 相对触发器的对齐方式。
+- `sideOffset` — 类型 `number`；默认 8 — 与触发器的间距（像素）。
+- `arrow` — 类型 `boolean`；默认 true — 是否显示指向触发器的箭头。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · Radix：触发元素键盘聚焦或鼠标悬停延迟后展开，移出或 Escape 关闭。
+- ARIA · RadishUI：仅用于补充性预览信息，不承载必须点击的操作或表单校验错误。
+- 已知限制 · 浏览器原生：触屏设备没有悬停态，核心内容应通过点击跳转或 Popover 访问。
+
+相关：Popover、Tooltip、Avatar
+
 ### InlineAlert
 
 - 页面：https://ui.radishx.com/#/components/inline-alert
@@ -1097,6 +1225,36 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：减少动效模式下不定态停止循环位移并保持静态指示；组件不自动生成文字百分比标签，需要时由页面组合。
 
 相关：Skeleton、StatusBadge、Slider
+
+### Spin
+
+- 页面：https://ui.radishx.com/#/components/spin
+- 摘要：独立加载指示器与容器级半透明遮罩，支持延迟防闪烁、提示文案、aria-busy 与减少动效降级。
+- 导入：
+
+```ts
+import { Spin } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `spinning` — 类型 `boolean`；默认 true — 是否处于加载中状态。
+- `size` — 类型 `SpinSize`；默认 'md' — 指示器尺寸：sm 14px、md 20px、lg 28px。
+- `tip` — 类型 `ReactNode` — 可选加载提示文案。
+- `delay` — 类型 `number`；默认 0 — 延迟显示加载态的毫秒数，避免短请求闪烁。
+- `label` — 类型 `string` — 加载指示器的可访问名称；默认跟随 ConfigProvider 语言包。
+- `children` — 类型 `ReactNode` — 包裹的目标容器；传入时以半透明遮罩覆盖在内容之上。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+- `其余属性` — 类型 `ComponentPropsWithoutRef<'div'>` — 原生 div 属性透传。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：独立指示器不进入 Tab 顺序；容器遮罩态下禁用底层指针交互并标记 aria-busy。
+- ARIA · RadishUI：通过 role="status" 与 aria-live="polite" 播报加载状态，名称默认读取 tip 或 ConfigProvider 语言包。
+- 已知限制 · RadishUI：减少动效模式下圆环停止旋转但保持可见；明确总时长进度请优先使用 Progress。
+
+相关：Progress、Skeleton
 
 ### Toast
 
@@ -1506,3 +1664,61 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：通过 CSS 变量作用域生效，仅影响容器内子树；未传入的属性继续继承外层配置，不自动持久化到浏览器存储。
 
 相关：Card、Button
+
+### ConfigProvider
+
+- 页面：https://ui.radishx.com/#/components/config-provider
+- 摘要：全局配置与国际化提供者：一键切换内置 zhCN / enUS 组件文案字典，支持默认尺寸与嵌套主题。
+- 导入：
+
+```ts
+import { ConfigProvider, zhCN, enUS } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `locale` — 类型 `RadishLocale` — 组件库内置语言包；默认 zhCN，可选 enUS 或自定义对象。
+- `size` — 类型 `ControlSize` — 全局默认控件尺寸。
+- `theme` — 类型 `ThemeMode` — 可选亮暗主题；传入时自动创建作用域 Theme。
+- `accent` — 类型 `ThemeAccent` — 可选主题色预设；传入时自动创建作用域 Theme。
+- `radius` — 类型 `ThemeRadius` — 可选全局圆角档位；传入时自动创建作用域 Theme。
+- `density` — 类型 `ThemeDensity` — 可选控件与表格密度；传入时自动创建作用域 Theme。
+- `children` — 类型 `ReactNode`；必填 — 应用子树内容。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：纯配置上下文容器，不拦截键盘事件；未传主题属性时不渲染额外 DOM 包装节点。
+- ARIA · RadishUI：集中下发内置组件本地化可访问名称字典（zhCN / enUS），支持任意局部嵌套覆盖。
+- 已知限制 · RadishUI：只负责组件库内置文案与默认配置，不替代应用业务 i18n 路由或持久化存储。
+
+相关：Theme、Pagination、Popconfirm
+
+### ScrollArea
+
+- 页面：https://ui.radishx.com/#/components/scroll-area
+- 摘要：克制细轨道自定义滚动区域，支持垂直、水平与双向滚动以及悬停/常驻显示策略。
+- 导入：
+
+```ts
+import { ScrollArea } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `children` — 类型 `ReactNode`；必填 — 可滚动内容区域。
+- `orientation` — 类型 `ScrollAreaOrientation`；默认 'vertical' — 启用的滚动条方向。
+- `type` — 类型 `ScrollAreaType`；默认 'hover' — 滚动条显示策略：悬停、滚动时、自动或常驻。
+- `maxHeight` — 类型 `number | string` — 可选最大高度；数字按 px 处理。
+- `maxWidth` — 类型 `number | string` — 可选最大宽度；数字按 px 处理。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+- `style` — 类型 `CSSProperties` — 附加内联样式。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：内部原生滚动视口支持方向键、PageUp / PageDown 与触摸惯性滚动。
+- ARIA · Radix：使用 Radix ScrollArea 保持原生滚动可访问性与惯性，仅视觉替换轨道与滑块。
+- 已知限制 · RadishUI：须通过 maxHeight / maxWidth 或父容器限定尺寸后滚动条才会激活。
+
+相关：Card、Drawer

@@ -11,7 +11,7 @@ import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
 import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources, buildIconGeneratedCode, buildIconHighlightedCode, buildThemeGeneratedCode, buildThemeHighlightedCode } from './generate-code.mjs';
 
 test('component catalog has unique, routable ids and known groups', () => {
-  assert.equal(componentCatalog.length, 43);
+  assert.equal(componentCatalog.length, 50);
   assert.equal(new Set(componentCatalog.map(component => component.id)).size, componentCatalog.length);
   assert.equal(new Set(componentCatalog.map(component => component.name)).size, componentCatalog.length);
   for (const component of componentCatalog) {
@@ -26,7 +26,7 @@ test('component catalog has unique, routable ids and known groups', () => {
 
 test('component status follows real-page adoption', () => {
   assert.deepEqual(componentCatalog.filter(component => component.status === 'preview').map(component => component.id),
-    ['input-otp', 'accordion', 'skeleton']);
+    ['input-otp', 'badge', 'accordion', 'popconfirm', 'context-menu', 'hover-card', 'skeleton', 'spin', 'scroll-area']);
   // Component pages are documentation, not adoption: exclude the example source and the
   // detail-page template so only the real site pages (workbench, document, foundations,
   // chrome) decide whether a component is internally stable.
@@ -139,7 +139,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
   }
   const examples = readExampleMetadata();
   assert.equal(examples.size, componentCatalog.length);
-  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 154);
+  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 176);
   for (const component of componentCatalog) {
     const entries = examples.get(component.id);
     assert.ok(entries && entries.size >= 3, `${component.id} 的示例少于 3 个`);
@@ -157,7 +157,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
 
 test('pilot entries have API rows and a dedicated page', () => {
   const pilots = componentCatalog.filter(component => component.detail);
-  assert.deepEqual(pilots.map(component => component.id), ['button', 'icon-button', 'form-field', 'form', 'input', 'input-number', 'textarea', 'input-otp', 'select', 'combobox', 'slider', 'tag-input', 'upload', 'radio-group', 'avatar', 'tag', 'toggle-group', 'checkbox', 'switch', 'tabs', 'status-badge', 'dialog', 'confirm-dialog', 'accordion', 'drawer', 'menu', 'popover', 'inline-alert', 'empty', 'skeleton', 'progress', 'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'command', 'card', 'section', 'description-list', 'table', 'separator', 'theme']);
+  assert.deepEqual(pilots.map(component => component.id), ['button', 'icon-button', 'form-field', 'form', 'input', 'input-number', 'textarea', 'input-otp', 'select', 'combobox', 'slider', 'tag-input', 'upload', 'radio-group', 'avatar', 'badge', 'tag', 'toggle-group', 'checkbox', 'switch', 'tabs', 'status-badge', 'dialog', 'confirm-dialog', 'accordion', 'drawer', 'menu', 'popover', 'popconfirm', 'context-menu', 'hover-card', 'inline-alert', 'empty', 'skeleton', 'progress', 'spin', 'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'command', 'card', 'section', 'description-list', 'table', 'separator', 'theme', 'config-provider', 'scroll-area']);
   for (const component of pilots) {
     const doc = pilotDocs[component.id];
     assert.ok(doc, component.id);
@@ -188,8 +188,8 @@ test('API rows and behavior declarations carry English copy', () => {
       assert.notEqual(item.textEn, item.text, `${component.id} 的英文行为声明与中文相同`);
     }
   }
-  assert.equal(apiRows, 435);
-  assert.equal(behaviorEntries, 197);
+  assert.equal(apiRows, 496);
+  assert.equal(behaviorEntries, 219);
 });
 
 test('component-api.generated.ts matches component source types', () => {
@@ -276,6 +276,10 @@ test('descriptions and default values come from component source', () => {
   assert.equal(row('input', 'clearable').defaultValue, 'false');
   assert.equal(row('table', 'direction', 'TableSortButton').defaultValue, "'none'");
   assert.equal(row('table', 'disabled', 'TableSelectCheckbox').defaultValue, 'false');
+  assert.equal(row('badge', 'overflowCount').defaultValue, '99');
+  assert.equal(row('spin', 'spinning').defaultValue, 'true');
+  assert.equal(row('popconfirm', 'tone').defaultValue, "'warning'");
+  assert.equal(row('scroll-area', 'orientation').defaultValue, "'vertical'");
   assert.equal(row('table', 'label').description, '表格的可访问名称，渲染为视觉隐藏的 caption。');
   assert.equal(row('description-list', 'items').description, '标签 / 值条目；按数组顺序渲染为原生 dl 的分组。');
   assert.equal(row('description-list', 'items').type, 'readonly DescriptionListItem[]');

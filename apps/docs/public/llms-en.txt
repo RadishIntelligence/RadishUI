@@ -4,7 +4,7 @@
 
 - Docs channel: Workspace latest / next (latest release: 26.12.1, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 - Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.1). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
-- Entries: 43 (37 components + 6 page primitives)
+- Entries: 50 (42 components + 8 page primitives)
 - Patterns: 4
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -549,24 +549,28 @@ Related: FormField, Checkbox, Select
 ### Avatar
 
 - Page: https://ui.radishx.com/#/components/avatar
-- Summary: Initial- or image-based avatar, circle or square, three sizes; purely presentational and stays out of the Tab order.
+- Summary: Initial- or image-based avatar and AvatarGroup stacking (with max and +N overflow pill), three sizes; purely presentational and stays out of the Tab order.
 - Import:
 
 ```ts
-import { Avatar } from '@radishintelligence/radish-ui-react';
+import { Avatar, AvatarGroup } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 Props:
 
-- `name` — type `string`; required — Provides the accessible name and the source of the initial fallback.
-- `src` — type `string` — Sets the avatar image, which falls back to the initial when loading fails.
-- `fallback` — type `ReactNode` — Sets custom fallback content; when omitted, the initial of name is used.
-- `shape` — type `'circle' | 'square'`; default `'circle'` — Renders a circle or a rounded square.
-- `size` — type `'sm' | 'md' | 'lg'`; default `'md'` — Provides three size levels.
-- `decorative` — type `boolean`; default `false` — Marks pure decoration by removing role and aria-label and setting aria-hidden.
-- `className` — type `string`; default `''` — Adds a class name.
-- `Other props` — type `ComponentPropsWithoutRef<'span'>` — Passes through other native span props.
+- `Avatar.name` — type `string`; required — Provides the accessible name and the source of the initial fallback.
+- `Avatar.src` — type `string` — Sets the avatar image, which falls back to the initial when loading fails.
+- `Avatar.fallback` — type `ReactNode` — Sets custom fallback content; when omitted, the initial of name is used.
+- `Avatar.shape` — type `'circle' | 'square'`; default `'circle'` — Renders a circle or a rounded square.
+- `Avatar.size` — type `'sm' | 'md' | 'lg'`; default `'md'` — Provides three size levels.
+- `Avatar.decorative` — type `boolean`; default `false` — Marks pure decoration by removing role and aria-label and setting aria-hidden.
+- `Avatar.className` — type `string`; default `''` — Adds a class name.
+- `AvatarGroup.max` — type `number` — Limits the visible avatar count and collapses the rest into a +N pill.
+- `AvatarGroup.size` — type `'sm' | 'md' | 'lg'`; default `'md'` — Applies a uniform size to child avatars and the overflow pill.
+- `AvatarGroup.shape` — type `'circle' | 'square'`; default `'circle'` — Applies a uniform shape to child avatars and the overflow pill.
+- `AvatarGroup.children` — type `ReactNode`; required — Renders Avatar items stacked inside the group.
+- `AvatarGroup.className` — type `string`; default `''` — Adds a class name.
 
 Behavior and accessibility:
 
@@ -574,8 +578,40 @@ Behavior and accessibility:
 - ARIA · RadishUI: name provides the accessible name; when decorative, role / aria-label are removed and aria-hidden is applied.
 - ARIA · RadishUI: When decorative, an equivalent visible name must be present nearby.
 - Known limitations · RadishUI: If the image fails to load, layout is preserved and it falls back to initials; a retry is triggered by the caller replacing src.
+- ARIA · RadishUI: AvatarGroup groups stacked avatars with role="group" and renders an accessible +N overflow pill past max.
 
-Related: Tag, Skeleton
+Related: Badge, Tag, Skeleton
+
+### Badge
+
+- Page: https://ui.radishx.com/#/components/badge
+- Summary: Numeric badge, 99+ overflow cap, status dot, and inline status indicator across six semantic tones, distinct from StatusBadge.
+- Import:
+
+```ts
+import { Badge } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `count` — type `number | ReactNode` — Sets the numeric or short text badge; values above overflowCount display as N+.
+- `overflowCount` — type `number`; default `99` — Sets the numeric cap above which overflowCount+ is shown.
+- `dot` — type `boolean`; default `false` — Shows a compact dot instead of text or numbers.
+- `showZero` — type `boolean`; default `false` — Keeps the badge visible when count is 0.
+- `tone` — type `BadgeTone`; default `'danger'` — Sets the semantic color tone.
+- `text` — type `ReactNode` — Renders an inline status dot with label text when provided.
+- `children` — type `ReactNode` — Wraps a target element so the badge anchors to its top-right corner.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'span'>` — Passes through other native span props.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Badge is purely presentational and stays out of the Tab order; wrapped buttons or links keep their native keyboard behavior.
+- ARIA · RadishUI: Decorative dots are aria-hidden; include unread counts in the wrapped control's aria-label when screen readers should announce them.
+- Known limitations · RadishUI: Intended for counts, dots, or very short counters; use StatusBadge for multi-word status labels.
+
+Related: StatusBadge, Avatar, Tag
 
 ### Tag
 
@@ -982,6 +1018,98 @@ Behavior and accessibility:
 
 Related: Menu, Tooltip, Dialog
 
+### Popconfirm
+
+- Page: https://ui.radishx.com/#/components/popconfirm
+- Summary: Inline popover confirmation supporting warning, danger, and info tones plus automatic async Promise loading states.
+- Import:
+
+```ts
+import { Popconfirm } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `trigger` — type `ReactElement`; required — Renders the focusable trigger element that opens the inline confirmation.
+- `title` — type `ReactNode`; required — Sets the main confirmation question.
+- `description` — type `ReactNode` — Sets optional concise consequence details.
+- `onConfirm` — type `() => void | Promise<unknown>` — Calls the confirmation handler; returning a Promise enters loading and prevents closing until settled.
+- `onCancel` — type `() => void` — Calls the cancellation handler.
+- `confirmLabel` — type `string` — Overrides the confirm button label; defaults to ConfigProvider locale.
+- `cancelLabel` — type `string` — Overrides the cancel button label; defaults to ConfigProvider locale.
+- `tone` — type `PopconfirmTone`; default `'warning'` — Sets warning, danger, or info semantics; danger styles the confirm button as destructive.
+- `side` — type `'top' | 'right' | 'bottom' | 'left'`; default `'top'` — Sets the preferred side relative to the trigger.
+- `align` — type `'start' | 'center' | 'end'`; default `'center'` — Sets the alignment relative to the trigger.
+- `disabled` — type `boolean`; default `false` — Prevents the confirmation popover from opening.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Enter or Space opens from the trigger; Tab moves between Cancel and Confirm, and Escape closes and returns focus.
+- Focus · RadishUI: While an async onConfirm Promise is pending, dismissal is blocked; once settled it closes and returns focus without scrolling.
+- Known limitations · RadishUI: Suited to lightweight inline confirmations; use ConfirmDialog for high-risk irreversible actions or longer explanations.
+
+Related: ConfirmDialog, Popover, Button
+
+### ContextMenu
+
+- Page: https://ui.radishx.com/#/components/context-menu
+- Summary: Right-click context menu sharing the MenuItem contract (icons, links, disabled, danger, separators) and symmetric overlay motion.
+- Import:
+
+```ts
+import { ContextMenu } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `children` — type `ReactNode`; required — Renders the region that responds to right-click or context-menu keyboard triggers.
+- `items` — type `readonly MenuItem[]`; required — Provides menu items reusing the MenuItem contract (icons, links, disabled, danger, separators).
+- `label` — type `string` — Renders an optional heading label inside the context menu.
+- `disabled` — type `boolean`; default `false` — Disables the context menu.
+- `className` — type `string`; default `''` — Adds a class name to the menu overlay.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Opens via right-click or ContextMenu / Shift+F10; Arrow keys, Home, and End navigate skipping disabled items, Enter activates, and Escape closes.
+- Focus · Radix: Items express keyboard focus through data-highlighted and return focus when dismissed.
+- Known limitations · RadishUI: Touch devices lack consistent right-click ergonomics, so keep essential actions reachable via a visible Menu or button.
+
+Related: Menu, Popover
+
+### HoverCard
+
+- Page: https://ui.radishx.com/#/components/hover-card
+- Summary: Rich preview card shown on hover or focus with configurable open/close delays, placement, and symmetric motion.
+- Import:
+
+```ts
+import { HoverCard } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `trigger` — type `ReactElement`; required — Renders the focusable link or button that opens the preview card.
+- `children` — type `ReactNode`; required — Renders the rich preview card content.
+- `openDelay` — type `number`; default `300` — Sets the hover delay in milliseconds before opening.
+- `closeDelay` — type `number`; default `150` — Sets the delay in milliseconds before closing after pointer leave.
+- `side` — type `'top' | 'right' | 'bottom' | 'left'`; default `'bottom'` — Sets the preferred side relative to the trigger.
+- `align` — type `'start' | 'center' | 'end'`; default `'center'` — Sets the alignment relative to the trigger.
+- `sideOffset` — type `number`; default `8` — Sets the distance in pixels from the trigger.
+- `arrow` — type `boolean`; default `true` — Shows an arrow pointing toward the trigger.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Opens after delay on hover or keyboard focus on the trigger, closing on leave or Escape.
+- ARIA · RadishUI: Meant for supplementary previews only; do not place required actions or validation errors exclusively inside a HoverCard.
+- Known limitations · Browser-native: Touch devices have no hover state, so ensure core information remains reachable via click navigation or Popover.
+
+Related: Popover, Tooltip, Avatar
+
 ### InlineAlert
 
 - Page: https://ui.radishx.com/#/components/inline-alert
@@ -1097,6 +1225,36 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Under reduced motion, indeterminate mode stops looping and stays static; visible percentage text is composed by the caller when needed.
 
 Related: Skeleton, StatusBadge, Slider
+
+### Spin
+
+- Page: https://ui.radishx.com/#/components/spin
+- Summary: Standalone spinner and container loading overlay with anti-flicker delay, tip copy, aria-busy, and reduced-motion fallback.
+- Import:
+
+```ts
+import { Spin } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `spinning` — type `boolean`; default `true` — Controls whether the loading indicator or overlay is active.
+- `size` — type `SpinSize`; default `'md'` — Sets the spinner ring size: sm 14px, md 20px, or lg 28px.
+- `tip` — type `ReactNode` — Renders optional loading text below the spinner.
+- `delay` — type `number`; default `0` — Delays showing the spinner in milliseconds to prevent flicker on fast requests.
+- `label` — type `string` — Sets the accessible name; defaults to tip text or ConfigProvider locale.
+- `children` — type `ReactNode` — Wraps a region so Spin renders a translucent loading overlay above it.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'div'>` — Passes through other native div props.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Standalone spinners stay out of the Tab order; container overlays disable pointer interaction below and mark aria-busy.
+- ARIA · RadishUI: Announces loading via role="status" and aria-live="polite", naming itself from tip or the ConfigProvider locale.
+- Known limitations · RadishUI: Stops spinning under reduced motion while remaining visible; prefer Progress when total completion percentage is known.
+
+Related: Progress, Skeleton
 
 ### Toast
 
@@ -1506,3 +1664,61 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Applies via CSS variable scoping to its subtree only; omitted props inherit from outer scopes and are not persisted automatically to browser storage.
 
 Related: Card, Button
+
+### ConfigProvider
+
+- Page: https://ui.radishx.com/#/components/config-provider
+- Summary: Global configuration and locale provider switching built-in zhCN / enUS component dictionaries, default control size, and scoped theme options.
+- Import:
+
+```ts
+import { ConfigProvider, zhCN, enUS } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `locale` — type `RadishLocale` — Sets the built-in component dictionary (zhCN, enUS, or custom RadishLocale).
+- `size` — type `ControlSize` — Sets the default control size across child components.
+- `theme` — type `ThemeMode` — Optionally scopes a light or dark Theme wrapper around children.
+- `accent` — type `ThemeAccent` — Optionally scopes an accent preset around children.
+- `radius` — type `ThemeRadius` — Optionally scopes a radius preset around children.
+- `density` — type `ThemeDensity` — Optionally scopes a density preset around children.
+- `children` — type `ReactNode`; required — Renders the application subtree inside the configuration context.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Pure configuration context that never intercepts keyboard events and adds no wrapper DOM unless theme props are passed.
+- ARIA · RadishUI: Distributes localized accessible names (zhCN / enUS) to supported components and supports nested overrides.
+- Known limitations · RadishUI: Manages library defaults and built-in labels only; it does not replace application-level i18n routing or persistence.
+
+Related: Theme, Pagination, Popconfirm
+
+### ScrollArea
+
+- Page: https://ui.radishx.com/#/components/scroll-area
+- Summary: Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling with hover or persistent visibility.
+- Import:
+
+```ts
+import { ScrollArea } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `children` — type `ReactNode`; required — Renders the scrollable content.
+- `orientation` — type `ScrollAreaOrientation`; default `'vertical'` — Enables vertical, horizontal, or both custom scrollbars.
+- `type` — type `ScrollAreaType`; default `'hover'` — Controls scrollbar visibility: hover, scroll, auto, or always.
+- `maxHeight` — type `number | string` — Sets the maximum viewport height; numbers are treated as px.
+- `maxWidth` — type `number | string` — Sets the maximum viewport width; numbers are treated as px.
+- `className` — type `string`; default `''` — Adds a class name.
+- `style` — type `CSSProperties` — Sets inline styles merged on the root container.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The underlying viewport supports native arrow keys, PageUp / PageDown, and touch momentum scrolling.
+- ARIA · Radix: Uses Radix ScrollArea to preserve native scrolling accessibility while styling the scrollbar track and thumb.
+- Known limitations · RadishUI: Requires maxHeight, maxWidth, or a bounded parent container to activate overflow scrolling.
+
+Related: Card, Drawer

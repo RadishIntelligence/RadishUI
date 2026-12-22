@@ -1,5 +1,5 @@
 import { useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
-import { Dialog as DialogPrimitive, DropdownMenu, Popover as PopoverPrimitive, Tooltip as TooltipPrimitive } from 'radix-ui';
+import { ContextMenu as ContextMenuPrimitive, Dialog as DialogPrimitive, DropdownMenu, HoverCard as HoverCardPrimitive, Popover as PopoverPrimitive, Tooltip as TooltipPrimitive } from 'radix-ui';
 import { XIcon } from './Icons';
 import { IconButton } from './Button';
 
@@ -191,4 +191,86 @@ export function Popover({
       </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   </PopoverPrimitive.Root>;
+}
+
+export interface ContextMenuProps {
+  /** 右键触发区域内容。 */
+  children: ReactNode;
+  /** 菜单项定义；复用 MenuItem 契约（禁用、危险、链接与分隔）。 */
+  items: readonly MenuItem[];
+  /** 可选菜单分组标题。 */
+  label?: string;
+  /** 禁用右键菜单。 */
+  disabled?: boolean;
+  /** 附加类名，作用于菜单浮层。 */
+  className?: string;
+}
+export function ContextMenu({ children, items, label, disabled = false, className = '' }: ContextMenuProps) {
+  return <ContextMenuPrimitive.Root>
+    <ContextMenuPrimitive.Trigger asChild disabled={disabled}>
+      <div className="rd-context-trigger">{children}</div>
+    </ContextMenuPrimitive.Trigger>
+    <ContextMenuPrimitive.Portal>
+      <ContextMenuPrimitive.Content className={`rd-menu rd-context-menu ${className}`.trim()} collisionPadding={12}>
+        {label && <ContextMenuPrimitive.Label className="rd-menu-label">{label}</ContextMenuPrimitive.Label>}
+        {items.map(item => <div key={item.id}>
+          {item.separatorBefore && <ContextMenuPrimitive.Separator className="rd-menu-separator" />}
+          <ContextMenuPrimitive.Item
+            className={`rd-menu-item ${item.danger ? 'rd-menu-item--danger' : ''}`}
+            disabled={item.disabled}
+            onSelect={item.onSelect}
+            asChild={Boolean(item.href && !item.disabled)}>
+            {item.href && !item.disabled ? <a href={item.href}>{item.icon}{item.label}</a> : <>{item.icon}{item.label}</>}
+          </ContextMenuPrimitive.Item>
+        </div>)}
+      </ContextMenuPrimitive.Content>
+    </ContextMenuPrimitive.Portal>
+  </ContextMenuPrimitive.Root>;
+}
+
+export interface HoverCardProps {
+  /** 悬停或聚焦触发元素；应为可聚焦的链接或按钮。 */
+  trigger: ReactElement;
+  /** 预览卡片内容。 */
+  children: ReactNode;
+  /** 悬停后展开延迟（毫秒）。 */
+  openDelay?: number;
+  /** 移出后收起延迟（毫秒）。 */
+  closeDelay?: number;
+  /** 相对触发器的弹出方位。 */
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  /** 相对触发器的对齐方式。 */
+  align?: 'start' | 'center' | 'end';
+  /** 与触发器的间距（像素）。 */
+  sideOffset?: number;
+  /** 是否显示指向触发器的箭头。 */
+  arrow?: boolean;
+  /** 附加类名。 */
+  className?: string;
+}
+export function HoverCard({
+  trigger,
+  children,
+  openDelay = 300,
+  closeDelay = 150,
+  side = 'bottom',
+  align = 'center',
+  sideOffset = 8,
+  arrow = true,
+  className = '',
+}: HoverCardProps) {
+  return <HoverCardPrimitive.Root openDelay={openDelay} closeDelay={closeDelay}>
+    <HoverCardPrimitive.Trigger asChild>{trigger}</HoverCardPrimitive.Trigger>
+    <HoverCardPrimitive.Portal>
+      <HoverCardPrimitive.Content
+        className={`rd-hover-card ${className}`.trim()}
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        collisionPadding={12}>
+        {children}
+        {arrow && <HoverCardPrimitive.Arrow className="rd-popover-arrow" width={12} height={6} />}
+      </HoverCardPrimitive.Content>
+    </HoverCardPrimitive.Portal>
+  </HoverCardPrimitive.Root>;
 }

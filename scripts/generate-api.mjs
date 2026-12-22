@@ -30,7 +30,11 @@ const typeMap = {
   'tag-input': ['TagInputProps'],
   upload: ['UploadProps'],
   'radio-group': ['RadioGroupProps'],
-  avatar: ['AvatarProps'],
+  avatar: [
+    { component: 'Avatar', type: 'AvatarProps' },
+    { component: 'AvatarGroup', type: 'AvatarGroupProps' },
+  ],
+  badge: ['BadgeProps'],
   tag: ['TagProps'],
   'toggle-group': ['ToggleGroupProps'],
   checkbox: ['CheckboxProps'],
@@ -50,10 +54,14 @@ const typeMap = {
     { component: 'MenuItem', type: 'MenuItem' },
   ],
   popover: ['PopoverProps'],
+  popconfirm: ['PopconfirmProps'],
+  'context-menu': ['ContextMenuProps'],
+  'hover-card': ['HoverCardProps'],
   'inline-alert': ['InlineAlertProps'],
   empty: ['EmptyProps'],
   skeleton: ['SkeletonProps'],
   progress: ['ProgressProps'],
+  spin: ['SpinProps'],
   toast: [
     { component: 'Toaster', type: 'ToasterProps' },
     { component: 'ToastOptions', type: 'ToastOptions' },
@@ -86,6 +94,8 @@ const typeMap = {
   ],
   separator: ['SeparatorProps'],
   theme: ['ThemeProps'],
+  'config-provider': ['ConfigProviderProps'],
+  'scroll-area': ['ScrollAreaProps'],
 };
 
 const files = ts.sys.readDirectory(sourceRoot, ['.ts', '.tsx']);

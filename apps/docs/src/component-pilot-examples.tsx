@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Copy, FileText, ListChecks, PanelsTopLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Accordion, Avatar, Breadcrumb, Button, Card, CardBody, CardFooter, CardHeader, Checkbox, Combobox, Command, CommandDialog, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, Popover, Progress, RadioGroup, Section, Select, Separator, Skeleton, Slider, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, toast, type TableSortDirection, type UploadFile } from '@radishintelligence/radish-ui-react';
+import { Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Card, CardBody, CardFooter, CardHeader, Checkbox, Combobox, Command, CommandDialog, ConfigProvider, ConfirmDialog, ContextMenu, DescriptionList, Dialog, Drawer, Empty, Form, FormField, HoverCard, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, Popconfirm, Popover, Progress, RadioGroup, ScrollArea, Section, Select, Separator, Skeleton, Slider, Spin, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, enUS, toast, zhCN, type TableSortDirection, type UploadFile } from '@radishintelligence/radish-ui-react';
 
 export interface PilotExample {
   id: string;
@@ -1139,6 +1139,267 @@ function TableSortSelect() {
       </tbody>
     </Table>
   </div>;
+}
+
+function AvatarGroupDemo() {
+  return <div className="doc-example-row">
+    <AvatarGroup max={3} size="md">
+      <Avatar name="林杏" />
+      <Avatar name="陈舟" />
+      <Avatar name="苏禾" />
+      <Avatar name="周序" />
+      <Avatar name="许宁" />
+    </AvatarGroup>
+    <AvatarGroup max={2} size="sm" shape="square">
+      <Avatar name="Design" fallback="D" />
+      <Avatar name="React" fallback="R" />
+      <Avatar name="Tokens" fallback="T" />
+    </AvatarGroup>
+  </div>;
+}
+
+function BadgeBasic() {
+  return <div className="doc-example-row">
+    <Badge count={5}><Button variant="secondary" size="sm">未读消息</Button></Badge>
+    <Badge count={128} overflowCount={99}><Button variant="secondary" size="sm">通知中心</Button></Badge>
+    <Badge dot tone="accent"><Avatar name="林杏" /></Badge>
+  </div>;
+}
+
+function BadgeTones() {
+  return <div className="doc-example-row">
+    <Badge count={3} tone="danger" />
+    <Badge count={12} tone="accent" />
+    <Badge count={8} tone="info" />
+    <Badge count={99} tone="success" />
+    <Badge count={2} tone="warning" />
+    <Badge count={0} showZero tone="neutral" />
+  </div>;
+}
+
+function BadgeStatus() {
+  return <div className="doc-example-row">
+    <Badge tone="success" text="运行中" />
+    <Badge tone="warning" text="同步延迟" />
+    <Badge tone="danger" text="连接异常" />
+    <Badge tone="neutral" text="已归档" />
+  </div>;
+}
+
+function PopconfirmBasic() {
+  const [status, setStatus] = useState('待操作');
+  return <div className="doc-example-row">
+    <Popconfirm
+      title="确认移除该草稿？"
+      description="移除后仅影响当前本地浏览器缓存。"
+      tone="danger"
+      confirmLabel="移除"
+      onConfirm={() => setStatus('已移除')}
+      onCancel={() => setStatus('已取消')}
+      trigger={<Button variant="danger-soft" size="sm">移除草稿</Button>}
+    />
+    <span className="doc-example-note">状态：{status}</span>
+  </div>;
+}
+
+function PopconfirmAsync() {
+  const [done, setDone] = useState(0);
+  return <div className="doc-example-row">
+    <Popconfirm
+      title="发布到预览通道？"
+      tone="info"
+      confirmLabel="立即发布"
+      onConfirm={() => new Promise(resolve => window.setTimeout(() => { setDone(v => v + 1); resolve(undefined); }, 350))}
+      trigger={<Button size="sm" variant="secondary">异步发布</Button>}
+    />
+    {done > 0 && <span className="doc-example-note">已发布 {done} 次</span>}
+  </div>;
+}
+
+function PopconfirmPlacement() {
+  return <div className="doc-example-row">
+    <Popconfirm side="bottom" align="start" title="重置当前筛选条件？" trigger={<Button size="sm" variant="secondary">下方确认</Button>} />
+    <Popconfirm side="right" title="重新生成索引？" trigger={<Button size="sm" variant="secondary">右侧确认</Button>} />
+  </div>;
+}
+
+function ContextMenuBasic() {
+  const [action, setAction] = useState('右键点击卡片打开菜单');
+  return <ContextMenu
+    label="资源操作"
+    items={[
+      { id: 'copy', label: '复制链接', icon: <Copy size={15} />, onSelect: () => setAction('已复制链接') },
+      { id: 'edit', label: '编辑属性', icon: <Pencil size={15} />, onSelect: () => setAction('已进入编辑') },
+      { id: 'delete', label: '删除项目', icon: <Trash2 size={15} />, danger: true, separatorBefore: true, onSelect: () => setAction('已触发删除') },
+    ]}>
+    <Card tone="muted" padding="md">
+      <div className="doc-example-stack">
+        <strong>右键交互区</strong>
+        <span className="doc-example-note">{action}</span>
+      </div>
+    </Card>
+  </ContextMenu>;
+}
+
+function ContextMenuLinks() {
+  return <ContextMenu
+    items={[
+      { id: 'catalog', label: '前往组件目录', href: '#/catalog' },
+      { id: 'foundations', label: '前往视觉基础', href: '#/foundations' },
+      { id: 'locked', label: '只读项（不可用）', disabled: true, separatorBefore: true },
+    ]}>
+    <Card tone="surface" padding="sm">
+      <span className="doc-example-note">在此区域右键体验链接项与禁用项跳过</span>
+    </Card>
+  </ContextMenu>;
+}
+
+function ContextMenuDisabled() {
+  return <ContextMenu disabled items={[{ id: 'noop', label: '不会显示' }]}>
+    <Card tone="muted" padding="sm"><span className="doc-example-note">已禁用右键菜单（保持浏览器默认行为）</span></Card>
+  </ContextMenu>;
+}
+
+function HoverCardBasic() {
+  return <div className="doc-example-row">
+    <HoverCard openDelay={150} trigger={<a className="text-link" href="#/components/hover-card">@radish-ui/react</a>}>
+      <div className="doc-example-stack">
+        <div className="doc-example-row">
+          <Avatar name="RadishUI" fallback="R" size="sm" />
+          <strong>RadishUI React</strong>
+          <StatusBadge tone="accent">v26.12.1</StatusBadge>
+        </div>
+        <span className="doc-example-note">零外部图标强依赖、完整键盘导航与主题预设体系。</span>
+      </div>
+    </HoverCard>
+  </div>;
+}
+
+function HoverCardPlacement() {
+  return <div className="doc-example-row">
+    <HoverCard side="top" align="start" openDelay={150} trigger={<Button variant="ghost" size="sm">上方预览</Button>}>
+      <span className="doc-example-note">优先在触发器上方展开并保留碰撞避让。</span>
+    </HoverCard>
+    <HoverCard side="right" openDelay={150} trigger={<Button variant="ghost" size="sm">右侧预览</Button>}>
+      <span className="doc-example-note">从触发器右侧滑入展示补充说明。</span>
+    </HoverCard>
+  </div>;
+}
+
+function HoverCardDelay() {
+  return <div className="doc-example-row">
+    <HoverCard openDelay={500} closeDelay={250} arrow={false} trigger={<Button variant="secondary" size="sm">500ms 延迟触发</Button>}>
+      <span className="doc-example-note">提高 openDelay 可避免鼠标快速掠过时的误触发。</span>
+    </HoverCard>
+  </div>;
+}
+
+function SpinBasic() {
+  return <div className="doc-example-row">
+    <Spin size="sm" />
+    <Spin size="md" />
+    <Spin size="lg" tip="加载中…" />
+  </div>;
+}
+
+function SpinContainer() {
+  const [loading, setLoading] = useState(true);
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <Button size="sm" variant="secondary" onClick={() => setLoading(v => !v)}>{loading ? '停止加载' : '开始加载'}</Button>
+    </div>
+    <Spin spinning={loading} tip="正在同步令牌…">
+      <Card padding="md">
+        <DescriptionList items={[
+          { label: '当前版本', value: 'v26.12.1' },
+          { label: '组件状态', value: '实时校验中' },
+        ]} />
+      </Card>
+    </Spin>
+  </div>;
+}
+
+function SpinDelay() {
+  const [loading, setLoading] = useState(false);
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <Button size="sm" variant="secondary" onClick={() => setLoading(v => !v)}>{loading ? '关闭加载' : '延迟 300ms 显示'}</Button>
+    </div>
+    <Spin spinning={loading} delay={300} tip="等待响应…">
+      <Card tone="muted" padding="sm"><span className="doc-example-note">短于 300ms 的请求不会触发遮罩闪烁。</span></Card>
+    </Spin>
+  </div>;
+}
+
+function ConfigProviderLocale() {
+  const [lang, setLang] = useState<'zh' | 'en'>('en');
+  const [page, setPage] = useState(2);
+  return <div className="doc-example-stack">
+    <ToggleGroup label="语言包切换" size="sm" value={lang} onValueChange={value => setLang(value as 'zh' | 'en')}
+      items={[{ value: 'zh', label: '中文 (zhCN)' }, { value: 'en', label: 'English (enUS)' }]} />
+    <ConfigProvider locale={lang === 'en' ? enUS : zhCN}>
+      <Card padding="none">
+        <Pagination page={page} pageCount={5} pageSize={10} totalItems={48} onPageChange={setPage} onPageSizeChange={() => {}} />
+      </Card>
+    </ConfigProvider>
+  </div>;
+}
+
+function ConfigProviderTheme() {
+  return <ConfigProvider locale={enUS} accent="cobalt" radius="lg">
+    <Card padding="sm">
+      <div className="doc-example-row">
+        <Popconfirm title="Publish preview?" trigger={<Button size="sm">Scoped Action</Button>} />
+        <StatusBadge tone="accent">enUS · cobalt · lg</StatusBadge>
+      </div>
+    </Card>
+  </ConfigProvider>;
+}
+
+function ConfigProviderNested() {
+  return <ConfigProvider locale={zhCN}>
+    <div className="doc-example-row">
+      <Popconfirm title="外层中文确认？" trigger={<Button size="sm" variant="secondary">外层 zhCN</Button>} />
+      <ConfigProvider locale={enUS}>
+        <Popconfirm title="Inner English confirm?" trigger={<Button size="sm" variant="secondary">内层 enUS</Button>} />
+      </ConfigProvider>
+    </div>
+  </ConfigProvider>;
+}
+
+function ScrollAreaVertical() {
+  return <ScrollArea maxHeight={148} className="doc-scroll-demo">
+    <Card padding="sm">
+      <div className="doc-example-stack">
+        {Array.from({ length: 8 }, (_, index) => (
+          <div key={index} className="doc-example-row">
+            <strong>条目 #{index + 1}</strong>
+            <span className="doc-example-note">语义 token 与组件契约校验通过</span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  </ScrollArea>;
+}
+
+function ScrollAreaHorizontal() {
+  return <ScrollArea orientation="horizontal" type="always" maxWidth={360}>
+    <div style={{ display: 'flex', gap: 8, paddingBottom: 10, width: 'max-content' }}>
+      {['Button', 'Input', 'Select', 'Combobox', 'Slider', 'Progress', 'Popconfirm', 'ScrollArea'].map(name => (
+        <Tag key={name}>{name}</Tag>
+      ))}
+    </div>
+  </ScrollArea>;
+}
+
+function ScrollAreaBoth() {
+  return <ScrollArea orientation="both" maxHeight={120} maxWidth={320}>
+    <div style={{ width: 520, padding: 12, border: '1px solid var(--rd-border-soft)', borderRadius: 10 }}>
+      {Array.from({ length: 6 }, (_, index) => (
+        <p key={index} className="doc-example-note">第 {index + 1} 行：超宽内容区域同时启用垂直与水平自定义滚动条，悬停时平滑显隐。</p>
+      ))}
+    </div>
+  </ScrollArea>;
 }
 
 function TooltipBasic() {
@@ -3350,6 +3611,59 @@ const [note, setNote] = useState('v26.12.1 验收备注');
 </div>`,
       preview: <AvatarSizes />,
     },
+    {
+      id: 'group',
+      title: '头像叠堆与溢出计数',
+      titleEn: 'Avatar group and overflow',
+      description: 'AvatarGroup 统一子头像尺寸与描边隔离，超出 max 自动折叠为 +N 头像。',
+      descriptionEn: 'AvatarGroup applies uniform sizing and ring separation, collapsing items past max into a +N pill.',
+      code: `<AvatarGroup max={3} size="md">
+  <Avatar name="林杏" />
+  <Avatar name="陈舟" />
+  <Avatar name="苏禾" />
+  <Avatar name="周序" />
+  <Avatar name="许宁" />
+</AvatarGroup>`,
+      preview: <AvatarGroupDemo />,
+    },
+  ],
+  badge: [
+    {
+      id: 'basic',
+      title: '角标计数与红点',
+      titleEn: 'Count badges and dots',
+      description: '包裹按钮或头像时自动定位右上角，超出 overflowCount 显示为 99+。',
+      descriptionEn: 'Anchors to the top-right of wrapped controls and caps numbers past overflowCount as 99+.',
+      code: `<Badge count={5}><Button variant="secondary" size="sm">未读消息</Button></Badge>
+<Badge count={128} overflowCount={99}><Button variant="secondary" size="sm">通知中心</Button></Badge>
+<Badge dot tone="accent"><Avatar name="林杏" /></Badge>`,
+      preview: <BadgeBasic />,
+    },
+    {
+      id: 'tones',
+      title: '独立徽标与六档语义色',
+      titleEn: 'Standalone badges and tones',
+      description: '无 children 时内联渲染，showZero 控制计数为 0 时是否保留。',
+      descriptionEn: 'Renders inline without children; showZero keeps count=0 visible.',
+      code: `<Badge count={3} tone="danger" />
+<Badge count={12} tone="accent" />
+<Badge count={8} tone="info" />
+<Badge count={99} tone="success" />
+<Badge count={2} tone="warning" />
+<Badge count={0} showZero tone="neutral" />`,
+      preview: <BadgeTones />,
+    },
+    {
+      id: 'status',
+      title: '行内状态点',
+      titleEn: 'Inline status dots',
+      description: '传入 text 时呈现紧凑的圆点 + 文本状态指示。',
+      descriptionEn: 'Passing text renders a compact colored dot paired with status copy.',
+      code: `<Badge tone="success" text="运行中" />
+<Badge tone="warning" text="同步延迟" />
+<Badge tone="danger" text="连接异常" />`,
+      preview: <BadgeStatus />,
+    },
   ],
   tag: [
     {
@@ -4140,6 +4454,233 @@ const items = [
 
 <Command items={commands} query={query} onQueryChange={setQuery} emptyText="没有找到相关命令" />`,
       preview: <CommandControlled />,
+    },
+  ],
+  popconfirm: [
+    {
+      id: 'basic',
+      title: '原地危险确认',
+      titleEn: 'Inline danger confirmation',
+      description: '在触发按钮旁轻量确认，Escape 或点击外部关闭并无滚动回焦。',
+      descriptionEn: 'Confirms inline next to the trigger; Escape or outside click closes and returns focus without scrolling.',
+      code: `<Popconfirm
+  title="确认移除该草稿？"
+  description="移除后仅影响当前本地浏览器缓存。"
+  tone="danger"
+  confirmLabel="移除"
+  onConfirm={handleRemove}
+  trigger={<Button variant="danger-soft" size="sm">移除草稿</Button>}
+/>`,
+      preview: <PopconfirmBasic />,
+    },
+    {
+      id: 'async',
+      title: '异步确认加载态',
+      titleEn: 'Async confirmation loading',
+      description: 'onConfirm 返回 Promise 时确认按钮自动进入 loading 并拦截关闭，完成后自动收起。',
+      descriptionEn: 'Returning a Promise from onConfirm puts the confirm button in loading and blocks dismissal until settled.',
+      code: `<Popconfirm
+  title="发布到预览通道？"
+  tone="info"
+  confirmLabel="立即发布"
+  onConfirm={async () => await publishPreview()}
+  trigger={<Button size="sm" variant="secondary">异步发布</Button>}
+/>`,
+      preview: <PopconfirmAsync />,
+    },
+    {
+      id: 'placement',
+      title: '方位与对齐',
+      titleEn: 'Placement and alignment',
+      description: '通过 side 与 align 指定首选弹出方向。',
+      descriptionEn: 'Configure preferred placement with side and align.',
+      code: `<Popconfirm side="bottom" align="start" title="重置当前筛选条件？" trigger={<Button size="sm" variant="secondary">下方确认</Button>} />`,
+      preview: <PopconfirmPlacement />,
+    },
+  ],
+  'context-menu': [
+    {
+      id: 'basic',
+      title: '右键菜单与危险项',
+      titleEn: 'Context menu and danger items',
+      description: '右键或 Shift+F10 唤起，复用 MenuItem 的图标、分隔线与危险操作语义。',
+      descriptionEn: 'Opens on right-click or Shift+F10, reusing MenuItem icons, separators, and danger styling.',
+      code: `<ContextMenu label="资源操作" items={[
+  { id: 'copy', label: '复制链接', onSelect: copyLink },
+  { id: 'delete', label: '删除项目', danger: true, separatorBefore: true, onSelect: removeItem },
+]}>
+  <Card tone="muted" padding="md">右键交互区</Card>
+</ContextMenu>`,
+      preview: <ContextMenuBasic />,
+    },
+    {
+      id: 'links',
+      title: '链接项与禁用跳过',
+      titleEn: 'Link items and disabled skip',
+      description: '提供 href 的菜单项渲染为链接，禁用项自动跳过键盘导航。',
+      descriptionEn: 'Items with href render as links; disabled items are skipped during keyboard navigation.',
+      code: `<ContextMenu items={[
+  { id: 'catalog', label: '前往组件目录', href: '#/catalog' },
+  { id: 'locked', label: '只读项（不可用）', disabled: true, separatorBefore: true },
+]}>
+  <Card padding="sm">右键体验</Card>
+</ContextMenu>`,
+      preview: <ContextMenuLinks />,
+    },
+    {
+      id: 'disabled',
+      title: '禁用状态',
+      titleEn: 'Disabled state',
+      description: 'disabled 为 true 时保留浏览器原生右键菜单。',
+      descriptionEn: 'Setting disabled keeps the browser default context menu.',
+      code: `<ContextMenu disabled items={items}>
+  <Card tone="muted" padding="sm">已禁用右键菜单</Card>
+</ContextMenu>`,
+      preview: <ContextMenuDisabled />,
+    },
+  ],
+  'hover-card': [
+    {
+      id: 'basic',
+      title: '链接悬停预览',
+      titleEn: 'Link hover preview',
+      description: '鼠标悬停或键盘聚焦触发器后展开富内容卡片，不替代主要交互入口。',
+      descriptionEn: 'Shows rich preview content after hover or focus on the trigger without replacing primary navigation.',
+      code: `<HoverCard trigger={<a className="text-link" href="#/components/hover-card">@radish-ui/react</a>}>
+  <strong>RadishUI React</strong>
+  <p>零外部图标强依赖、完整键盘导航与主题预设体系。</p>
+</HoverCard>`,
+      preview: <HoverCardBasic />,
+    },
+    {
+      id: 'placement',
+      title: '方位与对齐',
+      titleEn: 'Placement and alignment',
+      description: '通过 side 与 align 控制弹出方向并自动进行视口碰撞翻转。',
+      descriptionEn: 'Control placement via side and align with automatic viewport collision flipping.',
+      code: `<HoverCard side="top" align="start" trigger={<Button variant="ghost" size="sm">上方预览</Button>}>
+  优先在触发器上方展开。
+</HoverCard>`,
+      preview: <HoverCardPlacement />,
+    },
+    {
+      id: 'delay',
+      title: '自定义延迟与无箭头',
+      titleEn: 'Custom delay without arrow',
+      description: '调大 openDelay 减少鼠标快速掠过时的误弹出，可关闭箭头。',
+      descriptionEn: 'Increase openDelay to avoid accidental opens on quick pointer passes; arrow can be hidden.',
+      code: `<HoverCard openDelay={500} closeDelay={250} arrow={false} trigger={<Button variant="secondary" size="sm">500ms 延迟触发</Button>}>
+  提高 openDelay 可避免误触发。
+</HoverCard>`,
+      preview: <HoverCardDelay />,
+    },
+  ],
+  spin: [
+    {
+      id: 'basic',
+      title: '独立尺寸与提示',
+      titleEn: 'Standalone sizes and tip',
+      description: '提供 sm / md / lg 三档圆环尺寸与可选提示文案。',
+      descriptionEn: 'Provides sm, md, and lg ring sizes with an optional tip label.',
+      code: `<Spin size="sm" />
+<Spin size="md" />
+<Spin size="lg" tip="加载中…" />`,
+      preview: <SpinBasic />,
+    },
+    {
+      id: 'container',
+      title: '容器级遮罩加载',
+      titleEn: 'Container overlay loading',
+      description: '包裹内容区域时渲染半透明柔化遮罩并设置 aria-busy，禁用底层指针点击。',
+      descriptionEn: 'Wraps a region with a translucent overlay, sets aria-busy, and blocks pointer events underneath.',
+      code: `<Spin spinning={loading} tip="正在同步令牌…">
+  <Card padding="md">...</Card>
+</Spin>`,
+      preview: <SpinContainer />,
+    },
+    {
+      id: 'delay',
+      title: '延迟防闪烁',
+      titleEn: 'Anti-flicker delay',
+      description: '设置 delay（毫秒）使快速完成的请求不出现短暂闪屏。',
+      descriptionEn: 'Set delay in milliseconds so fast requests do not flash a spinner.',
+      code: `<Spin spinning={loading} delay={300} tip="等待响应…">
+  <Card tone="muted" padding="sm">内容区域</Card>
+</Spin>`,
+      preview: <SpinDelay />,
+    },
+  ],
+  'config-provider': [
+    {
+      id: 'locale',
+      title: '一键切换内置语言包',
+      titleEn: 'Switch built-in locales',
+      description: '通过 locale={zhCN | enUS} 统一下发 Pagination、Popconfirm、Spin 等组件的默认文案。',
+      descriptionEn: 'Pass locale={zhCN | enUS} to switch default copy across Pagination, Popconfirm, Spin, and more.',
+      code: `<ConfigProvider locale={enUS}>
+  <Pagination page={2} pageCount={5} pageSize={10} totalItems={48} onPageChange={setPage} onPageSizeChange={setSize} />
+</ConfigProvider>`,
+      preview: <ConfigProviderLocale />,
+    },
+    {
+      id: 'theme',
+      title: '联动主题预设',
+      titleEn: 'Scoped theme presets',
+      description: '同时传入 accent / radius / theme / density 时自动创建作用域 Theme。',
+      descriptionEn: 'Passing accent, radius, theme, or density automatically wraps children in a scoped Theme.',
+      code: `<ConfigProvider locale={enUS} accent="cobalt" radius="lg">
+  <Popconfirm title="Publish preview?" trigger={<Button size="sm">Scoped Action</Button>} />
+</ConfigProvider>`,
+      preview: <ConfigProviderTheme />,
+    },
+    {
+      id: 'nested',
+      title: '局部嵌套覆盖',
+      titleEn: 'Nested overrides',
+      description: '内层 ConfigProvider 仅覆盖传入字段，其余继续继承外层配置。',
+      descriptionEn: 'Nested ConfigProvider overrides only the props passed while inheriting the rest from outer scopes.',
+      code: `<ConfigProvider locale={zhCN}>
+  <Popconfirm title="外层中文确认？" trigger={<Button size="sm">外层 zhCN</Button>} />
+  <ConfigProvider locale={enUS}>
+    <Popconfirm title="Inner English confirm?" trigger={<Button size="sm">内层 enUS</Button>} />
+  </ConfigProvider>
+</ConfigProvider>`,
+      preview: <ConfigProviderNested />,
+    },
+  ],
+  'scroll-area': [
+    {
+      id: 'vertical',
+      title: '垂直自定义滚动',
+      titleEn: 'Vertical custom scrolling',
+      description: '通过 maxHeight 限定高度，悬停或滚动时呈现克制细滑块。',
+      descriptionEn: 'Bound height with maxHeight to reveal a restrained thin scrollbar on hover or scroll.',
+      code: `<ScrollArea maxHeight={148}>
+  <Card padding="sm">...</Card>
+</ScrollArea>`,
+      preview: <ScrollAreaVertical />,
+    },
+    {
+      id: 'horizontal',
+      title: '水平常驻滚动',
+      titleEn: 'Horizontal always-visible scrolling',
+      description: 'orientation="horizontal" 搭配 type="always" 适合横向标签条或指标带。',
+      descriptionEn: 'orientation="horizontal" with type="always" fits wide tag strips or horizontal trays.',
+      code: `<ScrollArea orientation="horizontal" type="always" maxWidth={360}>
+  <div style={{ display: 'flex', gap: 8, width: 'max-content' }}>...</div>
+</ScrollArea>`,
+      preview: <ScrollAreaHorizontal />,
+    },
+    {
+      id: 'both',
+      title: '双向滚动区域',
+      titleEn: 'Bidirectional scrolling',
+      description: 'orientation="both" 同时启用垂直与水平滚动条。',
+      descriptionEn: 'orientation="both" enables vertical and horizontal scrollbars simultaneously.',
+      code: `<ScrollArea orientation="both" maxHeight={120} maxWidth={320}>
+  <div style={{ width: 520 }}>...</div>
+</ScrollArea>`,
+      preview: <ScrollAreaBoth />,
     },
   ],
 };

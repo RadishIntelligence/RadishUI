@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, CommandDialog, ConfirmDialog, Dialog, InlineAlert, Toaster, toast, type CommandItem } from '@radishintelligence/radish-ui-react';
+import { Button, CommandDialog, ConfigProvider, ConfirmDialog, Dialog, InlineAlert, Toaster, enUS, toast, zhCN, type CommandItem } from '@radishintelligence/radish-ui-react';
 import { Shell } from './Shell';
 import { SettingsPage } from './SettingsPage';
 import { ResourcesPage } from './ResourcesPage';
@@ -175,7 +175,8 @@ export function App() {
     ];
   }, [preferences, dirty, t]);
 
-  return <Shell page={route.page} collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} onHelp={() => setHelpOpen(true)} onCommand={() => setCommandOpen(true)} t={t}
+  return <ConfigProvider locale={preferences.locale === 'en' ? enUS : zhCN}>
+    <Shell page={route.page} collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} onHelp={() => setHelpOpen(true)} onCommand={() => setCommandOpen(true)} t={t}
     notice={<Toaster position="bottom-right" label={t('通知', 'Notification')} closeLabel={t('关闭通知', 'Dismiss notification')} />}
     onTheme={toggleTheme}>
     <main className={`workspace-main ${route.page === 'resources' ? 'is-fixed-page' : ''}`} id="main" tabIndex={-1} ref={main}>
@@ -232,5 +233,6 @@ export function App() {
       emptyText={t('没有匹配的命令', 'No matching commands')}
       items={commandItems}
     />
-  </Shell>;
+  </Shell>
+  </ConfigProvider>;
 }

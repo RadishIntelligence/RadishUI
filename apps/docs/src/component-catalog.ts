@@ -104,8 +104,13 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'avatar', name: 'Avatar', group: 'selection', status: 'stable', detail: true,
-    summary: '首字 / 图片头像，圆形或方形，三档尺寸；纯展示不进入 Tab 顺序。',
-    summaryEn: 'Initial- or image-based avatar, circle or square, three sizes; purely presentational and stays out of the Tab order.',
+    summary: '首字 / 图片头像与 AvatarGroup 叠堆（支持 max 与 +N 溢出胶囊），三档尺寸；纯展示不进入 Tab 顺序。',
+    summaryEn: 'Initial- or image-based avatar and AvatarGroup stacking (with max and +N overflow pill), three sizes; purely presentational and stays out of the Tab order.',
+  },
+  {
+    id: 'badge', name: 'Badge', group: 'selection', status: 'preview', detail: true,
+    summary: '数字角标、99+ 封顶、状态红点与行内状态点；六档语义色，区分于文字状态标签 StatusBadge。',
+    summaryEn: 'Numeric badge, 99+ overflow cap, status dot, and inline status indicator across six semantic tones, distinct from StatusBadge.',
   },
   {
     id: 'tag', name: 'Tag', group: 'selection', status: 'stable', detail: true,
@@ -168,6 +173,21 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Lightweight interactive overlay supporting side, alignment, arrow, collision avoidance, and symmetric motion; Escape or outside click closes and returns focus.',
   },
   {
+    id: 'popconfirm', name: 'Popconfirm', group: 'feedback', status: 'preview', detail: true,
+    summary: '原地轻量气泡确认，支持 warning / danger / info 语义与异步 Promise 自动 loading 拦截关闭。',
+    summaryEn: 'Inline popover confirmation supporting warning, danger, and info tones plus automatic async Promise loading states.',
+  },
+  {
+    id: 'context-menu', name: 'ContextMenu', group: 'feedback', status: 'preview', detail: true,
+    summary: '右键上下文菜单，复用 MenuItem 契约（图标、链接、禁用、危险与分隔线）与对称进出动效。',
+    summaryEn: 'Right-click context menu sharing the MenuItem contract (icons, links, disabled, danger, separators) and symmetric overlay motion.',
+  },
+  {
+    id: 'hover-card', name: 'HoverCard', group: 'feedback', status: 'preview', detail: true,
+    summary: '富内容悬停预览卡片，支持展开/收起延迟、方位对齐与对称进出动效。',
+    summaryEn: 'Rich preview card shown on hover or focus with configurable open/close delays, placement, and symmetric motion.',
+  },
+  {
     id: 'inline-alert', name: 'InlineAlert', group: 'feedback', status: 'stable', detail: true,
     summary: '持久的上下文提示；danger 用 alert，其余状态用 status 播报。',
     summaryEn: 'Persistent contextual alert; danger is announced with alert, and the other tones with status.',
@@ -186,6 +206,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'progress', name: 'Progress', group: 'feedback', status: 'stable', detail: true,
     summary: '确定态与不定态进度条，五档语义色阶与三档高度；遵循 progressbar 无障碍规范与减少动效降级。',
     summaryEn: 'Determinate and indeterminate progress bar with five semantic tones and three sizes, following progressbar ARIA semantics and reduced-motion fallbacks.',
+  },
+  {
+    id: 'spin', name: 'Spin', group: 'feedback', status: 'preview', detail: true,
+    summary: '独立加载指示器与容器级半透明遮罩，支持延迟防闪烁、提示文案、aria-busy 与减少动效降级。',
+    summaryEn: 'Standalone spinner and container loading overlay with anti-flicker delay, tip copy, aria-busy, and reduced-motion fallback.',
   },
   {
     id: 'toast', name: 'Toast', group: 'feedback', status: 'stable', detail: true,
@@ -246,6 +271,16 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'theme', name: 'Theme', group: 'primitives', status: 'stable', detail: true,
     summary: '运行时主题配置壳：声明式设置亮暗外观、主题色、圆角与密度，支持嵌套隔离与 asChild。',
     summaryEn: 'Runtime theme configuration shell that declaratively sets light/dark mode, accent, radius, and density with nested isolation and asChild support.',
+  },
+  {
+    id: 'config-provider', name: 'ConfigProvider', group: 'primitives', status: 'stable', detail: true,
+    summary: '全局配置与国际化提供者：一键切换内置 zhCN / enUS 组件文案字典，支持默认尺寸与嵌套主题。',
+    summaryEn: 'Global configuration and locale provider switching built-in zhCN / enUS component dictionaries, default control size, and scoped theme options.',
+  },
+  {
+    id: 'scroll-area', name: 'ScrollArea', group: 'primitives', status: 'preview', detail: true,
+    summary: '克制细轨道自定义滚动区域，支持垂直、水平与双向滚动以及悬停/常驻显示策略。',
+    summaryEn: 'Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling with hover or persistent visibility.',
   },
 ] as const;
 

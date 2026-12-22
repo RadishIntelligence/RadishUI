@@ -1,17 +1,16 @@
 # 当前规划
 
-2026-12-22 更新：[F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md) R1–R7 已签收；[RadishX 采用 RadishUI 重构](../features/radishx-refactor-plan.md) 路线 1 已完成本地提交与三端验收并完成首轮实战反哺批次（`2c9ef86`）。按萝卜SAMA 决定（暂不向外围产品扩散、暂不启动 Flutter / Tauri），当前主线为 **[F-04 框架级视觉与组件体系演进（M1–M4）](../features/v2-framework-evolution.md)**：**M1（`d3ee009`）、M2（`9eb3c66`）、M3-A（`94bfcb5`）与 M3-B（`bd015ce`）均已完成本地提交，M3-C（`Input` / `Select` / `Table` / `Card` 深度增强）已完成本地实现、全链路验证与实图核对（M3 全三批收口）**，下一步按序进入 **M4（展示站「去 Demo 化」品牌重构）**。
+2026-12-22 更新：[F-04 M1–M3](../features/v2-framework-evolution.md)（`d3ee009` / `9eb3c66` / `94bfcb5` / `bd015ce` / `bbf8bbf`）已全部完成本地提交。按萝卜SAMA 战略决策，项目正式升维并启动 **[F-05 Antd 级高标准组件库长期建设计划（Phase 1–6）](../features/antd-parity-roadmap.md)**——以 Ant Design 的能力广度与工程深度为功能标尺，融合现代参考系的视觉材质与物理动效，零新增依赖优先、诚实维护组件状态双轨制，原 M4 展示站重构并入 Phase 6。
 
-**当前目标**　完成 M3-C 本地提交与 M3 阶段性跨端复验评估，随后推进 **F-04 M4（展示站「去 Demo 化」品牌重构）**。
+**当前目标**　**F-05 Phase 1（全局底座与高频基础）** 已完成本地实现、Chrome 验证并提交至本地 `dev`；下一步顺位推进 **F-05 Phase 2（表单与选择深度升级）**。
 
 **接下来的事项（接手清单）**
-1. **M3-A（已本地提交 `94bfcb5`）**：已交付 `<Theme>`、`Toaster` + `toast()`、`Popover`、`Separator`、`Breadcrumb` 与展示站真实采用。
-2. **M3-B（已本地提交 `bd015ce`）**：已交付 `Command` / `CommandDialog`（全站 `⌘K` 快捷命令面板）、`Combobox`、`Slider`、`Progress` 与展示站真实采用。
-3. **M3-C（已完成本地差异，待审阅/提交）**：已交付 `Input` 前后缀/一键清除、`Select` 选项分组与图标、`Table` 排序/多选/密度、`Card` 复合插槽及展示站采用与回归（43 条目 / 40 稳定 / 3 预览 / 154 示例 / 435 API 行 / Playwright 44/44，详见 [2026-W52 开发记录](../devlogs/2026-W52.md)）。
-4. **M4（下一步主线）**：展示站清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground。
-5. **跨端统一复验节点**：在 M3 / M4 关键收口节点补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。
+1. **F-05 Phase 2（当前顺位）**：表单与选择深度升级——`CheckboxGroup`、`Input.Password` / `showCount`、`MultiSelect`、`Cascader`、`Rate`、`ColorPicker`、`Form` 布局与动态 `FormList`。
+2. **F-05 Phase 3**：日期与时间体系——`Calendar`、`DatePicker`、`DateRangePicker`、`TimePicker`（纯原生 `Intl` 零外部日期库）。
+3. **F-05 Phase 4–5**：`Tree`、`TreeSelect`、`DataTable` 引擎化、`Transfer`、`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 灯箱、`Progress` 环形、`Tabs` 垂直/可编辑、`Typography` 与 `Drawer` 四方位。
+4. **F-05 Phase 6 & 跨端复验**：旗舰级展示站、Theme Studio、企业级综合演练场与 Props Playground，并在关键里程碑统一补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。
 
-**完成条件**　M3 每个子批次均保持向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
+**完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 
 **停止条件**　未获跨仓与发行授权前不修改 RadishX 仓库、不新增依赖、不发包、不推送或部署；不把官网品牌/领域视觉搬入 RadishUI 通用层；不放宽 WCAG 对比度与可访问性底线。
 

@@ -1,0 +1,207 @@
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { Theme, type ThemeAccent, type ThemeDensity, type ThemeMode, type ThemeRadius } from './Theme';
+
+export type ControlSize = 'sm' | 'md' | 'lg';
+
+export interface RadishLocale {
+  code: 'zh-CN' | 'en';
+  common: {
+    close: string;
+    confirm: string;
+    cancel: string;
+    clear: string;
+    loading: string;
+    empty: string;
+  };
+  pagination: {
+    nav: string;
+    summary: (total: number) => string;
+    pageSize: string;
+    pageSizeOption: (size: number) => string;
+    previous: string;
+    next: string;
+    page: (page: number) => string;
+    position: (page: number, total: number) => string;
+    jump: string;
+    jumpUnit: string;
+    jumpAction: string;
+    jumpError: (total: number) => string;
+  };
+  toast: {
+    region: string;
+    close: string;
+  };
+  command: {
+    label: string;
+    placeholder: string;
+    empty: string;
+    dialogTitle: string;
+    clearSearch: string;
+  };
+  combobox: {
+    placeholder: string;
+    searchPlaceholder: string;
+    empty: string;
+  };
+  breadcrumb: {
+    label: string;
+  };
+  popconfirm: {
+    confirm: string;
+    cancel: string;
+  };
+}
+
+export const zhCN: RadishLocale = {
+  code: 'zh-CN',
+  common: {
+    close: '关闭',
+    confirm: '确认',
+    cancel: '取消',
+    clear: '清除',
+    loading: '加载中',
+    empty: '暂无内容',
+  },
+  pagination: {
+    nav: '分页',
+    summary: total => `共 ${total} 项`,
+    pageSize: '每页条数',
+    pageSizeOption: size => `${size} 条/页`,
+    previous: '上一页',
+    next: '下一页',
+    page: page => `第 ${page} 页`,
+    position: (page, total) => `第 ${page} 页，共 ${total} 页`,
+    jump: '前往',
+    jumpUnit: '页',
+    jumpAction: '跳转',
+    jumpError: total => `请输入 1–${total} 之间的整数。`,
+  },
+  toast: {
+    region: '通知',
+    close: '关闭通知',
+  },
+  command: {
+    label: '命令列表',
+    placeholder: '输入命令或关键词…',
+    empty: '没有匹配的命令',
+    dialogTitle: '快捷命令',
+    clearSearch: '清除搜索',
+  },
+  combobox: {
+    placeholder: '请选择',
+    searchPlaceholder: '搜索选项…',
+    empty: '没有匹配的选项',
+  },
+  breadcrumb: {
+    label: '面包屑导航',
+  },
+  popconfirm: {
+    confirm: '确认',
+    cancel: '取消',
+  },
+};
+
+export const enUS: RadishLocale = {
+  code: 'en',
+  common: {
+    close: 'Close',
+    confirm: 'Confirm',
+    cancel: 'Cancel',
+    clear: 'Clear',
+    loading: 'Loading',
+    empty: 'No data',
+  },
+  pagination: {
+    nav: 'Pagination',
+    summary: total => `${total} items`,
+    pageSize: 'Items per page',
+    pageSizeOption: size => `${size} / page`,
+    previous: 'Previous page',
+    next: 'Next page',
+    page: page => `Page ${page}`,
+    position: (page, total) => `Page ${page} of ${total}`,
+    jump: 'Go to',
+    jumpUnit: '',
+    jumpAction: 'Go',
+    jumpError: total => `Enter an integer between 1 and ${total}.`,
+  },
+  toast: {
+    region: 'Notifications',
+    close: 'Dismiss notification',
+  },
+  command: {
+    label: 'Command list',
+    placeholder: 'Type a command or search…',
+    empty: 'No matching commands',
+    dialogTitle: 'Command palette',
+    clearSearch: 'Clear search',
+  },
+  combobox: {
+    placeholder: 'Select…',
+    searchPlaceholder: 'Search options…',
+    empty: 'No matching options',
+  },
+  breadcrumb: {
+    label: 'Breadcrumb',
+  },
+  popconfirm: {
+    confirm: 'Confirm',
+    cancel: 'Cancel',
+  },
+};
+
+export interface RadishConfig {
+  locale: RadishLocale;
+  size: ControlSize;
+}
+
+const defaultConfig: RadishConfig = {
+  locale: zhCN,
+  size: 'md',
+};
+
+const ConfigContext = createContext<RadishConfig>(defaultConfig);
+
+export function useRadishConfig(): RadishConfig {
+  return useContext(ConfigContext);
+}
+
+export interface ConfigProviderProps {
+  /** 组件库内置语言包；默认 zhCN，可选 enUS 或自定义对象。 */
+  locale?: RadishLocale;
+  /** 全局默认控件尺寸。 */
+  size?: ControlSize;
+  /** 可选亮暗主题；传入时自动创建作用域 Theme。 */
+  theme?: ThemeMode;
+  /** 可选主题色预设；传入时自动创建作用域 Theme。 */
+  accent?: ThemeAccent;
+  /** 可选全局圆角档位；传入时自动创建作用域 Theme。 */
+  radius?: ThemeRadius;
+  /** 可选控件与表格密度；传入时自动创建作用域 Theme。 */
+  density?: ThemeDensity;
+  /** 应用子树内容。 */
+  children: ReactNode;
+}
+
+export function ConfigProvider({
+  locale,
+  size,
+  theme,
+  accent,
+  radius,
+  density,
+  children,
+}: ConfigProviderProps) {
+  const parent = useContext(ConfigContext);
+  const value = useMemo<RadishConfig>(() => ({
+    locale: locale ?? parent.locale,
+    size: size ?? parent.size,
+  }), [locale, size, parent.locale, parent.size]);
+
+  const hasThemeOverride = theme !== undefined || accent !== undefined || radius !== undefined || density !== undefined;
+  const content = hasThemeOverride
+    ? <Theme theme={theme} accent={accent} radius={radius} density={density}>{children}</Theme>
+    : children;
+
+  return <ConfigContext.Provider value={value}>{content}</ConfigContext.Provider>;
+}

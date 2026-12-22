@@ -3,6 +3,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
 import { Button, IconButton } from './Button';
 import { Input, Select } from './Fields';
 import { paginationRange, validatePage } from './pagination';
+import { useRadishConfig } from './ConfigProvider';
 
 export interface PaginationLabels {
   nav: string;
@@ -56,7 +57,8 @@ export interface PaginationProps {
 }
 
 export function Pagination({ page, pageCount, pageSize, totalItems, onPageChange, onPageSizeChange, pageSizeOptions = [5, 10, 20, 50], labels: labelOverrides, className = '' }: PaginationProps) {
-  const labels = { ...defaultPaginationLabels, ...labelOverrides };
+  const { locale } = useRadishConfig();
+  const labels = { ...locale.pagination, ...labelOverrides };
   const jumpId = useId();
   const errorId = useId();
   const [jump, setJump] = useState(String(page));

@@ -19,7 +19,8 @@ React 与 Flutter 分别实现，共享设计语义与关键状态；egui、自�
 | P2 React 有限复用 | RadishX About 的 Button / Dialog 已用 `26.11.1` 完成有限试点；组件站 1.0 于 2026-11-25 内部收口；2026-12-19 RadishX 全站路线 1 重构完成本地提交与三端验收（`94438df`、`cc4ceda`）并反哺本仓解除 `lucide-react` 强依赖（`2c9ef86`）。当前暂缓向外围扩展，集中完成 F-04 本体框架级升级（M1–M4） | [跨平台组件](topics.md#components)、[范例与接入](topics.md#examples)、[RadishX 重构](../features/radishx-refactor-plan.md) |
 | P3 Flutter 验证 | 2026-11-17 起暂缓；2026-12-19 经所有者再次确认暂不启动 Flutter / Tauri，待 React Web 底座成熟后再评估试点和产物格式 | [跨平台组件](topics.md#components) |
 | P4 正式发行 | 先取得相应发行授权，并确认包名、构建与导出、支持矩阵、回滚及发布门禁；版本策略已定，见[版本策略](../development/versioning.md)；2026-12-02 首版 `26.12.1` 已通过受限 GitHub Packages 发布（tag `v26.12.1-release`），后续版本与版本化文档另行评估 | [工程与交付](topics.md#engineering)、[设计系统契约](../development/design-system.md#版本产品采用与回滚) |
-| F-04 本体框架升级（M1–M4） | 2026-12-19 立项：从工程 Demo 迈向成熟 UI 框架。**M1（`d3ee009`）、M2（`9eb3c66`）、M3-A（`94bfcb5`）与 M3-B（`bd015ce`）已完成本地提交，M3-C 既有高频组件增强（2026-12-22）已完成本地验证（M3 全三批收口）**；下一步进入 M4 展示站「去 Demo 化」重构 | [F-04 演进计划](../features/v2-framework-evolution.md) |
+| F-04 本体框架升级（M1–M3） | 2026-12-19 立项：从工程 Demo 迈向成熟 UI 框架。**M1（`d3ee009`）、M2（`9eb3c66`）、M3-A（`94bfcb5`）、M3-B（`bd015ce`）与 M3-C（`bbf8bbf`）全部完成本地提交**；原 M4 展示站重构并入 F-05 Phase 6 | [F-04 演进计划](../features/v2-framework-evolution.md) |
+| F-05 Antd 级组件库长期建设（Phase 1–6） | 2026-12-22 立项：对标 Ant Design 能力广度与工程深度 × 融合现代参考系视觉与动效，分 6 阶段长期深耕（Phase 1 全局底座与高频基础 → Phase 2 表单选择深化 → Phase 3 日期时间 → Phase 4 树形与数据引擎 → Phase 5 导航/多媒体/展示完备 → Phase 6 旗舰文档站与 Playground） | [F-05 长期建设计划](../features/antd-parity-roadmap.md) |
 
 ## 当前演进进度图（2026-12-22）
 
@@ -27,12 +28,12 @@ React 与 Flutter 分别实现，共享设计语义与关键状态；egui、自�
 flowchart LR
   P0["P0 工程基线\n已完成"] --> P1["P1 视觉基准 + F-03\n已签收"]
   P1 --> P4R["P4 首版 26.12.1\n受限发行完成"]
-  P4R --> RX["RadishX 路线 1\n本地验收 + 反哺 2c9ef86"]
-  RX --> M1["F-04 M1 视觉与材质\n已完成 d3ee009"]
-  M1 --> M2["F-04 M2 动效与滑块\n已完成 9eb3c66"]
-  M2 --> M3["F-04 M3 组件深度补全\nA/B/C 已全部落地"]
-  M3 --> M4["F-04 M4 展示站重构\n下一步"]
-  M4 -. 按授权评估 .-> P3["P3 Flutter / 后续发行\n暂缓"]
+  P4R --> F04["F-04 M1–M3\n已完成 bbf8bbf"]
+  F04 --> F05P1["F-05 Phase 1\n全局底座与高频基础 · 进行中"]
+  F05P1 --> F05P2["Phase 2–3\n表单深化与日期时间"]
+  F05P2 --> F05P4["Phase 4–5\n树形/数据引擎与导航展示"]
+  F05P4 --> F05P6["Phase 6\n旗舰文档站与 Playground"]
+  F05P6 -. 按授权评估 .-> P3["P3 Flutter / 后续发行\n暂缓"]
 ```
 
 ## 全局验收

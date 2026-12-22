@@ -1,10 +1,10 @@
 export { Button, IconButton, type ButtonProps, type IconButtonProps } from './Button';
 export { Input, InputNumber, Textarea, Form, FormField, Select, RadioGroup, type FormErrors, type FormProps, type FormFieldProps, type SelectProps, type SelectOption, type SelectOptionGroup, type RadioGroupProps, type RadioOption, type InputProps, type InputNumberProps, type TextareaProps, type FieldSurface } from './Fields';
 export { Accordion, Checkbox, Switch, Tabs, TabsList, TabsContent, ToggleGroup, StatusBadge, type AccordionProps, type AccordionItem, type CheckboxProps, type TabOption, type TabsListProps, type TabsProps, type TabsContentProps, type SwitchProps, type ToggleGroupProps, type ToggleGroupItem, type StatusTone, type StatusBadgeProps } from './Controls';
-export { Dialog, Drawer, Menu, Popover, Tooltip, type DialogProps, type DrawerProps, type MenuProps, type MenuItem, type PopoverProps, type TooltipProps } from './Overlays';
+export { Dialog, Drawer, Menu, ContextMenu, HoverCard, Popover, Tooltip, type DialogProps, type DrawerProps, type MenuProps, type MenuItem, type ContextMenuProps, type HoverCardProps, type PopoverProps, type TooltipProps } from './Overlays';
 export { InlineAlert, Toast, Toaster, toast, type InlineAlertProps, type ToastProps, type ToasterProps, type ToastOptions, type ToastTone, type ToastPosition, type ToastAction, type ToastFunction } from './Feedback';
 export { Empty, type EmptyProps } from './Empty';
-export { Avatar, Skeleton, Tag, type AvatarProps, type SkeletonProps, type TagProps } from './Display';
+export { Avatar, AvatarGroup, Badge, Skeleton, Tag, type AvatarProps, type AvatarGroupProps, type BadgeProps, type BadgeTone, type SkeletonProps, type TagProps } from './Display';
 export { InputOTP, type InputOTPProps } from './InputOTP';
 export { TagInput, type TagInputProps } from './TagInput';
 export { Upload, type UploadFile, type UploadProps } from './Upload';
@@ -16,3 +16,7 @@ export { Theme, type ThemeProps, type ThemeMode, type ThemeAccent, type ThemeRad
 export { Slider, type SliderProps } from './Slider';
 export { Progress, type ProgressProps, type ProgressTone, type ProgressSize } from './Progress';
 export { Command, CommandDialog, Combobox, type CommandItem, type CommandProps, type CommandDialogProps, type ComboboxOption, type ComboboxProps } from './Command';
+export { ConfigProvider, useRadishConfig, zhCN, enUS, type ConfigProviderProps, type RadishConfig, type RadishLocale, type ControlSize } from './ConfigProvider';
+export { Spin, type SpinProps, type SpinSize } from './Spin';
+export { Popconfirm, type PopconfirmProps, type PopconfirmTone } from './Popconfirm';
+export { ScrollArea, type ScrollAreaProps, type ScrollAreaOrientation, type ScrollAreaType } from './ScrollArea';

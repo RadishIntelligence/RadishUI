@@ -98,6 +98,12 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radish', text: 'name 提供可访问名称；decorative 时移除 role / aria-label 并 aria-hidden。', textEn: 'name provides the accessible name; when decorative, role / aria-label are removed and aria-hidden is applied.' },
     { topic: 'aria', source: 'radish', text: 'decorative 时旁边需有等价的可见名称。', textEn: 'When decorative, an equivalent visible name must be present nearby.' },
     { topic: 'limitation', source: 'radish', text: '图片加载失败时保留布局并回退到首字；重试由调用方替换 src 触发。', textEn: 'If the image fails to load, layout is preserved and it falls back to initials; a retry is triggered by the caller replacing src.' },
+    { topic: 'aria', source: 'radish', text: 'AvatarGroup 使用 role="group" 组织叠堆头像，超出 max 时渲染带可访问名称的 +N 溢出胶囊。', textEn: 'AvatarGroup groups stacked avatars with role="group" and renders an accessible +N overflow pill past max.' },
+  ],
+  badge: [
+    { topic: 'keyboard', source: 'native', text: '徽标为纯状态展示元素，不进入 Tab 顺序；包裹的按钮或链接保持原有键盘交互。', textEn: 'Badge is purely presentational and stays out of the Tab order; wrapped buttons or links keep their native keyboard behavior.' },
+    { topic: 'aria', source: 'radish', text: '状态圆点 aria-hidden；如需向屏幕阅读器播报未读数，请在触发控件的 aria-label 中包含计数。', textEn: 'Decorative dots are aria-hidden; include unread counts in the wrapped control\'s aria-label when screen readers should announce them.' },
+    { topic: 'limitation', source: 'radish', text: '仅用于计数、红点或极短角标；多词状态文案请改用 StatusBadge。', textEn: 'Intended for counts, dots, or very short counters; use StatusBadge for multi-word status labels.' },
   ],
   tag: [
     { topic: 'keyboard', source: 'native', text: '纯展示，不进入 Tab 顺序。', textEn: 'It is purely presentational and stays out of the Tab order.' },
@@ -295,5 +301,35 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'focus', source: 'radix', text: 'CommandDialog 打开时约束焦点并聚焦搜索输入框，关闭后无滚动回焦至触发位置。', textEn: 'CommandDialog traps focus and focuses the search input on open, returning focus without scrolling on close.' },
     { topic: 'aria', source: 'radish', text: '使用 combobox + listbox + group + aria-activedescendant 组合；无匹配结果时以 role="status" 播报空态。', textEn: 'Combines combobox, listbox, group, and aria-activedescendant semantics; announces empty results through role="status".' },
     { topic: 'limitation', source: 'radish', text: '快捷键提示仅作视觉展示，实际全局快捷键触发由页面或 CommandDialog 的 enableShortcut 负责。', textEn: 'Shortcut badges are display hints only; actual keybinding execution is handled by the page or CommandDialog enableShortcut.' },
+  ],
+  popconfirm: [
+    { topic: 'keyboard', source: 'radix', text: '触发器支持 Enter / Space 弹出；Tab 在取消与确认按钮间移动，Escape 关闭并回焦。', textEn: 'Enter or Space opens from the trigger; Tab moves between Cancel and Confirm, and Escape closes and returns focus.' },
+    { topic: 'focus', source: 'radish', text: '异步 onConfirm 执行期间禁用取消并拦截关闭，完成后自动关闭并无滚动回焦给触发器。', textEn: 'While an async onConfirm Promise is pending, dismissal is blocked; once settled it closes and returns focus without scrolling.' },
+    { topic: 'limitation', source: 'radish', text: '适合单步轻量确认；高风险不可逆操作或需阅读较长说明时应使用 ConfirmDialog。', textEn: 'Suited to lightweight inline confirmations; use ConfirmDialog for high-risk irreversible actions or longer explanations.' },
+  ],
+  'context-menu': [
+    { topic: 'keyboard', source: 'radix', text: '支持右键及键盘 ContextMenu / Shift+F10 唤起，方向键与 Home / End 移动并跳过禁用项，Enter 触发，Escape 关闭。', textEn: 'Opens via right-click or ContextMenu / Shift+F10; Arrow keys, Home, and End navigate skipping disabled items, Enter activates, and Escape closes.' },
+    { topic: 'focus', source: 'radix', text: '菜单项以 data-highlighted 表达焦点，关闭后焦点回到触发区域。', textEn: 'Items express keyboard focus through data-highlighted and return focus when dismissed.' },
+    { topic: 'limitation', source: 'radish', text: '移动端触屏缺少稳定右键交互，重要操作同时提供可见 Menu 或按钮入口。', textEn: 'Touch devices lack consistent right-click ergonomics, so keep essential actions reachable via a visible Menu or button.' },
+  ],
+  'hover-card': [
+    { topic: 'keyboard', source: 'radix', text: '触发元素键盘聚焦或鼠标悬停延迟后展开，移出或 Escape 关闭。', textEn: 'Opens after delay on hover or keyboard focus on the trigger, closing on leave or Escape.' },
+    { topic: 'aria', source: 'radish', text: '仅用于补充性预览信息，不承载必须点击的操作或表单校验错误。', textEn: 'Meant for supplementary previews only; do not place required actions or validation errors exclusively inside a HoverCard.' },
+    { topic: 'limitation', source: 'native', text: '触屏设备没有悬停态，核心内容应通过点击跳转或 Popover 访问。', textEn: 'Touch devices have no hover state, so ensure core information remains reachable via click navigation or Popover.' },
+  ],
+  spin: [
+    { topic: 'keyboard', source: 'native', text: '独立指示器不进入 Tab 顺序；容器遮罩态下禁用底层指针交互并标记 aria-busy。', textEn: 'Standalone spinners stay out of the Tab order; container overlays disable pointer interaction below and mark aria-busy.' },
+    { topic: 'aria', source: 'radish', text: '通过 role="status" 与 aria-live="polite" 播报加载状态，名称默认读取 tip 或 ConfigProvider 语言包。', textEn: 'Announces loading via role="status" and aria-live="polite", naming itself from tip or the ConfigProvider locale.' },
+    { topic: 'limitation', source: 'radish', text: '减少动效模式下圆环停止旋转但保持可见；明确总时长进度请优先使用 Progress。', textEn: 'Stops spinning under reduced motion while remaining visible; prefer Progress when total completion percentage is known.' },
+  ],
+  'config-provider': [
+    { topic: 'keyboard', source: 'native', text: '纯配置上下文容器，不拦截键盘事件；未传主题属性时不渲染额外 DOM 包装节点。', textEn: 'Pure configuration context that never intercepts keyboard events and adds no wrapper DOM unless theme props are passed.' },
+    { topic: 'aria', source: 'radish', text: '集中下发内置组件本地化可访问名称字典（zhCN / enUS），支持任意局部嵌套覆盖。', textEn: 'Distributes localized accessible names (zhCN / enUS) to supported components and supports nested overrides.' },
+    { topic: 'limitation', source: 'radish', text: '只负责组件库内置文案与默认配置，不替代应用业务 i18n 路由或持久化存储。', textEn: 'Manages library defaults and built-in labels only; it does not replace application-level i18n routing or persistence.' },
+  ],
+  'scroll-area': [
+    { topic: 'keyboard', source: 'native', text: '内部原生滚动视口支持方向键、PageUp / PageDown 与触摸惯性滚动。', textEn: 'The underlying viewport supports native arrow keys, PageUp / PageDown, and touch momentum scrolling.' },
+    { topic: 'aria', source: 'radix', text: '使用 Radix ScrollArea 保持原生滚动可访问性与惯性，仅视觉替换轨道与滑块。', textEn: 'Uses Radix ScrollArea to preserve native scrolling accessibility while styling the scrollbar track and thumb.' },
+    { topic: 'limitation', source: 'radish', text: '须通过 maxHeight / maxWidth 或父容器限定尺寸后滚动条才会激活。', textEn: 'Requires maxHeight, maxWidth, or a bounded parent container to activate overflow scrolling.' },
   ],
 };

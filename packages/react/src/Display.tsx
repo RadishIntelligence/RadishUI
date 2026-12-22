@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, useState, type ComponentProps, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from 'react';
 
 function fallbackInitials(name: string) {
   const trimmed = name.trim();
@@ -32,6 +32,96 @@ export function Avatar({ name, src, fallback, shape = 'circle', size = 'md', dec
     aria-hidden={decorative ? true : undefined}
     className={`rd-avatar rd-avatar--${size} rd-avatar--${shape} ${className}`.trim()}>
     {showImage ? <img key={src} src={src} alt="" onError={() => setFailedSrc(src)} /> : <span className="rd-avatar__fallback" aria-hidden="true">{fallback ?? fallbackInitials(name)}</span>}
+  </span>;
+}
+
+export interface AvatarGroupProps extends ComponentPropsWithoutRef<'div'> {
+  /** 最多直接显示的头像数；超出部分折叠为 +N 头像。 */
+  max?: number;
+  /** 统一子头像与溢出胶囊的尺寸。 */
+  size?: 'sm' | 'md' | 'lg';
+  /** 统一子头像与溢出胶囊的形状。 */
+  shape?: 'circle' | 'square';
+  /** 组内 Avatar 子元素。 */
+  children: ReactNode;
+}
+
+export function AvatarGroup({ max, size = 'md', shape = 'circle', className = '', children, ...props }: AvatarGroupProps) {
+  const list = Children.toArray(children);
+  const visible = max !== undefined && max >= 0 ? list.slice(0, max) : list;
+  const hiddenCount = Math.max(0, list.length - visible.length);
+  return <div {...props} role="group" className={`rd-avatar-group rd-avatar-group--${size} ${className}`.trim()}>
+    {visible.map((child, index) => (
+      isValidElement<AvatarProps>(child)
+        ? cloneElement(child as ReactElement<AvatarProps>, {
+          key: child.key ?? index,
+          size: child.props.size ?? size,
+          shape: child.props.shape ?? shape,
+        })
+        : child
+    ))}
+    {hiddenCount > 0 && (
+      <span className={`rd-avatar rd-avatar--${size} rd-avatar--${shape} rd-avatar--overflow`} aria-label={`其余 ${hiddenCount} 位成员`}>
+        +{hiddenCount}
+      </span>
+    )}
+  </div>;
+}
+
+export type BadgeTone = 'danger' | 'accent' | 'info' | 'success' | 'warning' | 'neutral';
+
+export interface BadgeProps extends ComponentPropsWithoutRef<'span'> {
+  /** 数字或短文本角标；超出 overflowCount 自动截断为 N+。 */
+  count?: number | ReactNode;
+  /** 数字封顶值，超过显示为 overflowCount+。 */
+  overflowCount?: number;
+  /** 仅展示状态圆点，不展示数字。 */
+  dot?: boolean;
+  /** count 为 0 时是否仍然展示。 */
+  showZero?: boolean;
+  /** 语义色阶。 */
+  tone?: BadgeTone;
+  /** 独立状态点旁的文字说明；传入时渲染为行内状态指示。 */
+  text?: ReactNode;
+  /** 目标包裹元素；传入时角标定位在其右上角。 */
+  children?: ReactNode;
+}
+
+export function Badge({
+  count,
+  overflowCount = 99,
+  dot = false,
+  showZero = false,
+  tone = 'danger',
+  text,
+  className = '',
+  children,
+  ...props
+}: BadgeProps) {
+  if (text !== undefined) {
+    return <span {...props} className={`rd-badge-status ${className}`.trim()}>
+      <span className={`rd-badge-dot rd-badge-dot--${tone}`} aria-hidden="true" />
+      <span className="rd-badge-status__text">{text}</span>
+    </span>;
+  }
+
+  const isNumeric = typeof count === 'number';
+  const hidden = !dot && (count === undefined || count === null || count === '' || (isNumeric && count <= 0 && !showZero));
+  const display = dot ? null : isNumeric && count > overflowCount ? `${overflowCount}+` : count;
+
+  const sup = hidden ? null : (
+    <sup className={`rd-badge-sup rd-badge-sup--${tone}${dot ? ' rd-badge-sup--dot' : ''}`} data-standalone={children ? undefined : ''}>
+      {display}
+    </sup>
+  );
+
+  if (!children) {
+    return sup ? <span {...props} className={`rd-badge-wrap rd-badge-wrap--standalone ${className}`.trim()}>{sup}</span> : null;
+  }
+
+  return <span {...props} className={`rd-badge-wrap ${className}`.trim()}>
+    {children}
+    {sup}
   </span>;
 }
 

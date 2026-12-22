@@ -110,7 +110,7 @@ test('模式示例：新建资源对话框与破坏性确认', async ({ page }) 
 
 async function componentIds(page) {
   await page.goto('/#/catalog');
-  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 43);
+  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 50);
   const hrefs = await page.locator('a.catalog-card[href^="#/components/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
   return [...new Set(hrefs.map(href => href.replace('#/components/', '')))];
 }
@@ -247,7 +247,7 @@ test.describe('强制颜色', () => {
 test('全部组件页可加载，结构、行为表与高亮齐全', async ({ page }) => {
   test.setTimeout(120_000);
   const ids = await componentIds(page);
-  expect(ids.length).toBe(43);
+  expect(ids.length).toBe(50);
   const failures = [];
   for (const id of ids) {
     const errors = [];
@@ -377,7 +377,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 103 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 110 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('3 个结果');
@@ -514,7 +514,7 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
   await page.getByRole('button', { name: '清空输入' }).click();
-  await expect(page.locator('a.catalog-card')).toHaveCount(43);
+  await expect(page.locator('a.catalog-card')).toHaveCount(50);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的资源');
@@ -527,8 +527,8 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   const previewCard = page.locator('a.catalog-card[href="#/components/accordion"]');
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
-  await expect(page.locator('.catalog-footnote')).toContainText('40 个条目已由站内真实页面采用');
-  await expect(page.locator('.catalog-footnote')).toContainText('3 个条目仅有组件页示例');
+  await expect(page.locator('.catalog-footnote')).toContainText('41 个条目已由站内真实页面采用');
+  await expect(page.locator('.catalog-footnote')).toContainText('9 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
   await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
@@ -536,8 +536,8 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(preview.locator('.component-doc__status')).toHaveText('预览');
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
-  await expect(page.locator('.changelog-version')).toContainText('40 个内部稳定');
-  await expect(page.locator('.changelog-version')).toContainText('3 个预览');
+  await expect(page.locator('.changelog-version')).toContainText('41 个内部稳定');
+  await expect(page.locator('.changelog-version')).toContainText('9 个预览');
 });
 
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
@@ -786,7 +786,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('103 entries');
+  await expect(page.locator('.search-count')).toHaveText('110 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(5);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
@@ -863,7 +863,7 @@ test('目录分组筛选、多角色代码高亮与色块点击复制', async ({
   await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
   await expect(page.locator('.catalog-card')).toHaveCount(2);
   await page.getByRole('button', { name: '清除', exact: true }).click();
-  await expect(page.locator('.catalog-count')).toHaveText('43 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('50 个组件');
 
   const buttonRoot = await openComponent(page, 'button');
   await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
@@ -1245,7 +1245,7 @@ test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Ta
   await page.getByRole('button', { name: '清空输入' }).click();
   await expect(catalogInput).toHaveValue('');
   await expect(catalogInput).toBeFocused();
-  await expect(page.locator('.catalog-count')).toHaveText('43 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('50 个组件');
 
   // 2. Select groups & leading icons
   const selectRoot = await openComponent(page, 'select');
@@ -1279,4 +1279,62 @@ test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Ta
   await expect(slotsEx.locator('.rd-card__header')).toBeVisible();
   await expect(slotsEx.locator('.rd-card__body')).toBeVisible();
   await expect(slotsEx.locator('.rd-card__footer')).toBeVisible();
+});
+
+test('F-05 Phase 1：ConfigProvider、Badge、AvatarGroup、Spin、Popconfirm、ContextMenu、HoverCard 与 ScrollArea', async ({ page }) => {
+  // 1. ConfigProvider switches Pagination locale dynamically
+  const cfgRoot = await openComponent(page, 'config-provider');
+  const localeEx = example(cfgRoot, 'locale');
+  await expect(localeEx).toContainText('48 items');
+  await localeEx.getByRole('radio', { name: '中文 (zhCN)' }).click();
+  await expect(localeEx).toContainText('共 48 项');
+
+  // 2. AvatarGroup stacks & renders +2 overflow pill
+  const avatarRoot = await openComponent(page, 'avatar');
+  const groupEx = example(avatarRoot, 'group');
+  await expect(groupEx.locator('.rd-avatar--overflow').first()).toHaveText('+2');
+
+  // 3. Badge renders 99+ cap & status dots
+  const badgeRoot = await openComponent(page, 'badge');
+  await expect(example(badgeRoot, 'basic').locator('.rd-badge-sup').nth(1)).toHaveText('99+');
+  await expect(example(badgeRoot, 'status').locator('.rd-badge-status')).toHaveCount(4);
+
+  // 4. Spin container overlay marks aria-busy and toggles cleanly
+  const spinRoot = await openComponent(page, 'spin');
+  const spinEx = example(spinRoot, 'container');
+  const spinWrap = spinEx.locator('.rd-spin--container');
+  await expect(spinWrap).toHaveAttribute('aria-busy', 'true');
+  await spinEx.getByRole('button', { name: '停止加载' }).click();
+  await expect(spinWrap).not.toHaveAttribute('aria-busy', 'true');
+
+  // 5. Popconfirm inline confirm & async promise
+  const pcRoot = await openComponent(page, 'popconfirm');
+  const pcBasic = example(pcRoot, 'basic');
+  const pcTrigger = pcBasic.getByRole('button', { name: '移除草稿' });
+  await pcTrigger.click();
+  await expect(page.locator('.rd-popconfirm')).toBeVisible();
+  await page.locator('.rd-popconfirm').getByRole('button', { name: '移除' }).click();
+  await expect(page.locator('.rd-popconfirm')).toBeHidden();
+  await expect(pcBasic).toContainText('状态：已移除');
+  await expect(pcTrigger).toBeFocused();
+
+  // 6. ContextMenu opens on right click and selects item
+  const cmRoot = await openComponent(page, 'context-menu');
+  const cmBasic = example(cmRoot, 'basic');
+  await cmBasic.locator('.rd-context-trigger').click({ button: 'right' });
+  const cmOverlay = page.locator('.rd-context-menu');
+  await expect(cmOverlay).toBeVisible();
+  await cmOverlay.getByRole('menuitem', { name: '复制链接' }).click();
+  await expect(cmOverlay).toBeHidden();
+  await expect(cmBasic).toContainText('已复制链接');
+
+  // 7. HoverCard opens on hover and shows rich preview
+  const hcRoot = await openComponent(page, 'hover-card');
+  await example(hcRoot, 'basic').locator('a.text-link').hover();
+  await expect(page.locator('.rd-hover-card')).toBeVisible();
+  await expect(page.locator('.rd-hover-card')).toContainText('RadishUI React');
+
+  // 8. ScrollArea mounts viewport and scrollbar
+  const saRoot = await openComponent(page, 'scroll-area');
+  await expect(example(saRoot, 'horizontal').locator('.rd-scroll-area__bar')).toHaveCount(1);
 });
