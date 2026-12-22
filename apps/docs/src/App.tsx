@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Button, ConfirmDialog, Dialog, InlineAlert, Toaster, toast } from '@radishintelligence/radish-ui-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button, CommandDialog, ConfirmDialog, Dialog, InlineAlert, Toaster, toast, type CommandItem } from '@radishintelligence/radish-ui-react';
 import { Shell } from './Shell';
 import { SettingsPage } from './SettingsPage';
 import { ResourcesPage } from './ResourcesPage';
@@ -15,7 +15,8 @@ import { FoundationsPage } from './FoundationsPage';
 import { OverviewPage } from './OverviewPage';
 import { PlatformsPage } from './PlatformsPage';
 import { defaultPreferences, isResources, parseRoute, type Preferences, type Resource } from './model';
-import { findComponent } from './component-catalog';
+import { componentCatalog, findComponent, groupLabel } from './component-catalog';
+import { patternCatalog } from './pattern-catalog';
 import { findPatternTitle } from './pattern-titles';
 import { readPreferences, readStored, storageKeys, writeStored } from './storage';
 
@@ -31,6 +32,7 @@ export function App() {
   const [externalChange, setExternalChange] = useState(false);
   const [conflictOpen, setConflictOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
@@ -128,14 +130,54 @@ export function App() {
     return error;
   }
 
-  return <Shell page={route.page} collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} onHelp={() => setHelpOpen(true)} t={t}
+  function toggleTheme() {
+    if (dirty) { setPreferenceError(t('请先保存或取消当前更改，再切换快捷外观。', 'Save or cancel your edits before using the appearance shortcut.')); return; }
+    const next = document.documentElement.dataset.rdTheme === 'dark' ? 'light' : 'dark';
+    const error = savePreferences({ ...preferences, theme: next });
+    if (error) setPreferenceError(error);
+  }
+
+  const commandItems = useMemo<readonly CommandItem[]>(() => {
+    const navigate = (hash: string) => () => { window.location.hash = hash; };
+    const actionGroup = t('快捷操作', 'Quick actions');
+    const pageGroup = t('页面', 'Pages');
+    const patternGroup = t('模式', 'Patterns');
+    const componentGroup = t('组件', 'Components');
+    return [
+      { id: 'action:theme', group: actionGroup, label: t('切换明暗外观', 'Toggle light / dark theme'), keywords: ['theme', 'dark', 'light', '主题', '暗色', '浅色'], onSelect: toggleTheme },
+      { id: 'action:search', group: actionGroup, label: t('前往完整站点搜索', 'Open full site search'), keywords: ['search', '搜索'], onSelect: navigate('#/search') },
+      { id: 'page:overview', group: pageGroup, label: t('概览', 'Overview'), keywords: ['home', '首页'], onSelect: navigate('#/overview') },
+      { id: 'page:foundations', group: pageGroup, label: t('视觉基础', 'Foundations'), keywords: ['tokens', 'color', '颜色'], onSelect: navigate('#/foundations') },
+      { id: 'page:catalog', group: pageGroup, label: t('组件目录', 'Component catalog'), keywords: ['components', '目录'], onSelect: navigate('#/catalog') },
+      { id: 'page:patterns', group: pageGroup, label: t('模式', 'Patterns'), keywords: ['recipes', '组合'], onSelect: navigate('#/patterns') },
+      { id: 'page:icons', group: pageGroup, label: t('图标参考', 'Icon reference'), keywords: ['icons', 'lucide'], onSelect: navigate('#/icons') },
+      { id: 'page:changelog', group: pageGroup, label: t('变更记录', 'Changelog'), keywords: ['releases', '版本'], onSelect: navigate('#/changelog') },
+      { id: 'page:platforms', group: pageGroup, label: t('平台与接入', 'Platforms'), keywords: ['packages', '接入'], onSelect: navigate('#/platforms') },
+      { id: 'page:resources', group: pageGroup, label: t('资源库', 'Resources'), keywords: ['workbench', '演示'], onSelect: navigate('#/resources') },
+      { id: 'page:document', group: pageGroup, label: t('文档', 'Documents'), keywords: ['article', '阅读'], onSelect: navigate('#/document') },
+      { id: 'page:settings', group: pageGroup, label: t('偏好设置', 'Preferences'), keywords: ['settings', '偏好'], onSelect: navigate('#/settings') },
+      ...patternCatalog.map(pattern => ({
+        id: `pattern:${pattern.id}`,
+        group: patternGroup,
+        label: preferences.locale === 'en' ? pattern.title.en : pattern.title.zh,
+        description: preferences.locale === 'en' ? pattern.summary.en : pattern.summary.zh,
+        keywords: [pattern.id, pattern.title.zh, pattern.title.en],
+        onSelect: navigate(`#/patterns/${pattern.id}`),
+      })),
+      ...componentCatalog.map(component => ({
+        id: `component:${component.id}`,
+        group: componentGroup,
+        label: component.name,
+        description: groupLabel(component.group, preferences.locale),
+        keywords: [component.id, component.summary, component.summaryEn],
+        onSelect: navigate(`#/components/${component.id}`),
+      })),
+    ];
+  }, [preferences, dirty, t]);
+
+  return <Shell page={route.page} collapsed={collapsed} onCollapse={() => setCollapsed(!collapsed)} onHelp={() => setHelpOpen(true)} onCommand={() => setCommandOpen(true)} t={t}
     notice={<Toaster position="bottom-right" label={t('通知', 'Notification')} closeLabel={t('关闭通知', 'Dismiss notification')} />}
-    onTheme={() => {
-      if (dirty) { setPreferenceError(t('请先保存或取消当前更改，再切换快捷外观。', 'Save or cancel your edits before using the appearance shortcut.')); return; }
-      const next = document.documentElement.dataset.rdTheme === 'dark' ? 'light' : 'dark';
-      const error = savePreferences({ ...preferences, theme: next });
-      if (error) setPreferenceError(error);
-    }}>
+    onTheme={toggleTheme}>
     <main className={`workspace-main ${route.page === 'resources' ? 'is-fixed-page' : ''}`} id="main" tabIndex={-1} ref={main}>
       {preferenceError && <InlineAlert tone="danger" title={t('偏好未能读取或保存', 'Preferences could not be read or saved')}>{preferenceError} <Button variant="secondary" size="sm" onClick={() => {
         const error = savePreferences(preferences); if (error) setPreferenceError(error);
@@ -181,5 +223,14 @@ export function App() {
       }}>
       <p>{t('已经保存的内容不会受影响。', 'Saved content is not affected.')}</p>
     </ConfirmDialog>
+    <CommandDialog
+      open={commandOpen}
+      onOpenChange={setCommandOpen}
+      title={t('快捷命令面板', 'Command palette')}
+      label={t('快捷命令', 'Commands')}
+      placeholder={t('搜索页面、组件或快捷操作…', 'Search pages, components, or actions…')}
+      emptyText={t('没有匹配的命令', 'No matching commands')}
+      items={commandItems}
+    />
   </Shell>;
 }

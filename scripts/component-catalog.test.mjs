@@ -11,7 +11,7 @@ import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
 import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources, buildIconGeneratedCode, buildIconHighlightedCode, buildThemeGeneratedCode, buildThemeHighlightedCode } from './generate-code.mjs';
 
 test('component catalog has unique, routable ids and known groups', () => {
-  assert.equal(componentCatalog.length, 39);
+  assert.equal(componentCatalog.length, 43);
   assert.equal(new Set(componentCatalog.map(component => component.id)).size, componentCatalog.length);
   assert.equal(new Set(componentCatalog.map(component => component.name)).size, componentCatalog.length);
   for (const component of componentCatalog) {
@@ -139,7 +139,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
   }
   const examples = readExampleMetadata();
   assert.equal(examples.size, componentCatalog.length);
-  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 138);
+  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 150);
   for (const component of componentCatalog) {
     const entries = examples.get(component.id);
     assert.ok(entries && entries.size >= 3, `${component.id} 的示例少于 3 个`);
@@ -157,7 +157,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
 
 test('pilot entries have API rows and a dedicated page', () => {
   const pilots = componentCatalog.filter(component => component.detail);
-  assert.deepEqual(pilots.map(component => component.id), ['button', 'icon-button', 'form-field', 'form', 'input', 'input-number', 'textarea', 'input-otp', 'select', 'tag-input', 'upload', 'radio-group', 'avatar', 'tag', 'toggle-group', 'checkbox', 'switch', 'tabs', 'status-badge', 'dialog', 'confirm-dialog', 'accordion', 'drawer', 'menu', 'popover', 'inline-alert', 'empty', 'skeleton', 'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'card', 'section', 'description-list', 'table', 'separator', 'theme']);
+  assert.deepEqual(pilots.map(component => component.id), ['button', 'icon-button', 'form-field', 'form', 'input', 'input-number', 'textarea', 'input-otp', 'select', 'combobox', 'slider', 'tag-input', 'upload', 'radio-group', 'avatar', 'tag', 'toggle-group', 'checkbox', 'switch', 'tabs', 'status-badge', 'dialog', 'confirm-dialog', 'accordion', 'drawer', 'menu', 'popover', 'inline-alert', 'empty', 'skeleton', 'progress', 'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'command', 'card', 'section', 'description-list', 'table', 'separator', 'theme']);
   for (const component of pilots) {
     const doc = pilotDocs[component.id];
     assert.ok(doc, component.id);
@@ -188,8 +188,8 @@ test('API rows and behavior declarations carry English copy', () => {
       assert.notEqual(item.textEn, item.text, `${component.id} 的英文行为声明与中文相同`);
     }
   }
-  assert.equal(apiRows, 343);
-  assert.equal(behaviorEntries, 179);
+  assert.equal(apiRows, 412);
+  assert.equal(behaviorEntries, 194);
 });
 
 test('component-api.generated.ts matches component source types', () => {
@@ -267,6 +267,12 @@ test('descriptions and default values come from component source', () => {
   assert.equal(row('toast', 'position', 'Toaster').defaultValue, "'bottom-right'");
   assert.equal(row('toast', 'maxVisible', 'Toaster').defaultValue, '4');
   assert.equal(row('breadcrumb', 'label', 'Breadcrumb').defaultValue, "'面包屑导航'");
+  assert.equal(row('slider', 'min').defaultValue, '0');
+  assert.equal(row('slider', 'max').defaultValue, '100');
+  assert.equal(row('progress', 'tone').defaultValue, "'accent'");
+  assert.equal(row('progress', 'size').defaultValue, "'md'");
+  assert.equal(row('combobox', 'surface', 'Combobox').defaultValue, "'outline'");
+  assert.equal(row('command', 'enableShortcut', 'CommandDialog').defaultValue, 'true');
   assert.equal(row('table', 'label').description, '表格的可访问名称，渲染为视觉隐藏的 caption。');
   assert.equal(row('description-list', 'items').description, '标签 / 值条目；按数组顺序渲染为原生 dl 的分组。');
   assert.equal(row('description-list', 'items').type, 'readonly DescriptionListItem[]');

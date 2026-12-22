@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Copy, FileText, ListChecks, PanelsTopLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Accordion, Avatar, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, Popover, RadioGroup, Section, Select, Separator, Skeleton, StatusBadge, Switch, Table, TableOfContents, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, toast, type UploadFile } from '@radishintelligence/radish-ui-react';
+import { Accordion, Avatar, Breadcrumb, Button, Card, Checkbox, Combobox, Command, CommandDialog, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, Popover, Progress, RadioGroup, Section, Select, Separator, Skeleton, Slider, StatusBadge, Switch, Table, TableOfContents, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, toast, type UploadFile } from '@radishintelligence/radish-ui-react';
 
 export interface PilotExample {
   id: string;
@@ -895,6 +895,139 @@ function ThemeDensity() {
         </div>
       </Card>
     </Theme>
+  </div>;
+}
+
+const comboboxRegions = [
+  { value: 'cn-shanghai', label: '上海节点', group: '华东', description: '低延迟主区', keywords: ['shanghai', 'east'] },
+  { value: 'cn-hangzhou', label: '杭州节点', group: '华东', description: '容灾备区', keywords: ['hangzhou'] },
+  { value: 'cn-beijing', label: '北京节点', group: '华北', keywords: ['beijing', 'north'] },
+  { value: 'cn-shenzhen', label: '深圳节点', group: '华南', keywords: ['shenzhen', 'south'] },
+  { value: 'legacy-hk', label: '旧版归档节点', group: '其他', disabled: true },
+];
+
+function ComboboxBasic() {
+  const [value, setValue] = useState('cn-shanghai');
+  return <div className="doc-example-stack">
+    <FormField label="部署区域">
+      <Combobox value={value} onValueChange={setValue} options={comboboxRegions} placeholder="选择节点…" searchPlaceholder="输入城市或区域…" />
+    </FormField>
+    <span className="doc-example-note">当前值：{value}</span>
+  </div>;
+}
+
+function ComboboxFilled() {
+  const [value, setValue] = useState('');
+  return <div className="doc-example-row">
+    <Combobox value={value} onValueChange={setValue} options={comboboxRegions} size="sm" surface="filled" label="快速筛选区域" placeholder="按区域筛选" />
+    {value && <Button size="sm" variant="ghost" onClick={() => setValue('')}>清除</Button>}
+  </div>;
+}
+
+function ComboboxInvalid() {
+  const [value, setValue] = useState('');
+  return <FormField label="目标环境" error={value ? undefined : '请选择部署节点。'} required>
+    <Combobox value={value} onValueChange={setValue} options={comboboxRegions} placeholder="请选择节点" />
+  </FormField>;
+}
+
+function SliderBasic() {
+  const [value, setValue] = useState([65]);
+  return <div className="doc-example-stack">
+    <FormField label={`输出音量（${value[0]}%）`}>
+      <Slider value={value} onValueChange={setValue} min={0} max={100} step={5} />
+    </FormField>
+  </div>;
+}
+
+function SliderRange() {
+  const [range, setRange] = useState([20, 75]);
+  return <div className="doc-example-stack">
+    <Slider value={range} onValueChange={setRange} min={0} max={100} step={5} minStepsBetweenThumbs={2} label={['最低阈值', '最高阈值']} />
+    <span className="doc-example-note">当前区间：{range[0]} – {range[1]}</span>
+  </div>;
+}
+
+function SliderStates() {
+  return <div className="doc-example-stack">
+    <Slider defaultValue={[40]} disabled label="已禁用滑块" />
+    <FormField label="超时限制" error="请调整到 30 秒以内。">
+      <Slider defaultValue={[45]} min={5} max={60} step={5} />
+    </FormField>
+  </div>;
+}
+
+function ProgressBasic() {
+  const [value, setValue] = useState(64);
+  return <div className="doc-example-stack">
+    <Progress value={value} label="同步进度" />
+    <div className="doc-example-row">
+      <Button size="sm" variant="secondary" onClick={() => setValue(v => Math.max(0, v - 15))}>-15%</Button>
+      <Button size="sm" variant="secondary" onClick={() => setValue(v => Math.min(100, v + 15))}>+15%</Button>
+      <span className="doc-example-note">{value}%</span>
+    </div>
+  </div>;
+}
+
+function ProgressTones() {
+  return <div className="doc-example-stack">
+    <Progress value={80} tone="accent" size="sm" label="默认进度" />
+    <Progress value={100} tone="success" size="md" label="已完成" />
+    <Progress value={68} tone="warning" size="md" label="容量预警" />
+    <Progress value={92} tone="danger" size="lg" label="配额告警" />
+    <Progress value={45} tone="info" size="md" label="信息同步" />
+  </div>;
+}
+
+function ProgressIndeterminate() {
+  return <div className="doc-example-stack">
+    <Progress value={null} label="正在校验资源索引" />
+    <span className="doc-example-note">传 value=&#123;null&#125; 进入不定态加载；减少动效下保持静态指示。</span>
+  </div>;
+}
+
+const sampleCommands = [
+  { id: 'new-doc', group: '常用操作', label: '新建文档', shortcut: 'N', keywords: ['create', 'document'], icon: <FileText size={16} /> },
+  { id: 'copy-link', group: '常用操作', label: '复制当前链接', shortcut: '⌘C', keywords: ['share', 'url'], icon: <Copy size={16} /> },
+  { id: 'open-review', group: '导航', label: '打开发布检查清单', keywords: ['checklist', 'release'], icon: <ListChecks size={16} /> },
+  { id: 'locked-action', group: '导航', label: '归档工作区（不可用）', disabled: true, icon: <Trash2 size={16} /> },
+];
+
+function CommandInline() {
+  const [last, setLast] = useState('');
+  return <div className="doc-example-stack">
+    <Command items={sampleCommands} onSelect={item => setLast(item.label)} />
+    {last && <span className="doc-example-note">最近执行：{last}</span>}
+  </div>;
+}
+
+function CommandPaletteDemo() {
+  const [open, setOpen] = useState(false);
+  const [last, setLast] = useState('');
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <Button variant="secondary" onClick={() => setOpen(true)}><Search size={15} />打开命令面板</Button>
+      {last && <span className="doc-example-note">已选择：{last}</span>}
+    </div>
+    <CommandDialog
+      open={open}
+      onOpenChange={setOpen}
+      enableShortcut={false}
+      title="演示命令面板"
+      items={sampleCommands}
+      onSelect={item => setLast(item.label)}
+    />
+  </div>;
+}
+
+function CommandControlled() {
+  const [query, setQuery] = useState('文档');
+  return <div className="doc-example-stack">
+    <Command items={sampleCommands} query={query} onQueryChange={setQuery} emptyText="没有找到相关命令" />
+    <div className="doc-example-row">
+      <Button size="sm" variant="ghost" onClick={() => setQuery('')}>重置筛选</Button>
+      <Button size="sm" variant="ghost" onClick={() => setQuery('不存在')}>测试空态</Button>
+    </div>
   </div>;
 }
 
@@ -3688,6 +3821,146 @@ const items = [
   </Card>
 </Theme>`,
       preview: <ThemeDensity />,
+    },
+  ],
+  combobox: [
+    {
+      id: 'basic',
+      title: '分组与关键词过滤',
+      titleEn: 'Groups and keyword filtering',
+      description: '支持按 group 自动分组、中英文 keywords 搜索、禁用项跳过与 FormField 标签关联。',
+      descriptionEn: 'Groups options by group, filters by keywords, skips disabled items, and inherits FormField context.',
+      code: `const [value, setValue] = useState('cn-shanghai');
+
+<FormField label="部署区域">
+  <Combobox value={value} onValueChange={setValue} options={regions} placeholder="选择节点…" searchPlaceholder="输入城市或区域…" />
+</FormField>`,
+      preview: <ComboboxBasic />,
+    },
+    {
+      id: 'filled',
+      title: '紧凑柔底工具条',
+      titleEn: 'Compact filled toolbar',
+      description: 'size="sm" 与 surface="filled" 适配顶部筛选条，独立使用时传 label 提供可访问名称。',
+      descriptionEn: 'size="sm" and surface="filled" fit filter toolbars; pass label for an accessible name outside FormField.',
+      code: `<Combobox value={value} onValueChange={setValue} options={regions} size="sm" surface="filled" label="快速筛选区域" placeholder="按区域筛选" />`,
+      preview: <ComboboxFilled />,
+    },
+    {
+      id: 'invalid',
+      title: '字段校验错误',
+      titleEn: 'Field validation error',
+      description: '在 FormField 内自动同步 aria-invalid 与错误描边。',
+      descriptionEn: 'Synchronizes aria-invalid and error border automatically inside FormField.',
+      code: `<FormField label="目标环境" error="请选择部署节点。" required>
+  <Combobox value={value} onValueChange={setValue} options={regions} placeholder="请选择节点" />
+</FormField>`,
+      preview: <ComboboxInvalid />,
+    },
+  ],
+  slider: [
+    {
+      id: 'basic',
+      title: '单值步进滑块',
+      titleEn: 'Single stepped slider',
+      description: '受控数组值支持拖动与方向键步进，在 FormField 内自动关联标签。',
+      descriptionEn: 'Controlled array value supports dragging and arrow-key stepping with automatic FormField label association.',
+      code: `const [value, setValue] = useState([65]);
+
+<FormField label={\`输出音量（\${value[0]}%）\`}>
+  <Slider value={value} onValueChange={setValue} min={0} max={100} step={5} />
+</FormField>`,
+      preview: <SliderBasic />,
+    },
+    {
+      id: 'range',
+      title: '双滑块区间选择',
+      titleEn: 'Range slider',
+      description: '传入两项数组即启用双滑块，minStepsBetweenThumbs 防止上下界交叉。',
+      descriptionEn: 'Pass a two-item array for a range slider; minStepsBetweenThumbs prevents thumbs from crossing.',
+      code: `const [range, setRange] = useState([20, 75]);
+
+<Slider value={range} onValueChange={setRange} min={0} max={100} step={5} minStepsBetweenThumbs={2} label={['最低阈值', '最高阈值']} />`,
+      preview: <SliderRange />,
+    },
+    {
+      id: 'states',
+      title: '禁用与错误态',
+      titleEn: 'Disabled and invalid states',
+      description: 'disabled 禁用拖动与键盘操作，FormField 错误态同步高亮轨道与滑块。',
+      descriptionEn: 'disabled blocks pointer and keyboard input; FormField errors highlight the range and thumb.',
+      code: `<Slider defaultValue={[40]} disabled label="已禁用滑块" />
+<FormField label="超时限制" error="请调整到 30 秒以内。">
+  <Slider defaultValue={[45]} min={5} max={60} step={5} />
+</FormField>`,
+      preview: <SliderStates />,
+    },
+  ],
+  progress: [
+    {
+      id: 'basic',
+      title: '确定态进度更新',
+      titleEn: 'Determinate progress',
+      description: 'value 驱动平滑过渡并同步更新 aria-valuenow。',
+      descriptionEn: 'value drives smooth indicator transitions and keeps aria-valuenow synchronized.',
+      code: `<Progress value={64} label="同步进度" />`,
+      preview: <ProgressBasic />,
+    },
+    {
+      id: 'tones',
+      title: '语义色阶与高度档位',
+      titleEn: 'Semantic tones and sizes',
+      description: '支持 accent / success / warning / danger / info 五档语义与 sm / md / lg 轨道高度。',
+      descriptionEn: 'Supports accent, success, warning, danger, and info tones across sm, md, and lg heights.',
+      code: `<Progress value={80} tone="accent" size="sm" label="默认进度" />
+<Progress value={100} tone="success" size="md" label="已完成" />
+<Progress value={68} tone="warning" size="md" label="容量预警" />
+<Progress value={92} tone="danger" size="lg" label="配额告警" />
+<Progress value={45} tone="info" size="md" label="信息同步" />`,
+      preview: <ProgressTones />,
+    },
+    {
+      id: 'indeterminate',
+      title: '不定态加载',
+      titleEn: 'Indeterminate loading',
+      description: '传入 value={null} 表达未知总时长的进行中状态；减少动效下保持静态指示。',
+      descriptionEn: 'Pass value={null} when total duration is unknown; stays static under reduced motion.',
+      code: `<Progress value={null} label="正在校验资源索引" />`,
+      preview: <ProgressIndeterminate />,
+    },
+  ],
+  command: [
+    {
+      id: 'inline',
+      title: '内嵌命令列表',
+      titleEn: 'Inline command list',
+      description: '支持分组、图标、快捷键提示、禁用项跳过与上下键 + Enter 激活。',
+      descriptionEn: 'Supports groups, icons, shortcut badges, skipping disabled items, and Arrow + Enter activation.',
+      code: `<Command items={commands} onSelect={item => runCommand(item)} />`,
+      preview: <CommandInline />,
+    },
+    {
+      id: 'dialog',
+      title: '⌘K 快捷命令面板',
+      titleEn: '⌘K command dialog',
+      description: 'CommandDialog 在根部启用 enableShortcut 后全局监听 Cmd+K / Ctrl+K，关闭自动无滚动回焦。',
+      descriptionEn: 'CommandDialog listens for Cmd+K / Ctrl+K when enableShortcut is enabled and returns focus without scrolling on close.',
+      code: `const [open, setOpen] = useState(false);
+
+<Button variant="secondary" onClick={() => setOpen(true)}>打开命令面板</Button>
+<CommandDialog open={open} onOpenChange={setOpen} title="快捷命令" items={commands} />`,
+      preview: <CommandPaletteDemo />,
+    },
+    {
+      id: 'controlled',
+      title: '受控查询与空态',
+      titleEn: 'Controlled query and empty state',
+      description: '通过 query / onQueryChange 外部接管筛选词，无结果时以 role="status" 播报空态。',
+      descriptionEn: 'Control the search query with query and onQueryChange; empty results announce via role="status".',
+      code: `const [query, setQuery] = useState('文档');
+
+<Command items={commands} query={query} onQueryChange={setQuery} emptyText="没有找到相关命令" />`,
+      preview: <CommandControlled />,
     },
   ],
 };

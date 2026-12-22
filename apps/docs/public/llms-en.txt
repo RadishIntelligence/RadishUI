@@ -4,7 +4,7 @@
 
 - Docs channel: Workspace latest / next (latest release: 26.12.1, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 - Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.1). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
-- Entries: 39 (33 components + 6 page primitives)
+- Entries: 43 (37 components + 6 page primitives)
 - Patterns: 4
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -357,6 +357,83 @@ Behavior and accessibility:
 - ARIA · RadishUI: The option highlight does not add a 1px ring; under forced colors it uses a 2px system-color outline instead.
 
 Related: FormField, RadioGroup
+
+### Combobox
+
+- Page: https://ui.radishx.com/#/components/combobox
+- Summary: Searchable single-select combobox supporting groups, keyword filtering, keyboard navigation, and FormField context.
+- Import:
+
+```ts
+import { Combobox } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Combobox.value` — type `string`; required — Sets the controlled selected value.
+- `Combobox.onValueChange` — type `(value: string) => void`; required — Calls the callback when an option is selected.
+- `Combobox.options` — type `readonly ComboboxOption[]`; required — Provides the option list, grouped automatically when group is set.
+- `Combobox.placeholder` — type `string`; default `'请选择'` — Sets the trigger placeholder when no option is selected.
+- `Combobox.searchPlaceholder` — type `string`; default `'搜索选项…'` — Sets the placeholder for the search input inside the popover.
+- `Combobox.emptyText` — type `string`; default `'没有匹配的选项'` — Sets the message shown when no option matches the search query.
+- `Combobox.label` — type `string` — Sets the accessible name for standalone usage; optional inside FormField.
+- `Combobox.disabled` — type `boolean`; default `false` — Disables the combobox trigger.
+- `Combobox.size` — type `'sm' | 'md'`; default `'md'` — Use sm for compact chrome toolbars and md for standard forms.
+- `Combobox.surface` — type `FieldSurface`; default `'outline'` — Sets the surface treatment: outline by default, or filled for softer controls.
+- `Combobox.id` — type `string` — Overrides the trigger id; linked automatically inside FormField.
+- `Combobox.className` — type `string`; default `''` — Adds a class name.
+- `ComboboxOption.value` — type `string`; required — Sets the option value submitted on selection.
+- `ComboboxOption.label` — type `string`; required — Sets the visible option label.
+- `ComboboxOption.group` — type `string` — Groups options that share the same group heading.
+- `ComboboxOption.description` — type `string` — Sets optional secondary copy under the option label.
+- `ComboboxOption.icon` — type `ReactNode` — Renders an optional leading icon.
+- `ComboboxOption.keywords` — type `readonly string[]` — Provides extra hidden keywords matched during search.
+- `ComboboxOption.disabled` — type `boolean` — Disables the option and skips it during keyboard navigation.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Enter or Space opens the popover and focuses the search input; Arrow keys, Home, and End move the highlight (skipping disabled options), Enter selects, and Escape closes.
+- Focus · RadishUI: Closing via selection or Escape returns focus to the trigger without unexpected scrolling.
+- ARIA · RadishUI: Uses combobox, listbox, option, and aria-activedescendant semantics; inherits label, description, and error state automatically inside FormField.
+- Known limitations · RadishUI: Focused on local filtering and single selection; remote async queries are managed by the caller.
+
+Related: Select, Command, FormField
+
+### Slider
+
+- Page: https://ui.radishx.com/#/components/slider
+- Summary: Single-value and range slider supporting stepping, arrow-key nudging, coarse-pointer hit targets, and FormField validation.
+- Import:
+
+```ts
+import { Slider } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `number[]` — Sets the controlled value array, such as [50] for a single thumb or [20, 80] for a range.
+- `defaultValue` — type `number[]` — Sets the initial uncontrolled value array.
+- `onValueChange` — type `(value: number[]) => void` — Calls the callback continuously while dragging or stepping with the keyboard.
+- `onValueCommit` — type `(value: number[]) => void` — Calls the callback when the user releases the pointer or commits a keyboard step.
+- `min` — type `number`; default `0` — Sets the minimum numeric bound.
+- `max` — type `number`; default `100` — Sets the maximum numeric bound.
+- `step` — type `number`; default `1` — Sets the step increment.
+- `minStepsBetweenThumbs` — type `number`; default `0` — Sets the minimum step distance enforced between thumbs in a range slider.
+- `disabled` — type `boolean`; default `false` — Disables pointer and keyboard interaction.
+- `orientation` — type `'horizontal' | 'vertical'`; default `'horizontal'` — Sets horizontal or vertical slider orientation.
+- `label` — type `string | readonly string[]` — Provides accessible names for each thumb, either a single string or an array for range thumbs.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: Arrow keys adjust by step, PageUp / PageDown adjust in larger steps, and Home / End jump to min or max.
+- Focus · Radix: Each thumb enters the Tab order with a 3px focus halo; range sliders focus thumbs in order.
+- ARIA · Radix: Each thumb exposes role="slider" with aria-valuemin, aria-valuemax, and aria-valuenow, and associates with FormField labels and errors.
+- Known limitations · RadishUI: Pair with or prefer InputNumber when users need to type exact numbers across a wide range.
+
+Related: InputNumber, Progress, FormField
 
 ### TagInput
 
@@ -984,6 +1061,35 @@ Behavior and accessibility:
 
 Related: Avatar, InlineAlert
 
+### Progress
+
+- Page: https://ui.radishx.com/#/components/progress
+- Summary: Determinate and indeterminate progress bar with five semantic tones and three sizes, following progressbar ARIA semantics and reduced-motion fallbacks.
+- Import:
+
+```ts
+import { Progress } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `number | null`; default `null` — Sets the current value between 0 and max; pass null or undefined for an indeterminate bar.
+- `max` — type `number`; default `100` — Sets the maximum value.
+- `label` — type `string`; required — Sets the required accessible name for the progress bar.
+- `getValueLabel` — type `(value: number, max: number) => string` — Customizes the assistive technology value text.
+- `tone` — type `ProgressTone`; default `'accent'` — Sets the semantic color tone.
+- `size` — type `ProgressSize`; default `'md'` — Sets the track thickness: sm 4px, md 6px, or lg 10px.
+- `className` — type `string`; default `''` — Adds a class name.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: A purely presentational status indicator that stays out of the Tab order.
+- ARIA · Radix: Outputs role="progressbar", aria-valuemin, aria-valuemax, aria-valuenow, and aria-label; omits aria-valuenow in indeterminate mode.
+- Known limitations · RadishUI: Under reduced motion, indeterminate mode stops looping and stays static; visible percentage text is composed by the caller when needed.
+
+Related: Skeleton, StatusBadge, Slider
+
 ### Toast
 
 - Page: https://ui.radishx.com/#/components/toast
@@ -1147,6 +1253,60 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Wraps naturally on narrow viewports without hard truncation; routing stays with the caller through href or onClick.
 
 Related: TableOfContents, Pagination
+
+### Command
+
+- Page: https://ui.radishx.com/#/components/command
+- Summary: Inline command list and ⌘K CommandDialog palette with grouping, shortcut hints, keyboard navigation, and scroll-safe focus return.
+- Import:
+
+```ts
+import { Command, CommandDialog } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Command.items` — type `readonly CommandItem[]`; required — Provides the command items, grouped automatically when group is set.
+- `Command.label` — type `string`; default `'命令列表'` — Sets the accessible name for the command list and search combobox.
+- `Command.placeholder` — type `string`; default `'输入命令或关键词…'` — Sets the search input placeholder.
+- `Command.emptyText` — type `string`; default `'没有匹配的命令'` — Sets the message shown when no command matches.
+- `Command.query` — type `string` — Sets the controlled search query.
+- `Command.onQueryChange` — type `(query: string) => void` — Calls the callback when the search query changes.
+- `Command.onSelect` — type `(item: CommandItem) => void` — Calls the shared callback when any enabled command is activated.
+- `Command.autoFocus` — type `boolean`; default `false` — Focuses the search input automatically on mount.
+- `Command.className` — type `string`; default `''` — Adds a class name.
+- `CommandDialog.open` — type `boolean`; required — Sets the controlled open state of the command dialog.
+- `CommandDialog.onOpenChange` — type `(open: boolean) => void`; required — Calls the callback when dismissed or toggled by the keyboard shortcut.
+- `CommandDialog.title` — type `string`; default `'快捷命令'` — Sets the visually hidden accessible dialog title.
+- `CommandDialog.enableShortcut` — type `boolean`; default `true` — Enables the global Cmd+K / Ctrl+K toggle shortcut.
+- `CommandDialog.closeOnSelect` — type `boolean`; default `true` — Closes the dialog automatically after activating a command.
+- `CommandDialog.items` — type `readonly CommandItem[]`; required — Provides the command items displayed inside the dialog.
+- `CommandDialog.label` — type `string`; default `'命令列表'` — Sets the accessible name for the command list inside the dialog.
+- `CommandDialog.placeholder` — type `string`; default `'输入命令或关键词…'` — Sets the search input placeholder inside the dialog.
+- `CommandDialog.emptyText` — type `string`; default `'没有匹配的命令'` — Sets the message shown when no command matches inside the dialog.
+- `CommandDialog.query` — type `string` — Sets the controlled search query inside the dialog.
+- `CommandDialog.onQueryChange` — type `(query: string) => void` — Calls the callback when the dialog search query changes.
+- `CommandDialog.onSelect` — type `(item: CommandItem) => void` — Calls the shared callback when any enabled command is activated.
+- `CommandDialog.className` — type `string`; default `''` — Adds a class name to the dialog surface.
+- `CommandItem.id` — type `string`; required — Sets a stable identifier for the command.
+- `CommandItem.label` — type `string`; required — Sets the visible command label.
+- `CommandItem.group` — type `string` — Groups commands sharing the same heading.
+- `CommandItem.description` — type `string` — Sets optional secondary copy under the command label.
+- `CommandItem.icon` — type `ReactNode` — Renders an optional leading icon.
+- `CommandItem.shortcut` — type `string` — Displays a shortcut hint badge on the trailing side.
+- `CommandItem.keywords` — type `readonly string[]` — Provides extra hidden keywords matched during search.
+- `CommandItem.disabled` — type `boolean` — Disables the item and skips it during keyboard navigation.
+- `CommandItem.onSelect` — type `() => void` — Calls the item-level callback when activated.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Arrow keys, Home, and End move the highlight while skipping disabled items, and Enter activates the command; CommandDialog toggles on Cmd+K / Ctrl+K and closes on Escape.
+- Focus · Radix: CommandDialog traps focus and focuses the search input on open, returning focus without scrolling on close.
+- ARIA · RadishUI: Combines combobox, listbox, group, and aria-activedescendant semantics; announces empty results through role="status".
+- Known limitations · RadishUI: Shortcut badges are display hints only; actual keybinding execution is handled by the page or CommandDialog enableShortcut.
+
+Related: Combobox, Dialog, Menu
 
 ## Page primitives
 

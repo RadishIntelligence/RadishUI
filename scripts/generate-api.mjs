@@ -22,6 +22,11 @@ const typeMap = {
   textarea: ['TextareaProps'],
   'input-otp': ['InputOTPProps'],
   select: ['SelectProps'],
+  combobox: [
+    { component: 'Combobox', type: 'ComboboxProps' },
+    { component: 'ComboboxOption', type: 'ComboboxOption' },
+  ],
+  slider: ['SliderProps'],
   'tag-input': ['TagInputProps'],
   upload: ['UploadProps'],
   'radio-group': ['RadioGroupProps'],
@@ -48,6 +53,7 @@ const typeMap = {
   'inline-alert': ['InlineAlertProps'],
   empty: ['EmptyProps'],
   skeleton: ['SkeletonProps'],
+  progress: ['ProgressProps'],
   toast: [
     { component: 'Toaster', type: 'ToasterProps' },
     { component: 'ToastOptions', type: 'ToastOptions' },
@@ -59,6 +65,11 @@ const typeMap = {
   breadcrumb: [
     { component: 'Breadcrumb', type: 'BreadcrumbProps' },
     { component: 'BreadcrumbItem', type: 'BreadcrumbItem' },
+  ],
+  command: [
+    { component: 'Command', type: 'CommandProps' },
+    { component: 'CommandDialog', type: 'CommandDialogProps' },
+    { component: 'CommandItem', type: 'CommandItem' },
   ],
   card: ['CardProps'],
   section: ['SectionProps'],

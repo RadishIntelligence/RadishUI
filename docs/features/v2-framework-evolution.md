@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | **M1 视觉语言与材质底座重塑** | 方案 A：提纯青玉主轴、微冷陶瓷浅色与深炭黑暗色中性面、4 套官方主题色预设、5 档全局圆角预设、Button 七变体、顶部微高光与焦点光环 | 已签收并提交（`d3ee009`） |
 | **M2 动效引擎与触感微交互** | 浮层对称进出场动画、`Tabs` / `ToggleGroup` 真实物理滑动指示器（含折行与 200% 降级）、Checkbox 路径勾绘、Switch 按压拉伸、Select 箭头旋转与 `prefers-reduced-motion` 全链路 | 已实现并提交（`9eb3c66`） |
-| **M3 框架级组件深度补全** | `Toaster` 堆叠队列 + 命令式 `toast()`；新增 `<Theme>`、`Popover`、`Separator`、`Breadcrumb`（**M3-A 已完成本地验证**）；待推进 `Command / Combobox`、`Slider`、`Progress`（M3-B）与 `Input` / `Select` / `Table` / `Card` 增强（M3-C） | 进行中（M3-A 完成，下一步 M3-B） |
+| **M3 框架级组件深度补全** | `Toaster` + `toast()`、`<Theme>`、`Popover`、`Separator`、`Breadcrumb`（**M3-A 已提交 `94bfcb5`**）；`Command / CommandDialog`、`Combobox`、`Slider`、`Progress`（**M3-B 已完成本地验证**）；待推进 `Input` / `Select` / `Table` / `Card` 增强（M3-C） | 进行中（M3-A/B 完成，下一步 M3-C） |
 | **M4 展示站「去 Demo 化」品牌重构** | 清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground | 待启动 |
 
 ---
@@ -62,7 +62,7 @@
 
 ---
 
-## M3-A 运行时主题壳与高频反馈/浮层基础（2026-12-22 · 已完成本地实现与验收）
+## M3-A 运行时主题壳与高频反馈/浮层基础（2026-12-22 · 已本地提交 `94bfcb5`）
 
 零新增依赖（复用既有 `radix-ui@1.8.1` 与内置 `Icons.tsx`），100% 保持向后兼容：
 
@@ -75,12 +75,21 @@
 
 ---
 
-## 下一步：M3 剩余子批次（M3-B / M3-C）
+## M3-B 高阶交互与数据展示组件（2026-12-22 · 已完成本地实现与验收）
 
-1. **M3-B（下一步）：高阶交互与数据展示组件**
-   - `Command` / `Combobox`（`⌘K` 快捷命令面板与可搜索选择器，支持键盘导航、分组、快捷键提示与空态）；
-   - `Slider`（基于 Radix Slider，单值/区间、键盘步进与焦点光环）与 `Progress`（确定态与不定态进度条）。
-2. **M3-C：既有高频组件深度增强（全量向后兼容）**
+零新增依赖（复用既有 `radix-ui@1.8.1` 内置 `Slider` / `Progress` / `Dialog` / `Popover` 原语，仅在 `Icons.tsx` 新增 1 个内置 `SearchIcon` 保持零 `lucide-react` 强依赖）：
+
+- **`Command` 与 `CommandDialog`（[`packages/react/src/Command.tsx`](../../packages/react/src/Command.tsx)）**：提供内嵌可搜索命令列表与全站 `⌘K` / `Ctrl+K` 快捷命令面板；采用 WAI-ARIA `combobox` + `listbox` + `group` + `aria-activedescendant` 组合与同步派生高亮（杜绝快输即按 Enter 的竞态）、自动跳过禁用项、快捷键提示、空态 `role="status"` 播报及无滚动回焦。展示站 `App.tsx` 与 `Shell.tsx` 已接入全局 `⌘K` 快捷命令面板（支持直达页面/组件/模式与切换外观）。
+- **`Combobox`（[`packages/react/src/Command.tsx`](../../packages/react/src/Command.tsx)）**：共享可搜索列表引擎 + `Popover` 浮层，触发器样式与 `Select` 统一，支持分组、关键词过滤、`FormField` 上下文与校验错误关联。展示站 `FoundationsPage` 已接入「快速定位组件」选择器。
+- **`Slider`（[`packages/react/src/Slider.tsx`](../../packages/react/src/Slider.tsx)）**：基于 `radix-ui` `Slider`，支持单值与双滑块区间、`minStepsBetweenThumbs`、方向键 / PageUp / PageDown / Home / End 键盘步进、3px 焦点光环、44px 粗指针热区与 `FormField` 错误关联。展示站 `FoundationsPage` 字阶区已接入正文预览字号实时调节滑块。
+- **`Progress`（[`packages/react/src/Progress.tsx`](../../packages/react/src/Progress.tsx)）**：基于 `radix-ui` `Progress`，支持确定态平滑过渡与 `value={null}` 不定态加载、5 档语义色阶与 3 档高度、`prefers-reduced-motion` 静态降级及 `forced-colors` 系统轮廓。展示站 `ArticlePage` 侧栏已接入实时阅读进度条。
+- **契约与验证**：目录增至 43 条（40 内部稳定 / 3 预览）、150 个示例、412 行双语 API、194 条行为声明、103 条搜索索引；`npm run build`、`npm run pack:verify`（`@radishintelligence/radish-ui-react` 27 文件 / `46.4 kB`）、Playwright 43/43 与 8 组 1440 / 390 / 320 明暗实图核对全部通过（详见 [2026-W52 开发记录](../devlogs/2026-W52.md)）。
+
+---
+
+## 下一步：M3-C（既有高频组件深度增强）
+
+1. **M3-C（下一步，全量向后兼容）**：
    - `Input` 支持 `prefix` / `suffix` / `clearable`；
    - `Select` 支持选项分组（`groups`）与项前图标；
    - `Table` 支持列排序指示、多选复选框行与紧凑/常规密度统一；

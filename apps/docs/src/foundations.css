@@ -24,6 +24,9 @@
 .foundation-swatches code, .foundation-font-stack code, .foundation-shape-card code, .foundation-state-card code { color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); overflow-wrap: anywhere; }
 .foundation-type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-space-3); }
 .foundation-type-card { min-width: 0; display: grid; align-content: start; gap: var(--rd-space-2); }
+.foundation-type-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rd-space-2); }
+.foundation-type-px { font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); color: var(--rd-text-secondary); font-variant-numeric: tabular-nums; }
+.foundation-type-slider { display: grid; gap: var(--rd-space-1); }
 .foundation-meta { color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); text-transform: uppercase; letter-spacing: .03em; }
 .foundation-type-title { font-size: var(--rd-font-size-title); font-weight: 680; line-height: 1.2; }
 .foundation-type-body { max-width: 36em; font-size: var(--rd-font-size-body); line-height: 1.8; }

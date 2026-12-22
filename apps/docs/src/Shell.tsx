@@ -4,10 +4,10 @@ import { BookOpen, Boxes, Check, ChevronDown, Compass, FileText, FolderOpen, His
 import type { Page, Translate } from './model';
 
 interface ShellProps {
-  page: Page; collapsed: boolean; onCollapse(): void; onHelp(): void; onTheme(): void;
+  page: Page; collapsed: boolean; onCollapse(): void; onHelp(): void; onTheme(): void; onCommand(): void;
   t: Translate; notice: ReactNode; children: ReactNode;
 }
-export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, t, notice, children }: ShellProps) {
+export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, onCommand, t, notice, children }: ShellProps) {
   const designLinks = [
     { page: 'overview', href: '#/overview', label: t('概览', 'Overview'), Icon: Compass },
     { page: 'search', href: '#/search', label: t('搜索', 'Search'), Icon: Search },
@@ -62,6 +62,13 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, t, notice,
           </div>
         </div>
         {workspace}
+        <button type="button" className="rail-link rail-command" onClick={onCommand}
+          aria-label={t('打开快捷命令面板', 'Open command palette')}
+          title={collapsed ? t('快捷命令 (⌘K)', 'Command palette (⌘K)') : undefined}>
+          <Search aria-hidden="true" />
+          <span className="rail-label">{t('快捷命令', 'Command')}</span>
+          <kbd className="rail-kbd rail-label">⌘K</kbd>
+        </button>
         <nav className="rail-navigation" aria-label={t('设计系统', 'Design system')}>
           <span className="rail-group-label rail-label">{t('设计系统', 'Design system')}</span>
           {designLinks.map(({ href, page: key, label, Icon }) => <a className={`rail-link ${page === key ? 'is-active' : ''}`} key={key} href={href}

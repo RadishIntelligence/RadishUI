@@ -13,3 +13,6 @@ export { Breadcrumb, Pagination, TableOfContents, defaultPaginationLabels, type 
 export { Card, DescriptionList, Section, Separator, type CardProps, type CardTone, type CardPadding, type DescriptionListItem, type DescriptionListProps, type SectionProps, type SeparatorProps } from './Layout';
 export { Table, type TableProps } from './Table';
 export { Theme, type ThemeProps, type ThemeMode, type ThemeAccent, type ThemeRadius, type ThemeDensity } from './Theme';
+export { Slider, type SliderProps } from './Slider';
+export { Progress, type ProgressProps, type ProgressTone, type ProgressSize } from './Progress';
+export { Command, CommandDialog, Combobox, type CommandItem, type CommandProps, type CommandDialogProps, type ComboboxOption, type ComboboxProps } from './Command';

@@ -78,6 +78,16 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Controlled select with keyboard highlighting, collision avoidance, and field association; sm for chrome, md for forms.',
   },
   {
+    id: 'combobox', name: 'Combobox', group: 'fields', status: 'stable', detail: true,
+    summary: '可搜索单选选择器，支持分组、关键词过滤、键盘高亮与 FormField 上下文关联。',
+    summaryEn: 'Searchable single-select combobox supporting groups, keyword filtering, keyboard navigation, and FormField context.',
+  },
+  {
+    id: 'slider', name: 'Slider', group: 'fields', status: 'stable', detail: true,
+    summary: '单值与区间滑块，支持步进、方向键微调、触控热区与 FormField 错误关联。',
+    summaryEn: 'Single-value and range slider supporting stepping, arrow-key nudging, coarse-pointer hit targets, and FormField validation.',
+  },
+  {
     id: 'tag-input', name: 'TagInput', group: 'fields', status: 'stable', detail: true,
     summary: '标签草稿与去重、删除；Enter / 按钮添加，空输入 Backspace 移除末项。',
     summaryEn: 'Tag drafts with deduplication and removal; Enter or the add button commits a draft, and Backspace on an empty input removes the last tag.',
@@ -173,6 +183,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Static placeholder with aria-hidden; the surrounding aria-busy / status communicates loading.',
   },
   {
+    id: 'progress', name: 'Progress', group: 'feedback', status: 'stable', detail: true,
+    summary: '确定态与不定态进度条，五档语义色阶与三档高度；遵循 progressbar 无障碍规范与减少动效降级。',
+    summaryEn: 'Determinate and indeterminate progress bar with five semantic tones and three sizes, following progressbar ARIA semantics and reduced-motion fallbacks.',
+  },
+  {
     id: 'toast', name: 'Toast', group: 'feedback', status: 'stable', detail: true,
     summary: '提供堆叠队列 Toaster 与命令式 toast() API（含语义层级与操作按钮），并保留受控单条 Toast 兼容；F8 进入、关闭回焦并自动消失。',
     summaryEn: 'Provides the stacked Toaster queue and imperative toast() API (with semantic tones and action buttons) alongside the controlled Toast; F8 enters, closing returns focus, and items dismiss automatically.',
@@ -196,6 +211,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'breadcrumb', name: 'Breadcrumb', group: 'navigation', status: 'stable', detail: true,
     summary: '层级路径导航，原生 nav / ol 语义；当前页用 aria-current="page"，支持链接、按钮回调与自定义分隔符。',
     summaryEn: 'Hierarchical path navigation with native nav / ol semantics; marks the active item with aria-current="page" and supports links, button callbacks, and custom separators.',
+  },
+  {
+    id: 'command', name: 'Command', group: 'navigation', status: 'stable', detail: true,
+    summary: '内嵌命令列表与 ⌘K 快捷命令面板 CommandDialog，支持分组、快捷键提示、键盘导航与无滚动回焦。',
+    summaryEn: 'Inline command list and ⌘K CommandDialog palette with grouping, shortcut hints, keyboard navigation, and scroll-safe focus return.',
   },
   {
     id: 'card', name: 'Card', group: 'primitives', status: 'stable', detail: true,

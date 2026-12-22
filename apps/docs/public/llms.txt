@@ -4,7 +4,7 @@
 
 - 文档通道：工作区最新 / next（最近正式发行：26.12.1，https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release）
 - 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 26.12.1）的新组件、页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 `package.json` 中实际安装的 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 版本。
-- 条目：39 个（33 个组件 + 6 个页面原语）
+- 条目：43 个（37 个组件 + 6 个页面原语）
 - 模式：4
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -357,6 +357,83 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - ARIA · RadishUI：选项高亮不叠加 1px 环；强制颜色下改用 2px 系统色描边。
 
 相关：FormField、RadioGroup
+
+### Combobox
+
+- 页面：https://ui.radishx.com/#/components/combobox
+- 摘要：可搜索单选选择器，支持分组、关键词过滤、键盘高亮与 FormField 上下文关联。
+- 导入：
+
+```ts
+import { Combobox } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `Combobox.value` — 类型 `string`；必填 — 受控当前值。
+- `Combobox.onValueChange` — 类型 `(value: string) => void`；必填 — 选择变化回调。
+- `Combobox.options` — 类型 `readonly ComboboxOption[]`；必填 — 可选项列表，支持按 group 自动分组。
+- `Combobox.placeholder` — 类型 `string`；默认 '请选择' — 未选中时的占位文案。
+- `Combobox.searchPlaceholder` — 类型 `string`；默认 '搜索选项…' — 浮层内搜索框占位文案。
+- `Combobox.emptyText` — 类型 `string`；默认 '没有匹配的选项' — 无匹配选项时的空态文案。
+- `Combobox.label` — 类型 `string` — 独立使用时为触发器提供可访问名称；FormField 内可省略。
+- `Combobox.disabled` — 类型 `boolean`；默认 false — 禁用选择器。
+- `Combobox.size` — 类型 `'sm' | 'md'`；默认 'md' — 尺寸：sm 用于工具条，md 用于表单。
+- `Combobox.surface` — 类型 `FieldSurface`；默认 'outline' — 表面样式：outline 默认描边，filled 柔底。
+- `Combobox.id` — 类型 `string` — 触发器自定义 id；在 FormField 内自动关联。
+- `Combobox.className` — 类型 `string`；默认 '' — 附加类名。
+- `ComboboxOption.value` — 类型 `string`；必填 — 选项提交值。
+- `ComboboxOption.label` — 类型 `string`；必填 — 选项展示文案。
+- `ComboboxOption.group` — 类型 `string` — 可选所属分组名；相同分组自动归类。
+- `ComboboxOption.description` — 类型 `string` — 可选辅助说明。
+- `ComboboxOption.icon` — 类型 `ReactNode` — 前置图标。
+- `ComboboxOption.keywords` — 类型 `readonly string[]` — 额外搜索关键词，不直接显示但参与过滤。
+- `ComboboxOption.disabled` — 类型 `boolean` — 禁用选项。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：触发器支持 Enter / Space 打开并聚焦搜索框；浮层内上下方向键、Home / End 移动高亮（自动跳过禁用项），Enter 选中，Escape 关闭。
+- 焦点 · RadishUI：选中或 Escape 关闭后焦点自动回到触发器且不触发意外滚动。
+- ARIA · RadishUI：触发器与搜索框声明 combobox / listbox / option / aria-activedescendant 关联；在 FormField 内自动读取标签、说明与错误状态。
+- 已知限制 · RadishUI：专注本地选项过滤与单选；远程异步分页搜索由调用方监听查询状态或按需加载选项。
+
+相关：Select、Command、FormField
+
+### Slider
+
+- 页面：https://ui.radishx.com/#/components/slider
+- 摘要：单值与区间滑块，支持步进、方向键微调、触控热区与 FormField 错误关联。
+- 导入：
+
+```ts
+import { Slider } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `value` — 类型 `number[]` — 受控当前值数组；单值传 [50]，区间传 [20, 80]。
+- `defaultValue` — 类型 `number[]` — 非受控初始值数组。
+- `onValueChange` — 类型 `(value: number[]) => void` — 拖动或键盘步进时的变化回调。
+- `onValueCommit` — 类型 `(value: number[]) => void` — 松手或键盘确认后的提交回调。
+- `min` — 类型 `number`；默认 0 — 最小值。
+- `max` — 类型 `number`；默认 100 — 最大值。
+- `step` — 类型 `number`；默认 1 — 步进间隔。
+- `minStepsBetweenThumbs` — 类型 `number`；默认 0 — 区间双滑块间的最小步数间隔。
+- `disabled` — 类型 `boolean`；默认 false — 禁用滑块。
+- `orientation` — 类型 `'horizontal' | 'vertical'`；默认 'horizontal' — 滑块方向：水平或垂直。
+- `label` — 类型 `string | readonly string[]` — 每个滑块的可访问名称；单值传字符串，区间传字符串数组。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · Radix：方向键按 step 步进，PageUp / PageDown 大步调整，Home / End 跳至最小值或最大值。
+- 焦点 · Radix：每个滑块拇指独立进入 Tab 顺序并呈现 3px 焦点光环，区间模式下按左右顺序聚焦。
+- ARIA · Radix：每个拇指输出 role="slider" 与 aria-valuemin / aria-valuemax / aria-valuenow；在 FormField 内自动关联标签与错误。
+- 已知限制 · RadishUI：需要精确键入大范围数值时请配合或改用 InputNumber。
+
+相关：InputNumber、Progress、FormField
 
 ### TagInput
 
@@ -984,6 +1061,35 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：Avatar、InlineAlert
 
+### Progress
+
+- 页面：https://ui.radishx.com/#/components/progress
+- 摘要：确定态与不定态进度条，五档语义色阶与三档高度；遵循 progressbar 无障碍规范与减少动效降级。
+- 导入：
+
+```ts
+import { Progress } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `value` — 类型 `number | null`；默认 null — 当前进度值（0–max）；传 null 或 undefined 时进入不定态加载。
+- `max` — 类型 `number`；默认 100 — 最大值。
+- `label` — 类型 `string`；必填 — 进度条的可访问名称。
+- `getValueLabel` — 类型 `(value: number, max: number) => string` — 自定义辅助技术朗读文本。
+- `tone` — 类型 `ProgressTone`；默认 'accent' — 语义色阶。
+- `size` — 类型 `ProgressSize`；默认 'md' — 轨道高度档位：sm 4px、md 6px、lg 10px。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：纯状态反馈元素，不进入 Tab 顺序。
+- ARIA · Radix：输出 role="progressbar"、aria-valuemin / aria-valuemax / aria-valuenow 与 aria-label；不定态下移除 aria-valuenow。
+- 已知限制 · RadishUI：减少动效模式下不定态停止循环位移并保持静态指示；组件不自动生成文字百分比标签，需要时由页面组合。
+
+相关：Skeleton、StatusBadge、Slider
+
 ### Toast
 
 - 页面：https://ui.radishx.com/#/components/toast
@@ -1147,6 +1253,60 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：窄屏下自动折行而不做硬截断；组件不托管路由，跳转由 href 或 onClick 交回页面处理。
 
 相关：TableOfContents、Pagination
+
+### Command
+
+- 页面：https://ui.radishx.com/#/components/command
+- 摘要：内嵌命令列表与 ⌘K 快捷命令面板 CommandDialog，支持分组、快捷键提示、键盘导航与无滚动回焦。
+- 导入：
+
+```ts
+import { Command, CommandDialog } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `Command.items` — 类型 `readonly CommandItem[]`；必填 — 命令条目列表，支持按 group 自动分组。
+- `Command.label` — 类型 `string`；默认 '命令列表' — 命令列表的可访问名称。
+- `Command.placeholder` — 类型 `string`；默认 '输入命令或关键词…' — 搜索框占位文案。
+- `Command.emptyText` — 类型 `string`；默认 '没有匹配的命令' — 无匹配条目时的空态文案。
+- `Command.query` — 类型 `string` — 受控搜索词。
+- `Command.onQueryChange` — 类型 `(query: string) => void` — 搜索词变化回调。
+- `Command.onSelect` — 类型 `(item: CommandItem) => void` — 选中任意可用项时的统一回调（也会触发项自身 onSelect）。
+- `Command.autoFocus` — 类型 `boolean`；默认 false — 挂载时自动聚焦搜索框。
+- `Command.className` — 类型 `string`；默认 '' — 附加类名。
+- `CommandDialog.open` — 类型 `boolean`；必填 — 受控打开状态。
+- `CommandDialog.onOpenChange` — 类型 `(open: boolean) => void`；必填 — 关闭或快捷键切换请求回调。
+- `CommandDialog.title` — 类型 `string`；默认 '快捷命令' — 对话框的可访问标题（视觉隐藏）。
+- `CommandDialog.enableShortcut` — 类型 `boolean`；默认 true — 启用全局 Cmd+K / Ctrl+K 快捷键开关。
+- `CommandDialog.closeOnSelect` — 类型 `boolean`；默认 true — 选中命令后是否自动关闭面板。
+- `CommandDialog.items` — 类型 `readonly CommandItem[]`；必填 — 命令条目列表，支持按 group 自动分组。
+- `CommandDialog.label` — 类型 `string`；默认 '命令列表' — 命令列表的可访问名称。
+- `CommandDialog.placeholder` — 类型 `string`；默认 '输入命令或关键词…' — 搜索框占位文案。
+- `CommandDialog.emptyText` — 类型 `string`；默认 '没有匹配的命令' — 无匹配条目时的空态文案。
+- `CommandDialog.query` — 类型 `string` — 受控搜索词。
+- `CommandDialog.onQueryChange` — 类型 `(query: string) => void` — 搜索词变化回调。
+- `CommandDialog.onSelect` — 类型 `(item: CommandItem) => void` — 选中任意可用项时的统一回调（也会触发项自身 onSelect）。
+- `CommandDialog.className` — 类型 `string`；默认 '' — 附加类名。
+- `CommandItem.id` — 类型 `string`；必填 — 稳定标识。
+- `CommandItem.label` — 类型 `string`；必填 — 展示文案。
+- `CommandItem.group` — 类型 `string` — 可选所属分组名；相同分组自动归类并显示分组标题。
+- `CommandItem.description` — 类型 `string` — 可选辅助说明或副标题。
+- `CommandItem.icon` — 类型 `ReactNode` — 前置图标。
+- `CommandItem.shortcut` — 类型 `string` — 右侧快捷键提示（如 ⌘K）。
+- `CommandItem.keywords` — 类型 `readonly string[]` — 额外搜索关键词，不直接显示但参与过滤。
+- `CommandItem.disabled` — 类型 `boolean` — 禁用项；跳过键盘高亮。
+- `CommandItem.onSelect` — 类型 `() => void` — 选中或回车激活回调。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：上下方向键与 Home / End 移动高亮并跳过禁用项，Enter 激活当前命令；CommandDialog 默认响应全局 Cmd+K / Ctrl+K 切换与 Escape 关闭。
+- 焦点 · Radix：CommandDialog 打开时约束焦点并聚焦搜索输入框，关闭后无滚动回焦至触发位置。
+- ARIA · RadishUI：使用 combobox + listbox + group + aria-activedescendant 组合；无匹配结果时以 role="status" 播报空态。
+- 已知限制 · RadishUI：快捷键提示仅作视觉展示，实际全局快捷键触发由页面或 CommandDialog 的 enableShortcut 负责。
+
+相关：Combobox、Dialog、Menu
 
 ## 页面原语（Page primitives）
 

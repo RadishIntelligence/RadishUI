@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Button, Card, ConfirmDialog, DescriptionList, Dialog, Drawer, Form, FormField, IconButton, InlineAlert, Input, Separator, StatusBadge, TableOfContents, Textarea, Tag, type FormErrors } from '@radishintelligence/radish-ui-react';
+import { Button, Card, ConfirmDialog, DescriptionList, Dialog, Drawer, Form, FormField, IconButton, InlineAlert, Input, Progress, Separator, StatusBadge, TableOfContents, Textarea, Tag, type FormErrors } from '@radishintelligence/radish-ui-react';
 import { Check, ChevronLeft, Copy, Info, ListTree, LockKeyhole, Pencil, Share2 } from 'lucide-react';
 import { articleForResource, welcomeArticle } from './document-seed';
 import { formatDate, isArticles, parseArticle, type Article, type Preferences, type Resource, type Translate } from './model';
@@ -52,6 +52,7 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
   const blocks = useMemo(() => parseArticle(article.body), [article.body]);
   const headings = blocks.filter(block => block.type === 'heading');
   const [activeHeading, setActiveHeading] = useState('');
+  const [readProgress, setReadProgress] = useState(0);
   const dirty = editing && (draft.title !== article.title || draft.body !== article.body);
   const readonly = resource?.status === 'readonly';
   const shareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}#/document/${resourceId}`;
@@ -79,6 +80,8 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
     if (!root) return;
     const articleHeadings = Array.from(root.querySelectorAll<HTMLElement>('.article-heading')).reverse();
     const updateActiveHeading = () => {
+      const scrollable = root.scrollHeight - root.clientHeight;
+      setReadProgress(scrollable > 0 ? Math.round(Math.min(100, Math.max(0, (root.scrollTop / scrollable) * 100))) : 100);
       const requested = headingScroll.current;
       if (requested?.phase === 'pending' && Math.abs(root.scrollTop - requested.start) > 1) requested.phase = 'scrolling';
       // Expanding the outline can move the destination while the browser keeps the old offset.
@@ -187,7 +190,16 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
         <Card tone="muted" padding="sm" className="document-aside-surface">
           {preferences.showToc && headings.length > 0 && <div className="document-outline"><span>{t('本文目录', 'On this page')}</span>{outlineFor(false)}</div>}
           <Separator />
-          <div className="document-properties"><span>{t('文档属性', 'Document properties')}</span><DescriptionList items={[
+          <div className="document-properties">
+            <span>{t('文档属性', 'Document properties')}</span>
+            <div className="document-progress">
+              <div className="document-progress__head">
+                <span>{t('阅读进度', 'Reading progress')}</span>
+                <span>{readProgress}%</span>
+              </div>
+              <Progress value={readProgress} size="sm" label={t('文档阅读进度', 'Document reading progress')} />
+            </div>
+            <DescriptionList items={[
             { label: t('状态', 'Status'), value: readonly ? t('只读', 'Read only') : t('已保存', 'Saved') },
             { label: t('创建者', 'Created by'), value: resource?.creator ?? t('林杏', 'Lin Xing') },
             { label: t('最近更新', 'Updated'), value: formatDate(article.updatedAt, preferences.locale) },

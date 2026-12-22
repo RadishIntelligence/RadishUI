@@ -270,4 +270,27 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radish', text: '只写入 data-rd-theme / data-rd-accent / data-rd-radius / data-rd-density 属性，不注入多余 ARIA 角色。', textEn: 'Writes only data-rd-theme / data-rd-accent / data-rd-radius / data-rd-density attributes without injecting extra ARIA roles.' },
     { topic: 'limitation', source: 'radish', text: '通过 CSS 变量作用域生效，仅影响容器内子树；未传入的属性继续继承外层配置，不自动持久化到浏览器存储。', textEn: 'Applies via CSS variable scoping to its subtree only; omitted props inherit from outer scopes and are not persisted automatically to browser storage.' },
   ],
+  combobox: [
+    { topic: 'keyboard', source: 'radish', text: '触发器支持 Enter / Space 打开并聚焦搜索框；浮层内上下方向键、Home / End 移动高亮（自动跳过禁用项），Enter 选中，Escape 关闭。', textEn: 'Enter or Space opens the popover and focuses the search input; Arrow keys, Home, and End move the highlight (skipping disabled options), Enter selects, and Escape closes.' },
+    { topic: 'focus', source: 'radish', text: '选中或 Escape 关闭后焦点自动回到触发器且不触发意外滚动。', textEn: 'Closing via selection or Escape returns focus to the trigger without unexpected scrolling.' },
+    { topic: 'aria', source: 'radish', text: '触发器与搜索框声明 combobox / listbox / option / aria-activedescendant 关联；在 FormField 内自动读取标签、说明与错误状态。', textEn: 'Uses combobox, listbox, option, and aria-activedescendant semantics; inherits label, description, and error state automatically inside FormField.' },
+    { topic: 'limitation', source: 'radish', text: '专注本地选项过滤与单选；远程异步分页搜索由调用方监听查询状态或按需加载选项。', textEn: 'Focused on local filtering and single selection; remote async queries are managed by the caller.' },
+  ],
+  slider: [
+    { topic: 'keyboard', source: 'radix', text: '方向键按 step 步进，PageUp / PageDown 大步调整，Home / End 跳至最小值或最大值。', textEn: 'Arrow keys adjust by step, PageUp / PageDown adjust in larger steps, and Home / End jump to min or max.' },
+    { topic: 'focus', source: 'radix', text: '每个滑块拇指独立进入 Tab 顺序并呈现 3px 焦点光环，区间模式下按左右顺序聚焦。', textEn: 'Each thumb enters the Tab order with a 3px focus halo; range sliders focus thumbs in order.' },
+    { topic: 'aria', source: 'radix', text: '每个拇指输出 role="slider" 与 aria-valuemin / aria-valuemax / aria-valuenow；在 FormField 内自动关联标签与错误。', textEn: 'Each thumb exposes role="slider" with aria-valuemin, aria-valuemax, and aria-valuenow, and associates with FormField labels and errors.' },
+    { topic: 'limitation', source: 'radish', text: '需要精确键入大范围数值时请配合或改用 InputNumber。', textEn: 'Pair with or prefer InputNumber when users need to type exact numbers across a wide range.' },
+  ],
+  progress: [
+    { topic: 'keyboard', source: 'native', text: '纯状态反馈元素，不进入 Tab 顺序。', textEn: 'A purely presentational status indicator that stays out of the Tab order.' },
+    { topic: 'aria', source: 'radix', text: '输出 role="progressbar"、aria-valuemin / aria-valuemax / aria-valuenow 与 aria-label；不定态下移除 aria-valuenow。', textEn: 'Outputs role="progressbar", aria-valuemin, aria-valuemax, aria-valuenow, and aria-label; omits aria-valuenow in indeterminate mode.' },
+    { topic: 'limitation', source: 'radish', text: '减少动效模式下不定态停止循环位移并保持静态指示；组件不自动生成文字百分比标签，需要时由页面组合。', textEn: 'Under reduced motion, indeterminate mode stops looping and stays static; visible percentage text is composed by the caller when needed.' },
+  ],
+  command: [
+    { topic: 'keyboard', source: 'radish', text: '上下方向键与 Home / End 移动高亮并跳过禁用项，Enter 激活当前命令；CommandDialog 默认响应全局 Cmd+K / Ctrl+K 切换与 Escape 关闭。', textEn: 'Arrow keys, Home, and End move the highlight while skipping disabled items, and Enter activates the command; CommandDialog toggles on Cmd+K / Ctrl+K and closes on Escape.' },
+    { topic: 'focus', source: 'radix', text: 'CommandDialog 打开时约束焦点并聚焦搜索输入框，关闭后无滚动回焦至触发位置。', textEn: 'CommandDialog traps focus and focuses the search input on open, returning focus without scrolling on close.' },
+    { topic: 'aria', source: 'radish', text: '使用 combobox + listbox + group + aria-activedescendant 组合；无匹配结果时以 role="status" 播报空态。', textEn: 'Combines combobox, listbox, group, and aria-activedescendant semantics; announces empty results through role="status".' },
+    { topic: 'limitation', source: 'radish', text: '快捷键提示仅作视觉展示，实际全局快捷键触发由页面或 CommandDialog 的 enableShortcut 负责。', textEn: 'Shortcut badges are display hints only; actual keybinding execution is handled by the page or CommandDialog enableShortcut.' },
+  ],
 };

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Button, Card, FormField, Input, Popover, Section, StatusBadge, Tag, Theme, ToggleGroup } from '@radishintelligence/radish-ui-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, Card, Combobox, FormField, Input, Popover, Section, Slider, StatusBadge, Tag, Theme, ToggleGroup } from '@radishintelligence/radish-ui-react';
 import { Check, Copy, FileText, Palette, Search, ShieldCheck, SlidersHorizontal, SunMoon } from 'lucide-react';
 import type { Translate } from './model';
+import { componentCatalog, groupLabel } from './component-catalog';
 import { PageHeader } from './PageHeader';
 import { copyText } from './CopyButton';
 import './foundations.css';
@@ -72,6 +73,14 @@ export function FoundationsPage({ t }: { t: Translate }) {
   };
 
   const [copiedPreset, setCopiedPreset] = useState(false);
+  const [bodyPreviewPx, setBodyPreviewPx] = useState<number[]>([16]);
+  const [quickComponent, setQuickComponent] = useState('');
+  const componentOptions = useMemo(() => componentCatalog.map(item => ({
+    value: item.id,
+    label: item.name,
+    group: groupLabel(item.group),
+    keywords: [item.id, item.summary, item.summaryEn],
+  })), []);
   const presetSnippet = `<Theme${accent !== 'jade' ? ` accent="${accent}"` : ''}${radius !== 'md' ? ` radius="${radius}"` : ''}>`;
 
   return <section className="foundations-page">
@@ -147,7 +156,17 @@ export function FoundationsPage({ t }: { t: Translate }) {
       description={t('Inter Variable 负责界面与正文，系统 CJK 回退；JetBrains Mono Variable 负责代码、路径与数值。', 'Inter Variable handles UI and body, with system CJK fallback. JetBrains Mono Variable handles code, paths, and figures.')}>
       <div className="foundation-type-grid">
         <Card className="foundation-type-card"><span className="foundation-meta">Display / title</span><p className="foundation-type-title">{t('让界面回到内容本身', 'Let the interface return to content')}</p><code>--rd-font-size-title</code></Card>
-        <Card className="foundation-type-card"><span className="foundation-meta">Body</span><p className="foundation-type-body">{t('中文与 English 自然并排，正文随可用宽度编排，保留清楚的阅读节奏。', 'Chinese and English sit together naturally; body text follows the available width and keeps a clear reading rhythm.')}</p><code>--rd-font-size-body</code></Card>
+        <Card className="foundation-type-card">
+          <div className="foundation-type-head">
+            <span className="foundation-meta">Body</span>
+            <span className="foundation-type-px">{bodyPreviewPx[0]} px</span>
+          </div>
+          <p className="foundation-type-body" style={{ fontSize: `${bodyPreviewPx[0]}px` }}>{t('中文与 English 自然并排，正文随可用宽度编排，保留清楚的阅读节奏。', 'Chinese and English sit together naturally; body text follows the available width and keeps a clear reading rhythm.')}</p>
+          <div className="foundation-type-slider">
+            <Slider value={bodyPreviewPx} onValueChange={setBodyPreviewPx} min={14} max={22} step={1} label={t('调节正文预览字号', 'Adjust body preview size')} />
+            <code>--rd-font-size-body</code>
+          </div>
+        </Card>
         <Card className="foundation-type-card"><span className="foundation-meta">UI / small</span><p className="foundation-type-ui">{t('按钮、标签、表格和设置字段使用稳定的界面字号。', 'Buttons, labels, tables, and settings use a stable UI size.')}</p><code>--rd-font-size-sm</code></Card>
         <Card className="foundation-type-card"><span className="foundation-meta">Mono</span><p className="foundation-type-mono">v26.12.1 · #/foundations · 16 / 18 / 20</p><code>--rd-font-mono</code></Card>
       </div>
@@ -192,6 +211,18 @@ export function FoundationsPage({ t }: { t: Translate }) {
         <Card className="foundation-state-card"><span className="foundation-meta">{t('按钮', 'Buttons')}</span><div className="foundation-state-row"><Button>{t('主要', 'Primary')}</Button><Button variant="soft">{t('柔底', 'Soft')}</Button><Button variant="secondary">{t('次要', 'Secondary')}</Button><Button variant="outline">{t('描边', 'Outline')}</Button><Button variant="ghost">{t('幽灵', 'Ghost')}</Button><Button variant="danger">{t('危险', 'Danger')}</Button><Button variant="danger-soft">{t('柔危', 'Danger Soft')}</Button><Button loading>{t('处理中', 'Loading')}</Button><Button disabled>{t('不可用', 'Disabled')}</Button></div></Card>
         <Card className="foundation-state-card"><FormField label={t('错误字段', 'Invalid field')} error={t('请补充适用范围。', 'Add the applicable scope.')}><Input readOnly value={t('保留输入，说明原因', 'Input stays, explain why')} /></FormField></Card>
         <Card className="foundation-state-card"><span className="foundation-meta">{t('标签与状态', 'Tags & status')}</span><div className="foundation-state-row"><Tag>排版</Tag><Tag>English tag</Tag><StatusBadge tone="accent">{t('主轴', 'Accent')}</StatusBadge><StatusBadge tone="info">{t('信息', 'Info')}</StatusBadge><StatusBadge tone="success">{t('已就绪', 'Ready')}</StatusBadge><StatusBadge tone="warning">{t('草稿', 'Draft')}</StatusBadge><StatusBadge tone="danger">{t('失败', 'Failed')}</StatusBadge></div></Card>
+        <Card className="foundation-state-card">
+          <FormField label={t('快速定位组件', 'Jump to component')}>
+            <Combobox
+              value={quickComponent}
+              onValueChange={next => { setQuickComponent(next); window.location.hash = `#/components/${next}`; }}
+              options={componentOptions}
+              placeholder={t('搜索并打开组件文档…', 'Search and open a component…')}
+              searchPlaceholder={t('按名称或关键词筛选…', 'Filter by name or keyword…')}
+              emptyText={t('没有匹配的组件', 'No matching components')}
+            />
+          </FormField>
+        </Card>
       </div>
     </Section>
   </section>;

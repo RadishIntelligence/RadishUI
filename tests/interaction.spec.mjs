@@ -110,7 +110,7 @@ test('模式示例：新建资源对话框与破坏性确认', async ({ page }) 
 
 async function componentIds(page) {
   await page.goto('/#/catalog');
-  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 39);
+  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 43);
   const hrefs = await page.locator('a.catalog-card[href^="#/components/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
   return [...new Set(hrefs.map(href => href.replace('#/components/', '')))];
 }
@@ -247,7 +247,7 @@ test.describe('强制颜色', () => {
 test('全部组件页可加载，结构、行为表与高亮齐全', async ({ page }) => {
   test.setTimeout(120_000);
   const ids = await componentIds(page);
-  expect(ids.length).toBe(39);
+  expect(ids.length).toBe(43);
   const failures = [];
   for (const id of ids) {
     const errors = [];
@@ -377,7 +377,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 99 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 103 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('3 个结果');
@@ -514,7 +514,7 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
   await page.getByRole('button', { name: '清除搜索' }).click();
-  await expect(page.locator('a.catalog-card')).toHaveCount(39);
+  await expect(page.locator('a.catalog-card')).toHaveCount(43);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的资源');
@@ -527,7 +527,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   const previewCard = page.locator('a.catalog-card[href="#/components/accordion"]');
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
-  await expect(page.locator('.catalog-footnote')).toContainText('36 个条目已由站内真实页面采用');
+  await expect(page.locator('.catalog-footnote')).toContainText('40 个条目已由站内真实页面采用');
   await expect(page.locator('.catalog-footnote')).toContainText('3 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
@@ -536,7 +536,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(preview.locator('.component-doc__status')).toHaveText('预览');
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
-  await expect(page.locator('.changelog-version')).toContainText('36 个内部稳定');
+  await expect(page.locator('.changelog-version')).toContainText('40 个内部稳定');
   await expect(page.locator('.changelog-version')).toContainText('3 个预览');
 });
 
@@ -786,7 +786,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('99 entries');
+  await expect(page.locator('.search-count')).toHaveText('103 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(5);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
@@ -863,7 +863,7 @@ test('目录分组筛选、多角色代码高亮与色块点击复制', async ({
   await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
   await expect(page.locator('.catalog-card')).toHaveCount(2);
   await page.getByRole('button', { name: '清除', exact: true }).click();
-  await expect(page.locator('.catalog-count')).toHaveText('39 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('43 个组件');
 
   const buttonRoot = await openComponent(page, 'button');
   await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
@@ -1159,4 +1159,71 @@ test('M3-A 组件补全：Theme、Toaster 堆叠队列、Popover、Separator 与
   await example(rmPopRoot, 'basic').getByRole('button', { name: '查看状态' }).click();
   expect(await page.locator('.rd-popover').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
   await page.keyboard.press('Escape');
+});
+
+test('M3-B 组件补全：Combobox、Slider、Progress 与 Command / ⌘K 面板', async ({ page }) => {
+  // 1. Combobox: search filter, keyboard select & focus return
+  const comboRoot = await openComponent(page, 'combobox');
+  const comboBasic = example(comboRoot, 'basic');
+  const comboTrigger = comboBasic.locator('.rd-combobox__trigger');
+  await comboTrigger.click();
+  const comboSearch = page.locator('.rd-combobox__content .rd-command__input');
+  await expect(comboSearch).toBeFocused();
+  await comboSearch.fill('hangzhou');
+  await page.keyboard.press('Enter');
+  await expect(comboBasic).toContainText('当前值：cn-hangzhou');
+  await expect(comboTrigger).toBeFocused();
+
+  // 2. Slider: single step via ArrowRight + range slider two thumbs + Foundations real adoption
+  const sliderRoot = await openComponent(page, 'slider');
+  const sliderBasic = example(sliderRoot, 'basic');
+  const thumb = sliderBasic.getByRole('slider');
+  await expect(thumb).toHaveAttribute('aria-valuenow', '65');
+  await thumb.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(thumb).toHaveAttribute('aria-valuenow', '70');
+  await expect(example(sliderRoot, 'range').getByRole('slider')).toHaveCount(2);
+
+  await page.goto('/#/foundations');
+  const bodySlider = page.getByRole('slider', { name: '调节正文预览字号' });
+  await bodySlider.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.foundation-type-px')).toHaveText('17 px');
+
+  // 3. Progress: determinate updates, indeterminate omits aria-valuenow + ArticlePage adoption
+  const progRoot = await openComponent(page, 'progress');
+  const progBasic = example(progRoot, 'basic');
+  const bar = progBasic.getByRole('progressbar', { name: '同步进度' });
+  await expect(bar).toHaveAttribute('aria-valuenow', '64');
+  await progBasic.getByRole('button', { name: '+15%' }).click();
+  await expect(bar).toHaveAttribute('aria-valuenow', '79');
+  const indetBar = example(progRoot, 'indeterminate').getByRole('progressbar', { name: '正在校验资源索引' });
+  await expect(indetBar).not.toHaveAttribute('aria-valuenow', /.+/);
+  await page.goto('/#/document');
+  await expect(page.getByRole('progressbar', { name: '文档阅读进度' })).toBeVisible();
+
+  // 4. Command inline + Global CommandDialog via Control+K
+  const cmdRoot = await openComponent(page, 'command');
+  const cmdInline = example(cmdRoot, 'inline');
+  const inlineInput = cmdInline.locator('.rd-command__input');
+  await inlineInput.fill('复制');
+  await page.keyboard.press('Enter');
+  await expect(cmdInline).toContainText('最近执行：复制当前链接');
+
+  // Global Cmd+K / Ctrl+K command palette opens, searches, and navigates to Popover
+  await page.keyboard.press('Control+k');
+  const palette = page.locator('.rd-command-dialog');
+  await expect(palette).toBeVisible();
+  const paletteInput = palette.locator('.rd-command__input');
+  await expect(paletteInput).toBeFocused();
+  await paletteInput.fill('Popover');
+  await page.keyboard.press('Enter');
+  await expect(palette).toBeHidden();
+  await expect(page).toHaveURL(/#\/components\/popover$/);
+
+  // 5. Reduced motion silences indeterminate Progress animation
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const rmProgRoot = await openComponent(page, 'progress');
+  const rmIndet = example(rmProgRoot, 'indeterminate').locator('.rd-progress__indicator');
+  expect(await rmIndet.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
 });
