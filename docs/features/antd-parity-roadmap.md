@@ -17,8 +17,8 @@
 | --- | --- | --- |
 | **Phase 1：全局底座与高频基础** | `ConfigProvider`（中英文内置语言包 + 默认配置）、`Badge`（角标/红点/`99+`）、`AvatarGroup`（头像叠堆）、`Spin`（容器级加载遮罩）、`Popconfirm`（原地气泡确认）、`ContextMenu`（右键菜单）、`HoverCard`（悬停预览卡）、`ScrollArea`（克制自定义滚动条） | 已完成本地实现、Chrome 验证与 `dev` 本地提交 |
 | **Phase 2：表单与选择深度升级** | **2-A**：`Checkbox` `indeterminate` + `CheckboxGroup`、`Input.Password` / `PasswordInput` + `showCount`、`Form` 水平/行内布局与动态 `FormList`；**2-B**：`MultiSelect`、`Cascader`、`Rate`、`ColorPicker` | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`c3ea01c` / `c706302`） |
-| **Phase 3：日期与时间体系** | `Calendar`（月/年/十年网格键盘导航）、`DatePicker`、`DateRangePicker`（快捷区间预设、禁用规则、双月面板）、`TimePicker`（纯原生 `Intl` 零日期库依赖） | 已完成本地实现与 Chrome 验证 |
-| **Phase 4：树形与企业级数据引擎** | `Tree`（展开动效、级联半选、搜索高亮）、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`（穿梭框） | 待启动 |
+| **Phase 3：日期与时间体系** | `Calendar`（月/年/十年网格键盘导航）、`DatePicker`、`DateRangePicker`（快捷区间预设、禁用规则、双月面板）、`TimePicker`（纯原生 `Intl` 零日期库依赖） | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`b819422`） |
+| **Phase 4：树形与企业级数据引擎** | `Tree`（展开动效、级联半选、搜索高亮）、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`（穿梭框） | 已完成本地实现与 Chrome 验证 |
 | **Phase 5：导航、多媒体与信息展示完备** | `Steps`（水平/垂直/点状步骤条）、`NavMenu`（多级可折叠侧栏菜单与收起悬浮子菜单）、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 排版增强、`Drawer` 四方位与尺寸 | 待启动 |
 | **Phase 6：旗舰级文档站与 Playground** | 吸收原 F-04 M4：清理内部代号、分离设计系统主站与演示工作台、Bento 实景首页、全站浮动 Theme Studio、可视缩略图目录、企业级综合演练场与交互式 Props Playground | 待启动 |
 
@@ -110,6 +110,25 @@
 - 零新增运行依赖，目录扩展至 **59 条（41 内部稳定 / 18 预览，新增 4 条诚实标为 `preview`）**、209 个交互示例、666 行双语 API、247 条行为声明、119 条站内搜索索引。
 - `npm run build`（275 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 40 文件 / `77.9 kB`、`dist/index.js` `183.90 kB` / gzip `38.03 kB`）全绿。
 - Playwright 48/48 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗与浮层展开态 11 组实图（`output/f05-p3-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
+
+---
+
+## Phase 4：树形与企业级数据引擎（设计基线与验收）
+
+### 1. 树形控件与下拉：`Tree`、`TreeSelect`
+- **`Tree`**：内置平铺父子索引与完整级联勾选半选算法（支持 `checkStrictly` 解除联动）、搜索过滤自动保留祖先路径并用高对比 `<mark>` 高亮匹配片段、完整 WAI-ARIA `role="tree"` / `role="treeitem"` roving tabindex 键盘导航（方向键展开/收起/跨层、Home/End、Enter 选中、Space 勾选）。
+- **`TreeSelect`**：基于 `Popover` 复用 `Tree`，支持单选与多选级联勾选、实时搜索过滤、多选芯片删除、`maxTagCount` `+N` 溢出折叠、一键清空与 `FormField` 自动关联。
+
+### 2. 企业级数据表格引擎：`DataTable`
+- 在完整保留既有 `Table` 原语 100% 向后兼容的基础上，新增声明式泛型引擎 `DataTable<T>`：支持列排序（复用 `TableSortButton`）、表头筛选浮层（复选 + 重置/确定）、行多选半选（复用 `TableSelectCheckbox`）、左右固定列（`fixed: 'left' | 'right'`）、独立状态的可展开详情行（`expandable`）与树形子行（`childrenColumnName`）、以及内置 `Spin` 加载遮罩与 `Empty` 空数据态。
+
+### 3. 双栏穿梭框：`Transfer`
+- 左右双栏各自独立的全选/半选复选框、已选计数、可选关键词搜索过滤与禁用条目保护；中间提供双向移入/移出按钮，`< 640px` 窄屏自动切换为上下垂直堆叠与纵向箭头，保持零横向溢出。
+
+### 4. Phase 4 验收证据（2026-12-23）
+- 零新增运行依赖，目录扩展至 **63 条（41 内部稳定 / 22 预览，新增 4 条诚实标为 `preview`）**、221 个交互示例、745 行双语 API、259 条行为声明、123 条站内搜索索引。
+- `npm run build`（279 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 44 文件 / `89.1 kB`、`dist/index.js` `222.86 kB` / gzip `45.64 kB`）全绿。
+- Playwright 49/49 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗与展开态 10 组实图（`output/f05-p4-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
 
 ---
 

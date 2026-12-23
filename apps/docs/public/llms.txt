@@ -4,7 +4,7 @@
 
 - 文档通道：工作区最新 / next（最近正式发行：26.12.1，https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release）
 - 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 26.12.1）的新组件、页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 `package.json` 中实际安装的 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 版本。
-- 条目：59 个（51 个组件 + 8 个页面原语）
+- 条目：63 个（53 个组件 + 10 个页面原语）
 - 模式：4
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -738,6 +738,43 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：DatePicker、DateRangePicker、FormField
 
+### TreeSelect
+
+- 页面：https://ui.radishx.com/#/components/tree-select
+- 摘要：树形下拉选择器，支持单选与多选级联勾选、实时搜索高亮、+N 标签折叠与 FormField 关联。
+- 导入：
+
+```ts
+import { TreeSelect } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `nodes` — 类型 `readonly TreeNode[]`；必填 — 树形节点选项列表。
+- `value` — 类型 `string | readonly string[] | null` — 受控选中值；单选为 string，多选为 string[]。
+- `defaultValue` — 类型 `string | readonly string[] | null`；默认 null — 非受控初始选中值。
+- `onValueChange` — 类型 `(value: string | string[] | null) => void` — 选中变化回调。
+- `multiple` — 类型 `boolean`；默认 false — 开启多选模式（树内启用复选框级联勾选，触发器展示标签芯片）。
+- `maxTagCount` — 类型 `number` — 多选时最多直接显示的标签数；超出折叠为 +N 胶囊。
+- `searchable` — 类型 `boolean`；默认 true — 开启内置节点搜索过滤与高亮。
+- `defaultExpandAll` — 类型 `boolean`；默认 true — 初始是否展开全部节点。
+- `placeholder` — 类型 `string` — 未选择时的占位文案；未传时读取 ConfigProvider 语言包。
+- `clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
+- `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
+- `disabled` — 类型 `boolean`；默认 false — 禁用树选择器。
+- `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
+- `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：触发器支持 Enter / Space / ArrowDown 展开树面板，浮层内沿用 Tree 完整搜索与树形键盘导航，Escape 关闭并无滚动回焦。
+- ARIA · RadishUI：触发器声明 role="combobox" 与 aria-haspopup="tree"，自动继承 FormField 标签与错误态；多选芯片移除与一键清空独立具名不嵌套按钮。
+- 已知限制 · RadishUI：多选模式启用父子级联勾选并在触发器以 maxTagCount 折叠为 +N 胶囊；单选模式点击节点即关闭面板。
+
+相关：Tree、MultiSelect、Cascader
+
 ### TagInput
 
 - 页面：https://ui.radishx.com/#/components/tag-input
@@ -1077,6 +1114,43 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：悬停缩放动效在 prefers-reduced-motion 下自动静音；forced-colors 下选中星标切换为系统 Highlight 色。
 
 相关：Slider、RadioGroup、FormField
+
+### Transfer
+
+- 页面：https://ui.radishx.com/#/components/transfer
+- 摘要：左右双栏穿梭框，支持全选半选联动、双栏搜索过滤、禁用条目与窄屏垂直堆叠自适应。
+- 导入：
+
+```ts
+import { Transfer } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `Transfer.dataSource` — 类型 `readonly TransferItem[]`；必填 — 全部条目数据源。
+- `Transfer.targetKeys` — 类型 `readonly string[]` — 受控右侧已选条目键列表。
+- `Transfer.defaultTargetKeys` — 类型 `readonly string[]`；默认 [] — 非受控初始右侧条目键列表。
+- `Transfer.onChange` — 类型 `(nextTargetKeys: string[], direction: 'left' | 'right', moveKeys: string[]) => void` — 穿梭变更回调；附带移动方向与本次移动的键列表。
+- `Transfer.titles` — 类型 `readonly [ReactNode, ReactNode]` — 左右两栏标题；未传时读取 ConfigProvider 语言包。
+- `Transfer.searchable` — 类型 `boolean`；默认 false — 启用左右双栏内置搜索过滤。
+- `Transfer.searchPlaceholder` — 类型 `string` — 搜索框占位文案；未传时读取 ConfigProvider 语言包。
+- `Transfer.emptyText` — 类型 `ReactNode` — 空列表占位文案；未传时读取 ConfigProvider 语言包。
+- `Transfer.disabled` — 类型 `boolean`；默认 false — 禁用整个穿梭框。
+- `Transfer.label` — 类型 `string` — 整体区域的可访问名称。
+- `Transfer.className` — 类型 `string`；默认 '' — 附加类名。
+- `TransferItem.key` — 类型 `string`；必填 — 条目唯一键。
+- `TransferItem.label` — 类型 `string`；必填 — 条目主文案。
+- `TransferItem.description` — 类型 `string` — 可选辅助说明。
+- `TransferItem.disabled` — 类型 `boolean` — 禁用该条目，不可勾选或穿梭。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：左右两栏的全选框、搜索框、条目复选框与中间穿梭按钮全部按自然 Tab 顺序可达，Space 勾选、Enter 激活穿梭。
+- ARIA · RadishUI：每栏全选框同步原生半选与 aria-checked="mixed"，穿梭按钮具名（移入右侧 / 移回左侧）且无选中项时禁用。
+- 已知限制 · RadishUI：640px 以下窄屏自动切换为上下双栏布局并将操作箭头旋转为垂直方向，保持零横向溢出。
+
+相关：CheckboxGroup、MultiSelect、Tree
 
 ### Switch
 
@@ -1977,6 +2051,99 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：排序与多选状态由调用方持有；TableSortButton 与 TableSelectCheckbox 提供标准交互、aria-checked="mixed" 半选态与焦点样式，不含虚拟滚动。
 
 相关：TableOfContents、Card
+
+### Tree
+
+- 页面：https://ui.radishx.com/#/components/tree
+- 摘要：树形控件：支持展开动效、级联勾选与半选联动、搜索关键词高亮与完整 tree 键盘导航。
+- 导入：
+
+```ts
+import { Tree } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `Tree.nodes` — 类型 `readonly TreeNode[]`；必填 — 树形节点数据源。
+- `Tree.expandedKeys` — 类型 `readonly string[]` — 受控展开节点键列表。
+- `Tree.defaultExpandedKeys` — 类型 `readonly string[]` — 非受控初始展开节点键列表。
+- `Tree.defaultExpandAll` — 类型 `boolean`；默认 false — 初始是否展开全部父节点。
+- `Tree.onExpandedKeysChange` — 类型 `(keys: string[]) => void` — 展开节点变化回调。
+- `Tree.selectedKeys` — 类型 `readonly string[]` — 受控选中节点键列表。
+- `Tree.defaultSelectedKeys` — 类型 `readonly string[]`；默认 [] — 非受控初始选中节点键列表。
+- `Tree.multiple` — 类型 `boolean`；默认 false — 是否允许多选节点（点击切换）。
+- `Tree.onSelectedKeysChange` — 类型 `(keys: string[]) => void` — 选中节点变化回调。
+- `Tree.checkable` — 类型 `boolean`；默认 false — 显示复选框并启用级联勾选与半选联动。
+- `Tree.checkedKeys` — 类型 `readonly string[]` — 受控勾选节点键列表。
+- `Tree.defaultCheckedKeys` — 类型 `readonly string[]`；默认 [] — 非受控初始勾选节点键列表。
+- `Tree.onCheckedKeysChange` — 类型 `(checkedKeys: string[], halfCheckedKeys: string[]) => void` — 勾选变化回调，同时回传半选父节点键列表。
+- `Tree.checkStrictly` — 类型 `boolean`；默认 false — 父子节点勾选独立，不自动级联。
+- `Tree.searchable` — 类型 `boolean`；默认 false — 显示内置搜索框，自动过滤并高亮命中节点与祖先路径。
+- `Tree.searchQuery` — 类型 `string` — 外部受控搜索关键词（可独立于 searchable 传入）。
+- `Tree.searchPlaceholder` — 类型 `string` — 搜索框占位文案；未传时读取 ConfigProvider 语言包。
+- `Tree.emptyText` — 类型 `string` — 无匹配节点时的空态文案；未传时读取 ConfigProvider 语言包。
+- `Tree.label` — 类型 `string` — 树控件的可访问名称。
+- `Tree.className` — 类型 `string`；默认 '' — 附加类名。
+- `TreeNode.key` — 类型 `string`；必填 — 节点唯一键。
+- `TreeNode.label` — 类型 `string`；必填 — 节点展示文案。
+- `TreeNode.icon` — 类型 `ReactNode` — 可选前置图标。
+- `TreeNode.children` — 类型 `readonly TreeNode[]` — 子节点列表。
+- `TreeNode.disabled` — 类型 `boolean` — 禁用该节点。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：采用 roving tabindex，支持上下方向键在可见节点间移动、右键展开或进入首个子节点、左键收起或跳回父节点、Home / End 跳首尾、Enter 选中与 Space 勾选。
+- ARIA · RadishUI：容器使用 role="tree"，节点使用 role="treeitem" 与 aria-level / aria-expanded / aria-selected / aria-checked（半选为 mixed）。
+- 已知限制 · RadishUI：默认支持内存级联计算与关键词过滤高亮；超大规模虚拟滚动与异步懒加载子节点由业务层按需分片传入。
+
+相关：TreeSelect、Cascader、DataTable
+
+### DataTable
+
+- 页面：https://ui.radishx.com/#/components/data-table
+- 摘要：声明式企业级数据表格：支持列排序、表头筛选、左右固定列、行多选、可展开行、树形子行与内置空态/加载态。
+- 导入：
+
+```ts
+import { DataTable } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `DataTable.label` — 类型 `string`；必填 — 表格可访问名称，渲染为视觉隐藏 caption。
+- `DataTable.columns` — 类型 `readonly DataTableColumn<T>[]`；必填 — 声明式列配置。
+- `DataTable.data` — 类型 `readonly T[]`；必填 — 数据行数组；支持通过 children 字段表达树形子行。
+- `DataTable.rowKey` — 类型 `(keyof T & string) | ((record: T) => string)`；必填 — 行主键提取字段名或函数。
+- `DataTable.rowSelection` — 类型 `DataTableRowSelection<T>` — 行多选配置。
+- `DataTable.expandable` — 类型 `DataTableExpandable<T>` — 可展开行配置。
+- `DataTable.childrenColumnName` — 类型 `string`；默认 'children' — 树形子行字段名。
+- `DataTable.loading` — 类型 `boolean`；默认 false — 表格加载遮罩态（复用 Spin）。
+- `DataTable.emptyText` — 类型 `ReactNode` — 空数据占位文案或自定义节点（复用 Empty）。
+- `DataTable.stickyHeader` — 类型 `boolean`；默认 true — 表头吸顶。
+- `DataTable.density` — 类型 `TableDensity` — 表格密度覆盖。
+- `DataTable.scrollX` — 类型 `number | string` — 横向最小滚动宽度（像素或 CSS 长度），配合固定列使用。
+- `DataTable.className` — 类型 `string`；默认 '' — 附加类名。
+- `DataTableColumn.key` — 类型 `string`；必填 — 列唯一标识。
+- `DataTableColumn.title` — 类型 `ReactNode`；必填 — 列标题。
+- `DataTableColumn.dataIndex` — 类型 `keyof T & string` — 数据字段名；未传 render 时按此字段取值渲染。
+- `DataTableColumn.render` — 类型 `(value: unknown, record: T, index: number) => ReactNode` — 自定义单元格渲染函数。
+- `DataTableColumn.width` — 类型 `number | string` — 列宽（像素或 CSS 长度）。
+- `DataTableColumn.align` — 类型 `'left' | 'center' | 'right'` — 对齐方式。
+- `DataTableColumn.sortable` — 类型 `boolean` — 启用表头排序（默认通用对比，也可配合 sorter 自定义）。
+- `DataTableColumn.sorter` — 类型 `(a: T, b: T) => number` — 自定义排序比较器。
+- `DataTableColumn.filters` — 类型 `readonly DataTableFilterOption[]` — 表头筛选选项列表。
+- `DataTableColumn.onFilter` — 类型 `(value: string, record: T) => boolean` — 自定义筛选断言；未传时按 dataIndex 字符串等价匹配。
+- `DataTableColumn.fixed` — 类型 `'left' | 'right'` — 固定列位置（水平滚动时吸顶左或右边缘）。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：排序按钮、表头筛选浮层、全选/行选复选框与展开按钮均支持完整键盘聚焦与 Enter / Space 激活，筛选浮层 Escape 关闭回焦。
+- ARIA · RadishUI：复用原生 Table caption 与 aria-sort / aria-expanded / aria-checked="mixed"，加载态通过 Spin 暴露 aria-busy，空态通过 Empty 渲染可读提示。
+- 已知限制 · RadishUI：内置客户端排序与筛选，服务端分页/远程排序可搭配 Pagination 与受控 data 组合实现；水平滚动容器自动隔离左右固定列。
+
+相关：Table、Pagination、Spin、Empty
 
 ### Separator
 

@@ -4,7 +4,7 @@
 
 - Docs channel: Workspace latest / next (latest release: 26.12.1, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 - Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.1). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
-- Entries: 59 (51 components + 8 page primitives)
+- Entries: 63 (53 components + 10 page primitives)
 - Patterns: 4
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -738,6 +738,43 @@ Behavior and accessibility:
 
 Related: DatePicker, DateRangePicker, FormField
 
+### TreeSelect
+
+- Page: https://ui.radishx.com/#/components/tree-select
+- Summary: Hierarchical tree dropdown supporting single or cascaded multi-select, live search highlighting, +N tag folding, and FormField context.
+- Import:
+
+```ts
+import { TreeSelect } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `nodes` — type `readonly TreeNode[]`; required — Provides the hierarchical tree options.
+- `value` — type `string | readonly string[] | null` — Controlled selected key (string) or keys (string[] in multiple mode).
+- `defaultValue` — type `string | readonly string[] | null`; default `null` — Initial uncontrolled selected key or keys.
+- `onValueChange` — type `(value: string | string[] | null) => void` — Called with the updated key, keys array, or null when cleared.
+- `multiple` — type `boolean`; default `false` — Enables multi-select checkboxes inside the tree and chip display in the trigger.
+- `maxTagCount` — type `number` — Maximum chips rendered before collapsing extra selections into a +N chip.
+- `searchable` — type `boolean`; default `true` — Shows a search input inside the dropdown to filter and highlight nodes.
+- `defaultExpandAll` — type `boolean`; default `true` — Expands all parent branches initially inside the dropdown.
+- `placeholder` — type `string` — Placeholder shown when nothing is selected; defaults to ConfigProvider locale.
+- `clearable` — type `boolean`; default `true` — Shows a one-click clear control when a selection exists.
+- `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `disabled` — type `boolean`; default `false` — Disables interaction and prevents opening the dropdown.
+- `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
+- `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
+- `className` — type `string`; default `''` — Adds a class name to the trigger.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown, the dropdown reuses full Tree search and keyboard navigation, and Escape closes with scroll-safe focus return.
+- ARIA · RadishUI: The trigger sets role="combobox" and aria-haspopup="tree", links to FormField automatically, and keeps chip remove and clear controls unnested.
+- Known limitations · RadishUI: Multiple mode uses cascaded checkboxes and folds excess chips into +N via maxTagCount; single mode closes immediately on selection.
+
+Related: Tree, MultiSelect, Cascader
+
 ### TagInput
 
 - Page: https://ui.radishx.com/#/components/tag-input
@@ -1077,6 +1114,43 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Hover scaling is silenced under prefers-reduced-motion, and active stars map to the system Highlight color under forced-colors.
 
 Related: Slider, RadioGroup, FormField
+
+### Transfer
+
+- Page: https://ui.radishx.com/#/components/transfer
+- Summary: Dual-pane transfer list with select-all indeterminate checkboxes, per-pane search, disabled items, and vertical stacking on narrow screens.
+- Import:
+
+```ts
+import { Transfer } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Transfer.dataSource` — type `readonly TransferItem[]`; required — Full list of items distributed across the left and right panes.
+- `Transfer.targetKeys` — type `readonly string[]` — Controlled array of item keys assigned to the right target pane.
+- `Transfer.defaultTargetKeys` — type `readonly string[]`; default `[]` — Initial uncontrolled array of target pane keys.
+- `Transfer.onChange` — type `(nextTargetKeys: string[], direction: 'left' | 'right', moveKeys: string[]) => void` — Called with next targetKeys, move direction, and moved item keys.
+- `Transfer.titles` — type `readonly [ReactNode, ReactNode]` — Tuple of custom titles for the source and target panes.
+- `Transfer.searchable` — type `boolean`; default `false` — Shows a search filter input in both panes.
+- `Transfer.searchPlaceholder` — type `string` — Placeholder for pane search inputs; defaults to ConfigProvider locale.
+- `Transfer.emptyText` — type `ReactNode` — Empty message or node when a pane has no matching items.
+- `Transfer.disabled` — type `boolean`; default `false` — Disables both panes and transfer action controls.
+- `Transfer.label` — type `string` — Accessible name for the transfer region.
+- `Transfer.className` — type `string`; default `''` — Adds a class name to the transfer container.
+- `TransferItem.key` — type `string`; required — Unique identifier for the item.
+- `TransferItem.label` — type `string`; required — Primary visible label.
+- `TransferItem.description` — type `string` — Optional secondary description text.
+- `TransferItem.disabled` — type `boolean` — Prevents checking or moving this item.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Header select-all checkboxes, search inputs, item checkboxes, and transfer buttons follow natural Tab order with Space to check and Enter to move.
+- ARIA · RadishUI: Each pane select-all syncs indeterminate and aria-checked="mixed", and transfer buttons carry accessible names and disable when empty.
+- Known limitations · RadishUI: Below 640px the layout stacks vertically and rotates transfer arrows for zero horizontal overflow.
+
+Related: CheckboxGroup, MultiSelect, Tree
 
 ### Switch
 
@@ -1977,6 +2051,99 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Sorting and row-selection state stay with the caller; TableSortButton and TableSelectCheckbox provide standard controls, aria-checked="mixed" indeterminate state, and focus rings without virtual scrolling.
 
 Related: TableOfContents, Card
+
+### Tree
+
+- Page: https://ui.radishx.com/#/components/tree
+- Summary: Hierarchical tree view with expand motion, cascaded check/indeterminate state, search highlighting, and full tree keyboard navigation.
+- Import:
+
+```ts
+import { Tree } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Tree.nodes` — type `readonly TreeNode[]`; required — Provides the hierarchical tree node data.
+- `Tree.expandedKeys` — type `readonly string[]` — Controlled array of expanded parent node keys.
+- `Tree.defaultExpandedKeys` — type `readonly string[]` — Initial uncontrolled array of expanded node keys.
+- `Tree.defaultExpandAll` — type `boolean`; default `false` — Expands all parent nodes initially when uncontrolled.
+- `Tree.onExpandedKeysChange` — type `(keys: string[]) => void` — Called with updated expanded keys on toggle.
+- `Tree.selectedKeys` — type `readonly string[]` — Controlled array of selected node keys.
+- `Tree.defaultSelectedKeys` — type `readonly string[]`; default `[]` — Initial uncontrolled array of selected node keys.
+- `Tree.multiple` — type `boolean`; default `false` — Allows selecting multiple nodes on click.
+- `Tree.onSelectedKeysChange` — type `(keys: string[]) => void` — Called with updated selected keys.
+- `Tree.checkable` — type `boolean`; default `false` — Displays checkboxes with cascaded check and indeterminate states.
+- `Tree.checkedKeys` — type `readonly string[]` — Controlled array of checked node keys.
+- `Tree.defaultCheckedKeys` — type `readonly string[]`; default `[]` — Initial uncontrolled array of checked node keys.
+- `Tree.onCheckedKeysChange` — type `(checkedKeys: string[], halfCheckedKeys: string[]) => void` — Called with updated checked keys and half-checked parent keys.
+- `Tree.checkStrictly` — type `boolean`; default `false` — Decouples parent and child checkboxes so each toggles independently.
+- `Tree.searchable` — type `boolean`; default `false` — Renders a search input that filters and highlights matched nodes and ancestors.
+- `Tree.searchQuery` — type `string` — External controlled search query overriding internal input state.
+- `Tree.searchPlaceholder` — type `string` — Placeholder for the search input; defaults to ConfigProvider locale.
+- `Tree.emptyText` — type `string` — Empty message shown when no nodes match; defaults to ConfigProvider locale.
+- `Tree.label` — type `string` — Accessible name for the tree widget.
+- `Tree.className` — type `string`; default `''` — Adds a class name to the tree wrapper.
+- `TreeNode.key` — type `string`; required — Unique identifier for this node.
+- `TreeNode.label` — type `string`; required — Visible text label for the node.
+- `TreeNode.icon` — type `ReactNode` — Optional leading icon.
+- `TreeNode.children` — type `readonly TreeNode[]` — Nested child nodes.
+- `TreeNode.disabled` — type `boolean` — Disables selecting or checking this node.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Uses roving tabindex with Up / Down across visible nodes, Right to expand or enter the first child, Left to collapse or jump to parent, Home / End, Enter to select, and Space to check.
+- ARIA · RadishUI: Uses role="tree" and role="treeitem" with aria-level, aria-expanded, aria-selected, and aria-checked (mixed for indeterminate).
+- Known limitations · RadishUI: Supports in-memory cascade checking and search highlighting; virtualization and lazy child loading remain caller-managed.
+
+Related: TreeSelect, Cascader, DataTable
+
+### DataTable
+
+- Page: https://ui.radishx.com/#/components/data-table
+- Summary: Declarative data table engine with sorting, column filters, left/right fixed columns, row selection, expandable rows, tree rows, and built-in loading/empty states.
+- Import:
+
+```ts
+import { DataTable } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `DataTable.label` — type `string`; required — Accessible name rendered as a visually hidden table caption.
+- `DataTable.columns` — type `readonly DataTableColumn<T>[]`; required — Declarative column definitions for rendering, sorting, filtering, and pinning.
+- `DataTable.data` — type `readonly T[]`; required — Array of row records; nested arrays under childrenColumnName render tree rows.
+- `DataTable.rowKey` — type `(keyof T & string) | ((record: T) => string)`; required — Property name or extractor returning a unique key per row.
+- `DataTable.rowSelection` — type `DataTableRowSelection<T>` — Configures controlled row checkboxes and select-all behavior.
+- `DataTable.expandable` — type `DataTableExpandable<T>` — Configures expandable detail rows beneath matching records.
+- `DataTable.childrenColumnName` — type `string`; default `'children'` — Property name holding nested child rows for tree tables.
+- `DataTable.loading` — type `boolean`; default `false` — Wraps the table in a Spin loading overlay.
+- `DataTable.emptyText` — type `ReactNode` — Custom empty message or node rendered when no rows remain.
+- `DataTable.stickyHeader` — type `boolean`; default `true` — Keeps the table header pinned while scrolling vertically.
+- `DataTable.density` — type `TableDensity` — Component-level density override (compact, standard, or spacious).
+- `DataTable.scrollX` — type `number | string` — Minimum horizontal table width to enable horizontal scrolling with fixed columns.
+- `DataTable.className` — type `string`; default `''` — Adds a class name to the DataTable root.
+- `DataTableColumn.key` — type `string`; required — Unique column key.
+- `DataTableColumn.title` — type `ReactNode`; required — Column header content.
+- `DataTableColumn.dataIndex` — type `keyof T & string` — Field name read from each record when render is omitted.
+- `DataTableColumn.render` — type `(value: unknown, record: T, index: number) => ReactNode` — Custom cell renderer receiving value, record, and row index.
+- `DataTableColumn.width` — type `number | string` — Column width in pixels or CSS length.
+- `DataTableColumn.align` — type `'left' | 'center' | 'right'` — Horizontal cell text alignment.
+- `DataTableColumn.sortable` — type `boolean` — Enables built-in ascending / descending / none header sorting.
+- `DataTableColumn.sorter` — type `(a: T, b: T) => number` — Custom comparator function for sorting rows.
+- `DataTableColumn.filters` — type `readonly DataTableFilterOption[]` — Header filter popover options.
+- `DataTableColumn.onFilter` — type `(value: string, record: T) => boolean` — Custom filter predicate per active filter value.
+- `DataTableColumn.fixed` — type `'left' | 'right'` — Pins the column to the left or right edge during horizontal scroll.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Sort buttons, header filter popovers, selection checkboxes, and row expand triggers are fully keyboard-focusable, and filter popovers dismiss on Escape.
+- ARIA · RadishUI: Builds on native Table caption, aria-sort, aria-expanded, and aria-checked="mixed", with Spin aria-busy loading and Empty placeholders.
+- Known limitations · RadishUI: Provides built-in client-side sorting and filtering; pair with Pagination and controlled data for server-side workflows.
+
+Related: Table, Pagination, Spin, Empty
 
 ### Separator
 

@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Copy, FileText, ListChecks, PanelsTopLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, Card, CardBody, CardFooter, CardHeader, Cascader, Checkbox, CheckboxGroup, ColorPicker, Combobox, Command, CommandDialog, ConfigProvider, ConfirmDialog, ContextMenu, DatePicker, DateRangePicker, DescriptionList, Dialog, Drawer, Empty, Form, FormField, FormList, HoverCard, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, MultiSelect, Pagination, PasswordInput, Popconfirm, Popover, Progress, RadioGroup, Rate, ScrollArea, Section, Select, Separator, Skeleton, Slider, Spin, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, TimePicker, Toast, ToggleGroup, Tooltip, Upload, enUS, toast, zhCN, type CascaderOption, type DateRange, type DateRangePreset, type FormLayout, type MultiSelectOption, type TableSortDirection, type UploadFile } from '@radishintelligence/radish-ui-react';
+import { Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, Card, CardBody, CardFooter, CardHeader, Cascader, Checkbox, CheckboxGroup, ColorPicker, Combobox, Command, CommandDialog, ConfigProvider, ConfirmDialog, ContextMenu, DataTable, DatePicker, DateRangePicker, DescriptionList, Dialog, Drawer, Empty, Form, FormField, FormList, HoverCard, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, MultiSelect, Pagination, PasswordInput, Popconfirm, Popover, Progress, RadioGroup, Rate, ScrollArea, Section, Select, Separator, Skeleton, Slider, Spin, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, TimePicker, Toast, ToggleGroup, Tooltip, Transfer, Tree, TreeSelect, Upload, enUS, toast, zhCN, type CascaderOption, type DataTableColumn, type DateRange, type DateRangePreset, type FormLayout, type MultiSelectOption, type TableSortDirection, type TransferItem, type TreeNode, type UploadFile } from '@radishintelligence/radish-ui-react';
 
 export interface PilotExample {
   id: string;
@@ -1863,6 +1863,245 @@ function TimePickerStates() {
       <TimePicker disabled defaultValue="18:00" />
     </FormField>
   </div>;
+}
+
+const repoTreeNodes: readonly TreeNode[] = [
+  {
+    key: 'packages',
+    label: 'packages',
+    children: [
+      {
+        key: 'react',
+        label: 'react',
+        children: [
+          { key: 'tree', label: 'Tree.tsx' },
+          { key: 'data-table', label: 'DataTable.tsx' },
+          { key: 'transfer', label: 'Transfer.tsx' },
+        ],
+      },
+      {
+        key: 'tokens',
+        label: 'tokens',
+        children: [
+          { key: 'tokens-json', label: 'tokens.json' },
+          { key: 'legacy-css', label: 'legacy.css（只读）', disabled: true },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'docs',
+    label: 'docs',
+    children: [
+      { key: 'roadmap', label: 'roadmap.md' },
+      { key: 'current', label: 'current.md' },
+    ],
+  },
+];
+
+function TreeBasic() {
+  const [selected, setSelected] = useState<string[]>(['data-table']);
+  return <div className="doc-example-stack">
+    <Tree nodes={repoTreeNodes} defaultExpandAll selectedKeys={selected} onSelectedKeysChange={setSelected} label="仓库目录树" />
+    <p className="doc-example-note">当前选中：{selected.join(', ') || '无'}</p>
+  </div>;
+}
+
+function TreeCheckable() {
+  const [checked, setChecked] = useState<string[]>(['tree', 'roadmap']);
+  const [half, setHalf] = useState<string[]>(['packages', 'react', 'docs']);
+  return <div className="doc-example-stack">
+    <Tree
+      nodes={repoTreeNodes}
+      defaultExpandAll
+      checkable
+      checkedKeys={checked}
+      onCheckedKeysChange={(next, halfNext) => { setChecked(next); setHalf(halfNext); }}
+      label="模块权限树"
+    />
+    <p className="doc-example-note">已勾 {checked.length} 项 · 半选父节点 {half.length} 个</p>
+  </div>;
+}
+
+function TreeSearchable() {
+  return <Tree nodes={repoTreeNodes} defaultExpandAll searchable label="可搜索目录树" />;
+}
+
+function TreeSelectSingle() {
+  const [val, setVal] = useState<string | null>('data-table');
+  return <div className="doc-example-stack">
+    <FormField label="目标源码节点">
+      <TreeSelect nodes={repoTreeNodes} value={val} onValueChange={next => setVal(typeof next === 'string' ? next : null)} />
+    </FormField>
+    <p className="doc-example-note">当前值：{val ?? '未选择'}</p>
+  </div>;
+}
+
+function TreeSelectMultiple() {
+  const [vals, setVals] = useState<string[]>(['tree', 'data-table', 'roadmap']);
+  return <FormField label="同步检查范围">
+    <TreeSelect
+      nodes={repoTreeNodes}
+      multiple
+      maxTagCount={2}
+      value={vals}
+      onValueChange={next => setVals(Array.isArray(next) ? next : [])}
+    />
+  </FormField>;
+}
+
+function TreeSelectStates() {
+  return <div className="doc-example-stack">
+    <FormField label="填充表面">
+      <TreeSelect surface="filled" nodes={repoTreeNodes} defaultValue="tokens-json" />
+    </FormField>
+    <FormField label="禁用状态">
+      <TreeSelect disabled nodes={repoTreeNodes} defaultValue="current" />
+    </FormField>
+  </div>;
+}
+
+interface PackageRow {
+  id: string;
+  name: string;
+  layer: '核心' | '数据' | '日期';
+  count: number;
+  status: '稳定' | '预览';
+  note: string;
+  children?: PackageRow[];
+}
+
+const packageRows: readonly PackageRow[] = [
+  { id: 'r1', name: 'Button / Form', layer: '核心', count: 14, status: '稳定', note: '覆盖按钮、输入框、表单校验与动态列表。' },
+  { id: 'r2', name: 'Calendar / Picker', layer: '日期', count: 4, status: '预览', note: '纯原生 Intl 零外部日期库依赖实现。' },
+  { id: 'r3', name: 'DataTable / Tree', layer: '数据', count: 4, status: '预览', note: '支持声明式排序、筛选、固定列与树形子行。' },
+  { id: 'r4', name: 'Overlay / Dialog', layer: '核心', count: 8, status: '稳定', note: '基于 Radix 无障碍原语与对称进出场动效。' },
+];
+
+const treeTableRows: readonly PackageRow[] = [
+  {
+    id: 'g-1', name: '表单与输入体系', layer: '核心', count: 18, status: '稳定', note: '涵盖基础输入与复合选择器。',
+    children: [
+      { id: 'g-1-1', name: 'Input / PasswordInput', layer: '核心', count: 2, status: '稳定', note: '前后缀、一键清除与字数统计。' },
+      { id: 'g-1-2', name: 'MultiSelect / Cascader', layer: '核心', count: 2, status: '预览', note: '分组多选与多级联选。' },
+    ],
+  },
+  {
+    id: 'g-2', name: '数据展示引擎', layer: '数据', count: 6, status: '预览', note: '企业级树形与表格组件。',
+    children: [
+      { id: 'g-2-1', name: 'Tree / TreeSelect', layer: '数据', count: 2, status: '预览', note: '级联半选与搜索高亮。' },
+    ],
+  },
+];
+
+const packageColumns: readonly DataTableColumn<PackageRow>[] = [
+  { key: 'name', title: '模块名称', dataIndex: 'name', fixed: 'left', width: 170 },
+  {
+    key: 'layer',
+    title: '层级',
+    dataIndex: 'layer',
+    filters: [
+      { label: '核心', value: '核心' },
+      { label: '数据', value: '数据' },
+      { label: '日期', value: '日期' },
+    ],
+  },
+  { key: 'count', title: '组件数', dataIndex: 'count', align: 'right', sortable: true },
+  {
+    key: 'status',
+    title: '状态',
+    dataIndex: 'status',
+    render: value => <StatusBadge tone={value === '稳定' ? 'success' : 'info'}>{String(value)}</StatusBadge>,
+    fixed: 'right',
+    width: 104,
+  },
+];
+
+function DataTableEngineDemo() {
+  const [selected, setSelected] = useState<string[]>(['r1']);
+  return <div className="doc-example-stack">
+    <DataTable
+      label="组件模块数据表"
+      rowKey="id"
+      data={packageRows}
+      columns={packageColumns}
+      scrollX={540}
+      rowSelection={{ selectedRowKeys: selected, onChange: keys => setSelected(keys) }}
+    />
+    <p className="doc-example-note">已选 {selected.length} / {packageRows.length} 行</p>
+  </div>;
+}
+
+function DataTableExpandTreeDemo() {
+  return <div className="doc-example-stack">
+    <DataTable
+      label="可展开与树形数据表"
+      rowKey="id"
+      data={treeTableRows}
+      density="compact"
+      columns={[
+        { key: 'name', title: '能力分组', dataIndex: 'name' },
+        { key: 'count', title: '数量', dataIndex: 'count', align: 'right', sortable: true },
+        { key: 'status', title: '阶段', dataIndex: 'status' },
+      ]}
+      expandable={{
+        defaultExpandedRowKeys: ['g-1'],
+        expandedRowRender: row => <span>说明：{row.note}</span>,
+      }}
+    />
+  </div>;
+}
+
+function DataTableStatesDemo() {
+  const [loading, setLoading] = useState(false);
+  const [empty, setEmpty] = useState(true);
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <Button size="sm" variant="secondary" onClick={() => setLoading(v => !v)}>{loading ? '停止加载' : '切换加载态'}</Button>
+      <Button size="sm" variant="secondary" onClick={() => setEmpty(v => !v)}>{empty ? '填充数据' : '清空数据'}</Button>
+    </div>
+    <DataTable
+      label="状态演示表格"
+      rowKey="id"
+      loading={loading}
+      data={empty ? [] : packageRows.slice(0, 2)}
+      columns={packageColumns.slice(0, 3)}
+      emptyText="当前筛选条件下暂无模块记录"
+    />
+  </div>;
+}
+
+const transferSeed: readonly TransferItem[] = [
+  { key: 'tokens', label: '设计 Token', description: '颜色、圆角与间距语义' },
+  { key: 'forms', label: '表单与校验', description: 'Input / Form / FormList' },
+  { key: 'dates', label: '日期与时间', description: 'Calendar / DateRangePicker' },
+  { key: 'tree', label: '树形与数据引擎', description: 'Tree / DataTable / Transfer' },
+  { key: 'overlays', label: '浮层与菜单', description: 'Dialog / Popover / ContextMenu' },
+  { key: 'deprecated', label: '旧版兼容层', description: '已锁定不可移入', disabled: true },
+];
+
+function TransferBasic() {
+  const [targets, setTargets] = useState<string[]>(['tokens', 'forms']);
+  return <div className="doc-example-stack">
+    <Transfer dataSource={transferSeed} targetKeys={targets} onChange={next => setTargets(next)} titles={['可选能力', '已启用能力']} label="能力分配穿梭框" />
+    <p className="doc-example-note">右侧已启用：{targets.join(', ') || '无'}</p>
+  </div>;
+}
+
+function TransferSearchable() {
+  const [targets, setTargets] = useState<string[]>(['tree']);
+  return <Transfer
+    dataSource={transferSeed}
+    targetKeys={targets}
+    onChange={next => setTargets(next)}
+    searchable
+    titles={['待分配模块', '目标清单']}
+    label="可搜索穿梭框"
+  />;
+}
+
+function TransferDisabled() {
+  return <Transfer dataSource={transferSeed.slice(0, 4)} defaultTargetKeys={['tokens']} disabled label="禁用穿梭框" />;
 }
 
 function TooltipBasic() {
@@ -5541,6 +5780,125 @@ const items = [
       code: `<TimePicker surface="filled" minuteStep={15} defaultValue="10:00" />
 <TimePicker disabled defaultValue="18:00" />`,
       preview: <TimePickerStates />,
+    },
+  ],
+  tree: [
+    {
+      id: 'basic',
+      title: '基础目录树与键盘导航',
+      titleEn: 'Basic tree and keyboard navigation',
+      description: '支持展开/收起、节点选中与方向键 / Home / End 完整树形导航。',
+      descriptionEn: 'Supports expand/collapse, node selection, and full arrow / Home / End tree keyboard navigation.',
+      code: `<Tree nodes={repoTreeNodes} defaultExpandAll selectedKeys={selected} onSelectedKeysChange={setSelected} label="仓库目录树" />`,
+      preview: <TreeBasic />,
+    },
+    {
+      id: 'checkable',
+      title: '级联勾选与半选联动',
+      titleEn: 'Cascaded checking and indeterminate',
+      description: '开启 checkable 后父子节点自动级联勾选并计算半选父节点（支持 checkStrictly 解除联动）。',
+      descriptionEn: 'checkable computes cascaded parent/child checks and half-checked ancestors automatically (or decouples with checkStrictly).',
+      code: `<Tree nodes={repoTreeNodes} defaultExpandAll checkable checkedKeys={checked} onCheckedKeysChange={handleCheck} />`,
+      preview: <TreeCheckable />,
+    },
+    {
+      id: 'searchable',
+      title: '内置搜索过滤与高亮',
+      titleEn: 'Built-in search filtering and highlighting',
+      description: '输入关键词自动保留命中节点与祖先路径，并高亮匹配文本片段。',
+      descriptionEn: 'Typing filters matched nodes with their ancestor chains and highlights matching text.',
+      code: `<Tree nodes={repoTreeNodes} defaultExpandAll searchable label="可搜索目录树" />`,
+      preview: <TreeSearchable />,
+    },
+  ],
+  'tree-select': [
+    {
+      id: 'basic',
+      title: '单选可搜索树下拉',
+      titleEn: 'Searchable single tree select',
+      description: '在浮层内搜索并选中任意层级节点，选中后自动关闭并无滚动回焦。',
+      descriptionEn: 'Search and pick any tree node in a popover that closes and returns focus without scrolling.',
+      code: `<FormField label="目标源码节点">
+  <TreeSelect nodes={repoTreeNodes} value={val} onValueChange={setVal} />
+</FormField>`,
+      preview: <TreeSelectSingle />,
+    },
+    {
+      id: 'multiple',
+      title: '多选级联勾选与 +N 折叠',
+      titleEn: 'Multiple cascaded select with +N folding',
+      description: '开启 multiple 自动在浮层内启用复选框级联勾选，触发器支持 maxTagCount 折叠溢出标签。',
+      descriptionEn: 'multiple enables cascaded checkboxes inside the dropdown and folds extra chips into +N via maxTagCount.',
+      code: `<TreeSelect nodes={repoTreeNodes} multiple maxTagCount={2} value={vals} onValueChange={setVals} />`,
+      preview: <TreeSelectMultiple />,
+    },
+    {
+      id: 'states',
+      title: '填充表面与禁用',
+      titleEn: 'Filled surface and disabled',
+      description: '与其他选择器共享 filled 表面与禁用外观。',
+      descriptionEn: 'Shares filled surface and disabled styling with other selectors.',
+      code: `<TreeSelect surface="filled" nodes={repoTreeNodes} defaultValue="tokens-json" />
+<TreeSelect disabled nodes={repoTreeNodes} defaultValue="current" />`,
+      preview: <TreeSelectStates />,
+    },
+  ],
+  'data-table': [
+    {
+      id: 'engine',
+      title: '排序、表头筛选、多选与固定列',
+      titleEn: 'Sorting, column filters, selection, and fixed columns',
+      description: '声明式列配置一键开启客户端排序、表头复选筛选、行多选半选以及横向滚动时的左右固定列。',
+      descriptionEn: 'Declarative columns provide sorting, filter popovers, row selection, and sticky left/right columns during horizontal scroll.',
+      code: `<DataTable label="组件模块数据表" rowKey="id" data={packageRows} columns={packageColumns} scrollX={540} rowSelection={rowSelection} />`,
+      preview: <DataTableEngineDemo />,
+    },
+    {
+      id: 'expand-tree',
+      title: '可展开行与树形子行',
+      titleEn: 'Expandable rows and tree data',
+      description: '支持 expandable 详情面板以及自动识别 children 嵌套数组渲染缩进树形行。',
+      descriptionEn: 'Supports expandable detail rows alongside automatic indented tree rows for nested children arrays.',
+      code: `<DataTable label="可展开与树形数据表" rowKey="id" data={treeTableRows} density="compact" columns={cols} expandable={{ expandedRowRender }} />`,
+      preview: <DataTableExpandTreeDemo />,
+    },
+    {
+      id: 'states',
+      title: '内置空态与加载遮罩',
+      titleEn: 'Built-in empty and loading states',
+      description: '无缝集成 Spin 加载遮罩与 Empty 空数据提示。',
+      descriptionEn: 'Integrates Spin loading overlays and Empty placeholders out of the box.',
+      code: `<DataTable label="状态演示表格" rowKey="id" loading={loading} data={rows} columns={cols} emptyText="当前筛选条件下暂无模块记录" />`,
+      preview: <DataTableStatesDemo />,
+    },
+  ],
+  transfer: [
+    {
+      id: 'basic',
+      title: '左右双栏穿梭',
+      titleEn: 'Dual-pane transfer',
+      description: '支持全选半选联动、禁用条目保护与中间双向移入移出操作。',
+      descriptionEn: 'Supports select-all indeterminate checkboxes, disabled item protection, and bidirectional transfer controls.',
+      code: `<Transfer dataSource={transferSeed} targetKeys={targets} onChange={setTargets} titles={['可选能力', '已启用能力']} />`,
+      preview: <TransferBasic />,
+    },
+    {
+      id: 'searchable',
+      title: '双栏搜索过滤',
+      titleEn: 'Searchable transfer panes',
+      description: 'searchable 为左右两栏提供独立关键词过滤，全选仅作用于当前可见可用条目。',
+      descriptionEn: 'searchable adds independent per-pane search inputs where select-all applies to visible enabled items.',
+      code: `<Transfer dataSource={transferSeed} targetKeys={targets} onChange={setTargets} searchable />`,
+      preview: <TransferSearchable />,
+    },
+    {
+      id: 'disabled',
+      title: '整体禁用态',
+      titleEn: 'Disabled state',
+      description: 'disabled 禁用两栏勾选与全部穿梭操作按钮。',
+      descriptionEn: 'disabled locks both panes and all transfer action controls.',
+      code: `<Transfer dataSource={transferSeed.slice(0, 4)} defaultTargetKeys={['tokens']} disabled />`,
+      preview: <TransferDisabled />,
     },
   ],
 };

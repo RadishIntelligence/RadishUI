@@ -378,4 +378,24 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radish', text: '各时间列声明 role="listbox" 与本地化名称（时 / 分 / 秒），选中项标记 aria-selected；触发器自动继承 FormField 错误与标签关联。', textEn: 'Each column exposes role="listbox" with localized labels and aria-selected options, while the trigger inherits FormField label and error bindings.' },
     { topic: 'limitation', source: 'radish', text: '当前采用 24 小时制（HH:mm / HH:mm:ss），不依赖外部日期库；支持按 hourStep / minuteStep / secondStep 裁剪粒度。', textEn: 'Uses 24-hour HH:mm or HH:mm:ss format with zero external dependencies and configurable hour, minute, and second steps.' },
   ],
+  tree: [
+    { topic: 'keyboard', source: 'radish', text: '采用 roving tabindex，支持上下方向键在可见节点间移动、右键展开或进入首个子节点、左键收起或跳回父节点、Home / End 跳首尾、Enter 选中与 Space 勾选。', textEn: 'Uses roving tabindex with Up / Down across visible nodes, Right to expand or enter the first child, Left to collapse or jump to parent, Home / End, Enter to select, and Space to check.' },
+    { topic: 'aria', source: 'radish', text: '容器使用 role="tree"，节点使用 role="treeitem" 与 aria-level / aria-expanded / aria-selected / aria-checked（半选为 mixed）。', textEn: 'Uses role="tree" and role="treeitem" with aria-level, aria-expanded, aria-selected, and aria-checked (mixed for indeterminate).' },
+    { topic: 'limitation', source: 'radish', text: '默认支持内存级联计算与关键词过滤高亮；超大规模虚拟滚动与异步懒加载子节点由业务层按需分片传入。', textEn: 'Supports in-memory cascade checking and search highlighting; virtualization and lazy child loading remain caller-managed.' },
+  ],
+  'tree-select': [
+    { topic: 'keyboard', source: 'radish', text: '触发器支持 Enter / Space / ArrowDown 展开树面板，浮层内沿用 Tree 完整搜索与树形键盘导航，Escape 关闭并无滚动回焦。', textEn: 'The trigger opens on Enter / Space / ArrowDown, the dropdown reuses full Tree search and keyboard navigation, and Escape closes with scroll-safe focus return.' },
+    { topic: 'aria', source: 'radish', text: '触发器声明 role="combobox" 与 aria-haspopup="tree"，自动继承 FormField 标签与错误态；多选芯片移除与一键清空独立具名不嵌套按钮。', textEn: 'The trigger sets role="combobox" and aria-haspopup="tree", links to FormField automatically, and keeps chip remove and clear controls unnested.' },
+    { topic: 'limitation', source: 'radish', text: '多选模式启用父子级联勾选并在触发器以 maxTagCount 折叠为 +N 胶囊；单选模式点击节点即关闭面板。', textEn: 'Multiple mode uses cascaded checkboxes and folds excess chips into +N via maxTagCount; single mode closes immediately on selection.' },
+  ],
+  'data-table': [
+    { topic: 'keyboard', source: 'radish', text: '排序按钮、表头筛选浮层、全选/行选复选框与展开按钮均支持完整键盘聚焦与 Enter / Space 激活，筛选浮层 Escape 关闭回焦。', textEn: 'Sort buttons, header filter popovers, selection checkboxes, and row expand triggers are fully keyboard-focusable, and filter popovers dismiss on Escape.' },
+    { topic: 'aria', source: 'radish', text: '复用原生 Table caption 与 aria-sort / aria-expanded / aria-checked="mixed"，加载态通过 Spin 暴露 aria-busy，空态通过 Empty 渲染可读提示。', textEn: 'Builds on native Table caption, aria-sort, aria-expanded, and aria-checked="mixed", with Spin aria-busy loading and Empty placeholders.' },
+    { topic: 'limitation', source: 'radish', text: '内置客户端排序与筛选，服务端分页/远程排序可搭配 Pagination 与受控 data 组合实现；水平滚动容器自动隔离左右固定列。', textEn: 'Provides built-in client-side sorting and filtering; pair with Pagination and controlled data for server-side workflows.' },
+  ],
+  transfer: [
+    { topic: 'keyboard', source: 'native', text: '左右两栏的全选框、搜索框、条目复选框与中间穿梭按钮全部按自然 Tab 顺序可达，Space 勾选、Enter 激活穿梭。', textEn: 'Header select-all checkboxes, search inputs, item checkboxes, and transfer buttons follow natural Tab order with Space to check and Enter to move.' },
+    { topic: 'aria', source: 'radish', text: '每栏全选框同步原生半选与 aria-checked="mixed"，穿梭按钮具名（移入右侧 / 移回左侧）且无选中项时禁用。', textEn: 'Each pane select-all syncs indeterminate and aria-checked="mixed", and transfer buttons carry accessible names and disable when empty.' },
+    { topic: 'limitation', source: 'radish', text: '640px 以下窄屏自动切换为上下双栏布局并将操作箭头旋转为垂直方向，保持零横向溢出。', textEn: 'Below 640px the layout stacks vertically and rotates transfer arrows for zero horizontal overflow.' },
+  ],
 };

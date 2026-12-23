@@ -49,6 +49,7 @@ const typeMap = {
     { component: 'DateRangePreset', type: 'DateRangePreset' },
   ],
   'time-picker': ['TimePickerProps'],
+  'tree-select': ['TreeSelectProps'],
   'tag-input': ['TagInputProps'],
   upload: ['UploadProps'],
   'radio-group': ['RadioGroupProps'],
@@ -65,6 +66,10 @@ const typeMap = {
     { component: 'CheckboxOption', type: 'CheckboxOption' },
   ],
   rate: ['RateProps'],
+  transfer: [
+    { component: 'Transfer', type: 'TransferProps' },
+    { component: 'TransferItem', type: 'TransferItem' },
+  ],
   switch: ['SwitchProps'],
   tabs: [
     { component: 'Tabs', type: 'TabsProps' },
@@ -118,6 +123,14 @@ const typeMap = {
     { component: 'Table', type: 'TableProps' },
     { component: 'TableSortButton', type: 'TableSortButtonProps' },
     { component: 'TableSelectCheckbox', type: 'TableSelectCheckboxProps' },
+  ],
+  tree: [
+    { component: 'Tree', type: 'TreeProps' },
+    { component: 'TreeNode', type: 'TreeNode' },
+  ],
+  'data-table': [
+    { component: 'DataTable', type: 'DataTableProps' },
+    { component: 'DataTableColumn', type: 'DataTableColumn' },
   ],
   separator: ['SeparatorProps'],
   theme: ['ThemeProps'],

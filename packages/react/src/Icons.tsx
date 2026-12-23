@@ -98,3 +98,7 @@ export function ChevronsLeftIcon({ size = 16, ...props }: IconProps) {
 export function ChevronsRightIcon({ size = 16, ...props }: IconProps) {
   return <svg {...baseProps(size, props)}><path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" /></svg>;
 }
+
+export function FilterIcon({ size = 16, ...props }: IconProps) {
+  return <svg {...baseProps(size, props)}><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>;
+}

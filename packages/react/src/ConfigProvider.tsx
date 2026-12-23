@@ -99,6 +99,31 @@ export interface RadishLocale {
     minute: string;
     second: string;
   };
+  tree: {
+    searchPlaceholder: string;
+    empty: string;
+    expand: string;
+    collapse: string;
+  };
+  dataTable: {
+    selectAll: string;
+    selectRow: string;
+    expandRow: string;
+    collapseRow: string;
+    filter: string;
+    resetFilter: string;
+    applyFilter: string;
+    empty: string;
+  };
+  transfer: {
+    sourceTitle: string;
+    targetTitle: string;
+    searchPlaceholder: string;
+    empty: string;
+    moveRight: string;
+    moveLeft: string;
+    selectedCount: (selected: number, total: number) => string;
+  };
 }
 
 export const zhCN: RadishLocale = {
@@ -197,6 +222,31 @@ export const zhCN: RadishLocale = {
     minute: '分',
     second: '秒',
   },
+  tree: {
+    searchPlaceholder: '搜索节点…',
+    empty: '暂无匹配节点',
+    expand: '展开节点',
+    collapse: '收起节点',
+  },
+  dataTable: {
+    selectAll: '全选当前行',
+    selectRow: '选择此行',
+    expandRow: '展开行详情',
+    collapseRow: '收起行详情',
+    filter: '筛选此列',
+    resetFilter: '重置',
+    applyFilter: '确定',
+    empty: '暂无数据',
+  },
+  transfer: {
+    sourceTitle: '待选列表',
+    targetTitle: '已选列表',
+    searchPlaceholder: '搜索条目…',
+    empty: '暂无条目',
+    moveRight: '移入右侧',
+    moveLeft: '移回左侧',
+    selectedCount: (selected, total) => selected > 0 ? `${selected} / ${total} 项` : `${total} 项`,
+  },
 };
 
 export const enUS: RadishLocale = {
@@ -294,6 +344,31 @@ export const enUS: RadishLocale = {
     hour: 'Hour',
     minute: 'Min',
     second: 'Sec',
+  },
+  tree: {
+    searchPlaceholder: 'Search nodes…',
+    empty: 'No matching nodes',
+    expand: 'Expand node',
+    collapse: 'Collapse node',
+  },
+  dataTable: {
+    selectAll: 'Select all rows',
+    selectRow: 'Select row',
+    expandRow: 'Expand row',
+    collapseRow: 'Collapse row',
+    filter: 'Filter column',
+    resetFilter: 'Reset',
+    applyFilter: 'Apply',
+    empty: 'No data',
+  },
+  transfer: {
+    sourceTitle: 'Available',
+    targetTitle: 'Selected',
+    searchPlaceholder: 'Search items…',
+    empty: 'No items',
+    moveRight: 'Move to selected',
+    moveLeft: 'Move to available',
+    selectedCount: (selected, total) => selected > 0 ? `${selected} / ${total}` : `${total} items`,
   },
 };
 

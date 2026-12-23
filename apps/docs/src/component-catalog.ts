@@ -123,6 +123,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Native multi-column time picker supporting hour, minute, and second step lists, quick now fill, arrow-key navigation, and one-click clear.',
   },
   {
+    id: 'tree-select', name: 'TreeSelect', group: 'fields', status: 'preview', detail: true,
+    summary: '树形下拉选择器，支持单选与多选级联勾选、实时搜索高亮、+N 标签折叠与 FormField 关联。',
+    summaryEn: 'Hierarchical tree dropdown supporting single or cascaded multi-select, live search highlighting, +N tag folding, and FormField context.',
+  },
+  {
     id: 'tag-input', name: 'TagInput', group: 'fields', status: 'stable', detail: true,
     summary: '标签草稿与去重、删除；Enter / 按钮添加，空输入 Backspace 移除末项。',
     summaryEn: 'Tag drafts with deduplication and removal; Enter or the add button commits a draft, and Backspace on an empty input removes the last tag.',
@@ -171,6 +176,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'rate', name: 'Rate', group: 'selection', status: 'preview', detail: true,
     summary: '星级与自定义符号评分，支持 0.5 半星、再次点击清除、只读展示、语义提示与键盘微调。',
     summaryEn: 'Star or custom-character rating supporting half steps, clear-on-repeat, read-only display, semantic tooltips, and keyboard stepping.',
+  },
+  {
+    id: 'transfer', name: 'Transfer', group: 'selection', status: 'preview', detail: true,
+    summary: '左右双栏穿梭框，支持全选半选联动、双栏搜索过滤、禁用条目与窄屏垂直堆叠自适应。',
+    summaryEn: 'Dual-pane transfer list with select-all indeterminate checkboxes, per-pane search, disabled items, and vertical stacking on narrow screens.',
   },
   {
     id: 'switch', name: 'Switch', group: 'selection', status: 'stable', detail: true,
@@ -306,6 +316,16 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'table', name: 'Table', group: 'primitives', status: 'stable', detail: true,
     summary: '原生表格：可访问名称、可选吸顶表头、组件级密度与可组合列排序 / 多选复选框原语。',
     summaryEn: 'Native table with an accessible name, optional sticky header, component density, and composable sort / row-selection primitives.',
+  },
+  {
+    id: 'tree', name: 'Tree', group: 'primitives', status: 'preview', detail: true,
+    summary: '树形控件：支持展开动效、级联勾选与半选联动、搜索关键词高亮与完整 tree 键盘导航。',
+    summaryEn: 'Hierarchical tree view with expand motion, cascaded check/indeterminate state, search highlighting, and full tree keyboard navigation.',
+  },
+  {
+    id: 'data-table', name: 'DataTable', group: 'primitives', status: 'preview', detail: true,
+    summary: '声明式企业级数据表格：支持列排序、表头筛选、左右固定列、行多选、可展开行、树形子行与内置空态/加载态。',
+    summaryEn: 'Declarative data table engine with sorting, column filters, left/right fixed columns, row selection, expandable rows, tree rows, and built-in loading/empty states.',
   },
   {
     id: 'separator', name: 'Separator', group: 'primitives', status: 'stable', detail: true,

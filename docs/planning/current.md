@@ -1,13 +1,12 @@
 # 当前规划
 
-2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md)、[F-05 Phase 1](../features/antd-parity-roadmap.md)（`47cfdc5`）与 **F-05 Phase 2**（`c3ea01c` / `c706302`）均已完成本地提交；**F-05 Phase 3（日期与时间体系）**——`Calendar`、`DatePicker`、`DateRangePicker`、`TimePicker`（纯原生 `Intl` 零外部日期库）已完成本地实现、全量检查与 Chrome 多端明暗验证。
+2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md)、[F-05 Phase 1](../features/antd-parity-roadmap.md)（`47cfdc5`）、**F-05 Phase 2**（`c3ea01c` / `c706302`）与 **F-05 Phase 3**（`b819422`）均已完成本地提交；**F-05 Phase 4（树形与企业级数据引擎）**——`Tree`、`TreeSelect`、`DataTable`、`Transfer` 已完成本地实现、全量检查与 Chrome 多端明暗验证。
 
-**当前目标**　下一步顺位推进 **F-05 Phase 4（树形与企业级数据引擎）**——`Tree`、`TreeSelect`、`DataTable` 引擎化、`Transfer`。
+**当前目标**　下一步顺位推进 **F-05 Phase 5（导航、多媒体与信息展示完备）**——`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 灯箱、`Progress` 环形、`Tabs` 垂直/可编辑、`Typography` 与 `Drawer` 四方位。
 
 **接下来的事项（接手清单）**
-1. **F-05 Phase 4（当前顺位）**：树形与企业级数据引擎——`Tree`、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`。
-2. **F-05 Phase 5**：导航、多媒体与信息展示完备——`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 灯箱、`Progress` 环形、`Tabs` 垂直/可编辑、`Typography` 与 `Drawer` 四方位。
-3. **F-05 Phase 6 & 跨端复验**：旗舰级展示站、Theme Studio、企业级综合演练场与 Props Playground，并在关键里程碑统一补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。
+1. **F-05 Phase 5（当前顺位）**：导航、多媒体与信息展示完备——`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 与 `Drawer` 四方位。
+2. **F-05 Phase 6 & 跨端复验**：旗舰级展示站、Theme Studio、企业级综合演练场与 Props Playground，并在关键里程碑统一补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。
 
 **完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 

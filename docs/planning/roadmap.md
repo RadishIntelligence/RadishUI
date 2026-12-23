@@ -31,9 +31,10 @@ flowchart LR
   P4R --> F04["F-04 M1–M3\n已完成 bbf8bbf"]
   F04 --> F05P1["F-05 Phase 1\n已完成 47cfdc5"]
   F05P1 --> F05P2["F-05 Phase 2\n已完成 c706302"]
-  F05P2 --> F05P3["F-05 Phase 3\n日期与时间体系 · 已完成"]
-  F05P3 --> F05P4["Phase 4–5\n树形/数据引擎与导航 · 待启"]
-  F05P4 --> F05P6["Phase 6\n旗舰文档站与 Playground"]
+  F05P2 --> F05P3["F-05 Phase 3\n已完成 b819422"]
+  F05P3 --> F05P4["F-05 Phase 4\n树形与数据引擎 · 已完成"]
+  F05P4 --> F05P5["F-05 Phase 5\n导航/多媒体/展示 · 待启"]
+  F05P5 --> F05P6["Phase 6\n旗舰文档站与 Playground"]
   F05P6 -. 按授权评估 .-> P3["P3 Flutter / 后续发行\n暂缓"]
 ```
 
