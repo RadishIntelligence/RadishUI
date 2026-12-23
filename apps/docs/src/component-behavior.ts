@@ -358,4 +358,24 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radish', text: '色板与色相条均声明 role="slider" 及实时 aria-valuetext，预设色卡使用 aria-pressed 表达当前命中状态。', textEn: 'The board and hue bar expose role="slider" with live aria-valuetext, and preset swatches announce active selection via aria-pressed.' },
     { topic: 'limitation', source: 'radish', text: '当前输出规范化 6 位大写 HEX（暂不含 Alpha 透明度通道），所有色域换算纯原生零外部依赖。', textEn: 'Outputs normalized uppercase 6-digit HEX without an alpha channel, using pure native HSV/HEX math with zero external dependencies.' },
   ],
+  calendar: [
+    { topic: 'keyboard', source: 'radish', text: '月视图采用 roving tabindex，支持方向键逐日/逐周移动、PageUp / PageDown 翻月（按住 Shift 翻年）、Home / End 跳周首尾及 Enter / Space 确认。', textEn: 'The month grid uses roving tabindex with arrow keys for day/week movement, PageUp / PageDown for months (Shift for years), Home / End for week bounds, and Enter / Space to select.' },
+    { topic: 'aria', source: 'radish', text: '网格使用 role="grid" / role="gridcell" 与 aria-selected / aria-current="date"，月份与星期标题基于浏览器原生 Intl.DateTimeFormat 随 ConfigProvider 语言自动切换。', textEn: 'The grid uses role="grid" / role="gridcell" with aria-selected and aria-current="date", localizing month and weekday labels via native Intl.DateTimeFormat.' },
+    { topic: 'limitation', source: 'radish', text: '日期值统一采用本地 ISO 字符串 YYYY-MM-DD，避免跨时区 Date 序列化漂移；零外部日期库依赖。', textEn: 'Date values use local ISO strings (YYYY-MM-DD) to avoid timezone drift with zero external date library dependencies.' },
+  ],
+  'date-picker': [
+    { topic: 'keyboard', source: 'radish', text: '触发器支持 Enter / Space / ArrowDown 展开日历浮层，浮层内沿用 Calendar 全套网格键盘导航，Escape 关闭并无滚动回焦。', textEn: 'The trigger opens on Enter / Space / ArrowDown, the popover inherits full Calendar grid navigation, and Escape closes with scroll-safe focus return.' },
+    { topic: 'aria', source: 'radish', text: '触发器使用 role="combobox" 与 aria-haspopup="dialog"，自动继承 FormField 的标签、说明与错误态；清空按钮独立具名不嵌套按钮。', textEn: 'The trigger exposes role="combobox" and aria-haspopup="dialog", inherits FormField bindings, and keeps the clear control independent without nested buttons.' },
+    { topic: 'limitation', source: 'radish', text: '默认展示等宽 YYYY-MM-DD，如需本地化长日期格式请传入 formatDate 回调；日期+时间联合选择可与 TimePicker 并列组合。', textEn: 'Displays tabular YYYY-MM-DD by default; pass formatDate for custom display strings, and pair with TimePicker when time selection is needed.' },
+  ],
+  'date-range-picker': [
+    { topic: 'keyboard', source: 'radish', text: '触发器支持 Enter / Space / ArrowDown 展开双月面板，预设按钮、翻月导航与日期格均可键盘激活，Escape 关闭并无滚动回焦。', textEn: 'The trigger opens on Enter / Space / ArrowDown; presets, month navigation, and date cells are keyboard-activatable, and Escape closes with focus return.' },
+    { topic: 'aria', source: 'radish', text: '触发器采用 role="combobox" 关联 FormField 上下文；区间起止与中途日期以视觉与 aria-selected / forced-colors 边框同步表达。', textEn: 'The trigger links to FormField via role="combobox"; range endpoints and spans convey state with aria-selected and forced-colors borders.' },
+    { topic: 'limitation', source: 'radish', text: '640px 以下窄屏自动降级为单月视图并将快捷预设折行至顶部，保持零横向溢出；选择第二端早于第一端时自动按早到晚排序提交。', textEn: 'Viewports below 640px automatically collapse to a single month with wrapped top presets for zero horizontal overflow; endpoints are sorted chronologically on commit.' },
+  ],
+  'time-picker': [
+    { topic: 'keyboard', source: 'radish', text: '触发器支持 Enter / Space / ArrowDown 展开滚轮列，每列选项支持上下方向键循环步进与 Enter 选择，Escape 关闭并回焦。', textEn: 'The trigger opens on Enter / Space / ArrowDown; each column supports Up / Down looping navigation and Enter selection, and Escape closes with focus return.' },
+    { topic: 'aria', source: 'radish', text: '各时间列声明 role="listbox" 与本地化名称（时 / 分 / 秒），选中项标记 aria-selected；触发器自动继承 FormField 错误与标签关联。', textEn: 'Each column exposes role="listbox" with localized labels and aria-selected options, while the trigger inherits FormField label and error bindings.' },
+    { topic: 'limitation', source: 'radish', text: '当前采用 24 小时制（HH:mm / HH:mm:ss），不依赖外部日期库；支持按 hourStep / minuteStep / secondStep 裁剪粒度。', textEn: 'Uses 24-hour HH:mm or HH:mm:ss format with zero external dependencies and configurable hour, minute, and second steps.' },
+  ],
 };

@@ -103,6 +103,26 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Zero-dependency native color picker with a 2D HSV saturation/value board, hue bar, validated HEX input, and preset swatches.',
   },
   {
+    id: 'calendar', name: 'Calendar', group: 'fields', status: 'preview', detail: true,
+    summary: '零外部日期库的纯原生 Intl 日历，支持月 / 年 / 十年视图切换、禁用规则与网格键盘导航。',
+    summaryEn: 'Zero-dependency native Intl calendar supporting day, month, and decade views, disabled rules, and grid keyboard navigation.',
+  },
+  {
+    id: 'date-picker', name: 'DatePicker', group: 'fields', status: 'preview', detail: true,
+    summary: '基于 Calendar 的单日选择器，支持 ISO 本地日期值、禁用范围、自定义展示格式与一键清空。',
+    summaryEn: 'Single-date picker built on Calendar with ISO local date values, disabled bounds, custom formatting, and one-click clear.',
+  },
+  {
+    id: 'date-range-picker', name: 'DateRangePicker', group: 'fields', status: 'preview', detail: true,
+    summary: '双月联动日期区间选择器，支持悬停区间预览、快捷预设、自动起止排序与窄屏单月自适应。',
+    summaryEn: 'Dual-month date range picker with hover preview highlighting, preset shortcuts, automatic endpoint ordering, and narrow-screen fallback.',
+  },
+  {
+    id: 'time-picker', name: 'TimePicker', group: 'fields', status: 'preview', detail: true,
+    summary: '纯原生多列时间选择器，支持时 / 分 / 秒步进列、此刻快捷填充、键盘上下移动与一键清空。',
+    summaryEn: 'Native multi-column time picker supporting hour, minute, and second step lists, quick now fill, arrow-key navigation, and one-click clear.',
+  },
+  {
     id: 'tag-input', name: 'TagInput', group: 'fields', status: 'stable', detail: true,
     summary: '标签草稿与去重、删除；Enter / 按钮添加，空输入 Backspace 移除末项。',
     summaryEn: 'Tag drafts with deduplication and removal; Enter or the add button commits a draft, and Backspace on an empty input removes the last tag.',

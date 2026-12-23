@@ -4,7 +4,7 @@
 
 - Docs channel: Workspace latest / next (latest release: 26.12.1, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 - Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.1). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
-- Entries: 55 (47 components + 8 page primitives)
+- Entries: 59 (51 components + 8 page primitives)
 - Patterns: 4
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -590,6 +590,153 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Outputs normalized uppercase 6-digit HEX without an alpha channel, using pure native HSV/HEX math with zero external dependencies.
 
 Related: Theme, Input, Popover
+
+### Calendar
+
+- Page: https://ui.radishx.com/#/components/calendar
+- Summary: Zero-dependency native Intl calendar supporting day, month, and decade views, disabled rules, and grid keyboard navigation.
+- Import:
+
+```ts
+import { Calendar } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `string | null` — Sets the controlled selected ISO date (YYYY-MM-DD), or null when empty.
+- `defaultValue` — type `string | null`; default `null` — Sets the initial uncontrolled ISO date (YYYY-MM-DD).
+- `onValueChange` — type `(value: string) => void` — Called with the selected ISO date string.
+- `minDate` — type `string` — Earliest selectable ISO date (inclusive).
+- `maxDate` — type `string` — Latest selectable ISO date (inclusive).
+- `disabledDate` — type `(date: string) => boolean` — Predicate returning true for individual ISO dates that should be disabled.
+- `weekStartsOn` — type `0 | 1`; default `1` — First day of the week: 0 for Sunday, 1 for Monday.
+- `showToday` — type `boolean`; default `true` — Shows a footer shortcut to jump to and select today.
+- `label` — type `string` — Accessible name for the calendar region.
+- `className` — type `string`; default `''` — Adds a class name to the calendar container.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: The month grid uses roving tabindex with arrow keys for day/week movement, PageUp / PageDown for months (Shift for years), Home / End for week bounds, and Enter / Space to select.
+- ARIA · RadishUI: The grid uses role="grid" / role="gridcell" with aria-selected and aria-current="date", localizing month and weekday labels via native Intl.DateTimeFormat.
+- Known limitations · RadishUI: Date values use local ISO strings (YYYY-MM-DD) to avoid timezone drift with zero external date library dependencies.
+
+Related: DatePicker, DateRangePicker, ConfigProvider
+
+### DatePicker
+
+- Page: https://ui.radishx.com/#/components/date-picker
+- Summary: Single-date picker built on Calendar with ISO local date values, disabled bounds, custom formatting, and one-click clear.
+- Import:
+
+```ts
+import { DatePicker } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `string | null` — Sets the controlled selected ISO date (YYYY-MM-DD), or null when empty.
+- `defaultValue` — type `string | null`; default `null` — Sets the initial uncontrolled ISO date (YYYY-MM-DD).
+- `onValueChange` — type `(value: string | null) => void` — Called with the selected ISO date or null when cleared.
+- `minDate` — type `string` — Earliest selectable ISO date (inclusive).
+- `maxDate` — type `string` — Latest selectable ISO date (inclusive).
+- `disabledDate` — type `(date: string) => boolean` — Predicate returning true for dates that should be disabled.
+- `weekStartsOn` — type `0 | 1`; default `1` — First day of the week: 0 for Sunday, 1 for Monday.
+- `showToday` — type `boolean`; default `true` — Shows the footer Today shortcut inside the calendar popover.
+- `formatDate` — type `(value: string, locale: string) => string` — Custom formatter for the selected ISO date shown in the trigger.
+- `placeholder` — type `string` — Placeholder shown when no date is selected; defaults to ConfigProvider locale.
+- `clearable` — type `boolean`; default `true` — Shows a one-click clear control when a date is selected.
+- `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the popover.
+- `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
+- `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
+- `className` — type `string`; default `''` — Adds a class name to the trigger.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown, the popover inherits full Calendar grid navigation, and Escape closes with scroll-safe focus return.
+- ARIA · RadishUI: The trigger exposes role="combobox" and aria-haspopup="dialog", inherits FormField bindings, and keeps the clear control independent without nested buttons.
+- Known limitations · RadishUI: Displays tabular YYYY-MM-DD by default; pass formatDate for custom display strings, and pair with TimePicker when time selection is needed.
+
+Related: Calendar, DateRangePicker, TimePicker
+
+### DateRangePicker
+
+- Page: https://ui.radishx.com/#/components/date-range-picker
+- Summary: Dual-month date range picker with hover preview highlighting, preset shortcuts, automatic endpoint ordering, and narrow-screen fallback.
+- Import:
+
+```ts
+import { DateRangePicker } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `DateRangePicker.value` — type `DateRange | null` — Sets the controlled selected date range tuple [YYYY-MM-DD, YYYY-MM-DD], or null when empty.
+- `DateRangePicker.defaultValue` — type `DateRange | null`; default `null` — Sets the initial uncontrolled date range tuple.
+- `DateRangePicker.onValueChange` — type `(value: DateRange | null) => void` — Called with the ordered date range tuple or null when cleared.
+- `DateRangePicker.presets` — type `readonly DateRangePreset[]` — Optional list of quick range presets rendered beside the calendar panes.
+- `DateRangePicker.minDate` — type `string` — Earliest selectable ISO date (inclusive).
+- `DateRangePicker.maxDate` — type `string` — Latest selectable ISO date (inclusive).
+- `DateRangePicker.disabledDate` — type `(date: string) => boolean` — Predicate returning true for dates that should be disabled.
+- `DateRangePicker.weekStartsOn` — type `0 | 1`; default `1` — First day of the week: 0 for Sunday, 1 for Monday.
+- `DateRangePicker.startPlaceholder` — type `string` — Placeholder for the start date segment; defaults to ConfigProvider locale.
+- `DateRangePicker.endPlaceholder` — type `string` — Placeholder for the end date segment; defaults to ConfigProvider locale.
+- `DateRangePicker.clearable` — type `boolean`; default `true` — Shows a one-click clear control when a range is selected.
+- `DateRangePicker.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `DateRangePicker.disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the range popover.
+- `DateRangePicker.surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
+- `DateRangePicker.id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
+- `DateRangePicker.className` — type `string`; default `''` — Adds a class name to the trigger.
+- `DateRangePreset.label` — type `string`; required — Visible shortcut label for the preset.
+- `DateRangePreset.value` — type `DateRange`; required — Range tuple [start, end] applied when the preset is chosen.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown; presets, month navigation, and date cells are keyboard-activatable, and Escape closes with focus return.
+- ARIA · RadishUI: The trigger links to FormField via role="combobox"; range endpoints and spans convey state with aria-selected and forced-colors borders.
+- Known limitations · RadishUI: Viewports below 640px automatically collapse to a single month with wrapped top presets for zero horizontal overflow; endpoints are sorted chronologically on commit.
+
+Related: DatePicker, Calendar, TimePicker
+
+### TimePicker
+
+- Page: https://ui.radishx.com/#/components/time-picker
+- Summary: Native multi-column time picker supporting hour, minute, and second step lists, quick now fill, arrow-key navigation, and one-click clear.
+- Import:
+
+```ts
+import { TimePicker } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `string | null` — Sets the controlled time string (HH:mm or HH:mm:ss), or null when empty.
+- `defaultValue` — type `string | null`; default `null` — Sets the initial uncontrolled time string.
+- `onValueChange` — type `(value: string | null) => void` — Called with the updated time string or null when cleared.
+- `showSeconds` — type `boolean`; default `false` — Displays the seconds column and formats values as HH:mm:ss.
+- `hourStep` — type `number`; default `1` — Increment between selectable hours.
+- `minuteStep` — type `number`; default `1` — Increment between selectable minutes.
+- `secondStep` — type `number`; default `1` — Increment between selectable seconds.
+- `showNow` — type `boolean`; default `true` — Shows a footer shortcut that fills the nearest current local time.
+- `placeholder` — type `string` — Placeholder shown when no time is selected; defaults to ConfigProvider locale.
+- `clearable` — type `boolean`; default `true` — Shows a one-click clear control when a time is selected.
+- `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the time popover.
+- `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
+- `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
+- `className` — type `string`; default `''` — Adds a class name to the trigger.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown; each column supports Up / Down looping navigation and Enter selection, and Escape closes with focus return.
+- ARIA · RadishUI: Each column exposes role="listbox" with localized labels and aria-selected options, while the trigger inherits FormField label and error bindings.
+- Known limitations · RadishUI: Uses 24-hour HH:mm or HH:mm:ss format with zero external dependencies and configurable hour, minute, and second steps.
+
+Related: DatePicker, DateRangePicker, FormField
 
 ### TagInput
 

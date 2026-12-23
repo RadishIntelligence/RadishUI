@@ -16,8 +16,8 @@
 | 阶段 | 核心交付范围 | 当前状态 |
 | --- | --- | --- |
 | **Phase 1：全局底座与高频基础** | `ConfigProvider`（中英文内置语言包 + 默认配置）、`Badge`（角标/红点/`99+`）、`AvatarGroup`（头像叠堆）、`Spin`（容器级加载遮罩）、`Popconfirm`（原地气泡确认）、`ContextMenu`（右键菜单）、`HoverCard`（悬停预览卡）、`ScrollArea`（克制自定义滚动条） | 已完成本地实现、Chrome 验证与 `dev` 本地提交 |
-| **Phase 2：表单与选择深度升级** | **2-A**：`Checkbox` `indeterminate` + `CheckboxGroup`、`Input.Password` / `PasswordInput` + `showCount`、`Form` 水平/行内布局与动态 `FormList`；**2-B**：`MultiSelect`、`Cascader`、`Rate`、`ColorPicker` | 2-A 已本地提交（`c3ea01c`）；2-B 已完成本地实现与 Chrome 验证 |
-| **Phase 3：日期与时间体系** | `Calendar`（月/年/十年网格键盘导航）、`DatePicker`、`DateRangePicker`（快捷区间预设、禁用规则、双月面板）、`TimePicker`（纯原生 `Intl` 零日期库依赖） | 待启动 |
+| **Phase 2：表单与选择深度升级** | **2-A**：`Checkbox` `indeterminate` + `CheckboxGroup`、`Input.Password` / `PasswordInput` + `showCount`、`Form` 水平/行内布局与动态 `FormList`；**2-B**：`MultiSelect`、`Cascader`、`Rate`、`ColorPicker` | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`c3ea01c` / `c706302`） |
+| **Phase 3：日期与时间体系** | `Calendar`（月/年/十年网格键盘导航）、`DatePicker`、`DateRangePicker`（快捷区间预设、禁用规则、双月面板）、`TimePicker`（纯原生 `Intl` 零日期库依赖） | 已完成本地实现与 Chrome 验证 |
 | **Phase 4：树形与企业级数据引擎** | `Tree`（展开动效、级联半选、搜索高亮）、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`（穿梭框） | 待启动 |
 | **Phase 5：导航、多媒体与信息展示完备** | `Steps`（水平/垂直/点状步骤条）、`NavMenu`（多级可折叠侧栏菜单与收起悬浮子菜单）、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 排版增强、`Drawer` 四方位与尺寸 | 待启动 |
 | **Phase 6：旗舰级文档站与 Playground** | 吸收原 F-04 M4：清理内部代号、分离设计系统主站与演示工作台、Bento 实景首页、全站浮动 Theme Studio、可视缩略图目录、企业级综合演练场与交互式 Props Playground | 待启动 |
@@ -90,6 +90,26 @@
 - 零新增运行依赖，目录扩展至 **55 条（41 内部稳定 / 14 预览）**、197 个交互示例、607 行双语 API、235 条行为声明、115 条站内搜索索引。
 - `npm run build`（270 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 35 文件 / `69.4 kB`、`dist/index.js` `146.97 kB` / gzip `32.29 kB`）全绿。
 - Playwright 47/47 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗与浮层展开态 11 组实图（`output/f05-p2b-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
+
+---
+
+## Phase 3：日期与时间体系（设计基线与验收）
+
+### 1. 零依赖纯原生日期时间内核：`dateUtils.ts`
+- 全套日期组件统一采用无时区漂移的本地 ISO 字符串 `YYYY-MM-DD` 与 24 小时时间字符串 `HH:mm` / `HH:mm:ss`，借助浏览器原生 `Intl.DateTimeFormat` 实时根据 `ConfigProvider` 生成本地化年月标题、月份表与星期简称，零外部日期库依赖。
+
+### 2. 日历与单日选择：`Calendar`、`DatePicker`
+- **`Calendar`**：6×7 固定高度月视图网格，支持月视图 → 12 月年视图 → 十年视图无缝切换；内置 roving tabindex 全套网格键盘导航（方向键、PageUp/PageDown 翻月与 Shift 翻年、Home/End 跳周首尾、Enter/Space 确认），支持 `minDate` / `maxDate` / `disabledDate`、`weekStartsOn` 与底部「今天」快捷按钮。
+- **`DatePicker`**：基于 `Popover` + `Calendar`，无嵌套按钮 `role="combobox"` 触发器、支持自定义 `formatDate`、一键清空、`FormField` 关联与关闭无滚动回焦。
+
+### 3. 双月区间与多列时间：`DateRangePicker`、`TimePicker`
+- **`DateRangePicker`**：桌面端双月并排联动 + 左侧可选快捷区间预设（`presets`），悬停实时渲染连续区间高亮带，起止反选自动按早到晚排序提交；`< 640px` 窄屏自动收敛为单月视图并将预设折行至顶部，保持零横向溢出。
+- **`TimePicker`**：2–3 列（时 / 分 / 可选秒）滚轮选择，支持 `hourStep` / `minuteStep` / `secondStep`、方向键循环步进、底部「此刻」快捷填充与「确定」收口。
+
+### 4. Phase 3 验收证据（2026-12-23）
+- 零新增运行依赖，目录扩展至 **59 条（41 内部稳定 / 18 预览，新增 4 条诚实标为 `preview`）**、209 个交互示例、666 行双语 API、247 条行为声明、119 条站内搜索索引。
+- `npm run build`（275 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 40 文件 / `77.9 kB`、`dist/index.js` `183.90 kB` / gzip `38.03 kB`）全绿。
+- Playwright 48/48 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗与浮层展开态 11 组实图（`output/f05-p3-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
 
 ---
 

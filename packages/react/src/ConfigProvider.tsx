@@ -77,6 +77,28 @@ export interface RadishLocale {
     saturationLabel: string;
     presetsLabel: string;
   };
+  datePicker: {
+    placeholder: string;
+    startPlaceholder: string;
+    endPlaceholder: string;
+    today: string;
+    prevYear: string;
+    nextYear: string;
+    prevMonth: string;
+    nextMonth: string;
+    prevDecade: string;
+    nextDecade: string;
+    selectMonth: string;
+    selectYear: string;
+  };
+  timePicker: {
+    placeholder: string;
+    now: string;
+    confirm: string;
+    hour: string;
+    minute: string;
+    second: string;
+  };
 }
 
 export const zhCN: RadishLocale = {
@@ -153,6 +175,28 @@ export const zhCN: RadishLocale = {
     saturationLabel: '饱和度与明度',
     presetsLabel: '预设色板',
   },
+  datePicker: {
+    placeholder: '请选择日期',
+    startPlaceholder: '开始日期',
+    endPlaceholder: '结束日期',
+    today: '今天',
+    prevYear: '上一年',
+    nextYear: '下一年',
+    prevMonth: '上一月',
+    nextMonth: '下一月',
+    prevDecade: '上一十年',
+    nextDecade: '下一十年',
+    selectMonth: '选择月份',
+    selectYear: '选择年份',
+  },
+  timePicker: {
+    placeholder: '请选择时间',
+    now: '此刻',
+    confirm: '确定',
+    hour: '时',
+    minute: '分',
+    second: '秒',
+  },
 };
 
 export const enUS: RadishLocale = {
@@ -228,6 +272,28 @@ export const enUS: RadishLocale = {
     hueLabel: 'Hue',
     saturationLabel: 'Saturation and brightness',
     presetsLabel: 'Preset swatches',
+  },
+  datePicker: {
+    placeholder: 'Select date',
+    startPlaceholder: 'Start date',
+    endPlaceholder: 'End date',
+    today: 'Today',
+    prevYear: 'Previous year',
+    nextYear: 'Next year',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    prevDecade: 'Previous decade',
+    nextDecade: 'Next decade',
+    selectMonth: 'Select month',
+    selectYear: 'Select year',
+  },
+  timePicker: {
+    placeholder: 'Select time',
+    now: 'Now',
+    confirm: 'OK',
+    hour: 'Hour',
+    minute: 'Min',
+    second: 'Sec',
   },
 };
 

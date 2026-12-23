@@ -42,6 +42,13 @@ const typeMap = {
   ],
   slider: ['SliderProps'],
   'color-picker': ['ColorPickerProps'],
+  calendar: ['CalendarProps'],
+  'date-picker': ['DatePickerProps'],
+  'date-range-picker': [
+    { component: 'DateRangePicker', type: 'DateRangePickerProps' },
+    { component: 'DateRangePreset', type: 'DateRangePreset' },
+  ],
+  'time-picker': ['TimePickerProps'],
   'tag-input': ['TagInputProps'],
   upload: ['UploadProps'],
   'radio-group': ['RadioGroupProps'],

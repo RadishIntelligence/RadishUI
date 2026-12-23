@@ -110,7 +110,7 @@ test('模式示例：新建资源对话框与破坏性确认', async ({ page }) 
 
 async function componentIds(page) {
   await page.goto('/#/catalog');
-  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 55);
+  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 59);
   const hrefs = await page.locator('a.catalog-card[href^="#/components/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
   return [...new Set(hrefs.map(href => href.replace('#/components/', '')))];
 }
@@ -247,7 +247,7 @@ test.describe('强制颜色', () => {
 test('全部组件页可加载，结构、行为表与高亮齐全', async ({ page }) => {
   test.setTimeout(120_000);
   const ids = await componentIds(page);
-  expect(ids.length).toBe(55);
+  expect(ids.length).toBe(59);
   const failures = [];
   for (const id of ids) {
     const errors = [];
@@ -377,7 +377,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 115 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 119 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('3 个结果');
@@ -514,7 +514,7 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
   await page.getByRole('button', { name: '清空输入' }).click();
-  await expect(page.locator('a.catalog-card')).toHaveCount(55);
+  await expect(page.locator('a.catalog-card')).toHaveCount(59);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的资源');
@@ -528,7 +528,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
   await expect(page.locator('.catalog-footnote')).toContainText('41 个条目已由站内真实页面采用');
-  await expect(page.locator('.catalog-footnote')).toContainText('14 个条目仅有组件页示例');
+  await expect(page.locator('.catalog-footnote')).toContainText('18 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
   await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
@@ -537,7 +537,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
   await expect(page.locator('.changelog-version')).toContainText('41 个内部稳定');
-  await expect(page.locator('.changelog-version')).toContainText('14 个预览');
+  await expect(page.locator('.changelog-version')).toContainText('18 个预览');
 });
 
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
@@ -786,7 +786,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('115 entries');
+  await expect(page.locator('.search-count')).toHaveText('119 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(5);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
@@ -863,7 +863,7 @@ test('目录分组筛选、多角色代码高亮与色块点击复制', async ({
   await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
   await expect(page.locator('.catalog-card')).toHaveCount(2);
   await page.getByRole('button', { name: '清除', exact: true }).click();
-  await expect(page.locator('.catalog-count')).toHaveText('55 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('59 个组件');
 
   const buttonRoot = await openComponent(page, 'button');
   await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
@@ -1245,7 +1245,7 @@ test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Ta
   await page.getByRole('button', { name: '清空输入' }).click();
   await expect(catalogInput).toHaveValue('');
   await expect(catalogInput).toBeFocused();
-  await expect(page.locator('.catalog-count')).toHaveText('55 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('59 个组件');
 
   // 2. Select groups & leading icons
   const selectRoot = await openComponent(page, 'select');
@@ -1467,4 +1467,58 @@ test('F-05 Phase 2-B：MultiSelect、Cascader、Rate 与 ColorPicker', async ({ 
   await expect(cpTrigger).toContainText('#FF00CC');
   await page.keyboard.press('Escape');
   await expect(cpPanel).toBeHidden();
+});
+
+test('F-05 Phase 3：Calendar、DatePicker、DateRangePicker 与 TimePicker', async ({ page }) => {
+  // 1. Calendar day / month / year switching & grid keyboard navigation
+  const calRoot = await openComponent(page, 'calendar');
+  const calBasic = example(calRoot, 'basic');
+  const activeCell = calBasic.locator('[data-date="2026-12-23"]');
+  await activeCell.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(calBasic).toContainText('已选日期：2026-12-24');
+  await calBasic.getByRole('button', { name: '选择月份' }).click();
+  await calBasic.locator('.rd-calendar__panel-cell').first().click();
+  await expect(calBasic.locator('[data-date="2026-01-15"]')).toBeVisible();
+
+  // 2. DatePicker select date & one-click clear
+  const dpRoot = await openComponent(page, 'date-picker');
+  const dpBasic = example(dpRoot, 'basic');
+  const dpTrigger = dpBasic.locator('.rd-picker__trigger');
+  await expect(dpTrigger).toContainText('2026-12-23');
+  await dpTrigger.click();
+  await page.locator('.rd-picker__popover [data-date="2026-12-25"]').click();
+  await expect(dpTrigger).toContainText('2026-12-25');
+  await dpBasic.getByRole('button', { name: '清除' }).click();
+  await expect(dpBasic).toContainText('未选择');
+
+  // 3. DateRangePicker preset & two-click range ordering
+  const drpRoot = await openComponent(page, 'date-range-picker');
+  const drpPresets = example(drpRoot, 'presets');
+  await drpPresets.locator('.rd-picker__trigger').click();
+  await page.locator('.rd-range-picker__preset', { hasText: '整个 12 月' }).click();
+  await expect(drpPresets.locator('.rd-picker__trigger')).toContainText('2026-12-01');
+  await expect(drpPresets.locator('.rd-picker__trigger')).toContainText('2026-12-31');
+  await expect(page.locator('.rd-range-picker__popover')).toBeHidden();
+
+  const drpBasic = example(drpRoot, 'basic');
+  await drpBasic.locator('.rd-picker__trigger').click();
+  await page.locator('.rd-range-picker__popover[data-state="open"] [data-date="2026-12-20"]').first().click();
+  await page.locator('.rd-range-picker__popover[data-state="open"] [data-date="2026-12-12"]').first().click();
+  await expect(drpBasic).toContainText('2026-12-12 至 2026-12-20');
+
+  // 4. TimePicker column selection, seconds, & clear
+  const tpRoot = await openComponent(page, 'time-picker');
+  const tpBasic = example(tpRoot, 'basic');
+  const tpTrigger = tpBasic.locator('.rd-picker__trigger');
+  await expect(tpTrigger).toContainText('09:30');
+  await tpTrigger.click();
+  const tpPanel = page.locator('.rd-time-picker__popover');
+  await tpPanel.getByRole('listbox', { name: '时' }).getByRole('option', { name: '14' }).click();
+  await tpPanel.getByRole('listbox', { name: '分' }).getByRole('option', { name: '45' }).click();
+  await tpPanel.getByRole('button', { name: '确定' }).click();
+  await expect(tpTrigger).toContainText('14:45');
+  await tpBasic.getByRole('button', { name: '清除' }).click();
+  await expect(tpBasic).toContainText('未选择');
 });

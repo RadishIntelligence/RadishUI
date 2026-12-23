@@ -82,3 +82,19 @@ export function PlusIcon({ size = 16, ...props }: IconProps) {
 export function StarIcon({ size = 16, ...props }: IconProps) {
   return <svg {...baseProps(size, props)}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>;
 }
+
+export function CalendarIcon({ size = 16, ...props }: IconProps) {
+  return <svg {...baseProps(size, props)}><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></svg>;
+}
+
+export function ClockIcon({ size = 16, ...props }: IconProps) {
+  return <svg {...baseProps(size, props)}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>;
+}
+
+export function ChevronsLeftIcon({ size = 16, ...props }: IconProps) {
+  return <svg {...baseProps(size, props)}><path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" /></svg>;
+}
+
+export function ChevronsRightIcon({ size = 16, ...props }: IconProps) {
+  return <svg {...baseProps(size, props)}><path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" /></svg>;
+}
