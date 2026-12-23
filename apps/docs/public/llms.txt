@@ -4,7 +4,7 @@
 
 - 文档通道：工作区最新 / next（最近正式发行：26.12.1，https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release）
 - 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 26.12.1）的新组件、页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 `package.json` 中实际安装的 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 版本。
-- 条目：51 个（43 个组件 + 8 个页面原语）
+- 条目：55 个（47 个组件 + 8 个页面原语）
 - 模式：4
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -438,6 +438,92 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：Select、Command、FormField
 
+### MultiSelect
+
+- 页面：https://ui.radishx.com/#/components/multi-select
+- 摘要：可搜索多选标签下拉，支持分组过滤、+N 溢出折叠、Backspace 回删末项、一键清空与 FormField 关联。
+- 导入：
+
+```ts
+import { MultiSelect } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `MultiSelect.value` — 类型 `readonly string[]` — 受控已选值列表；与 defaultValue 二选一。
+- `MultiSelect.defaultValue` — 类型 `readonly string[]`；默认 [] — 非受控初始已选值列表。
+- `MultiSelect.onValueChange` — 类型 `(value: string[]) => void` — 选中列表变化时回调。
+- `MultiSelect.options` — 类型 `readonly MultiSelectOption[]`；必填 — 可选项列表，支持按 group 自动分组。
+- `MultiSelect.placeholder` — 类型 `string` — 未选中时的占位文案；未传时读取 ConfigProvider 语言包。
+- `MultiSelect.searchPlaceholder` — 类型 `string` — 浮层内搜索框占位文案；未传时读取 ConfigProvider 语言包。
+- `MultiSelect.emptyText` — 类型 `string` — 无匹配选项时的空态文案；未传时读取 ConfigProvider 语言包。
+- `MultiSelect.maxTagCount` — 类型 `number` — 触发器内最多直接展示的标签数；超出折叠为 +N 胶囊。
+- `MultiSelect.clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮；有已选项且可用时显示。
+- `MultiSelect.clearLabel` — 类型 `string` — 清空按钮的可访问名称；未传时读取 ConfigProvider 语言包。
+- `MultiSelect.label` — 类型 `string` — 独立使用时提供可访问名称；FormField 内自动关联。
+- `MultiSelect.disabled` — 类型 `boolean`；默认 false — 禁用选择器。
+- `MultiSelect.surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式：outline 默认描边，filled 柔底。
+- `MultiSelect.id` — 类型 `string` — 触发器自定义 id；在 FormField 内自动继承。
+- `MultiSelect.className` — 类型 `string`；默认 '' — 附加类名。
+- `MultiSelectOption.value` — 类型 `string`；必填 — 选项提交值。
+- `MultiSelectOption.label` — 类型 `string`；必填 — 选项展示文案。
+- `MultiSelectOption.group` — 类型 `string` — 可选所属分组名；相同分组自动归类。
+- `MultiSelectOption.description` — 类型 `string` — 可选辅助说明或副标题。
+- `MultiSelectOption.icon` — 类型 `ReactNode` — 前置图标。
+- `MultiSelectOption.keywords` — 类型 `readonly string[]` — 额外搜索关键词，不直接显示但参与过滤。
+- `MultiSelectOption.disabled` — 类型 `boolean` — 禁用该选项。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：触发器支持 Enter / Space / ArrowDown 展开与 Backspace 移除末项；浮层内搜索框支持方向键、Home / End、Enter 切换勾选与空搜索 Backspace 回删。
+- ARIA · RadishUI：触发器声明 role="combobox" 与 aria-expanded，列表声明 aria-multiselectable="true"，每个标签删除按钮具名且不嵌套于 button 内。
+- 焦点 · RadishUI：打开浮层自动聚焦搜索框，Escape 或点击外部关闭后无滚动回焦至触发器；maxTagCount 超出部分折叠为 +N 胶囊。
+
+相关：Combobox、Select、TagInput
+
+### Cascader
+
+- 页面：https://ui.radishx.com/#/components/cascader
+- 摘要：多级树形联选面板，支持点击/悬停展开、任意级选中、方向键跨列导航与自定义路径渲染。
+- 导入：
+
+```ts
+import { Cascader } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `Cascader.value` — 类型 `readonly string[]` — 受控已选路径值数组；与 defaultValue 二选一。
+- `Cascader.defaultValue` — 类型 `readonly string[]`；默认 [] — 非受控初始路径值数组。
+- `Cascader.onValueChange` — 类型 `(value: string[], selectedOptions: CascaderOption[]) => void` — 路径变更回调，同时回传完整节点链。
+- `Cascader.options` — 类型 `readonly CascaderOption[]`；必填 — 树形级联选项。
+- `Cascader.expandTrigger` — 类型 `'click' | 'hover'`；默认 'click' — 展开子级方式：click 点击展开或 hover 悬停展开。
+- `Cascader.changeOnSelect` — 类型 `boolean`；默认 false — 允许点击任意非叶父级即刻更新选中值。
+- `Cascader.separator` — 类型 `string`；默认 ' / ' — 触发器路径拼接分隔符。
+- `Cascader.displayRender` — 类型 `(labels: string[], selectedOptions: CascaderOption[]) => ReactNode` — 自定义触发器中选中路径的展示内容。
+- `Cascader.placeholder` — 类型 `string` — 未选中时的占位文案；未传时读取 ConfigProvider 语言包。
+- `Cascader.emptyText` — 类型 `string` — 无可选项时的空态文案；未传时读取 ConfigProvider 语言包。
+- `Cascader.clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
+- `Cascader.label` — 类型 `string` — 独立使用时提供可访问名称；FormField 内自动关联。
+- `Cascader.disabled` — 类型 `boolean`；默认 false — 禁用级联选择器。
+- `Cascader.surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式：outline 默认描边，filled 柔底。
+- `Cascader.id` — 类型 `string` — 触发器自定义 id；在 FormField 内自动继承。
+- `Cascader.className` — 类型 `string`；默认 '' — 附加类名。
+- `CascaderOption.value` — 类型 `string`；必填 — 节点提交值。
+- `CascaderOption.label` — 类型 `string`；必填 — 节点展示文案。
+- `CascaderOption.children` — 类型 `readonly CascaderOption[]` — 子级选项列表；无子级时视为叶节点。
+- `CascaderOption.disabled` — 类型 `boolean` — 禁用该节点。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：触发器支持 Enter / Space / ArrowDown 展开；面板内支持上下键在同列移动（跳过禁用项）、右键进入子级、左键返回父级、Enter / Space 选中。
+- ARIA · RadishUI：各列使用 role="menu"，选项使用 role="menuitemradio" 配合 aria-checked 与 aria-expanded 表达路径与子级状态；在 FormField 内自动关联标签与错误。
+- 已知限制 · RadishUI：窄屏下多级列通过面板内部横向滚动承载，不撑宽页面；异步动态加载子节点由调用方按需更新 options。
+
+相关：Select、MultiSelect、FormField
+
 ### Slider
 
 - 页面：https://ui.radishx.com/#/components/slider
@@ -472,6 +558,38 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：需要精确键入大范围数值时请配合或改用 InputNumber。
 
 相关：InputNumber、Progress、FormField
+
+### ColorPicker
+
+- 页面：https://ui.radishx.com/#/components/color-picker
+- 摘要：零依赖纯原生颜色选择器，内置 2D HSV 色板、色相滑块、HEX 输入校验与预设色卡。
+- 导入：
+
+```ts
+import { ColorPicker } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `value` — 类型 `string` — 受控 HEX 颜色值（如 '#16A34A'）；与 defaultValue 二选一。
+- `defaultValue` — 类型 `string`；默认 '#16A34A' — 非受控初始 HEX 颜色值。
+- `onValueChange` — 类型 `(color: string) => void` — 颜色变更回调（输出规范化大写 6 位 HEX）。
+- `presets` — 类型 `readonly string[]` — 可选预设色卡列表（HEX 字符串）；未传时提供内置 8 色卡，传空数组隐藏。
+- `showText` — 类型 `boolean`；默认 true — 在触发器中同步显示当前 HEX 色值。
+- `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
+- `disabled` — 类型 `boolean`；默认 false — 禁用颜色选择器。
+- `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
+- `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：2D 饱和度/明度色板与色相滑块均支持 Tab 聚焦与方向键微调（按住 Shift 1% 精细步进），HEX 输入框支持键盘输入并在失焦时规范化。
+- ARIA · RadishUI：色板与色相条均声明 role="slider" 及实时 aria-valuetext，预设色卡使用 aria-pressed 表达当前命中状态。
+- 已知限制 · RadishUI：当前输出规范化 6 位大写 HEX（暂不含 Alpha 透明度通道），所有色域换算纯原生零外部依赖。
+
+相关：Theme、Input、Popover
 
 ### TagInput
 
@@ -775,6 +893,43 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：多选必填或最少勾选数由调用方校验，全选 / 半选状态由外部搭配 Checkbox indeterminate 协同控制。
 
 相关：Checkbox、RadioGroup、FormField
+
+### Rate
+
+- 页面：https://ui.radishx.com/#/components/rate
+- 摘要：星级与自定义符号评分，支持 0.5 半星、再次点击清除、只读展示、语义提示与键盘微调。
+- 导入：
+
+```ts
+import { Rate } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `value` — 类型 `number` — 受控评分值；与 defaultValue 二选一。
+- `defaultValue` — 类型 `number`；默认 0 — 非受控初始评分值。
+- `onValueChange` — 类型 `(value: number) => void` — 评分变化回调。
+- `onHoverChange` — 类型 `(value: number | null) => void` — 悬停预览评分变化回调；离开时传回 null。
+- `count` — 类型 `number`；默认 5 — 评分总星数，默认 5。
+- `allowHalf` — 类型 `boolean`；默认 false — 是否允许 0.5 半星评分。
+- `allowClear` — 类型 `boolean`；默认 true — 再次点击当前分值时允许清空为 0。
+- `readOnly` — 类型 `boolean`；默认 false — 只读展示模式，不响应点击与键盘变更。
+- `disabled` — 类型 `boolean`；默认 false — 禁用评分控件。
+- `character` — 类型 `ReactNode` — 自定义评分图标或字符（默认星形图标）。
+- `tooltips` — 类型 `readonly string[]` — 每档语义提示文案（如 ['很差', '较差', '一般', '满意', '极佳']）。
+- `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
+- `size` — 类型 `RateSize`；默认 'md' — 评分图标尺寸档位。
+- `id` — 类型 `string` — 控件 id；FormField 内自动继承。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：控件以单个 Tab 进入，方向键按 1 或 0.5（allowHalf）步进，Home / End 跳转 0 与最大值，数字键 0–9 可直接评分。
+- ARIA · RadishUI：使用 role="slider" 配合 aria-valuemin / max / now / valuetext 与 aria-readonly，在 FormField 内自动继承标签与错误关联。
+- 已知限制 · RadishUI：悬停缩放动效在 prefers-reduced-motion 下自动静音；forced-colors 下选中星标切换为系统 Highlight 色。
+
+相关：Slider、RadioGroup、FormField
 
 ### Switch
 

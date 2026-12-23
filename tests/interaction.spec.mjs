@@ -110,7 +110,7 @@ test('模式示例：新建资源对话框与破坏性确认', async ({ page }) 
 
 async function componentIds(page) {
   await page.goto('/#/catalog');
-  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 51);
+  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 55);
   const hrefs = await page.locator('a.catalog-card[href^="#/components/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
   return [...new Set(hrefs.map(href => href.replace('#/components/', '')))];
 }
@@ -247,7 +247,7 @@ test.describe('强制颜色', () => {
 test('全部组件页可加载，结构、行为表与高亮齐全', async ({ page }) => {
   test.setTimeout(120_000);
   const ids = await componentIds(page);
-  expect(ids.length).toBe(51);
+  expect(ids.length).toBe(55);
   const failures = [];
   for (const id of ids) {
     const errors = [];
@@ -377,7 +377,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 111 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 115 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('3 个结果');
@@ -514,7 +514,7 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
   await page.getByRole('button', { name: '清空输入' }).click();
-  await expect(page.locator('a.catalog-card')).toHaveCount(51);
+  await expect(page.locator('a.catalog-card')).toHaveCount(55);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的资源');
@@ -528,7 +528,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
   await expect(page.locator('.catalog-footnote')).toContainText('41 个条目已由站内真实页面采用');
-  await expect(page.locator('.catalog-footnote')).toContainText('10 个条目仅有组件页示例');
+  await expect(page.locator('.catalog-footnote')).toContainText('14 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
   await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
@@ -537,7 +537,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
   await expect(page.locator('.changelog-version')).toContainText('41 个内部稳定');
-  await expect(page.locator('.changelog-version')).toContainText('10 个预览');
+  await expect(page.locator('.changelog-version')).toContainText('14 个预览');
 });
 
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
@@ -786,7 +786,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('111 entries');
+  await expect(page.locator('.search-count')).toHaveText('115 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(5);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
@@ -863,7 +863,7 @@ test('目录分组筛选、多角色代码高亮与色块点击复制', async ({
   await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
   await expect(page.locator('.catalog-card')).toHaveCount(2);
   await page.getByRole('button', { name: '清除', exact: true }).click();
-  await expect(page.locator('.catalog-count')).toHaveText('51 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('55 个组件');
 
   const buttonRoot = await openComponent(page, 'button');
   await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
@@ -1245,7 +1245,7 @@ test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Ta
   await page.getByRole('button', { name: '清空输入' }).click();
   await expect(catalogInput).toHaveValue('');
   await expect(catalogInput).toBeFocused();
-  await expect(page.locator('.catalog-count')).toHaveText('51 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('55 个组件');
 
   // 2. Select groups & leading icons
   const selectRoot = await openComponent(page, 'select');
@@ -1402,4 +1402,69 @@ test('F-05 Phase 2-A：Input.Password、showCount、CheckboxGroup、Form 布局�
   await listEx.getByRole('button', { name: '移除第 3 项' }).click();
   await expect(listEx.locator('.rd-form-list__item')).toHaveCount(2);
   await expect(listEx.getByRole('button', { name: '移除第 2 项' })).toBeFocused();
+});
+
+test('F-05 Phase 2-B：MultiSelect、Cascader、Rate 与 ColorPicker', async ({ page }) => {
+  // 1. MultiSelect search, toggle, chip remove, and +N overflow
+  const msRoot = await openComponent(page, 'multi-select');
+  const msBasic = example(msRoot, 'basic');
+  const msTrigger = msBasic.locator('.rd-multiselect__trigger');
+  await expect(msBasic.locator('.rd-multiselect__chip')).toHaveCount(2);
+  await msTrigger.click();
+  const msSearch = page.locator('.rd-multiselect__content .rd-command__input');
+  await msSearch.fill('数据');
+  await page.locator('.rd-multiselect__content [role="option"]', { hasText: '数据表格' }).click();
+  await page.keyboard.press('Escape');
+  await expect(msBasic).toContainText('tokens, form, table');
+  await msBasic.getByRole('button', { name: '移除 表单控件' }).click();
+  await expect(msBasic).toContainText('tokens, table');
+
+  const msOverflow = example(msRoot, 'overflow');
+  await expect(msOverflow.locator('.rd-multiselect__overflow')).toHaveText('+2');
+
+  // 2. Cascader 3-level click path & keyboard cross-column selection
+  const casRoot = await openComponent(page, 'cascader');
+  const casBasic = example(casRoot, 'basic');
+  const casTrigger = casBasic.locator('.rd-cascader__trigger');
+  await expect(casTrigger).toContainText('华东大区 / 上海 / 浦东节点');
+  await casTrigger.click();
+  await page.locator('.rd-cascader__option', { hasText: '华北大区' }).click();
+  await page.locator('.rd-cascader__option', { hasText: '北京' }).click();
+  await page.locator('.rd-cascader__option', { hasText: '朝阳节点' }).click();
+  await expect(casTrigger).toContainText('华北大区 / 北京 / 朝阳节点');
+  await casBasic.getByRole('button', { name: '清除' }).click();
+  await expect(casBasic).toContainText('未选择');
+
+  // 3. Rate keyboard stepping, half-star, and read-only
+  const rateRoot = await openComponent(page, 'rate');
+  const rateBasic = example(rateRoot, 'basic');
+  const rateSlider = rateBasic.getByRole('slider');
+  await expect(rateSlider).toHaveAttribute('aria-valuenow', '4');
+  await rateSlider.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(rateSlider).toHaveAttribute('aria-valuenow', '5');
+  await expect(rateBasic).toContainText('当前评分：5 / 5');
+
+  const rateHalf = example(rateRoot, 'half');
+  const halfSlider = rateHalf.getByRole('slider');
+  await halfSlider.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(halfSlider).toHaveAttribute('aria-valuenow', '3');
+
+  // 4. ColorPicker preset selection & HEX input normalization
+  const cpRoot = await openComponent(page, 'color-picker');
+  const cpBasic = example(cpRoot, 'basic');
+  const cpTrigger = cpBasic.locator('.rd-color-picker__trigger');
+  await expect(cpTrigger).toContainText('#16A34A');
+  await cpTrigger.click();
+  const cpPanel = page.locator('.rd-color-picker__panel');
+  await expect(cpPanel).toBeVisible();
+  await cpPanel.getByRole('button', { name: '#2563EB' }).click();
+  await expect(cpTrigger).toContainText('#2563EB');
+  const hexInput = cpPanel.getByLabel('HEX 色值');
+  await hexInput.fill('#f0c');
+  await hexInput.blur();
+  await expect(cpTrigger).toContainText('#FF00CC');
+  await page.keyboard.press('Escape');
+  await expect(cpPanel).toBeHidden();
 });

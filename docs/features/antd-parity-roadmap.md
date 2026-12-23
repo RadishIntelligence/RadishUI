@@ -16,7 +16,7 @@
 | 阶段 | 核心交付范围 | 当前状态 |
 | --- | --- | --- |
 | **Phase 1：全局底座与高频基础** | `ConfigProvider`（中英文内置语言包 + 默认配置）、`Badge`（角标/红点/`99+`）、`AvatarGroup`（头像叠堆）、`Spin`（容器级加载遮罩）、`Popconfirm`（原地气泡确认）、`ContextMenu`（右键菜单）、`HoverCard`（悬停预览卡）、`ScrollArea`（克制自定义滚动条） | 已完成本地实现、Chrome 验证与 `dev` 本地提交 |
-| **Phase 2：表单与选择深度升级** | **2-A**：`Checkbox` `indeterminate` + `CheckboxGroup`、`Input.Password` / `PasswordInput` + `showCount`、`Form` 水平/行内布局与动态 `FormList`；**2-B**：`MultiSelect`、`Cascader`、`Rate`、`ColorPicker` | 2-A 已完成本地实现与 Chrome 验证；2-B 待启动 |
+| **Phase 2：表单与选择深度升级** | **2-A**：`Checkbox` `indeterminate` + `CheckboxGroup`、`Input.Password` / `PasswordInput` + `showCount`、`Form` 水平/行内布局与动态 `FormList`；**2-B**：`MultiSelect`、`Cascader`、`Rate`、`ColorPicker` | 2-A 已本地提交（`c3ea01c`）；2-B 已完成本地实现与 Chrome 验证 |
 | **Phase 3：日期与时间体系** | `Calendar`（月/年/十年网格键盘导航）、`DatePicker`、`DateRangePicker`（快捷区间预设、禁用规则、双月面板）、`TimePicker`（纯原生 `Intl` 零日期库依赖） | 待启动 |
 | **Phase 4：树形与企业级数据引擎** | `Tree`（展开动效、级联半选、搜索高亮）、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`（穿梭框） | 待启动 |
 | **Phase 5：导航、多媒体与信息展示完备** | `Steps`（水平/垂直/点状步骤条）、`NavMenu`（多级可折叠侧栏菜单与收起悬浮子菜单）、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 排版增强、`Drawer` 四方位与尺寸 | 待启动 |
@@ -67,6 +67,29 @@
 - 零新增运行依赖，目录扩展至 **51 条（41 内部稳定 / 10 预览）**、185 个交互示例、540 行双语 API、223 条行为声明、111 条站内搜索索引。
 - `npm run build`（266 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 31 文件 / `60.0 kB`、`dist/index.js` `115.93 kB` / gzip `26.54 kB`）全绿。
 - Playwright 46/46 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗 10 组实图（`output/f05-p2a-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
+
+---
+
+## Phase 2-B：复合选择器与富输入控件（设计基线与验收）
+
+### 1. 多选标签下拉：`MultiSelect`
+- 复用并扩展 `Command.tsx` 内部 `SearchableList`（支持 `selectedIds` / `multiSelect` / `onBackspaceEmpty`），无嵌套按钮（触发器采用 `role="combobox"` + `tabIndex` 容器配合独立删除标签与一键清空按钮）。
+- 支持分组搜索过滤、`maxTagCount` 超出折叠为 `+N` 胶囊、空搜索 `Backspace` 回删末项、填充表面、禁用态及 `ConfigProvider` 国际化；独立目录条目 `multi-select` 诚实标为 `preview`。
+
+### 2. 多级树形联选：`Cascader`
+- 支持树形 `options`、`value: string[]` 受控/非受控路径、`expandTrigger: 'click' | 'hover'`、`changeOnSelect` 任意级选中、自定义 `separator` 与 `displayRender`、一键清空及 `FormField` 关联。
+- 完整键盘跨列导航（上下移动跳过禁用项、右键进子列、左键返父列、Enter/Space 确认、Escape 无滚动回焦），320px 窄屏通过面板内部横向滚动保持 0 页面溢出；独立目录条目 `cascader` 诚实标为 `preview`。
+
+### 3. 评分控件：`Rate`
+- 基于内置 `StarIcon` 零依赖实现双层叠星，支持 `count`、`allowHalf`（0.5 半星切分）、`allowClear`、`readOnly`、`disabled`、自定义 `character`、`tooltips` 与三档 `size`；单 Tab `role="slider"` 配合方向键/Home/End/数字键 `0–9` 快速评分；独立目录条目 `rate` 诚实标为 `preview`。
+
+### 4. 纯原生取色器：`ColorPicker`
+- 零外部依赖纯原生 HSV/HEX 双向换算，提供 2D 饱和度/明度色板（Pointer Capture 拖拽 + 四方向键/Shift 1% 精调）、全光谱色相条、实时校验规范化的 HEX 输入框与预设色卡网格（默认 8 色，可自定义或隐藏），触发器保持紧凑 `fit-content` 宽度；独立目录条目 `color-picker` 诚实标为 `preview`。
+
+### 5. Phase 2-B 验收证据（2026-12-23）
+- 零新增运行依赖，目录扩展至 **55 条（41 内部稳定 / 14 预览）**、197 个交互示例、607 行双语 API、235 条行为声明、115 条站内搜索索引。
+- `npm run build`（270 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 35 文件 / `69.4 kB`、`dist/index.js` `146.97 kB` / gzip `32.29 kB`）全绿。
+- Playwright 47/47 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗与浮层展开态 11 组实图（`output/f05-p2b-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
 
 ---
 

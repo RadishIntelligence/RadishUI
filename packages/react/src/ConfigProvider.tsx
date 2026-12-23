@@ -60,6 +60,23 @@ export interface RadishLocale {
     moveUp: (index: number) => string;
     moveDown: (index: number) => string;
   };
+  multiSelect: {
+    placeholder: string;
+    searchPlaceholder: string;
+    empty: string;
+    removeTag: (label: string) => string;
+  };
+  cascader: {
+    placeholder: string;
+    empty: string;
+  };
+  colorPicker: {
+    label: string;
+    hexLabel: string;
+    hueLabel: string;
+    saturationLabel: string;
+    presetsLabel: string;
+  };
 }
 
 export const zhCN: RadishLocale = {
@@ -119,6 +136,23 @@ export const zhCN: RadishLocale = {
     moveUp: index => `上移第 ${index + 1} 项`,
     moveDown: index => `下移第 ${index + 1} 项`,
   },
+  multiSelect: {
+    placeholder: '请选择一项或多项',
+    searchPlaceholder: '搜索选项…',
+    empty: '没有匹配的选项',
+    removeTag: label => `移除 ${label}`,
+  },
+  cascader: {
+    placeholder: '请选择级联路径',
+    empty: '暂无可选项',
+  },
+  colorPicker: {
+    label: '选择颜色',
+    hexLabel: 'HEX 色值',
+    hueLabel: '色相',
+    saturationLabel: '饱和度与明度',
+    presetsLabel: '预设色板',
+  },
 };
 
 export const enUS: RadishLocale = {
@@ -177,6 +211,23 @@ export const enUS: RadishLocale = {
     remove: index => `Remove item ${index + 1}`,
     moveUp: index => `Move item ${index + 1} up`,
     moveDown: index => `Move item ${index + 1} down`,
+  },
+  multiSelect: {
+    placeholder: 'Select options',
+    searchPlaceholder: 'Search options…',
+    empty: 'No matching options',
+    removeTag: label => `Remove ${label}`,
+  },
+  cascader: {
+    placeholder: 'Select path',
+    empty: 'No options available',
+  },
+  colorPicker: {
+    label: 'Pick color',
+    hexLabel: 'HEX color',
+    hueLabel: 'Hue',
+    saturationLabel: 'Saturation and brightness',
+    presetsLabel: 'Preset swatches',
   },
 };
 

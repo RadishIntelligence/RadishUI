@@ -90,7 +90,7 @@ const patternAliases = {
 const componentAliases = {
   button: ['按钮'], 'icon-button': ['图标按钮'], form: ['表单', '校验', '水平表单', '动态表单', 'formlist'], 'form-field': ['表单字段', '字段'],
   input: ['输入框', '文本输入', '密码框', 'password', '字数统计'], textarea: ['文本域', '多行输入', '字数统计'], 'input-otp': ['验证码', '一次性密码'],
-  select: ['选择器', '下拉'], combobox: ['可搜索选择', '组合框', '自动补全', '筛选选择'], slider: ['滑块', '滑动条', '区间滑块'], 'tag-input': ['标签输入'], 'radio-group': ['单选'], checkbox: ['复选框', '多选', '半选'], 'checkbox-group': ['复选组', '多选组', '复选框组'],
+  select: ['选择器', '下拉'], combobox: ['可搜索选择', '组合框', '自动补全', '筛选选择'], 'multi-select': ['多选下拉', '多选标签', '多选选择'], cascader: ['级联选择', '多级联动', '省市区', '分类选择'], slider: ['滑块', '滑动条', '区间滑块'], 'color-picker': ['颜色选择', '取色器', '调色盘', 'hex'], 'tag-input': ['标签输入'], 'radio-group': ['单选'], checkbox: ['复选框', '多选', '半选'], 'checkbox-group': ['复选组', '多选组', '复选框组'], rate: ['评分', '星级', '打分'],
   switch: ['开关'], tabs: ['标签页'], 'toggle-group': ['分段', '切换组'], dialog: ['对话框', '模态'],
   'confirm-dialog': ['确认对话框'], drawer: ['抽屉'], menu: ['菜单', '下拉菜单'], popover: ['浮层', '气泡面板', '弹出层'], popconfirm: ['气泡确认', '确认浮层'], 'context-menu': ['右键菜单', '上下文菜单'], 'hover-card': ['悬停卡片', '预览卡'], 'inline-alert': ['提示', '警告'],
   skeleton: ['骨架屏'], progress: ['进度条', '加载进度'], spin: ['加载中', '旋转加载', '遮罩加载', 'loading'], toast: ['通知', '提示', 'toaster', '队列'], tooltip: ['工具提示'], pagination: ['分页'],

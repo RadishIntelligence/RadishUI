@@ -1,14 +1,13 @@
 # 当前规划
 
-2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md) 与 [F-05 Phase 1](../features/antd-parity-roadmap.md)（`47cfdc5`）均已完成本地提交；**F-05 Phase 2-A**（`Input.Password` / `PasswordInput`、`showCount`、`Checkbox` `indeterminate`、`CheckboxGroup`、`Form` 水平/行内布局与动态 `FormList`）已完成本地实现、全量检查与 Chrome 多端明暗验证。
+2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md)、[F-05 Phase 1](../features/antd-parity-roadmap.md)（`47cfdc5`）与 **F-05 Phase 2-A**（`c3ea01c`）均已完成本地提交；**F-05 Phase 2-B**（`MultiSelect`、`Cascader`、`Rate`、`ColorPicker`）已完成本地实现、全量检查与 Chrome 多端明暗验证，至此 **F-05 Phase 2（表单与选择深度升级）全部收口**。
 
-**当前目标**　下一步顺位推进 **F-05 Phase 2-B（复合选择器与富输入）**——`MultiSelect`、`Cascader`、`Rate`、`ColorPicker`。
+**当前目标**　下一步顺位推进 **F-05 Phase 3（日期与时间体系）**——`Calendar`、`DatePicker`、`DateRangePicker`、`TimePicker`（纯原生 `Intl` 零外部日期库依赖）。
 
 **接下来的事项（接手清单）**
-1. **F-05 Phase 2-B（当前顺位）**：表单与选择复合控件——`MultiSelect`、`Cascader`、`Rate`、`ColorPicker`。
-2. **F-05 Phase 3**：日期与时间体系——`Calendar`、`DatePicker`、`DateRangePicker`、`TimePicker`（纯原生 `Intl` 零外部日期库）。
-3. **F-05 Phase 4–5**：`Tree`、`TreeSelect`、`DataTable` 引擎化、`Transfer`、`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 灯箱、`Progress` 环形、`Tabs` 垂直/可编辑、`Typography` 与 `Drawer` 四方位。
-4. **F-05 Phase 6 & 跨端复验**：旗舰级展示站、Theme Studio、企业级综合演练场与 Props Playground，并在关键里程碑统一补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。
+1. **F-05 Phase 3（当前顺位）**：日期与时间体系——`Calendar`、`DatePicker`、`DateRangePicker`、`TimePicker`（纯原生 `Intl` 零外部日期库）。
+2. **F-05 Phase 4–5**：`Tree`、`TreeSelect`、`DataTable` 引擎化、`Transfer`、`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 灯箱、`Progress` 环形、`Tabs` 垂直/可编辑、`Typography` 与 `Drawer` 四方位。
+3. **F-05 Phase 6 & 跨端复验**：旗舰级展示站、Theme Studio、企业级综合演练场与 Props Playground，并在关键里程碑统一补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。
 
 **完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 

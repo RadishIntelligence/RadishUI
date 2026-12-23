@@ -32,7 +32,16 @@ const typeMap = {
     { component: 'Combobox', type: 'ComboboxProps' },
     { component: 'ComboboxOption', type: 'ComboboxOption' },
   ],
+  'multi-select': [
+    { component: 'MultiSelect', type: 'MultiSelectProps' },
+    { component: 'MultiSelectOption', type: 'MultiSelectOption' },
+  ],
+  cascader: [
+    { component: 'Cascader', type: 'CascaderProps' },
+    { component: 'CascaderOption', type: 'CascaderOption' },
+  ],
   slider: ['SliderProps'],
+  'color-picker': ['ColorPickerProps'],
   'tag-input': ['TagInputProps'],
   upload: ['UploadProps'],
   'radio-group': ['RadioGroupProps'],
@@ -48,6 +57,7 @@ const typeMap = {
     { component: 'CheckboxGroup', type: 'CheckboxGroupProps' },
     { component: 'CheckboxOption', type: 'CheckboxOption' },
   ],
+  rate: ['RateProps'],
   switch: ['SwitchProps'],
   tabs: [
     { component: 'Tabs', type: 'TabsProps' },

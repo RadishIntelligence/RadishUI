@@ -137,26 +137,32 @@ function groupEntries<T extends SearchableEntry>(entries: readonly T[]): readonl
   return groups;
 }
 
-function SearchableList<T extends SearchableEntry>({
+export function SearchableList<T extends SearchableEntry>({
   entries,
   selectedId,
+  selectedIds,
+  multiSelect = false,
   label,
   placeholder,
   emptyText,
   query: controlledQuery,
   onQueryChange,
   onSelect,
+  onBackspaceEmpty,
   autoFocus = false,
   className = '',
 }: {
   entries: readonly T[];
   selectedId?: string;
+  selectedIds?: readonly string[];
+  multiSelect?: boolean;
   label: string;
   placeholder: string;
   emptyText: string;
   query?: string;
   onQueryChange?(query: string): void;
   onSelect(entry: T): void;
+  onBackspaceEmpty?: () => void;
   autoFocus?: boolean;
   className?: string;
 }) {
@@ -228,6 +234,9 @@ function SearchableList<T extends SearchableEntry>({
         event.preventDefault();
         onSelect(target);
       }
+    } else if (event.key === 'Backspace' && query === '' && onBackspaceEmpty) {
+      event.preventDefault();
+      onBackspaceEmpty();
     }
   }
 
@@ -255,7 +264,7 @@ function SearchableList<T extends SearchableEntry>({
         <XIcon size={14} />
       </button>}
     </div>
-    <div ref={listRef} id={listId} className="rd-command__list" role="listbox" aria-label={label}>
+    <div ref={listRef} id={listId} className="rd-command__list" role="listbox" aria-multiselectable={multiSelect || undefined} aria-label={label}>
       {filtered.length === 0
         ? <div className="rd-command__empty" role="status">{emptyText}</div>
         : grouped.map((section, groupIndex) => {
@@ -265,7 +274,9 @@ function SearchableList<T extends SearchableEntry>({
             {section.group && <div id={groupLabelId} className="rd-command__group-label">{section.group}</div>}
             {section.items.map(entry => {
               const isHighlighted = activeHighlightedId === entry.id && !entry.disabled;
-              const isSelected = selectedId !== undefined && selectedId === entry.id;
+              const isSelected = selectedIds !== undefined
+                ? selectedIds.includes(entry.id)
+                : (selectedId !== undefined && selectedId === entry.id);
               return <div
                 key={entry.id}
                 id={`${baseId}-opt-${entry.id}`}
@@ -280,13 +291,16 @@ function SearchableList<T extends SearchableEntry>({
                 onMouseMove={() => { if (!entry.disabled && activeHighlightedId !== entry.id) setHighlightedId(entry.id); }}
                 onMouseDown={event => event.preventDefault()}
                 onClick={() => { if (!entry.disabled) onSelect(entry); }}>
+                {multiSelect && <span className="rd-command__checkbox" data-checked={isSelected ? '' : undefined} aria-hidden="true">
+                  {isSelected && <CheckIcon size={11} />}
+                </span>}
                 {entry.icon && <span className="rd-command__item-icon" aria-hidden="true">{entry.icon}</span>}
                 <span className="rd-command__item-text">
                   <span className="rd-command__item-label">{entry.label}</span>
                   {entry.description && <span className="rd-command__item-desc">{entry.description}</span>}
                 </span>
                 {entry.shortcut && <kbd className="rd-command__shortcut">{entry.shortcut}</kbd>}
-                {isSelected && <CheckIcon className="rd-command__check" size={15} />}
+                {!multiSelect && isSelected && <CheckIcon className="rd-command__check" size={15} />}
               </div>;
             })}
           </div>;

@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Copy, FileText, ListChecks, PanelsTopLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Card, CardBody, CardFooter, CardHeader, Checkbox, CheckboxGroup, Combobox, Command, CommandDialog, ConfigProvider, ConfirmDialog, ContextMenu, DescriptionList, Dialog, Drawer, Empty, Form, FormField, FormList, HoverCard, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, PasswordInput, Popconfirm, Popover, Progress, RadioGroup, ScrollArea, Section, Select, Separator, Skeleton, Slider, Spin, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, enUS, toast, zhCN, type FormLayout, type TableSortDirection, type UploadFile } from '@radishintelligence/radish-ui-react';
+import { Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Card, CardBody, CardFooter, CardHeader, Cascader, Checkbox, CheckboxGroup, ColorPicker, Combobox, Command, CommandDialog, ConfigProvider, ConfirmDialog, ContextMenu, DescriptionList, Dialog, Drawer, Empty, Form, FormField, FormList, HoverCard, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, MultiSelect, Pagination, PasswordInput, Popconfirm, Popover, Progress, RadioGroup, Rate, ScrollArea, Section, Select, Separator, Skeleton, Slider, Spin, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, enUS, toast, zhCN, type CascaderOption, type FormLayout, type MultiSelectOption, type TableSortDirection, type UploadFile } from '@radishintelligence/radish-ui-react';
 
 export interface PilotExample {
   id: string;
@@ -1572,6 +1572,175 @@ function ScrollAreaBoth() {
       ))}
     </div>
   </ScrollArea>;
+}
+
+const multiSelectOptions: readonly MultiSelectOption[] = [
+  { value: 'tokens', label: '设计 Token', group: '基础层', keywords: ['css', 'color'] },
+  { value: 'motion', label: '动效曲线', group: '基础层', keywords: ['animation'] },
+  { value: 'form', label: '表单控件', group: '组件层', keywords: ['input', 'select'] },
+  { value: 'overlay', label: '浮层与菜单', group: '组件层', keywords: ['dialog', 'popover'] },
+  { value: 'table', label: '数据表格', group: '组件层', keywords: ['grid'] },
+  { value: 'legacy', label: '旧版兼容层', group: '已归档', disabled: true },
+];
+
+function MultiSelectBasic() {
+  const [selected, setSelected] = useState<string[]>(['tokens', 'form']);
+  return <div className="doc-example-stack">
+    <FormField label="涉及模块">
+      <MultiSelect options={multiSelectOptions} value={selected} onValueChange={setSelected} placeholder="搜索并选择模块" />
+    </FormField>
+    <p className="doc-example-note">已选值：{selected.length ? selected.join(', ') : '无'}</p>
+  </div>;
+}
+
+function MultiSelectOverflow() {
+  const [selected, setSelected] = useState<string[]>(['tokens', 'motion', 'form', 'overlay']);
+  return <FormField label="最多显示 2 个标签">
+    <MultiSelect options={multiSelectOptions} value={selected} onValueChange={setSelected} maxTagCount={2} />
+  </FormField>;
+}
+
+function MultiSelectSurface() {
+  const [selected, setSelected] = useState<string[]>(['table']);
+  return <div className="doc-example-stack">
+    <FormField label="填充表面">
+      <MultiSelect surface="filled" options={multiSelectOptions} value={selected} onValueChange={setSelected} />
+    </FormField>
+    <FormField label="禁用状态">
+      <MultiSelect disabled options={multiSelectOptions} defaultValue={['tokens']} />
+    </FormField>
+  </div>;
+}
+
+const regionOptions: readonly CascaderOption[] = [
+  {
+    value: 'cn-east',
+    label: '华东大区',
+    children: [
+      {
+        value: 'shanghai',
+        label: '上海',
+        children: [
+          { value: 'pudong', label: '浦东节点' },
+          { value: 'xuhui', label: '徐汇节点' },
+        ],
+      },
+      {
+        value: 'hangzhou',
+        label: '杭州',
+        children: [
+          { value: 'xihu', label: '西湖节点' },
+          { value: 'binjiang', label: '滨江节点', disabled: true },
+        ],
+      },
+    ],
+  },
+  {
+    value: 'cn-north',
+    label: '华北大区',
+    children: [
+      {
+        value: 'beijing',
+        label: '北京',
+        children: [
+          { value: 'haidian', label: '海淀节点' },
+          { value: 'chaoyang', label: '朝阳节点' },
+        ],
+      },
+    ],
+  },
+];
+
+function CascaderBasic() {
+  const [path, setPath] = useState<string[]>(['cn-east', 'shanghai', 'pudong']);
+  return <div className="doc-example-stack">
+    <FormField label="部署区域">
+      <Cascader options={regionOptions} value={path} onValueChange={next => setPath(next)} />
+    </FormField>
+    <p className="doc-example-note">当前路径：{path.length ? path.join(' > ') : '未选择'}</p>
+  </div>;
+}
+
+function CascaderHover() {
+  const [path, setPath] = useState<string[]>([]);
+  return <FormField label="悬停展开">
+    <Cascader options={regionOptions} expandTrigger="hover" value={path} onValueChange={next => setPath(next)} placeholder="鼠标悬停父级展开子列" />
+  </FormField>;
+}
+
+function CascaderAnyLevel() {
+  const [path, setPath] = useState<string[]>(['cn-north']);
+  return <FormField label="允许选择任意级">
+    <Cascader
+      options={regionOptions}
+      changeOnSelect
+      value={path}
+      onValueChange={next => setPath(next)}
+      displayRender={labels => labels.join(' · ')}
+    />
+  </FormField>;
+}
+
+const rateTooltips = ['待改进', '较差', '一般', '满意', '极佳'];
+
+function RateBasic() {
+  const [score, setScore] = useState(4);
+  return <div className="doc-example-stack">
+    <FormField label="交互体验评分">
+      <Rate value={score} onValueChange={setScore} tooltips={rateTooltips} />
+    </FormField>
+    <p className="doc-example-note">当前评分：{score} / 5</p>
+  </div>;
+}
+
+function RateHalf() {
+  const [score, setScore] = useState(3.5);
+  return <div className="doc-example-stack">
+    <FormField label="半星评分">
+      <Rate allowHalf value={score} onValueChange={setScore} />
+    </FormField>
+    <p className="doc-example-note">精细分值：{score}</p>
+  </div>;
+}
+
+function RateVariants() {
+  return <div className="doc-example-stack">
+    <FormField label="只读展示（大号）">
+      <Rate readOnly size="lg" defaultValue={4.5} allowHalf />
+    </FormField>
+    <FormField label="自定义字符">
+      <Rate defaultValue={3} character="♥" size="md" label="喜爱度" />
+    </FormField>
+  </div>;
+}
+
+function ColorPickerBasic() {
+  const [color, setColor] = useState('#16A34A');
+  return <div className="doc-example-stack">
+    <FormField label="主题强调色">
+      <ColorPicker value={color} onValueChange={setColor} />
+    </FormField>
+    <p className="doc-example-note">已选色值：{color}</p>
+  </div>;
+}
+
+function ColorPickerPresets() {
+  const [color, setColor] = useState('#2563EB');
+  return <FormField label="自定义品牌色卡">
+    <ColorPicker
+      value={color}
+      onValueChange={setColor}
+      presets={['#0F172A', '#2563EB', '#0EA5E9', '#10B981', '#F59E0B', '#EF4444']}
+    />
+  </FormField>;
+}
+
+function ColorPickerStates() {
+  return <div className="doc-example-row">
+    <ColorPicker defaultValue="#7C3AED" showText={false} label="紧凑色块" />
+    <ColorPicker defaultValue="#DC2626" surface="filled" label="填充表面色块" />
+    <ColorPicker defaultValue="#334155" disabled label="禁用取色器" />
+  </div>;
 }
 
 function TooltipBasic() {
@@ -4992,6 +5161,138 @@ const items = [
   <div style={{ width: 520 }}>...</div>
 </ScrollArea>`,
       preview: <ScrollAreaBoth />,
+    },
+  ],
+  'multi-select': [
+    {
+      id: 'basic',
+      title: '可搜索分组多选',
+      titleEn: 'Searchable grouped multi-select',
+      description: '支持关键词过滤、多选勾选、标签移除与空搜索 Backspace 回删末项。',
+      descriptionEn: 'Supports keyword filtering, multi-selection, chip removal, and Backspace removal on an empty search.',
+      code: `<FormField label="涉及模块">
+  <MultiSelect options={multiSelectOptions} value={selected} onValueChange={setSelected} placeholder="搜索并选择模块" />
+</FormField>`,
+      preview: <MultiSelectBasic />,
+    },
+    {
+      id: 'overflow',
+      title: '标签数量折叠（+N）',
+      titleEn: 'Tag overflow folding (+N)',
+      description: '通过 maxTagCount 限制可见标签数量，其余项自动折叠为 +N 胶囊。',
+      descriptionEn: 'Limit visible tags with maxTagCount so extra selections collapse into a +N chip.',
+      code: `<FormField label="最多显示 2 个标签">
+  <MultiSelect options={multiSelectOptions} value={selected} onValueChange={setSelected} maxTagCount={2} />
+</FormField>`,
+      preview: <MultiSelectOverflow />,
+    },
+    {
+      id: 'surface',
+      title: '填充表面与禁用',
+      titleEn: 'Filled surface and disabled state',
+      description: '与 Input / Select 共享 outline / filled 表面及禁用状态。',
+      descriptionEn: 'Shares outline / filled surfaces and disabled styling with Input and Select.',
+      code: `<MultiSelect surface="filled" options={multiSelectOptions} value={selected} onValueChange={setSelected} />
+<MultiSelect disabled options={multiSelectOptions} defaultValue={['tokens']} />`,
+      preview: <MultiSelectSurface />,
+    },
+  ],
+  cascader: [
+    {
+      id: 'basic',
+      title: '三级路径选择',
+      titleEn: 'Multi-level path selection',
+      description: '逐级点击展开子列并选择叶节点，支持一键清空与键盘方向键跨列移动。',
+      descriptionEn: 'Expand columns level by level to pick a leaf node with one-click clear and arrow-key column navigation.',
+      code: `<FormField label="部署区域">
+  <Cascader options={regionOptions} value={path} onValueChange={next => setPath(next)} />
+</FormField>`,
+      preview: <CascaderBasic />,
+    },
+    {
+      id: 'hover',
+      title: '悬停展开子列',
+      titleEn: 'Expand on hover',
+      description: 'expandTrigger="hover" 在指针悬停父级时自动展开下一列，点击叶节点确认。',
+      descriptionEn: 'expandTrigger="hover" reveals child columns on pointer hover and commits on leaf click.',
+      code: `<Cascader options={regionOptions} expandTrigger="hover" value={path} onValueChange={next => setPath(next)} />`,
+      preview: <CascaderHover />,
+    },
+    {
+      id: 'change-on-select',
+      title: '任意级选中与自定义展示',
+      titleEn: 'Change on select and custom display',
+      description: '启用 changeOnSelect 可选中非叶父级，displayRender 自定义触发器路径文本。',
+      descriptionEn: 'changeOnSelect commits parent nodes immediately, while displayRender formats the trigger label.',
+      code: `<Cascader options={regionOptions} changeOnSelect value={path} onValueChange={setPath} displayRender={labels => labels.join(' · ')} />`,
+      preview: <CascaderAnyLevel />,
+    },
+  ],
+  rate: [
+    {
+      id: 'basic',
+      title: '基础星级与语义提示',
+      titleEn: 'Basic star rating with tooltips',
+      description: '点击或方向键评分，再次点击当前分值可清空，并同步显示语义提示文案。',
+      descriptionEn: 'Rate with pointer or arrow keys, click the active value again to clear, and show semantic tooltips.',
+      code: `<FormField label="交互体验评分">
+  <Rate value={score} onValueChange={setScore} tooltips={['待改进', '较差', '一般', '满意', '极佳']} />
+</FormField>`,
+      preview: <RateBasic />,
+    },
+    {
+      id: 'half',
+      title: '半星精细评分',
+      titleEn: 'Half-star precision',
+      description: '启用 allowHalf 支持 0.5 步进，键盘方向键同样按半星增减。',
+      descriptionEn: 'allowHalf enables 0.5 steps for both pointer clicks and keyboard arrow keys.',
+      code: `<FormField label="半星评分">
+  <Rate allowHalf value={score} onValueChange={setScore} />
+</FormField>`,
+      preview: <RateHalf />,
+    },
+    {
+      id: 'variants',
+      title: '只读展示与自定义字符',
+      titleEn: 'Read-only and custom character',
+      description: 'readOnly 用于纯结果展示，character 可替换为任意符号或图标。',
+      descriptionEn: 'Use readOnly for static displays and character to substitute any symbol or icon.',
+      code: `<Rate readOnly size="lg" defaultValue={4.5} allowHalf />
+<Rate defaultValue={3} character="♥" label="喜爱度" />`,
+      preview: <RateVariants />,
+    },
+  ],
+  'color-picker': [
+    {
+      id: 'basic',
+      title: '色板、色相与 HEX 输入',
+      titleEn: 'HSV board, hue slider, and HEX input',
+      description: '纯原生 2D 饱和度/明度色板与色相滑块，支持拖拽、键盘微调与 HEX 输入规范化。',
+      descriptionEn: 'Pure native 2D saturation/value board and hue slider with dragging, keyboard stepping, and HEX normalization.',
+      code: `<FormField label="主题强调色">
+  <ColorPicker value={color} onValueChange={setColor} />
+</FormField>`,
+      preview: <ColorPickerBasic />,
+    },
+    {
+      id: 'presets',
+      title: '自定义预设色卡',
+      titleEn: 'Custom preset swatches',
+      description: '通过 presets 传入品牌或语义调色板，当前命中色卡自动带选中环。',
+      descriptionEn: 'Provide brand or semantic swatches via presets; the active swatch displays a focus-matched ring.',
+      code: `<ColorPicker value={color} onValueChange={setColor} presets={['#0F172A', '#2563EB', '#0EA5E9', '#10B981', '#F59E0B', '#EF4444']} />`,
+      preview: <ColorPickerPresets />,
+    },
+    {
+      id: 'states',
+      title: '紧凑触发、填充与禁用',
+      titleEn: 'Compact trigger, filled, and disabled',
+      description: 'showText={false} 仅渲染色块，支持 filled 表面与禁用态。',
+      descriptionEn: 'Set showText={false} for a swatch-only trigger, alongside filled surface and disabled states.',
+      code: `<ColorPicker defaultValue="#7C3AED" showText={false} label="紧凑色块" />
+<ColorPicker defaultValue="#DC2626" surface="filled" label="填充表面色块" />
+<ColorPicker defaultValue="#334155" disabled label="禁用取色器" />`,
+      preview: <ColorPickerStates />,
     },
   ],
 };

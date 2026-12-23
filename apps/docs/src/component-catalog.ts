@@ -83,9 +83,24 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Searchable single-select combobox supporting groups, keyword filtering, keyboard navigation, and FormField context.',
   },
   {
+    id: 'multi-select', name: 'MultiSelect', group: 'fields', status: 'preview', detail: true,
+    summary: '可搜索多选标签下拉，支持分组过滤、+N 溢出折叠、Backspace 回删末项、一键清空与 FormField 关联。',
+    summaryEn: 'Searchable multi-select tag dropdown with grouped filtering, +N overflow folding, Backspace removal, one-click clear, and FormField context.',
+  },
+  {
+    id: 'cascader', name: 'Cascader', group: 'fields', status: 'preview', detail: true,
+    summary: '多级树形联选面板，支持点击/悬停展开、任意级选中、方向键跨列导航与自定义路径渲染。',
+    summaryEn: 'Multi-level hierarchical cascader supporting click or hover expansion, change-on-select, cross-column keyboard navigation, and custom path display.',
+  },
+  {
     id: 'slider', name: 'Slider', group: 'fields', status: 'stable', detail: true,
     summary: '单值与区间滑块，支持步进、方向键微调、触控热区与 FormField 错误关联。',
     summaryEn: 'Single-value and range slider supporting stepping, arrow-key nudging, coarse-pointer hit targets, and FormField validation.',
+  },
+  {
+    id: 'color-picker', name: 'ColorPicker', group: 'fields', status: 'preview', detail: true,
+    summary: '零依赖纯原生颜色选择器，内置 2D HSV 色板、色相滑块、HEX 输入校验与预设色卡。',
+    summaryEn: 'Zero-dependency native color picker with a 2D HSV saturation/value board, hue bar, validated HEX input, and preset swatches.',
   },
   {
     id: 'tag-input', name: 'TagInput', group: 'fields', status: 'stable', detail: true,
@@ -131,6 +146,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'checkbox-group', name: 'CheckboxGroup', group: 'selection', status: 'preview', detail: true,
     summary: '受控/非受控多选复选组，支持 options 声明与 children 组合、水平/垂直排布、批量禁用与 FormField 语义关联。',
     summaryEn: 'Controlled or uncontrolled checkbox group supporting declarative options, composed Checkbox children, vertical/horizontal layout, and FormField semantics.',
+  },
+  {
+    id: 'rate', name: 'Rate', group: 'selection', status: 'preview', detail: true,
+    summary: '星级与自定义符号评分，支持 0.5 半星、再次点击清除、只读展示、语义提示与键盘微调。',
+    summaryEn: 'Star or custom-character rating supporting half steps, clear-on-repeat, read-only display, semantic tooltips, and keyboard stepping.',
   },
   {
     id: 'switch', name: 'Switch', group: 'selection', status: 'stable', detail: true,

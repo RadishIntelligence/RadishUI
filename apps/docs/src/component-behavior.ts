@@ -338,4 +338,24 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radix', text: '使用 Radix ScrollArea 保持原生滚动可访问性与惯性，仅视觉替换轨道与滑块。', textEn: 'Uses Radix ScrollArea to preserve native scrolling accessibility while styling the scrollbar track and thumb.' },
     { topic: 'limitation', source: 'radish', text: '须通过 maxHeight / maxWidth 或父容器限定尺寸后滚动条才会激活。', textEn: 'Requires maxHeight, maxWidth, or a bounded parent container to activate overflow scrolling.' },
   ],
+  'multi-select': [
+    { topic: 'keyboard', source: 'radish', text: '触发器支持 Enter / Space / ArrowDown 展开与 Backspace 移除末项；浮层内搜索框支持方向键、Home / End、Enter 切换勾选与空搜索 Backspace 回删。', textEn: 'The trigger opens on Enter / Space / ArrowDown and removes the last chip with Backspace; inside the dropdown, arrows, Home / End, Enter toggle items, and Backspace on an empty query removes the last selection.' },
+    { topic: 'aria', source: 'radish', text: '触发器声明 role="combobox" 与 aria-expanded，列表声明 aria-multiselectable="true"，每个标签删除按钮具名且不嵌套于 button 内。', textEn: 'The trigger exposes role="combobox" and aria-expanded, the listbox sets aria-multiselectable="true", and each tag remove control is independently named without nested buttons.' },
+    { topic: 'focus', source: 'radish', text: '打开浮层自动聚焦搜索框，Escape 或点击外部关闭后无滚动回焦至触发器；maxTagCount 超出部分折叠为 +N 胶囊。', textEn: 'Opening focuses the search box, closing via Escape or outside click returns focus without scrolling, and selections past maxTagCount fold into a +N chip.' },
+  ],
+  cascader: [
+    { topic: 'keyboard', source: 'radish', text: '触发器支持 Enter / Space / ArrowDown 展开；面板内支持上下键在同列移动（跳过禁用项）、右键进入子级、左键返回父级、Enter / Space 选中。', textEn: 'The trigger opens on Enter / Space / ArrowDown; inside the panel, Up / Down moves within the column skipping disabled items, Right enters children, Left returns to parent, and Enter / Space selects.' },
+    { topic: 'aria', source: 'radish', text: '各列使用 role="menu"，选项使用 role="menuitemradio" 配合 aria-checked 与 aria-expanded 表达路径与子级状态；在 FormField 内自动关联标签与错误。', textEn: 'Each column uses role="menu" and options use role="menuitemradio" with aria-checked and aria-expanded; FormField label and error states link automatically.' },
+    { topic: 'limitation', source: 'radish', text: '窄屏下多级列通过面板内部横向滚动承载，不撑宽页面；异步动态加载子节点由调用方按需更新 options。', textEn: 'On narrow viewports multi-column panels scroll horizontally inside the popover without widening the page; lazy-loading children is managed by updating options.' },
+  ],
+  rate: [
+    { topic: 'keyboard', source: 'radish', text: '控件以单个 Tab 进入，方向键按 1 或 0.5（allowHalf）步进，Home / End 跳转 0 与最大值，数字键 0–9 可直接评分。', textEn: 'A single Tab focuses the control; arrow keys step by 1 or 0.5 (with allowHalf), Home / End jump to 0 or max, and digits 0–9 set the value directly.' },
+    { topic: 'aria', source: 'radish', text: '使用 role="slider" 配合 aria-valuemin / max / now / valuetext 与 aria-readonly，在 FormField 内自动继承标签与错误关联。', textEn: 'Uses role="slider" with aria-valuemin / max / now / valuetext and aria-readonly, inheriting FormField label and error bindings automatically.' },
+    { topic: 'limitation', source: 'radish', text: '悬停缩放动效在 prefers-reduced-motion 下自动静音；forced-colors 下选中星标切换为系统 Highlight 色。', textEn: 'Hover scaling is silenced under prefers-reduced-motion, and active stars map to the system Highlight color under forced-colors.' },
+  ],
+  'color-picker': [
+    { topic: 'keyboard', source: 'radish', text: '2D 饱和度/明度色板与色相滑块均支持 Tab 聚焦与方向键微调（按住 Shift 1% 精细步进），HEX 输入框支持键盘输入并在失焦时规范化。', textEn: 'Both the 2D saturation/value board and hue slider support Tab focus and arrow-key stepping (Shift for 1% precision), and the HEX input normalizes on blur.' },
+    { topic: 'aria', source: 'radish', text: '色板与色相条均声明 role="slider" 及实时 aria-valuetext，预设色卡使用 aria-pressed 表达当前命中状态。', textEn: 'The board and hue bar expose role="slider" with live aria-valuetext, and preset swatches announce active selection via aria-pressed.' },
+    { topic: 'limitation', source: 'radish', text: '当前输出规范化 6 位大写 HEX（暂不含 Alpha 透明度通道），所有色域换算纯原生零外部依赖。', textEn: 'Outputs normalized uppercase 6-digit HEX without an alpha channel, using pure native HSV/HEX math with zero external dependencies.' },
+  ],
 };

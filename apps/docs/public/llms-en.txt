@@ -4,7 +4,7 @@
 
 - Docs channel: Workspace latest / next (latest release: 26.12.1, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 - Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.1). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
-- Entries: 51 (43 components + 8 page primitives)
+- Entries: 55 (47 components + 8 page primitives)
 - Patterns: 4
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -438,6 +438,92 @@ Behavior and accessibility:
 
 Related: Select, Command, FormField
 
+### MultiSelect
+
+- Page: https://ui.radishx.com/#/components/multi-select
+- Summary: Searchable multi-select tag dropdown with grouped filtering, +N overflow folding, Backspace removal, one-click clear, and FormField context.
+- Import:
+
+```ts
+import { MultiSelect } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `MultiSelect.value` — type `readonly string[]` — Sets the controlled list of selected values; use it or defaultValue, not both.
+- `MultiSelect.defaultValue` — type `readonly string[]`; default `[]` — Sets the initial uncontrolled list of selected values.
+- `MultiSelect.onValueChange` — type `(value: string[]) => void` — Called with the updated selected values array whenever options change.
+- `MultiSelect.options` — type `readonly MultiSelectOption[]`; required — Provides selectable options, automatically grouped by group when present.
+- `MultiSelect.placeholder` — type `string` — Placeholder text shown when no options are selected; defaults to ConfigProvider locale.
+- `MultiSelect.searchPlaceholder` — type `string` — Placeholder for the search input inside the dropdown; defaults to ConfigProvider locale.
+- `MultiSelect.emptyText` — type `string` — Empty message shown when no options match the query; defaults to ConfigProvider locale.
+- `MultiSelect.maxTagCount` — type `number` — Maximum number of selected chips displayed directly before collapsing the rest into a +N chip.
+- `MultiSelect.clearable` — type `boolean`; default `true` — Shows a one-click clear control when at least one option is selected.
+- `MultiSelect.clearLabel` — type `string` — Accessible name for the clear control; defaults to ConfigProvider locale.
+- `MultiSelect.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `MultiSelect.disabled` — type `boolean`; default `false` — Disables interaction and removes the trigger from the Tab order.
+- `MultiSelect.surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
+- `MultiSelect.id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
+- `MultiSelect.className` — type `string`; default `''` — Adds a class name to the trigger.
+- `MultiSelectOption.value` — type `string`; required — Option value stored in the selected array.
+- `MultiSelectOption.label` — type `string`; required — Visible text displayed in the dropdown and selected chip.
+- `MultiSelectOption.group` — type `string` — Optional group heading shared by related options.
+- `MultiSelectOption.description` — type `string` — Optional secondary description line.
+- `MultiSelectOption.icon` — type `ReactNode` — Optional leading icon inside the option row.
+- `MultiSelectOption.keywords` — type `readonly string[]` — Additional non-visible search terms matched during filtering.
+- `MultiSelectOption.disabled` — type `boolean` — Disables this option and skips it during keyboard navigation.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown and removes the last chip with Backspace; inside the dropdown, arrows, Home / End, Enter toggle items, and Backspace on an empty query removes the last selection.
+- ARIA · RadishUI: The trigger exposes role="combobox" and aria-expanded, the listbox sets aria-multiselectable="true", and each tag remove control is independently named without nested buttons.
+- Focus · RadishUI: Opening focuses the search box, closing via Escape or outside click returns focus without scrolling, and selections past maxTagCount fold into a +N chip.
+
+Related: Combobox, Select, TagInput
+
+### Cascader
+
+- Page: https://ui.radishx.com/#/components/cascader
+- Summary: Multi-level hierarchical cascader supporting click or hover expansion, change-on-select, cross-column keyboard navigation, and custom path display.
+- Import:
+
+```ts
+import { Cascader } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Cascader.value` — type `readonly string[]` — Sets the controlled selected path array; use it or defaultValue, not both.
+- `Cascader.defaultValue` — type `readonly string[]`; default `[]` — Sets the initial uncontrolled selected path array.
+- `Cascader.onValueChange` — type `(value: string[], selectedOptions: CascaderOption[]) => void` — Called with the selected path values and matching option chain.
+- `Cascader.options` — type `readonly CascaderOption[]`; required — Provides the hierarchical option tree.
+- `Cascader.expandTrigger` — type `'click' | 'hover'`; default `'click'` — Sets whether child columns open on click or pointer hover.
+- `Cascader.changeOnSelect` — type `boolean`; default `false` — Commits the path immediately when a non-leaf parent option is clicked.
+- `Cascader.separator` — type `string`; default `' / '` — Separator inserted between path labels in the trigger.
+- `Cascader.displayRender` — type `(labels: string[], selectedOptions: CascaderOption[]) => ReactNode` — Customizes how the selected path labels and option chain render in the trigger.
+- `Cascader.placeholder` — type `string` — Placeholder shown when nothing is selected; defaults to ConfigProvider locale.
+- `Cascader.emptyText` — type `string` — Empty message when options are empty; defaults to ConfigProvider locale.
+- `Cascader.clearable` — type `boolean`; default `true` — Shows a one-click clear control when a path is selected.
+- `Cascader.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `Cascader.disabled` — type `boolean`; default `false` — Disables interaction and removes the trigger from the Tab order.
+- `Cascader.surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
+- `Cascader.id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
+- `Cascader.className` — type `string`; default `''` — Adds a class name to the trigger.
+- `CascaderOption.value` — type `string`; required — Segment value stored in the path array.
+- `CascaderOption.label` — type `string`; required — Visible label for this tree node.
+- `CascaderOption.children` — type `readonly CascaderOption[]` — Nested child options; omitting children treats this node as a leaf.
+- `CascaderOption.disabled` — type `boolean` — Disables this node and prevents expanding or selecting it.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown; inside the panel, Up / Down moves within the column skipping disabled items, Right enters children, Left returns to parent, and Enter / Space selects.
+- ARIA · RadishUI: Each column uses role="menu" and options use role="menuitemradio" with aria-checked and aria-expanded; FormField label and error states link automatically.
+- Known limitations · RadishUI: On narrow viewports multi-column panels scroll horizontally inside the popover without widening the page; lazy-loading children is managed by updating options.
+
+Related: Select, MultiSelect, FormField
+
 ### Slider
 
 - Page: https://ui.radishx.com/#/components/slider
@@ -472,6 +558,38 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Pair with or prefer InputNumber when users need to type exact numbers across a wide range.
 
 Related: InputNumber, Progress, FormField
+
+### ColorPicker
+
+- Page: https://ui.radishx.com/#/components/color-picker
+- Summary: Zero-dependency native color picker with a 2D HSV saturation/value board, hue bar, validated HEX input, and preset swatches.
+- Import:
+
+```ts
+import { ColorPicker } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `string` — Sets the controlled HEX color string; use it or defaultValue, not both.
+- `defaultValue` — type `string`; default `'#16A34A'` — Sets the initial uncontrolled HEX color string.
+- `onValueChange` — type `(color: string) => void` — Called with the normalized uppercase 6-digit HEX color whenever the color changes.
+- `presets` — type `readonly string[]` — Optional array of preset HEX swatches; defaults to 8 built-in swatches, or pass an empty array to hide.
+- `showText` — type `boolean`; default `true` — Displays the current HEX color text alongside the swatch in the trigger.
+- `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the color panel.
+- `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
+- `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
+- `className` — type `string`; default `''` — Adds a class name to the trigger.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Both the 2D saturation/value board and hue slider support Tab focus and arrow-key stepping (Shift for 1% precision), and the HEX input normalizes on blur.
+- ARIA · RadishUI: The board and hue bar expose role="slider" with live aria-valuetext, and preset swatches announce active selection via aria-pressed.
+- Known limitations · RadishUI: Outputs normalized uppercase 6-digit HEX without an alpha channel, using pure native HSV/HEX math with zero external dependencies.
+
+Related: Theme, Input, Popover
 
 ### TagInput
 
@@ -775,6 +893,43 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Minimum-selection rules are validated by the caller, and select-all / indeterminate states are coordinated with an external Checkbox.
 
 Related: Checkbox, RadioGroup, FormField
+
+### Rate
+
+- Page: https://ui.radishx.com/#/components/rate
+- Summary: Star or custom-character rating supporting half steps, clear-on-repeat, read-only display, semantic tooltips, and keyboard stepping.
+- Import:
+
+```ts
+import { Rate } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `value` — type `number` — Sets the controlled rating value; use it or defaultValue, not both.
+- `defaultValue` — type `number`; default `0` — Sets the initial uncontrolled rating value.
+- `onValueChange` — type `(value: number) => void` — Called whenever the rating value changes.
+- `onHoverChange` — type `(value: number | null) => void` — Called with the previewed rating on pointer hover, or null on leave.
+- `count` — type `number`; default `5` — Total number of rating items.
+- `allowHalf` — type `boolean`; default `false` — Enables 0.5 half-star increments for pointer and keyboard input.
+- `allowClear` — type `boolean`; default `true` — Allows clicking the current value again to reset the rating to 0.
+- `readOnly` — type `boolean`; default `false` — Displays the rating without accepting interactive changes.
+- `disabled` — type `boolean`; default `false` — Disables the control and removes it from the Tab order.
+- `character` — type `ReactNode` — Custom icon or character replacing the default star.
+- `tooltips` — type `readonly string[]` — Optional descriptive labels per rating level.
+- `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `size` — type `RateSize`; default `'md'` — Visual icon size preset: sm, md, or lg.
+- `id` — type `string` — Sets the slider id, inherited automatically inside FormField.
+- `className` — type `string`; default `''` — Adds a class name to the Rate wrapper.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: A single Tab focuses the control; arrow keys step by 1 or 0.5 (with allowHalf), Home / End jump to 0 or max, and digits 0–9 set the value directly.
+- ARIA · RadishUI: Uses role="slider" with aria-valuemin / max / now / valuetext and aria-readonly, inheriting FormField label and error bindings automatically.
+- Known limitations · RadishUI: Hover scaling is silenced under prefers-reduced-motion, and active stars map to the system Highlight color under forced-colors.
+
+Related: Slider, RadioGroup, FormField
 
 ### Switch
 

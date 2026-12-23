@@ -20,3 +20,7 @@ export { ConfigProvider, useRadishConfig, zhCN, enUS, type ConfigProviderProps, 
 export { Spin, type SpinProps, type SpinSize } from './Spin';
 export { Popconfirm, type PopconfirmProps, type PopconfirmTone } from './Popconfirm';
 export { ScrollArea, type ScrollAreaProps, type ScrollAreaOrientation, type ScrollAreaType } from './ScrollArea';
+export { MultiSelect, type MultiSelectProps, type MultiSelectOption } from './MultiSelect';
+export { Cascader, type CascaderProps, type CascaderOption } from './Cascader';
+export { Rate, type RateProps, type RateSize } from './Rate';
+export { ColorPicker, type ColorPickerProps } from './ColorPicker';
