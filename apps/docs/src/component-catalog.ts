@@ -189,8 +189,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'tabs', name: 'Tabs', group: 'selection', status: 'stable', detail: true,
-    summary: 'tab / tabpanel 关联、方向键、选中与焦点；列表在窄屏可换行。',
-    summaryEn: 'tab / tabpanel association, arrow keys, selection, and focus; the list can wrap on narrow screens.',
+    summary: 'tab / tabpanel 关联、方向键、垂直排布与可编辑增删标签；列表在窄屏可换行。',
+    summaryEn: 'tab / tabpanel association, arrow keys, vertical orientation, and editable add/remove tabs; the list wraps on narrow screens.',
   },
   {
     id: 'status-badge', name: 'StatusBadge', group: 'selection', status: 'stable', detail: true,
@@ -214,8 +214,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'drawer', name: 'Drawer', group: 'feedback', status: 'stable', detail: true,
-    summary: '与 Dialog 同一合同的侧向浮层；适合辅助内容与移动编排。',
-    summaryEn: 'Side overlay with the same contract as Dialog; suited to supporting content and mobile layouts.',
+    summary: '与 Dialog 同一合同的四方位（右 / 左 / 顶 / 底）抽屉与 sm / md / lg 三档尺寸；适合辅助内容与移动编排。',
+    summaryEn: 'Four-sided (right, left, top, bottom) drawer with sm / md / lg sizes sharing the Dialog contract.',
   },
   {
     id: 'menu', name: 'Menu', group: 'feedback', status: 'stable', detail: true,
@@ -253,14 +253,19 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Empty-result or first-use state: icon, title, description, and action; start or center alignment, and it can fill the list area.',
   },
   {
+    id: 'result', name: 'Result', group: 'feedback', status: 'preview', detail: true,
+    summary: '结果状态页：支持 success / info / warning / error / 404 / 403 / 500 内置图标、说明、操作区与明细区域。',
+    summaryEn: 'Outcome status view with built-in icons for success, info, warning, error, 404, 403, and 500 plus actions and detail content.',
+  },
+  {
     id: 'skeleton', name: 'Skeleton', group: 'feedback', status: 'preview', detail: true,
     summary: '静态占位，aria-hidden；由外层 aria-busy / status 说明加载中。',
     summaryEn: 'Static placeholder with aria-hidden; the surrounding aria-busy / status communicates loading.',
   },
   {
     id: 'progress', name: 'Progress', group: 'feedback', status: 'stable', detail: true,
-    summary: '确定态与不定态进度条，五档语义色阶与三档高度；遵循 progressbar 无障碍规范与减少动效降级。',
-    summaryEn: 'Determinate and indeterminate progress bar with five semantic tones and three sizes, following progressbar ARIA semantics and reduced-motion fallbacks.',
+    summary: '线性、环形与仪表盘进度指示，支持确定态与不定态、五档语义色阶及自定义数值格式。',
+    summaryEn: 'Linear, circular, and dashboard progress indicators supporting determinate/indeterminate modes, five semantic tones, and custom formatting.',
   },
   {
     id: 'spin', name: 'Spin', group: 'feedback', status: 'preview', detail: true,
@@ -298,6 +303,16 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Inline command list and ⌘K CommandDialog palette with grouping, shortcut hints, keyboard navigation, and scroll-safe focus return.',
   },
   {
+    id: 'steps', name: 'Steps', group: 'navigation', status: 'preview', detail: true,
+    summary: '多步骤流程条：支持水平 / 垂直 / 点状形态、错误与完成状态、可点击切换及窄屏自动纵向折叠。',
+    summaryEn: 'Multi-step progress indicator supporting horizontal, vertical, and dot variants, error/finish states, step click navigation, and mobile stacking.',
+  },
+  {
+    id: 'nav-menu', name: 'NavMenu', group: 'navigation', status: 'preview', detail: true,
+    summary: '多级可折叠侧栏导航菜单：支持嵌套子菜单、角标、链接项及收起态浮层子菜单。',
+    summaryEn: 'Collapsible multi-level sidebar navigation menu supporting nested submenus, badges, links, and collapsed popover submenus.',
+  },
+  {
     id: 'card', name: 'Card', group: 'primitives', status: 'stable', detail: true,
     summary: '内容表面：默认、muted 与 app 三种角色，支持交互态、asChild 与 CardHeader / CardBody / CardFooter 复合插槽。',
     summaryEn: 'Content surface with default, muted, and app roles, supporting interactive elevation, asChild, and CardHeader / CardBody / CardFooter slots.',
@@ -326,6 +341,26 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'data-table', name: 'DataTable', group: 'primitives', status: 'preview', detail: true,
     summary: '声明式企业级数据表格：支持列排序、表头筛选、左右固定列、行多选、可展开行、树形子行与内置空态/加载态。',
     summaryEn: 'Declarative data table engine with sorting, column filters, left/right fixed columns, row selection, expandable rows, tree rows, and built-in loading/empty states.',
+  },
+  {
+    id: 'timeline', name: 'Timeline', group: 'primitives', status: 'preview', detail: true,
+    summary: '垂直时间轴：支持六档语义节点色、自定义图标、倒序排列与进行中加载尾节点。',
+    summaryEn: 'Vertical timeline supporting six semantic dot tones, custom icons, reverse ordering, and a pending loading tail node.',
+  },
+  {
+    id: 'statistic', name: 'Statistic', group: 'primitives', status: 'preview', detail: true,
+    summary: '指标数值展示原语：内置本地化千分位与精度控制、前后缀、趋势涨跌胶囊与加载骨架。',
+    summaryEn: 'Metric figure primitive with localized number formatting, precision, affixes, trend pills, and loading skeleton.',
+  },
+  {
+    id: 'image', name: 'Image', group: 'primitives', status: 'preview', detail: true,
+    summary: '多媒体图片与内置预览灯箱：支持缩放、左右旋转、加载失败回退与无滚动回焦。',
+    summaryEn: 'Media image with a built-in lightbox preview supporting zoom, rotation, error fallback, and scroll-safe focus return.',
+  },
+  {
+    id: 'typography', name: 'Typography', group: 'primitives', status: 'preview', detail: true,
+    summary: '排版增强原语：提供 Title / Text / Paragraph、七档语义色、行内代码、多行截断与一键复制。',
+    summaryEn: 'Typography primitives providing Title, Text, and Paragraph with semantic tones, inline code, multi-line ellipsis, and one-click copy.',
   },
   {
     id: 'separator', name: 'Separator', group: 'primitives', status: 'stable', detail: true,

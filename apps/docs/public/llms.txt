@@ -4,7 +4,7 @@
 
 - 文档通道：工作区最新 / next（最近正式发行：26.12.1，https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release）
 - 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 26.12.1）的新组件、页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 `package.json` 中实际安装的 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 版本。
-- 条目：63 个（53 个组件 + 10 个页面原语）
+- 条目：70 个（56 个组件 + 14 个页面原语）
 - 模式：4
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -1189,7 +1189,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Tabs
 
 - 页面：https://ui.radishx.com/#/components/tabs
-- 摘要：tab / tabpanel 关联、方向键、选中与焦点；列表在窄屏可换行。
+- 摘要：tab / tabpanel 关联、方向键、垂直排布与可编辑增删标签；列表在窄屏可换行。
 - 导入：
 
 ```ts
@@ -1202,10 +1202,16 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `Tabs.value` — 类型 `string` — 受控当前标签；与 defaultValue 二选一。
 - `Tabs.defaultValue` — 类型 `string` — 非受控初始标签。
 - `Tabs.onValueChange` — 类型 `(value: string) => void` — 标签变化回调。
+- `Tabs.orientation` — 类型 `'horizontal' | 'vertical'` — 排列方向：horizontal 水平或 vertical 垂直侧栏（窄屏自动回退水平）。
 - `Tabs.className` — 类型 `string`；默认 '' — 附加类名；其余 Radix Root 属性透传。
 - `TabsList.label` — 类型 `string`；必填 — 标签组的可访问名称。
 - `TabsList.items` — 类型 `readonly TabOption[]`；必填 — 标签定义；禁用项跳过键盘移动。
 - `TabsList.size` — 类型 `'sm' | 'md' | 'lg'` — 标签轨道尺寸；默认随站点尺度。
+- `TabsList.editable` — 类型 `boolean`；默认 false — 启用可编辑模式（展示新增与关闭标签按钮）。
+- `TabsList.onAdd` — 类型 `() => void` — 可编辑模式下点击新增按钮回调。
+- `TabsList.onRemove` — 类型 `(value: string) => void` — 可编辑模式下点击关闭标签回调。
+- `TabsList.addLabel` — 类型 `string` — 新增标签按钮的可访问名称；未传时读取 ConfigProvider 语言包。
+- `TabsList.removeLabel` — 类型 `(value: string) => string` — 关闭标签按钮的可访问名称生成函数。
 - `TabsList.className` — 类型 `string`；默认 '' — 附加类名。
 - `TabsContent.value` — 类型 `string`；必填 — 与对应标签的 value 关联。
 - `TabsContent.children` — 类型 `ReactNode`；必填 — 面板内容；切换时只显示当前面板。
@@ -1355,7 +1361,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Drawer
 
 - 页面：https://ui.radishx.com/#/components/drawer
-- 摘要：与 Dialog 同一合同的侧向浮层；适合辅助内容与移动编排。
+- 摘要：与 Dialog 同一合同的四方位（右 / 左 / 顶 / 底）抽屉与 sm / md / lg 三档尺寸；适合辅助内容与移动编排。
 - 导入：
 
 ```ts
@@ -1376,7 +1382,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `initialFocusRef` — 类型 `RefObject<HTMLElement | null>` — 打开时的初始焦点；关闭后回到打开它的入口。
 - `role` — 类型 `'dialog' | 'alertdialog'`；默认 'dialog' — 语义角色；确认类使用 alertdialog。
 - `className` — 类型 `string`；默认 '' — 附加类名。
-- `side` — 类型 `'right' | 'bottom'`；默认 'right' — 出现方位；right 从侧边滑入（默认），bottom 为底部抽屉。
+- `side` — 类型 `DrawerSide`；默认 'right' — 出现方位：right 右侧（默认）、left 左侧、top 顶部、bottom 底部。
+- `size` — 类型 `DrawerSize`；默认 'md' — 抽屉尺寸档位：sm 320px、md 400px（默认）、lg 560px。
 
 行为与可访问性：
 
@@ -1610,6 +1617,35 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：InlineAlert、Skeleton
 
+### Result
+
+- 页面：https://ui.radishx.com/#/components/result
+- 摘要：结果状态页：支持 success / info / warning / error / 404 / 403 / 500 内置图标、说明、操作区与明细区域。
+- 导入：
+
+```ts
+import { Result } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `status` — 类型 `ResultStatus`；默认 'info' — 结果状态：决定内置图标与语义色阶。
+- `title` — 类型 `ReactNode`；必填 — 结果主标题。
+- `subTitle` — 类型 `ReactNode` — 可选结果说明副标题。
+- `icon` — 类型 `ReactNode` — 自定义图标覆盖默认状态图标。
+- `extra` — 类型 `ReactNode` — 操作按钮区。
+- `children` — 类型 `ReactNode` — 可选附加明细内容区域。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：结果区本身不进入 Tab 顺序，extra 操作区内的按钮按自然顺序聚焦。
+- ARIA · RadishUI：error 与 500 状态声明 role="alert"，其余状态声明 role="status"；内置状态图标标记 aria-hidden。
+- 已知限制 · RadishUI：用于整页或大区块操作反馈；局部内联提示请优先使用 InlineAlert。
+
+相关：Empty、InlineAlert、Button
+
 ### Skeleton
 
 - 页面：https://ui.radishx.com/#/components/skeleton
@@ -1643,7 +1679,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Progress
 
 - 页面：https://ui.radishx.com/#/components/progress
-- 摘要：确定态与不定态进度条，五档语义色阶与三档高度；遵循 progressbar 无障碍规范与减少动效降级。
+- 摘要：线性、环形与仪表盘进度指示，支持确定态与不定态、五档语义色阶及自定义数值格式。
 - 导入：
 
 ```ts
@@ -1658,7 +1694,12 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `label` — 类型 `string`；必填 — 进度条的可访问名称。
 - `getValueLabel` — 类型 `(value: number, max: number) => string` — 自定义辅助技术朗读文本。
 - `tone` — 类型 `ProgressTone`；默认 'accent' — 语义色阶。
-- `size` — 类型 `ProgressSize`；默认 'md' — 轨道高度档位：sm 4px、md 6px、lg 10px。
+- `size` — 类型 `ProgressSize`；默认 'md' — 线性轨道高度档位：sm 4px、md 6px、lg 10px。
+- `type` — 类型 `ProgressType`；默认 'line' — 形态：line 线性、circle 环形、dashboard 底部开口仪表盘。
+- `diameter` — 类型 `number`；默认 96 — circle / dashboard 形态下的直径（像素）。
+- `strokeWidth` — 类型 `number`；默认 7 — circle / dashboard 形态下的弧线粗细（像素）。
+- `showInfo` — 类型 `boolean`；默认 true — circle / dashboard 形态下是否居中显示进度文案。
+- `format` — 类型 `(percent: number) => ReactNode` — 自定义进度数值展示格式。
 - `className` — 类型 `string`；默认 '' — 附加类名。
 
 行为与可访问性：
@@ -1917,6 +1958,80 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：Combobox、Dialog、Menu
 
+### Steps
+
+- 页面：https://ui.radishx.com/#/components/steps
+- 摘要：多步骤流程条：支持水平 / 垂直 / 点状形态、错误与完成状态、可点击切换及窄屏自动纵向折叠。
+- 导入：
+
+```ts
+import { Steps } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `Steps.items` — 类型 `readonly StepItem[]`；必填 — 步骤条目列表。
+- `Steps.current` — 类型 `number`；默认 0 — 当前所处步骤索引（从 0 开始）。
+- `Steps.status` — 类型 `StepStatus`；默认 'process' — 当前步骤的状态；用于标记错误态。
+- `Steps.orientation` — 类型 `StepsOrientation`；默认 'horizontal' — 排列方向：horizontal 水平（窄屏自动退化纵向）或 vertical 垂直。
+- `Steps.variant` — 类型 `StepsVariant`；默认 'default' — 外观形态：default 序号圆环或 dot 极简点状。
+- `Steps.onStepClick` — 类型 `(index: number) => void` — 传入后允许点击步骤项切换（禁用项除外）。
+- `Steps.label` — 类型 `string` — 步骤条的可访问名称。
+- `Steps.className` — 类型 `string`；默认 '' — 附加类名。
+- `StepItem.title` — 类型 `ReactNode`；必填 — 步骤标题。
+- `StepItem.description` — 类型 `ReactNode` — 可选步骤说明。
+- `StepItem.icon` — 类型 `ReactNode` — 可选自定义图标（覆盖默认数字序号）。
+- `StepItem.status` — 类型 `StepStatus` — 单独覆盖该步骤状态。
+- `StepItem.disabled` — 类型 `boolean` — 禁用点击跳转。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：传入 onStepClick 时可用步骤渲染为原生 button，支持 Tab 聚焦与 Enter / Space 跳转；只读步骤不进入 Tab 顺序。
+- ARIA · 浏览器原生：基于原生 ol / li 有序列表，当前步骤标记 aria-current="step"，图标与连接线 aria-hidden。
+- 已知限制 · RadishUI：水平步骤条在 640px 以下窄屏自动转为纵向排列，避免长标题互相挤压。
+
+相关：Timeline、Progress、Tabs
+
+### NavMenu
+
+- 页面：https://ui.radishx.com/#/components/nav-menu
+- 摘要：多级可折叠侧栏导航菜单：支持嵌套子菜单、角标、链接项及收起态浮层子菜单。
+- 导入：
+
+```ts
+import { NavMenu } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `NavMenu.items` — 类型 `readonly NavMenuItem[]`；必填 — 导航菜单树数据。
+- `NavMenu.selectedKey` — 类型 `string` — 受控当前选中项键。
+- `NavMenu.defaultSelectedKey` — 类型 `string`；默认 '' — 非受控初始选中项键。
+- `NavMenu.onSelect` — 类型 `(key: string, item: NavMenuItem) => void` — 选中叶节点导航项时回调。
+- `NavMenu.openKeys` — 类型 `readonly string[]` — 受控已展开子菜单键列表。
+- `NavMenu.defaultOpenKeys` — 类型 `readonly string[]`；默认 [] — 非受控初始展开子菜单键列表。
+- `NavMenu.onOpenKeysChange` — 类型 `(keys: string[]) => void` — 子菜单展开变化回调。
+- `NavMenu.collapsed` — 类型 `boolean`；默认 false — 收起侧栏为窄图标模式，子菜单点击时在右侧浮层弹出。
+- `NavMenu.label` — 类型 `string`；默认 '侧栏导航' — 导航区域的可访问名称。
+- `NavMenu.className` — 类型 `string`；默认 '' — 附加类名。
+- `NavMenuItem.key` — 类型 `string`；必填 — 导航项唯一键。
+- `NavMenuItem.label` — 类型 `string`；必填 — 展示文案。
+- `NavMenuItem.icon` — 类型 `ReactNode` — 可选前置图标。
+- `NavMenuItem.href` — 类型 `string` — 可选链接地址；提供时渲染为原生 a 标签。
+- `NavMenuItem.badge` — 类型 `ReactNode` — 可选右侧角标或补充文本。
+- `NavMenuItem.children` — 类型 `readonly NavMenuItem[]` — 子菜单列表；存在时渲染可展开分组或在收起态弹出悬浮子菜单。
+- `NavMenuItem.disabled` — 类型 `boolean` — 禁用该导航项。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：菜单项采用原生 a / button 参与顺序 Tab 导航，父分组通过 Enter / Space 展开或收起；收起态下点击图标以 Popover 弹出子菜单并支持 Escape 关闭。
+- ARIA · RadishUI：包裹在原生 nav landmark 内，选中项标记 aria-current="page"，子菜单触发器同步 aria-expanded，收起态为纯图标项补充 aria-label。
+- 已知限制 · RadishUI：NavMenu 只承接导航展示与选中回调，不接管前端路由或权限守卫。
+
+相关：Breadcrumb、Menu、Tree
+
 ## 页面原语（Page primitives）
 
 ### Card
@@ -2144,6 +2259,142 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：内置客户端排序与筛选，服务端分页/远程排序可搭配 Pagination 与受控 data 组合实现；水平滚动容器自动隔离左右固定列。
 
 相关：Table、Pagination、Spin、Empty
+
+### Timeline
+
+- 页面：https://ui.radishx.com/#/components/timeline
+- 摘要：垂直时间轴：支持六档语义节点色、自定义图标、倒序排列与进行中加载尾节点。
+- 导入：
+
+```ts
+import { Timeline } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `Timeline.items` — 类型 `readonly TimelineItem[]`；必填 — 时间轴条目列表。
+- `Timeline.reverse` — 类型 `boolean`；默认 false — 是否倒序排列条目。
+- `Timeline.pending` — 类型 `ReactNode` — 末尾附加进行中节点文案（显示旋转状态指示）。
+- `Timeline.label` — 类型 `string` — 时间轴区域的可访问名称。
+- `Timeline.className` — 类型 `string`；默认 '' — 附加类名。
+- `TimelineItem.time` — 类型 `ReactNode` — 可选时间戳或阶段标签。
+- `TimelineItem.title` — 类型 `ReactNode`；必填 — 节点主标题。
+- `TimelineItem.description` — 类型 `ReactNode` — 可选补充说明内容。
+- `TimelineItem.tone` — 类型 `BadgeTone` — 节点语义颜色。
+- `TimelineItem.dot` — 类型 `ReactNode` — 自定义节点图标或内容（替换默认圆点）。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：纯展示时间轴不抢占焦点，条目内部的链接或按钮保持原生键盘顺序。
+- ARIA · 浏览器原生：采用原生 ol / li 顺序结构，装饰性圆点、连线与加载环均 aria-hidden。
+- 已知限制 · RadishUI：pending 进行中节点的旋转动效在 prefers-reduced-motion 下自动静音。
+
+相关：Steps、DescriptionList、Badge
+
+### Statistic
+
+- 页面：https://ui.radishx.com/#/components/statistic
+- 摘要：指标数值展示原语：内置本地化千分位与精度控制、前后缀、趋势涨跌胶囊与加载骨架。
+- 导入：
+
+```ts
+import { Statistic } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `title` — 类型 `ReactNode`；必填 — 指标标题。
+- `value` — 类型 `number | string`；必填 — 指标数值或文本；数字自动按当前语言千分位格式化。
+- `precision` — 类型 `number` — 小数保留位数（仅 value 为数字时生效）。
+- `prefix` — 类型 `ReactNode` — 数值前缀（如货币符号或图标）。
+- `suffix` — 类型 `ReactNode` — 数值后缀（如单位 % / ms）。
+- `trend` — 类型 `StatisticTrend` — 趋势方向：up 上升绿、down 下降红、neutral 中性。
+- `trendValue` — 类型 `ReactNode` — 趋势对比文案（如 '+12.4%'）。
+- `loading` — 类型 `boolean`；默认 false — 加载骨架占位态。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：纯指标展示元素，不进入 Tab 顺序。
+- ARIA · RadishUI：数字采用等宽 tabular-nums 与原生 Intl.NumberFormat 随 ConfigProvider 语言自动格式化；趋势胶囊同时用图标与涨跌文本表达。
+- 已知限制 · RadishUI：不内置数字滚动计数动画，优先保证高密度仪表盘的清晰可读性。
+
+相关：Card、Progress、Skeleton
+
+### Image
+
+- 页面：https://ui.radishx.com/#/components/image
+- 摘要：多媒体图片与内置预览灯箱：支持缩放、左右旋转、加载失败回退与无滚动回焦。
+- 导入：
+
+```ts
+import { Image } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `src` — 类型 `string`；必填 — 图片地址。
+- `alt` — 类型 `string`；必填 — 替代文本（必填以保证无障碍）。
+- `width` — 类型 `number | string` — 宽度（像素或 CSS 长度）。
+- `height` — 类型 `number | string` — 高度（像素或 CSS 长度）。
+- `fit` — 类型 `'cover' | 'contain' | 'fill' | 'none'`；默认 'cover' — 对象裁剪填充模式。
+- `rounded` — 类型 `boolean`；默认 true — 圆角样式。
+- `preview` — 类型 `boolean`；默认 true — 允许点击打开全屏预览灯箱（支持缩放与旋转）。
+- `previewSrc` — 类型 `string` — 预览灯箱大图地址；未传时使用 src。
+- `fallback` — 类型 `ReactNode` — 图片加载失败时的降级占位内容。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · Radix：preview 开启时图片外层为原生 button，支持 Enter / Space 打开灯箱；灯箱内工具栏按钮可 Tab 切换，Escape 关闭并无滚动回焦。
+- ARIA · RadishUI：alt 为必填属性，灯箱以 Dialog 约束焦点并提供视觉隐藏标题，缩放/旋转/关闭按钮均具国际化可访问名称。
+- 已知限制 · RadishUI：加载失败自动切换到 fallback 占位并禁止打开空灯箱；多图相册切换可由调用方组合实现。
+
+相关：Avatar、Dialog、Card
+
+### Typography
+
+- 页面：https://ui.radishx.com/#/components/typography
+- 摘要：排版增强原语：提供 Title / Text / Paragraph、七档语义色、行内代码、多行截断与一键复制。
+- 导入：
+
+```ts
+import { Typography, TypographyTitle, TypographyText, TypographyParagraph } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `TypographyTitle.level` — 类型 `TypographyHeadingLevel`；默认 2 — 标题语义层级（渲染为原生 h1–h5）。
+- `TypographyTitle.tone` — 类型 `TypographyTone`；默认 'default' — 语义色调。
+- `TypographyTitle.ellipsis` — 类型 `boolean | number`；默认 false — 单行或多行截断（传 true 为单行，传数字为最大行数）。
+- `TypographyTitle.children` — 类型 `ReactNode`；必填 — 标题文本内容。
+- `TypographyTitle.className` — 类型 `string`；默认 '' — 附加类名。
+- `TypographyText.tone` — 类型 `TypographyTone`；默认 'default' — 语义色调。
+- `TypographyText.strong` — 类型 `boolean`；默认 false — 加粗强调。
+- `TypographyText.code` — 类型 `boolean`；默认 false — 行内等宽代码样式。
+- `TypographyText.del` — 类型 `boolean`；默认 false — 删除线样式。
+- `TypographyText.underline` — 类型 `boolean`；默认 false — 下划线样式。
+- `TypographyText.copyable` — 类型 `boolean | string`；默认 false — 启用一键复制按钮（传字符串可自定义复制文本）。
+- `TypographyText.ellipsis` — 类型 `boolean | number`；默认 false — 单行或多行截断。
+- `TypographyText.children` — 类型 `ReactNode`；必填 — 文本内容。
+- `TypographyText.className` — 类型 `string`；默认 '' — 附加类名。
+- `TypographyParagraph.tone` — 类型 `TypographyTone`；默认 'default' — 语义色调。
+- `TypographyParagraph.copyable` — 类型 `boolean | string`；默认 false — 启用一键复制按钮（传字符串可自定义复制文本）。
+- `TypographyParagraph.ellipsis` — 类型 `boolean | number`；默认 false — 单行或多行截断。
+- `TypographyParagraph.children` — 类型 `ReactNode`；必填 — 段落内容。
+- `TypographyParagraph.className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：标题与正文为原生语义标签不占焦点；开启 copyable 时复制按钮支持 Tab 聚焦与 Enter / Space 触发。
+- ARIA · RadishUI：TypographyTitle 渲染原生 h1–h5，复制按钮随 ConfigProvider 切换「复制文本 / 已复制」可访问名称。
+- 已知限制 · RadishUI：ellipsis 使用 CSS -webkit-line-clamp 实现轻量截断，交互式展开全文可由调用方按需配合按钮控制。
+
+相关：Section、DescriptionList、Tag
 
 ### Separator
 

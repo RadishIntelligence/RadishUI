@@ -124,6 +124,23 @@ export interface RadishLocale {
     moveLeft: string;
     selectedCount: (selected: number, total: number) => string;
   };
+  image: {
+    preview: string;
+    zoomIn: string;
+    zoomOut: string;
+    rotateLeft: string;
+    rotateRight: string;
+    reset: string;
+    close: string;
+  };
+  typography: {
+    copy: string;
+    copied: string;
+  };
+  tabs: {
+    add: string;
+    remove: (label: string) => string;
+  };
 }
 
 export const zhCN: RadishLocale = {
@@ -247,6 +264,23 @@ export const zhCN: RadishLocale = {
     moveLeft: '移回左侧',
     selectedCount: (selected, total) => selected > 0 ? `${selected} / ${total} 项` : `${total} 项`,
   },
+  image: {
+    preview: '预览大图',
+    zoomIn: '放大',
+    zoomOut: '缩小',
+    rotateLeft: '逆时针旋转',
+    rotateRight: '顺时针旋转',
+    reset: '重置视图',
+    close: '关闭预览',
+  },
+  typography: {
+    copy: '复制文本',
+    copied: '已复制',
+  },
+  tabs: {
+    add: '新增标签页',
+    remove: label => `关闭 ${label}`,
+  },
 };
 
 export const enUS: RadishLocale = {
@@ -369,6 +403,23 @@ export const enUS: RadishLocale = {
     moveRight: 'Move to selected',
     moveLeft: 'Move to available',
     selectedCount: (selected, total) => selected > 0 ? `${selected} / ${total}` : `${total} items`,
+  },
+  image: {
+    preview: 'Preview image',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    rotateLeft: 'Rotate left',
+    rotateRight: 'Rotate right',
+    reset: 'Reset view',
+    close: 'Close preview',
+  },
+  typography: {
+    copy: 'Copy text',
+    copied: 'Copied',
+  },
+  tabs: {
+    add: 'Add tab',
+    remove: label => `Close ${label}`,
   },
 };
 

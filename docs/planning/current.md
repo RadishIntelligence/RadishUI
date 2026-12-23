@@ -1,12 +1,12 @@
 # 当前规划
 
-2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md)、[F-05 Phase 1](../features/antd-parity-roadmap.md)（`47cfdc5`）、**F-05 Phase 2**（`c3ea01c` / `c706302`）与 **F-05 Phase 3**（`b819422`）均已完成本地提交；**F-05 Phase 4（树形与企业级数据引擎）**——`Tree`、`TreeSelect`、`DataTable`、`Transfer` 已完成本地实现、全量检查与 Chrome 多端明暗验证。
+2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md)、[F-05 Phase 1](../features/antd-parity-roadmap.md)（`47cfdc5`）、**F-05 Phase 2**（`c3ea01c` / `c706302`）、**F-05 Phase 3**（`b819422`）与 **F-05 Phase 4**（`9e85b0e`）均已完成本地提交；**F-05 Phase 5（导航、多媒体与信息展示完备）**——`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 灯箱、`Typography` 以及 `Progress` 环形/仪表盘、`Tabs` 垂直/可编辑与 `Drawer` 四方位尺寸增强已完成本地实现、全量检查与 Chrome 多端明暗验证。
 
-**当前目标**　下一步顺位推进 **F-05 Phase 5（导航、多媒体与信息展示完备）**——`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 灯箱、`Progress` 环形、`Tabs` 垂直/可编辑、`Typography` 与 `Drawer` 四方位。
+**当前目标**　下一步顺位推进 **F-05 Phase 6（旗舰级展示站、Theme Studio、企业级综合演练场与 Props Playground）**，并在关键里程碑统一补跑 Safari / Firefox 全量跨端复验。
 
 **接下来的事项（接手清单）**
-1. **F-05 Phase 5（当前顺位）**：导航、多媒体与信息展示完备——`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 与 `Drawer` 四方位。
-2. **F-05 Phase 6 & 跨端复验**：旗舰级展示站、Theme Studio、企业级综合演练场与 Props Playground，并在关键里程碑统一补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。
+1. **F-05 Phase 6（当前顺位）**：吸收原 F-04 M4——清理内部代号、分离设计系统主站与演示工作台、Bento 实景首页、全站浮动 Theme Studio、可视缩略图目录、企业级综合演练场与交互式 Props Playground。
+2. **里程碑跨端复验**：在 Phase 6 落地前后统一补跑 Safari / Firefox 全量跨端回归；未获明确授权不推送、不发包、不触发生产部署。
 
 **完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 

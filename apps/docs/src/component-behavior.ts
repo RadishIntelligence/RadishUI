@@ -398,4 +398,39 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radish', text: '每栏全选框同步原生半选与 aria-checked="mixed"，穿梭按钮具名（移入右侧 / 移回左侧）且无选中项时禁用。', textEn: 'Each pane select-all syncs indeterminate and aria-checked="mixed", and transfer buttons carry accessible names and disable when empty.' },
     { topic: 'limitation', source: 'radish', text: '640px 以下窄屏自动切换为上下双栏布局并将操作箭头旋转为垂直方向，保持零横向溢出。', textEn: 'Below 640px the layout stacks vertically and rotates transfer arrows for zero horizontal overflow.' },
   ],
+  steps: [
+    { topic: 'keyboard', source: 'native', text: '传入 onStepClick 时可用步骤渲染为原生 button，支持 Tab 聚焦与 Enter / Space 跳转；只读步骤不进入 Tab 顺序。', textEn: 'When onStepClick is provided, enabled steps render as native buttons reachable via Tab and Enter / Space; static steps stay out of Tab order.' },
+    { topic: 'aria', source: 'native', text: '基于原生 ol / li 有序列表，当前步骤标记 aria-current="step"，图标与连接线 aria-hidden。', textEn: 'Uses a native ordered list with aria-current="step" on the active item while icons and connectors remain aria-hidden.' },
+    { topic: 'limitation', source: 'radish', text: '水平步骤条在 640px 以下窄屏自动转为纵向排列，避免长标题互相挤压。', textEn: 'Horizontal steps stack vertically below 640px to prevent long step titles from crowding.' },
+  ],
+  'nav-menu': [
+    { topic: 'keyboard', source: 'native', text: '菜单项采用原生 a / button 参与顺序 Tab 导航，父分组通过 Enter / Space 展开或收起；收起态下点击图标以 Popover 弹出子菜单并支持 Escape 关闭。', textEn: 'Items use native links and buttons in Tab order; submenus expand on Enter / Space, and collapsed rails open popover submenus dismissible with Escape.' },
+    { topic: 'aria', source: 'radish', text: '包裹在原生 nav landmark 内，选中项标记 aria-current="page"，子菜单触发器同步 aria-expanded，收起态为纯图标项补充 aria-label。', textEn: 'Renders inside a nav landmark with aria-current="page" on active leaves, aria-expanded on submenus, and aria-label on collapsed icon items.' },
+    { topic: 'limitation', source: 'radish', text: 'NavMenu 只承接导航展示与选中回调，不接管前端路由或权限守卫。', textEn: 'NavMenu handles presentation and selection callbacks only and does not own routing or access control.' },
+  ],
+  timeline: [
+    { topic: 'keyboard', source: 'native', text: '纯展示时间轴不抢占焦点，条目内部的链接或按钮保持原生键盘顺序。', textEn: 'Presentational timeline stays out of Tab order while any links or controls inside items keep native keyboard flow.' },
+    { topic: 'aria', source: 'native', text: '采用原生 ol / li 顺序结构，装饰性圆点、连线与加载环均 aria-hidden。', textEn: 'Uses native ol / li list semantics with decorative dots, tails, and pending spinners marked aria-hidden.' },
+    { topic: 'limitation', source: 'radish', text: 'pending 进行中节点的旋转动效在 prefers-reduced-motion 下自动静音。', textEn: 'The pending spinner animation is silenced under prefers-reduced-motion.' },
+  ],
+  statistic: [
+    { topic: 'keyboard', source: 'native', text: '纯指标展示元素，不进入 Tab 顺序。', textEn: 'Purely presentational metric display that stays out of the Tab order.' },
+    { topic: 'aria', source: 'radish', text: '数字采用等宽 tabular-nums 与原生 Intl.NumberFormat 随 ConfigProvider 语言自动格式化；趋势胶囊同时用图标与涨跌文本表达。', textEn: 'Formats numeric values with tabular-nums and native Intl.NumberFormat per ConfigProvider locale; trends pair icons with explicit delta text.' },
+    { topic: 'limitation', source: 'radish', text: '不内置数字滚动计数动画，优先保证高密度仪表盘的清晰可读性。', textEn: 'Does not animate number rollups to keep dense dashboards scannable.' },
+  ],
+  result: [
+    { topic: 'keyboard', source: 'native', text: '结果区本身不进入 Tab 顺序，extra 操作区内的按钮按自然顺序聚焦。', textEn: 'The result region itself stays out of Tab order while action controls in extra follow natural focus order.' },
+    { topic: 'aria', source: 'radish', text: 'error 与 500 状态声明 role="alert"，其余状态声明 role="status"；内置状态图标标记 aria-hidden。', textEn: 'Uses role="alert" for error and 500 outcomes and role="status" for others, keeping decorative icons aria-hidden.' },
+    { topic: 'limitation', source: 'radish', text: '用于整页或大区块操作反馈；局部内联提示请优先使用 InlineAlert。', textEn: 'Designed for page- or section-level outcomes; use InlineAlert for inline contextual messages.' },
+  ],
+  image: [
+    { topic: 'keyboard', source: 'radix', text: 'preview 开启时图片外层为原生 button，支持 Enter / Space 打开灯箱；灯箱内工具栏按钮可 Tab 切换，Escape 关闭并无滚动回焦。', textEn: 'With preview enabled, the image trigger is a native button opening the lightbox on Enter / Space; toolbar controls are Tab-reachable and Escape returns focus.' },
+    { topic: 'aria', source: 'radish', text: 'alt 为必填属性，灯箱以 Dialog 约束焦点并提供视觉隐藏标题，缩放/旋转/关闭按钮均具国际化可访问名称。', textEn: 'Requires alt text, traps focus in a Radix Dialog lightbox with a screen-reader title, and labels every zoom, rotate, and close control.' },
+    { topic: 'limitation', source: 'radish', text: '加载失败自动切换到 fallback 占位并禁止打开空灯箱；多图相册切换可由调用方组合实现。', textEn: 'Failed loads render the fallback placeholder and disable lightbox opening; multi-image galleries can be composed by callers.' },
+  ],
+  typography: [
+    { topic: 'keyboard', source: 'native', text: '标题与正文为原生语义标签不占焦点；开启 copyable 时复制按钮支持 Tab 聚焦与 Enter / Space 触发。', textEn: 'Headings and text use native semantic elements without taking focus; when copyable is enabled, the copy button is keyboard-focusable.' },
+    { topic: 'aria', source: 'radish', text: 'TypographyTitle 渲染原生 h1–h5，复制按钮随 ConfigProvider 切换「复制文本 / 已复制」可访问名称。', textEn: 'TypographyTitle renders native h1–h5 elements, and copy buttons announce localized copy/copied states via ConfigProvider.' },
+    { topic: 'limitation', source: 'radish', text: 'ellipsis 使用 CSS -webkit-line-clamp 实现轻量截断，交互式展开全文可由调用方按需配合按钮控制。', textEn: 'ellipsis uses CSS -webkit-line-clamp; interactive expand/collapse toggles can be composed by callers.' },
+  ],
 };

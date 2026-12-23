@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Copy, FileText, ListChecks, PanelsTopLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, Card, CardBody, CardFooter, CardHeader, Cascader, Checkbox, CheckboxGroup, ColorPicker, Combobox, Command, CommandDialog, ConfigProvider, ConfirmDialog, ContextMenu, DataTable, DatePicker, DateRangePicker, DescriptionList, Dialog, Drawer, Empty, Form, FormField, FormList, HoverCard, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, MultiSelect, Pagination, PasswordInput, Popconfirm, Popover, Progress, RadioGroup, Rate, ScrollArea, Section, Select, Separator, Skeleton, Slider, Spin, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, TimePicker, Toast, ToggleGroup, Tooltip, Transfer, Tree, TreeSelect, Upload, enUS, toast, zhCN, type CascaderOption, type DataTableColumn, type DateRange, type DateRangePreset, type FormLayout, type MultiSelectOption, type TableSortDirection, type TransferItem, type TreeNode, type UploadFile } from '@radishintelligence/radish-ui-react';
+import { Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Calendar, Card, CardBody, CardFooter, CardHeader, Cascader, Checkbox, CheckboxGroup, ColorPicker, Combobox, Command, CommandDialog, ConfigProvider, ConfirmDialog, ContextMenu, DataTable, DatePicker, DateRangePicker, DescriptionList, Dialog, Drawer, Empty, Form, FormField, FormList, HoverCard, IconButton, Image, InlineAlert, Input, InputNumber, InputOTP, Menu, MultiSelect, NavMenu, Pagination, PasswordInput, Popconfirm, Popover, Progress, RadioGroup, Rate, Result, ScrollArea, Section, Select, Separator, Skeleton, Slider, Spin, Statistic, StatusBadge, Steps, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, TimePicker, Timeline, Toast, ToggleGroup, Tooltip, Transfer, Tree, TreeSelect, Typography, Upload, enUS, toast, zhCN, type CascaderOption, type DataTableColumn, type DateRange, type DateRangePreset, type DrawerSide, type DrawerSize, type FormLayout, type MultiSelectOption, type NavMenuItem, type StepItem, type TabOption, type TableSortDirection, type TimelineItem, type TransferItem, type TreeNode, type UploadFile } from '@radishintelligence/radish-ui-react';
 
 export interface PilotExample {
   id: string;
@@ -2104,6 +2104,299 @@ function TransferDisabled() {
   return <Transfer dataSource={transferSeed.slice(0, 4)} defaultTargetKeys={['tokens']} disabled label="禁用穿梭框" />;
 }
 
+const sampleGallerySvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F766E'/%3E%3Cstop offset='100%25' stop-color='%2316A34A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23g)'/%3E%3Ccircle cx='500' cy='96' r='68' fill='rgba(255,255,255,0.16)'/%3E%3Crect x='48' y='210' width='240' height='24' rx='12' fill='rgba(255,255,255,0.88)'/%3E%3Crect x='48' y='250' width='168' height='14' rx='7' fill='rgba(255,255,255,0.55)'/%3E%3C/svg%3E";
+
+function ProgressCircleDashboard() {
+  const [val, setVal] = useState(76);
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <Progress type="circle" value={val} label="构建完成度" />
+      <Progress type="circle" value={100} tone="success" label="验收通过" format={() => '完成'} />
+      <Progress type="dashboard" value={val} tone="info" diameter={108} label="系统健康度" />
+    </div>
+    <div className="doc-example-row">
+      <Button size="sm" variant="secondary" onClick={() => setVal(v => Math.max(0, v - 15))}>-15%</Button>
+      <Button size="sm" variant="secondary" onClick={() => setVal(v => Math.min(100, v + 15))}>+15%</Button>
+    </div>
+  </div>;
+}
+
+function TabsVerticalDemo() {
+  return <Tabs orientation="vertical" defaultValue="tokens">
+    <TabsList label="垂直分组" items={[
+      { value: 'tokens', label: '语义 Token' },
+      { value: 'motion', label: '物理动效' },
+      { value: 'a11y', label: '无障碍基线' },
+    ]} />
+    <TabsContent value="tokens"><Card padding="sm"><p className="doc-example-note">所有组件消费 tokens.json 单一来源变量。</p></Card></TabsContent>
+    <TabsContent value="motion"><Card padding="sm"><p className="doc-example-note">所有浮层与指示器提供对称进退场与减少动效静音。</p></Card></TabsContent>
+    <TabsContent value="a11y"><Card padding="sm"><p className="doc-example-note">覆盖 3px 焦点光环、键盘导航与 forced-colors 降级。</p></Card></TabsContent>
+  </Tabs>;
+}
+
+function TabsEditableDemo() {
+  const seq = useRef(4);
+  const [tabs, setTabs] = useState<TabOption[]>([
+    { value: 'tab-1', label: '概览', closable: false },
+    { value: 'tab-2', label: '指标面板' },
+    { value: 'tab-3', label: '变更日志' },
+  ]);
+  const [active, setActive] = useState('tab-1');
+
+  function handleAdd() {
+    const id = `tab-${seq.current++}`;
+    setTabs(current => [...current, { value: id, label: `工作区 ${id.slice(4)}` }]);
+    setActive(id);
+  }
+
+  function handleRemove(target: string) {
+    setTabs(current => {
+      const next = current.filter(item => item.value !== target);
+      if (active === target && next.length > 0) setActive(next[next.length - 1].value);
+      return next;
+    });
+  }
+
+  return <Tabs value={active} onValueChange={setActive}>
+    <TabsList editable label="可编辑工作区标签" items={tabs} onAdd={handleAdd} onRemove={handleRemove} />
+    {tabs.map(item => (
+      <TabsContent key={item.value} value={item.value}>
+        <p className="doc-example-note">当前面板：{item.label}（共 {tabs.length} 个标签页）</p>
+      </TabsContent>
+    ))}
+  </Tabs>;
+}
+
+function DrawerFourSidesDemo() {
+  const [side, setSide] = useState<DrawerSide>('left');
+  const [size, setSize] = useState<DrawerSize>('md');
+  const [open, setOpen] = useState(false);
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <ToggleGroup label="抽屉方位" size="sm" value={side} onValueChange={v => setSide(v as DrawerSide)}
+        items={[
+          { value: 'left', label: '左' },
+          { value: 'right', label: '右' },
+          { value: 'top', label: '顶' },
+          { value: 'bottom', label: '底' },
+        ]} />
+      <ToggleGroup label="抽屉尺寸" size="sm" value={size} onValueChange={v => setSize(v as DrawerSize)}
+        items={[{ value: 'sm', label: 'sm' }, { value: 'md', label: 'md' }, { value: 'lg', label: 'lg' }]} />
+    </div>
+    <div><Button variant="secondary" onClick={() => setOpen(true)}>打开 {side} ({size}) 抽屉</Button></div>
+    <Drawer open={open} onOpenChange={setOpen} side={side} size={size} title={`抽屉方位：${side} · 尺寸 ${size}`}
+      footer={<Button onClick={() => setOpen(false)}>关闭</Button>}>
+      <p className="doc-example-note">四方位与三档尺寸均共享同一无障碍焦点约束与 Escape 无滚动回焦合同。</p>
+    </Drawer>
+  </div>;
+}
+
+const releaseSteps: readonly StepItem[] = [
+  { title: '设计契约', description: '确认 Token 与交互边界' },
+  { title: '组件实现', description: '零依赖编写与双端样式' },
+  { title: '回归验收', description: 'Playwright 与明暗实图' },
+  { title: '本地收口', description: '同步文档与本周开发记录' },
+];
+
+function StepsBasic() {
+  const [current, setCurrent] = useState(1);
+  return <div className="doc-example-stack">
+    <Steps items={releaseSteps} current={current} onStepClick={setCurrent} label="发布流程" />
+    <div className="doc-example-row">
+      <Button size="sm" variant="secondary" disabled={current <= 0} onClick={() => setCurrent(c => c - 1)}>上一步</Button>
+      <Button size="sm" disabled={current >= releaseSteps.length - 1} onClick={() => setCurrent(c => c + 1)}>下一步</Button>
+    </div>
+  </div>;
+}
+
+function StepsVerticalError() {
+  return <Steps orientation="vertical" current={2} status="error" items={[
+    { title: '准备构建产物', description: '打包 ESM 与类型声明完成' },
+    { title: '执行契约校验', description: 'API、目录与搜索索引一致' },
+    { title: '跨端视觉抽检', description: '检测到窄屏溢出，待修复' },
+  ]} label="构建诊断步骤" />;
+}
+
+function StepsDot() {
+  return <Steps variant="dot" current={2} items={releaseSteps} label="极简点状步骤" />;
+}
+
+const sampleNavItems: readonly NavMenuItem[] = [
+  { key: 'overview', label: '工作台概览', icon: <PanelsTopLeft size={16} /> },
+  {
+    key: 'components',
+    label: '组件体系',
+    icon: <ListChecks size={16} />,
+    children: [
+      { key: 'forms', label: '表单与选择器', badge: <Badge count={12} tone="neutral" /> },
+      { key: 'data', label: '树形与数据引擎' },
+      { key: 'media', label: '多媒体与展示' },
+    ],
+  },
+  {
+    key: 'docs',
+    label: '文档规范',
+    icon: <FileText size={16} />,
+    children: [
+      { key: 'tokens', label: '语义 Token' },
+      { key: 'a11y', label: '无障碍基线' },
+    ],
+  },
+  { key: 'archived', label: '已归档方案', icon: <Trash2 size={16} />, disabled: true },
+];
+
+function NavMenuBasic() {
+  const [selected, setSelected] = useState('forms');
+  return <div className="doc-example-stack">
+    <NavMenu items={sampleNavItems} selectedKey={selected} defaultOpenKeys={['components']} onSelect={key => setSelected(key)} />
+    <p className="doc-example-note">当前菜单项：{selected}</p>
+  </div>;
+}
+
+function NavMenuCollapsed() {
+  const [collapsed, setCollapsed] = useState(true);
+  const [selected, setSelected] = useState('data');
+  return <div className="doc-example-stack">
+    <div><Button size="sm" variant="secondary" onClick={() => setCollapsed(c => !c)}>{collapsed ? '展开侧栏' : '收起为图标轨'}</Button></div>
+    <NavMenu items={sampleNavItems} collapsed={collapsed} selectedKey={selected} defaultOpenKeys={['components']} onSelect={key => setSelected(key)} />
+  </div>;
+}
+
+function NavMenuLinks() {
+  return <NavMenu defaultSelectedKey="catalog" items={[
+    { key: 'overview', label: '概览', href: '#/overview', icon: <PanelsTopLeft size={16} /> },
+    { key: 'catalog', label: '组件目录', href: '#/catalog', icon: <ListChecks size={16} /> },
+    { key: 'foundations', label: '视觉基础', href: '#/foundations', icon: <FileText size={16} /> },
+  ]} label="链接导航示例" />;
+}
+
+const timelineEntries: readonly TimelineItem[] = [
+  { time: '2026-12-19', title: 'F-04 框架级底座完成', description: '交付 Theme、Toaster、Command 与高频组件增强。', tone: 'success' },
+  { time: '2026-12-22', title: 'F-05 Phase 1 启动与落地', description: '建立 ConfigProvider 国际化体系与 8 项全局基础组件。', tone: 'accent' },
+  { time: '2026-12-23', title: 'F-05 Phase 2–4 连续推进', description: '零外部依赖完成表单深化、日期时间与企业级数据引擎。', tone: 'info' },
+];
+
+function TimelineBasic() {
+  return <Timeline items={timelineEntries} label="里程碑时间轴" />;
+}
+
+function TimelinePending() {
+  const [reverse, setReverse] = useState(false);
+  return <div className="doc-example-stack">
+    <div><Button size="sm" variant="secondary" onClick={() => setReverse(r => !r)}>{reverse ? '恢复正序' : '切换倒序'}</Button></div>
+    <Timeline items={timelineEntries} reverse={reverse} pending="F-05 Phase 5 验收进行中…" label="进行中时间轴" />
+  </div>;
+}
+
+function TimelineCustomDot() {
+  return <Timeline items={[
+    { time: '10:00', title: '合并代码审查意见', tone: 'success', dot: <ListChecks size={15} /> },
+    { time: '14:30', title: '更新双语文档契约', tone: 'info', dot: <Pencil size={15} /> },
+    { time: '18:00', title: '待处理视觉微调', tone: 'warning', dot: <Copy size={15} /> },
+  ]} label="自定义图标时间轴" />;
+}
+
+function StatisticBasic() {
+  return <div className="doc-example-row">
+    <Card padding="sm"><Statistic title="共享组件条目" value={70} trend="up" trendValue="+20" /></Card>
+    <Card padding="sm"><Statistic title="交互回归通过率" value={100} precision={1} suffix="%" trend="up" trendValue="50 / 50" /></Card>
+    <Card padding="sm"><Statistic title="运行依赖增量" value={0} suffix="packages" trend="neutral" trendValue="零新增" /></Card>
+  </div>;
+}
+
+function StatisticAffixes() {
+  return <div className="doc-example-row">
+    <Card padding="sm"><Statistic title="月度活跃请求" value={1284920} prefix="#" trend="up" trendValue="+14.2%" /></Card>
+    <Card padding="sm"><Statistic title="P95 响应耗时" value={42.8} precision={1} suffix="ms" trend="down" trendValue="-8.4%" /></Card>
+  </div>;
+}
+
+function StatisticLoading() {
+  const [loading, setLoading] = useState(true);
+  return <div className="doc-example-stack">
+    <div><Button size="sm" variant="secondary" onClick={() => setLoading(v => !v)}>{loading ? '显示数值' : '切换骨架态'}</Button></div>
+    <Card padding="sm"><Statistic title="已生成双语 API 行" value={842} loading={loading} /></Card>
+  </div>;
+}
+
+function ResultSuccess() {
+  return <Card><Result
+    status="success"
+    title="组件包构建与验证已通过"
+    subTitle="全部静态检查、50 项契约单测与包体演练均已绿灯。"
+    extra={<><Button>查看变更</Button><Button variant="secondary">返回目录</Button></>}
+  /></Card>;
+}
+
+function ResultHttp() {
+  return <Card><Result
+    status="404"
+    title="未找到请求的页面"
+    subTitle="请检查路由地址或通过快捷命令 ⌘K 重新定位目标组件。"
+    extra={<Button variant="secondary">回到概览</Button>}
+  /></Card>;
+}
+
+function ResultErrorDetails() {
+  return <Card><Result
+    status="error"
+    title="校验未通过"
+    subTitle="提交前检测到 2 项契约漂移，请重新生成产物后重试。"
+    extra={<Button variant="danger">重新检查</Button>}>
+    <p className="doc-example-note">• component-api.generated.ts 与最新类型声明不一致</p>
+    <p className="doc-example-note">• site-search.generated.ts 缺少新增组件别名</p>
+  </Result></Card>;
+}
+
+function ImageBasic() {
+  return <Image src={sampleGallerySvg} alt="RadishUI 渐变展示卡片" width={280} height={158} />;
+}
+
+function ImageFallback() {
+  return <div className="doc-example-row">
+    <Image src="invalid://broken-image" alt="资源封面加载失败" width={200} height={120} />
+    <Image src={sampleGallerySvg} alt="关闭预览灯箱的静态图" width={200} height={120} preview={false} />
+  </div>;
+}
+
+function ImageFit() {
+  return <div className="doc-example-row">
+    <Image src={sampleGallerySvg} alt="cover 填充模式" width={160} height={110} fit="cover" />
+    <Image src={sampleGallerySvg} alt="contain 完整展示模式" width={160} height={110} fit="contain" />
+  </div>;
+}
+
+function TypographyHeadings() {
+  return <div className="doc-example-stack">
+    <Typography.Title level={2}>RadishUI 语义排版体系</Typography.Title>
+    <Typography.Title level={4} tone="secondary">跨平台共享层次与等宽可读性</Typography.Title>
+    <Typography.Paragraph tone="secondary">
+      通过统一的字号、行高与语义色调在信息密度与阅读舒适度间取得平衡，避免页面侧散落手写样式。
+    </Typography.Paragraph>
+  </div>;
+}
+
+function TypographyCopyable() {
+  return <div className="doc-example-stack">
+    <Typography.Text code copyable>npm run check:repo</Typography.Text>
+    <div className="doc-example-row">
+      <Typography.Text strong>加粗强调</Typography.Text>
+      <Typography.Text tone="success">状态通过</Typography.Text>
+      <Typography.Text tone="warning">待复核</Typography.Text>
+      <Typography.Text tone="danger" del>已废弃字段</Typography.Text>
+      <Typography.Text underline>下划线说明</Typography.Text>
+    </div>
+  </div>;
+}
+
+function TypographyEllipsis() {
+  return <div style={{ maxWidth: 320 }}>
+    <Typography.Paragraph ellipsis={2} tone="secondary">
+      这是一段用于演示多行文本截断能力的较长说明文字：当容器宽度受限时，超过两行的内容将自动收束为省略号而不会破坏卡片或表格栅格结构。
+    </Typography.Paragraph>
+  </div>;
+}
+
 function TooltipBasic() {
   return <div className="doc-example-row"><Tooltip content="保存当前修改"><Button>保存</Button></Tooltip></div>;
 }
@@ -3300,6 +3593,29 @@ const [tab, setTab] = useState('overview');
 </Tabs>`,
       preview: <TabsSizes />,
     },
+    {
+      id: 'vertical',
+      title: '垂直侧栏标签页',
+      titleEn: 'Vertical orientation tabs',
+      description: 'orientation="vertical" 将标签轨排布于左侧，640px 以下窄屏自动回退水平折行。',
+      descriptionEn: 'orientation="vertical" stacks tabs along the left rail and collapses horizontally below 640px.',
+      code: `<Tabs orientation="vertical" defaultValue="tokens">
+  <TabsList label="垂直分组" items={items} />
+  <TabsContent value="tokens">...</TabsContent>
+</Tabs>`,
+      preview: <TabsVerticalDemo />,
+    },
+    {
+      id: 'editable',
+      title: '可编辑动态增删标签',
+      titleEn: 'Editable add/remove tabs',
+      description: 'editable 搭配 onAdd / onRemove 支持动态新增与关闭标签（支持单项 closable={false} 锁定）。',
+      descriptionEn: 'editable pairs with onAdd / onRemove for dynamic tab creation and closing (with per-tab closable={false}).',
+      code: `<Tabs value={active} onValueChange={setActive}>
+  <TabsList editable label="可编辑工作区标签" items={tabs} onAdd={handleAdd} onRemove={handleRemove} />
+</Tabs>`,
+      preview: <TabsEditableDemo />,
+    },
   ],
   'input-otp': [
     {
@@ -3942,6 +4258,17 @@ const [kind, setKind] = useState('document');
   </Drawer>
 </>`,
       preview: <DrawerBottom />,
+    },
+    {
+      id: 'four-sides',
+      title: '四方位与三档尺寸',
+      titleEn: 'Four sides and three sizes',
+      description: '支持 right / left / top / bottom 四个出现方位与 sm / md / lg 三档尺寸预设。',
+      descriptionEn: 'Supports right, left, top, and bottom placements alongside sm, md, and lg size presets.',
+      code: `<Drawer open={open} onOpenChange={setOpen} side="left" size="lg" title="抽屉标题">
+  <p>四方位与三档尺寸共享同一无障碍合同。</p>
+</Drawer>`,
+      preview: <DrawerFourSidesDemo />,
     },
   ],
   'confirm-dialog': [
@@ -5262,6 +5589,16 @@ const items = [
       code: `<Progress value={null} label="正在校验资源索引" />`,
       preview: <ProgressIndeterminate />,
     },
+    {
+      id: 'circle-dashboard',
+      title: '环形与仪表盘形态',
+      titleEn: 'Circle and dashboard variants',
+      description: '通过 type="circle" / "dashboard" 切换环形与底部开口仪表盘进度，支持自定义 diameter 与 format。',
+      descriptionEn: 'Use type="circle" or "dashboard" for circular ring and gauge progress with custom diameter and format.',
+      code: `<Progress type="circle" value={76} label="构建完成度" />
+<Progress type="dashboard" value={76} tone="info" diameter={108} label="系统健康度" />`,
+      preview: <ProgressCircleDashboard />,
+    },
   ],
   command: [
     {
@@ -5899,6 +6236,213 @@ const items = [
       descriptionEn: 'disabled locks both panes and all transfer action controls.',
       code: `<Transfer dataSource={transferSeed.slice(0, 4)} defaultTargetKeys={['tokens']} disabled />`,
       preview: <TransferDisabled />,
+    },
+  ],
+  steps: [
+    {
+      id: 'basic',
+      title: '水平步骤与点击跳转',
+      titleEn: 'Horizontal interactive steps',
+      description: '支持状态自动推导、点击切换步骤与 640px 以下窄屏自动纵向折叠。',
+      descriptionEn: 'Derives wait/process/finish states automatically, supports click navigation, and stacks vertically below 640px.',
+      code: `<Steps items={releaseSteps} current={current} onStepClick={setCurrent} label="发布流程" />`,
+      preview: <StepsBasic />,
+    },
+    {
+      id: 'vertical',
+      title: '垂直步骤与错误态',
+      titleEn: 'Vertical steps with error status',
+      description: 'orientation="vertical" 适合长说明流程，status="error" 突出当前阻塞步骤。',
+      descriptionEn: 'orientation="vertical" fits detailed descriptions, and status="error" highlights a failing step.',
+      code: `<Steps orientation="vertical" current={2} status="error" items={items} />`,
+      preview: <StepsVerticalError />,
+    },
+    {
+      id: 'dot',
+      title: '极简点状步骤条',
+      titleEn: 'Minimalist dot steps',
+      description: 'variant="dot" 用轻量化圆点表达节点进度。',
+      descriptionEn: 'variant="dot" renders compact dot indicators for lighter workflows.',
+      code: `<Steps variant="dot" current={2} items={releaseSteps} />`,
+      preview: <StepsDot />,
+    },
+  ],
+  'nav-menu': [
+    {
+      id: 'basic',
+      title: '多级可展开侧栏菜单',
+      titleEn: 'Multi-level collapsible sidebar menu',
+      description: '支持嵌套子菜单、前置图标、角标与禁用项，选中项标记 aria-current="page"。',
+      descriptionEn: 'Supports nested submenus, leading icons, badges, disabled items, and aria-current="page".',
+      code: `<NavMenu items={sampleNavItems} selectedKey={selected} defaultOpenKeys={['components']} onSelect={setSelected} />`,
+      preview: <NavMenuBasic />,
+    },
+    {
+      id: 'collapsed',
+      title: '收起态图标轨与悬浮子菜单',
+      titleEn: 'Collapsed icon rail with popover submenus',
+      description: 'collapsed={true} 收窄为 52px 图标轨，点击分组图标以浮层展示子菜单。',
+      descriptionEn: 'collapsed={true} narrows to a 52px icon rail where group triggers open submenu popovers.',
+      code: `<NavMenu items={sampleNavItems} collapsed={collapsed} selectedKey={selected} onSelect={setSelected} />`,
+      preview: <NavMenuCollapsed />,
+    },
+    {
+      id: 'links',
+      title: '原生链接导航项',
+      titleEn: 'Native link navigation items',
+      description: '为菜单项提供 href 时直接渲染原生 a 标签，保持浏览器右键与新标签打开行为。',
+      descriptionEn: 'Passing href renders native anchor links preserving standard browser navigation.',
+      code: `<NavMenu defaultSelectedKey="catalog" items={linkItems} />`,
+      preview: <NavMenuLinks />,
+    },
+  ],
+  timeline: [
+    {
+      id: 'basic',
+      title: '里程碑时间轴',
+      titleEn: 'Milestone timeline',
+      description: '按时间顺序列出事件节点，支持六档语义节点色与补充说明。',
+      descriptionEn: 'Lists chronological events with six semantic dot tones and supporting descriptions.',
+      code: `<Timeline items={timelineEntries} label="里程碑时间轴" />`,
+      preview: <TimelineBasic />,
+    },
+    {
+      id: 'pending',
+      title: '倒序与进行中节点',
+      titleEn: 'Reverse order and pending node',
+      description: '通过 reverse 翻转排序，pending 在末尾追加带微动旋转指示的进行中节点。',
+      descriptionEn: 'Use reverse to flip chronological order and pending to append an in-progress node.',
+      code: `<Timeline items={timelineEntries} reverse={reverse} pending="验收进行中…" />`,
+      preview: <TimelinePending />,
+    },
+    {
+      id: 'custom-dot',
+      title: '自定义节点图标',
+      titleEn: 'Custom node icons',
+      description: '通过 dot 传入任意图标替换默认圆点。',
+      descriptionEn: 'Supply any icon via dot to replace the default timeline circle.',
+      code: `<Timeline items={[{ time: '10:00', title: '合并代码审查', tone: 'success', dot: <ListChecks size={15} /> }]} />`,
+      preview: <TimelineCustomDot />,
+    },
+  ],
+  statistic: [
+    {
+      id: 'basic',
+      title: '指标卡与趋势胶囊',
+      titleEn: 'Metric cards and trend pills',
+      description: '等宽数字与趋势涨跌胶囊组合呈现核心指标。',
+      descriptionEn: 'Combines tabular numerals with directional trend pills for KPI cards.',
+      code: `<Statistic title="共享组件条目" value={70} trend="up" trendValue="+20" />`,
+      preview: <StatisticBasic />,
+    },
+    {
+      id: 'affixes',
+      title: '千分位格式化与前后缀',
+      titleEn: 'Locale grouping and affixes',
+      description: '数值自动按当前语言分节格式化，支持 precision、prefix 与 suffix。',
+      descriptionEn: 'Formats numbers with locale grouping alongside precision, prefix, and suffix.',
+      code: `<Statistic title="月度活跃请求" value={1284920} prefix="#" trend="up" trendValue="+14.2%" />`,
+      preview: <StatisticAffixes />,
+    },
+    {
+      id: 'loading',
+      title: '加载骨架占位',
+      titleEn: 'Loading skeleton state',
+      description: 'loading={true} 自动切换为等高骨架占位避免布局抖动。',
+      descriptionEn: 'loading={true} renders a matching Skeleton placeholder to prevent layout shift.',
+      code: `<Statistic title="已生成双语 API 行" value={842} loading={loading} />`,
+      preview: <StatisticLoading />,
+    },
+  ],
+  result: [
+    {
+      id: 'success',
+      title: '成功结果页',
+      titleEn: 'Success result view',
+      description: '展示操作成功反馈、副标题与主次操作按钮组。',
+      descriptionEn: 'Displays a success confirmation with subtitle and primary/secondary actions.',
+      code: `<Result status="success" title="组件包构建与验证已通过" subTitle="全部静态检查与单测均已绿灯。" extra={<Button>查看变更</Button>} />`,
+      preview: <ResultSuccess />,
+    },
+    {
+      id: 'http',
+      title: 'HTTP 状态码（404 / 403 / 500）',
+      titleEn: 'HTTP status pages (404 / 403 / 500)',
+      description: '内置 404 / 403 / 500 等宽状态徽章，适合路由空页与权限拦截。',
+      descriptionEn: 'Includes monospace 404, 403, and 500 status emblems for routing and access errors.',
+      code: `<Result status="404" title="未找到请求的页面" subTitle="请检查路由地址或使用 ⌘K 搜索。" extra={<Button variant="secondary">回到概览</Button>} />`,
+      preview: <ResultHttp />,
+    },
+    {
+      id: 'details',
+      title: '错误结果与明细区块',
+      titleEn: 'Error result with detail content',
+      description: '通过 children 在操作区下方承载失败项明细清单。',
+      descriptionEn: 'Pass children to display a structured error detail list below actions.',
+      code: `<Result status="error" title="校验未通过" extra={<Button variant="danger">重新检查</Button>}>...</Result>`,
+      preview: <ResultErrorDetails />,
+    },
+  ],
+  image: [
+    {
+      id: 'basic',
+      title: '图片与内置预览灯箱',
+      titleEn: 'Image with built-in lightbox',
+      description: '点击图片打开全屏灯箱，支持放大/缩小、顺逆时针旋转与 Escape 无滚动回焦。',
+      descriptionEn: 'Click to open the full-screen lightbox supporting zoom, rotation, and scroll-safe Escape return.',
+      code: `<Image src={coverUrl} alt="RadishUI 渐变展示卡片" width={280} height={158} />`,
+      preview: <ImageBasic />,
+    },
+    {
+      id: 'fallback',
+      title: '加载失败回退与静态模式',
+      titleEn: 'Error fallback and non-preview mode',
+      description: '图片加载失败时优雅降级显示替代文本或自定义 fallback，preview={false} 关闭灯箱。',
+      descriptionEn: 'Renders alt text or custom fallback on load failure; preview={false} disables lightbox.',
+      code: `<Image src="invalid://broken-image" alt="资源封面加载失败" width={200} height={120} />
+<Image src={coverUrl} alt="静态图" width={200} height={120} preview={false} />`,
+      preview: <ImageFallback />,
+    },
+    {
+      id: 'fit',
+      title: '对象裁剪模式',
+      titleEn: 'Object-fit modes',
+      description: '通过 fit="cover" / "contain" 控制图片在固定容器内的裁剪或完整展示方式。',
+      descriptionEn: 'Control cropping or full containment inside fixed dimensions via fit="cover" or "contain".',
+      code: `<Image src={coverUrl} alt="cover" width={160} height={110} fit="cover" />
+<Image src={coverUrl} alt="contain" width={160} height={110} fit="contain" />`,
+      preview: <ImageFit />,
+    },
+  ],
+  typography: [
+    {
+      id: 'headings',
+      title: '标题层级与段落',
+      titleEn: 'Heading levels and paragraphs',
+      description: 'Typography.Title 渲染语义化 h1–h5，搭配 Typography.Paragraph 保持一致排版节奏。',
+      descriptionEn: 'Typography.Title renders native h1–h5 headings paired with Typography.Paragraph for consistent rhythm.',
+      code: `<Typography.Title level={2}>RadishUI 语义排版体系</Typography.Title>
+<Typography.Paragraph tone="secondary">统一字号、行高与语义色调。</Typography.Paragraph>`,
+      preview: <TypographyHeadings />,
+    },
+    {
+      id: 'copyable',
+      title: '行内样式与一键复制',
+      titleEn: 'Inline decorations and copyable text',
+      description: '支持 code、strong、del、underline、语义色调以及带成功反馈的 copyable 复制按钮。',
+      descriptionEn: 'Supports code, strong, del, underline, semantic tones, and one-click copyable feedback.',
+      code: `<Typography.Text code copyable>npm run check:repo</Typography.Text>
+<Typography.Text tone="success">状态通过</Typography.Text>`,
+      preview: <TypographyCopyable />,
+    },
+    {
+      id: 'ellipsis',
+      title: '多行截断',
+      titleEn: 'Multi-line ellipsis',
+      description: 'ellipsis 传 true 为单行截断，传数字按指定行数收束省略号。',
+      descriptionEn: 'Pass true for single-line truncation or a number to clamp to N lines.',
+      code: `<Typography.Paragraph ellipsis={2} tone="secondary">超过两行的长说明文本将自动截断…</Typography.Paragraph>`,
+      preview: <TypographyEllipsis />,
     },
   ],
 };

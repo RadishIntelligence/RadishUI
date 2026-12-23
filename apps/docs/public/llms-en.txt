@@ -4,7 +4,7 @@
 
 - Docs channel: Workspace latest / next (latest release: 26.12.1, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 - Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.1). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
-- Entries: 63 (53 components + 10 page primitives)
+- Entries: 70 (56 components + 14 page primitives)
 - Patterns: 4
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -1189,7 +1189,7 @@ Related: Checkbox, RadioGroup
 ### Tabs
 
 - Page: https://ui.radishx.com/#/components/tabs
-- Summary: tab / tabpanel association, arrow keys, selection, and focus; the list can wrap on narrow screens.
+- Summary: tab / tabpanel association, arrow keys, vertical orientation, and editable add/remove tabs; the list wraps on narrow screens.
 - Import:
 
 ```ts
@@ -1202,10 +1202,16 @@ Props:
 - `Tabs.value` — type `string` — Sets the controlled current tab; use it or defaultValue, not both.
 - `Tabs.defaultValue` — type `string` — Sets the uncontrolled initial tab.
 - `Tabs.onValueChange` — type `(value: string) => void` — Calls the tab change callback.
+- `Tabs.orientation` — type `'horizontal' | 'vertical'` — Sets horizontal or vertical tab layout; vertical stacks horizontally below 640px.
 - `Tabs.className` — type `string`; default `''` — Adds a class name and passes through all other Radix Root props.
 - `TabsList.label` — type `string`; required — Sets the accessible name for the tab group.
 - `TabsList.items` — type `readonly TabOption[]`; required — Provides the tab definitions; disabled items are skipped by keyboard movement.
 - `TabsList.size` — type `'sm' | 'md' | 'lg'` — Sets the tab track size, which follows the site scale by default.
+- `TabsList.editable` — type `boolean`; default `false` — Enables editable add and close controls on the tab bar.
+- `TabsList.onAdd` — type `() => void` — Called when the add-tab control is activated in editable mode.
+- `TabsList.onRemove` — type `(value: string) => void` — Called with the tab value when its close control is activated.
+- `TabsList.addLabel` — type `string` — Accessible name for the add-tab control; defaults to ConfigProvider locale.
+- `TabsList.removeLabel` — type `(value: string) => string` — Function returning the accessible name for each tab close control.
 - `TabsList.className` — type `string`; default `''` — Adds a class name.
 - `TabsContent.value` — type `string`; required — Links the panel to the value of the matching tab.
 - `TabsContent.children` — type `ReactNode`; required — Renders the panel content; only the current panel is shown when switching.
@@ -1355,7 +1361,7 @@ Related: Tabs, Menu
 ### Drawer
 
 - Page: https://ui.radishx.com/#/components/drawer
-- Summary: Side overlay with the same contract as Dialog; suited to supporting content and mobile layouts.
+- Summary: Four-sided (right, left, top, bottom) drawer with sm / md / lg sizes sharing the Dialog contract.
 - Import:
 
 ```ts
@@ -1376,7 +1382,8 @@ Props:
 - `initialFocusRef` — type `RefObject<HTMLElement | null>` — Sets the initial focus on open, and focus returns to the element that opened it after closing.
 - `role` — type `'dialog' | 'alertdialog'`; default `'dialog'` — Sets the semantic role; confirmation variants use alertdialog.
 - `className` — type `string`; default `''` — Adds a class name.
-- `side` — type `'right' | 'bottom'`; default `'right'` — Sets the placement; right slides in from the side (the default) and bottom is a bottom drawer.
+- `side` — type `DrawerSide`; default `'right'` — Sets the placement: right (default), left, top, or bottom.
+- `size` — type `DrawerSize`; default `'md'` — Sets the drawer dimension preset: sm (320px), md (400px), or lg (560px).
 
 Behavior and accessibility:
 
@@ -1610,6 +1617,35 @@ Behavior and accessibility:
 
 Related: InlineAlert, Skeleton
 
+### Result
+
+- Page: https://ui.radishx.com/#/components/result
+- Summary: Outcome status view with built-in icons for success, info, warning, error, 404, 403, and 500 plus actions and detail content.
+- Import:
+
+```ts
+import { Result } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `status` — type `ResultStatus`; default `'info'` — Outcome status determining the built-in icon and tone (success, info, warning, error, 404, 403, 500).
+- `title` — type `ReactNode`; required — Primary outcome heading.
+- `subTitle` — type `ReactNode` — Optional explanatory subtitle.
+- `icon` — type `ReactNode` — Custom icon replacing the built-in status visual.
+- `extra` — type `ReactNode` — Action area below the subtitle.
+- `children` — type `ReactNode` — Optional detail panel rendered below actions.
+- `className` — type `string`; default `''` — Adds a class name to the Result section.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The result region itself stays out of Tab order while action controls in extra follow natural focus order.
+- ARIA · RadishUI: Uses role="alert" for error and 500 outcomes and role="status" for others, keeping decorative icons aria-hidden.
+- Known limitations · RadishUI: Designed for page- or section-level outcomes; use InlineAlert for inline contextual messages.
+
+Related: Empty, InlineAlert, Button
+
 ### Skeleton
 
 - Page: https://ui.radishx.com/#/components/skeleton
@@ -1643,7 +1679,7 @@ Related: Avatar, InlineAlert
 ### Progress
 
 - Page: https://ui.radishx.com/#/components/progress
-- Summary: Determinate and indeterminate progress bar with five semantic tones and three sizes, following progressbar ARIA semantics and reduced-motion fallbacks.
+- Summary: Linear, circular, and dashboard progress indicators supporting determinate/indeterminate modes, five semantic tones, and custom formatting.
 - Import:
 
 ```ts
@@ -1658,7 +1694,12 @@ Props:
 - `label` — type `string`; required — Sets the required accessible name for the progress bar.
 - `getValueLabel` — type `(value: number, max: number) => string` — Customizes the assistive technology value text.
 - `tone` — type `ProgressTone`; default `'accent'` — Sets the semantic color tone.
-- `size` — type `ProgressSize`; default `'md'` — Sets the track thickness: sm 4px, md 6px, or lg 10px.
+- `size` — type `ProgressSize`; default `'md'` — Sets the linear track thickness: sm 4px, md 6px, or lg 10px.
+- `type` — type `ProgressType`; default `'line'` — Sets linear, circular ring, or open-bottom dashboard presentation.
+- `diameter` — type `number`; default `96` — SVG diameter in pixels for circle and dashboard types.
+- `strokeWidth` — type `number`; default `7` — Arc stroke thickness in pixels for circle and dashboard types.
+- `showInfo` — type `boolean`; default `true` — Displays the centered percentage or formatted label in ring/dashboard modes.
+- `format` — type `(percent: number) => ReactNode` — Custom formatter for the displayed progress label.
 - `className` — type `string`; default `''` — Adds a class name.
 
 Behavior and accessibility:
@@ -1917,6 +1958,80 @@ Behavior and accessibility:
 
 Related: Combobox, Dialog, Menu
 
+### Steps
+
+- Page: https://ui.radishx.com/#/components/steps
+- Summary: Multi-step progress indicator supporting horizontal, vertical, and dot variants, error/finish states, step click navigation, and mobile stacking.
+- Import:
+
+```ts
+import { Steps } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Steps.items` — type `readonly StepItem[]`; required — Provides the ordered list of step items.
+- `Steps.current` — type `number`; default `0` — Zero-based index of the current active step.
+- `Steps.status` — type `StepStatus`; default `'process'` — Status applied to the current step, such as process or error.
+- `Steps.orientation` — type `StepsOrientation`; default `'horizontal'` — Horizontal (stacks vertically below 640px) or vertical layout.
+- `Steps.variant` — type `StepsVariant`; default `'default'` — Numbered circle icons (default) or minimalist dot indicators.
+- `Steps.onStepClick` — type `(index: number) => void` — Enables clicking enabled steps to jump directly to an index.
+- `Steps.label` — type `string` — Accessible name for the step list.
+- `Steps.className` — type `string`; default `''` — Adds a class name to the steps list.
+- `StepItem.title` — type `ReactNode`; required — Primary step heading.
+- `StepItem.description` — type `ReactNode` — Optional supporting description.
+- `StepItem.icon` — type `ReactNode` — Custom icon replacing the default step number.
+- `StepItem.status` — type `StepStatus` — Explicit status override for this step.
+- `StepItem.disabled` — type `boolean` — Disables click navigation on this step.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: When onStepClick is provided, enabled steps render as native buttons reachable via Tab and Enter / Space; static steps stay out of Tab order.
+- ARIA · Browser-native: Uses a native ordered list with aria-current="step" on the active item while icons and connectors remain aria-hidden.
+- Known limitations · RadishUI: Horizontal steps stack vertically below 640px to prevent long step titles from crowding.
+
+Related: Timeline, Progress, Tabs
+
+### NavMenu
+
+- Page: https://ui.radishx.com/#/components/nav-menu
+- Summary: Collapsible multi-level sidebar navigation menu supporting nested submenus, badges, links, and collapsed popover submenus.
+- Import:
+
+```ts
+import { NavMenu } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `NavMenu.items` — type `readonly NavMenuItem[]`; required — Hierarchical menu tree of links, actions, and nested submenus.
+- `NavMenu.selectedKey` — type `string` — Controlled key of the currently selected leaf item.
+- `NavMenu.defaultSelectedKey` — type `string`; default `''` — Initial uncontrolled selected key.
+- `NavMenu.onSelect` — type `(key: string, item: NavMenuItem) => void` — Called with the key and item when a leaf item is selected.
+- `NavMenu.openKeys` — type `readonly string[]` — Controlled array of expanded submenu keys.
+- `NavMenu.defaultOpenKeys` — type `readonly string[]`; default `[]` — Initial uncontrolled array of expanded submenu keys.
+- `NavMenu.onOpenKeysChange` — type `(keys: string[]) => void` — Called whenever submenu open keys change.
+- `NavMenu.collapsed` — type `boolean`; default `false` — Collapses the menu to a narrow icon rail with popover submenus.
+- `NavMenu.label` — type `string`; default `'侧栏导航'` — Accessible name for the navigation landmark.
+- `NavMenu.className` — type `string`; default `''` — Adds a class name to the nav container.
+- `NavMenuItem.key` — type `string`; required — Unique key for the menu item.
+- `NavMenuItem.label` — type `string`; required — Visible label text.
+- `NavMenuItem.icon` — type `ReactNode` — Optional leading icon.
+- `NavMenuItem.href` — type `string` — Optional URL rendering the leaf item as a native link.
+- `NavMenuItem.badge` — type `ReactNode` — Optional trailing badge or count.
+- `NavMenuItem.children` — type `readonly NavMenuItem[]` — Nested submenu items.
+- `NavMenuItem.disabled` — type `boolean` — Disables activating this item.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Items use native links and buttons in Tab order; submenus expand on Enter / Space, and collapsed rails open popover submenus dismissible with Escape.
+- ARIA · RadishUI: Renders inside a nav landmark with aria-current="page" on active leaves, aria-expanded on submenus, and aria-label on collapsed icon items.
+- Known limitations · RadishUI: NavMenu handles presentation and selection callbacks only and does not own routing or access control.
+
+Related: Breadcrumb, Menu, Tree
+
 ## Page primitives
 
 ### Card
@@ -2144,6 +2259,142 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Provides built-in client-side sorting and filtering; pair with Pagination and controlled data for server-side workflows.
 
 Related: Table, Pagination, Spin, Empty
+
+### Timeline
+
+- Page: https://ui.radishx.com/#/components/timeline
+- Summary: Vertical timeline supporting six semantic dot tones, custom icons, reverse ordering, and a pending loading tail node.
+- Import:
+
+```ts
+import { Timeline } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Timeline.items` — type `readonly TimelineItem[]`; required — Ordered list of timeline entries.
+- `Timeline.reverse` — type `boolean`; default `false` — Reverses the rendered entry order.
+- `Timeline.pending` — type `ReactNode` — Appends a trailing in-progress entry with a spinner.
+- `Timeline.label` — type `string` — Accessible name for the timeline list.
+- `Timeline.className` — type `string`; default `''` — Adds a class name to the timeline.
+- `TimelineItem.time` — type `ReactNode` — Optional timestamp or phase label.
+- `TimelineItem.title` — type `ReactNode`; required — Primary event title.
+- `TimelineItem.description` — type `ReactNode` — Optional supporting details.
+- `TimelineItem.tone` — type `BadgeTone` — Semantic dot color.
+- `TimelineItem.dot` — type `ReactNode` — Custom icon or node replacing the default dot.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Presentational timeline stays out of Tab order while any links or controls inside items keep native keyboard flow.
+- ARIA · Browser-native: Uses native ol / li list semantics with decorative dots, tails, and pending spinners marked aria-hidden.
+- Known limitations · RadishUI: The pending spinner animation is silenced under prefers-reduced-motion.
+
+Related: Steps, DescriptionList, Badge
+
+### Statistic
+
+- Page: https://ui.radishx.com/#/components/statistic
+- Summary: Metric figure primitive with localized number formatting, precision, affixes, trend pills, and loading skeleton.
+- Import:
+
+```ts
+import { Statistic } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `title` — type `ReactNode`; required — Metric heading label.
+- `value` — type `number | string`; required — Numeric or string metric value; numbers format with locale grouping.
+- `precision` — type `number` — Fixed decimal places applied when value is numeric.
+- `prefix` — type `ReactNode` — Leading unit, currency symbol, or icon.
+- `suffix` — type `ReactNode` — Trailing unit or suffix.
+- `trend` — type `StatisticTrend` — Trend direction styling: up, down, or neutral.
+- `trendValue` — type `ReactNode` — Delta copy shown inside the trend pill.
+- `loading` — type `boolean`; default `false` — Displays a Skeleton placeholder in place of the value.
+- `className` — type `string`; default `''` — Adds a class name to the Statistic container.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Purely presentational metric display that stays out of the Tab order.
+- ARIA · RadishUI: Formats numeric values with tabular-nums and native Intl.NumberFormat per ConfigProvider locale; trends pair icons with explicit delta text.
+- Known limitations · RadishUI: Does not animate number rollups to keep dense dashboards scannable.
+
+Related: Card, Progress, Skeleton
+
+### Image
+
+- Page: https://ui.radishx.com/#/components/image
+- Summary: Media image with a built-in lightbox preview supporting zoom, rotation, error fallback, and scroll-safe focus return.
+- Import:
+
+```ts
+import { Image } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `src` — type `string`; required — Image source URL.
+- `alt` — type `string`; required — Required alternative text describing the image.
+- `width` — type `number | string` — Image box width in pixels or CSS length.
+- `height` — type `number | string` — Image box height in pixels or CSS length.
+- `fit` — type `'cover' | 'contain' | 'fill' | 'none'`; default `'cover'` — CSS object-fit mode: cover, contain, fill, or none.
+- `rounded` — type `boolean`; default `true` — Applies control border radius to the image container.
+- `preview` — type `boolean`; default `true` — Allows opening the built-in lightbox preview with zoom and rotation.
+- `previewSrc` — type `string` — Optional high-resolution image URL used inside the lightbox.
+- `fallback` — type `ReactNode` — Custom fallback content rendered if image loading fails.
+- `className` — type `string`; default `''` — Adds a class name to the Image container.
+
+Behavior and accessibility:
+
+- Keyboard · Radix: With preview enabled, the image trigger is a native button opening the lightbox on Enter / Space; toolbar controls are Tab-reachable and Escape returns focus.
+- ARIA · RadishUI: Requires alt text, traps focus in a Radix Dialog lightbox with a screen-reader title, and labels every zoom, rotate, and close control.
+- Known limitations · RadishUI: Failed loads render the fallback placeholder and disable lightbox opening; multi-image galleries can be composed by callers.
+
+Related: Avatar, Dialog, Card
+
+### Typography
+
+- Page: https://ui.radishx.com/#/components/typography
+- Summary: Typography primitives providing Title, Text, and Paragraph with semantic tones, inline code, multi-line ellipsis, and one-click copy.
+- Import:
+
+```ts
+import { Typography, TypographyTitle, TypographyText, TypographyParagraph } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `TypographyTitle.level` — type `TypographyHeadingLevel`; default `2` — Semantic heading level rendering native h1 through h5.
+- `TypographyTitle.tone` — type `TypographyTone`; default `'default'` — Semantic text color tone.
+- `TypographyTitle.ellipsis` — type `boolean | number`; default `false` — Single-line (true) or multi-line (number) text clamping.
+- `TypographyTitle.children` — type `ReactNode`; required — Heading content.
+- `TypographyTitle.className` — type `string`; default `''` — Adds a class name to the heading.
+- `TypographyText.tone` — type `TypographyTone`; default `'default'` — Semantic text color tone.
+- `TypographyText.strong` — type `boolean`; default `false` — Applies bold emphasis.
+- `TypographyText.code` — type `boolean`; default `false` — Renders inline monospace code styling.
+- `TypographyText.del` — type `boolean`; default `false` — Renders strikethrough markup.
+- `TypographyText.underline` — type `boolean`; default `false` — Renders underlined markup.
+- `TypographyText.copyable` — type `boolean | string`; default `false` — Adds a one-click copy control (or pass a custom string to copy).
+- `TypographyText.ellipsis` — type `boolean | number`; default `false` — Single-line (true) or multi-line (number) text clamping.
+- `TypographyText.children` — type `ReactNode`; required — Inline text content.
+- `TypographyText.className` — type `string`; default `''` — Adds a class name to the text wrapper.
+- `TypographyParagraph.tone` — type `TypographyTone`; default `'default'` — Semantic text color tone.
+- `TypographyParagraph.copyable` — type `boolean | string`; default `false` — Adds a one-click copy control (or pass a custom string to copy).
+- `TypographyParagraph.ellipsis` — type `boolean | number`; default `false` — Single-line (true) or multi-line (number) text clamping.
+- `TypographyParagraph.children` — type `ReactNode`; required — Paragraph content.
+- `TypographyParagraph.className` — type `string`; default `''` — Adds a class name to the paragraph.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Headings and text use native semantic elements without taking focus; when copyable is enabled, the copy button is keyboard-focusable.
+- ARIA · RadishUI: TypographyTitle renders native h1–h5 elements, and copy buttons announce localized copy/copied states via ConfigProvider.
+- Known limitations · RadishUI: ellipsis uses CSS -webkit-line-clamp; interactive expand/collapse toggles can be composed by callers.
+
+Related: Section, DescriptionList, Tag
 
 ### Separator
 

@@ -110,7 +110,7 @@ test('模式示例：新建资源对话框与破坏性确认', async ({ page }) 
 
 async function componentIds(page) {
   await page.goto('/#/catalog');
-  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 63);
+  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 70);
   const hrefs = await page.locator('a.catalog-card[href^="#/components/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
   return [...new Set(hrefs.map(href => href.replace('#/components/', '')))];
 }
@@ -247,7 +247,7 @@ test.describe('强制颜色', () => {
 test('全部组件页可加载，结构、行为表与高亮齐全', async ({ page }) => {
   test.setTimeout(120_000);
   const ids = await componentIds(page);
-  expect(ids.length).toBe(63);
+  expect(ids.length).toBe(70);
   const failures = [];
   for (const id of ids) {
     const errors = [];
@@ -377,7 +377,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 123 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 130 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('3 个结果');
@@ -514,7 +514,7 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
   await page.getByRole('button', { name: '清空输入' }).click();
-  await expect(page.locator('a.catalog-card')).toHaveCount(63);
+  await expect(page.locator('a.catalog-card')).toHaveCount(70);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的资源');
@@ -528,7 +528,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
   await expect(page.locator('.catalog-footnote')).toContainText('41 个条目已由站内真实页面采用');
-  await expect(page.locator('.catalog-footnote')).toContainText('22 个条目仅有组件页示例');
+  await expect(page.locator('.catalog-footnote')).toContainText('29 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
   await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
@@ -537,7 +537,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
   await expect(page.locator('.changelog-version')).toContainText('41 个内部稳定');
-  await expect(page.locator('.changelog-version')).toContainText('22 个预览');
+  await expect(page.locator('.changelog-version')).toContainText('29 个预览');
 });
 
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
@@ -786,7 +786,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('123 entries');
+  await expect(page.locator('.search-count')).toHaveText('130 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(5);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
@@ -863,7 +863,7 @@ test('目录分组筛选、多角色代码高亮与色块点击复制', async ({
   await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
   await expect(page.locator('.catalog-card')).toHaveCount(2);
   await page.getByRole('button', { name: '清除', exact: true }).click();
-  await expect(page.locator('.catalog-count')).toHaveText('63 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('70 个组件');
 
   const buttonRoot = await openComponent(page, 'button');
   await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
@@ -1245,7 +1245,7 @@ test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Ta
   await page.getByRole('button', { name: '清空输入' }).click();
   await expect(catalogInput).toHaveValue('');
   await expect(catalogInput).toBeFocused();
-  await expect(page.locator('.catalog-count')).toHaveText('63 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('70 个组件');
 
   // 2. Select groups & leading icons
   const selectRoot = await openComponent(page, 'select');
@@ -1564,4 +1564,70 @@ test('F-05 Phase 4：Tree、TreeSelect、DataTable 与 Transfer', async ({ page 
   await trBasic.getByRole('checkbox', { name: /日期与时间/ }).check();
   await trBasic.getByRole('button', { name: '移入右侧' }).click();
   await expect(trBasic).toContainText('tokens, forms, dates');
+});
+
+test('F-05 Phase 5：Steps、NavMenu、Timeline、Statistic、Result、Image、Typography 与 Progress/Tabs/Drawer 深化', async ({ page }) => {
+  // 1. Steps click navigation
+  const stepsRoot = await openComponent(page, 'steps');
+  const stepsBasic = example(stepsRoot, 'basic');
+  await stepsBasic.getByRole('button', { name: /回归验收/ }).click();
+  await expect(stepsBasic.locator('li[aria-current="step"]')).toContainText('回归验收');
+
+  // 2. NavMenu collapsed popover submenu selection
+  const navRoot = await openComponent(page, 'nav-menu');
+  const navCollapsed = example(navRoot, 'collapsed');
+  await navCollapsed.locator('.rd-nav-menu[data-collapsed]').getByRole('button', { name: '组件体系' }).click();
+  const navPop = page.locator('.rd-nav-menu__popover');
+  await expect(navPop).toBeVisible();
+  await navPop.getByRole('button', { name: '多媒体与展示' }).click();
+  await page.keyboard.press('Escape');
+
+  // 3. Timeline reverse toggle & pending node
+  const tlRoot = await openComponent(page, 'timeline');
+  const tlPending = example(tlRoot, 'pending');
+  await expect(tlPending.locator('.rd-timeline__item--pending')).toBeVisible();
+  await tlPending.getByRole('button', { name: '切换倒序' }).click();
+  await expect(tlPending.locator('.rd-timeline__title').first()).toContainText('Phase 2–4');
+
+  // 4. Statistic & Result
+  const statRoot = await openComponent(page, 'statistic');
+  await expect(example(statRoot, 'basic')).toContainText('100.0');
+  const resRoot = await openComponent(page, 'result');
+  await expect(example(resRoot, 'http').locator('.rd-result__code')).toHaveText('404');
+
+  // 5. Image lightbox open, zoom, and Escape close
+  const imgRoot = await openComponent(page, 'image');
+  const imgBasic = example(imgRoot, 'basic');
+  await imgBasic.getByRole('button', { name: /预览大图/ }).click();
+  const lightbox = page.locator('.rd-image-lightbox');
+  await expect(lightbox).toBeVisible();
+  await lightbox.getByRole('button', { name: '放大' }).click();
+  await expect(lightbox.locator('.rd-image-lightbox__scale')).toHaveText('125%');
+  await page.keyboard.press('Escape');
+  await expect(lightbox).toBeHidden();
+
+  // 6. Typography copyable feedback
+  const typoRoot = await openComponent(page, 'typography');
+  const typoCopy = example(typoRoot, 'copyable');
+  await typoCopy.getByRole('button', { name: '复制文本' }).click();
+  await expect(typoCopy.getByRole('button', { name: '已复制' })).toBeVisible();
+
+  // 7. Progress circle/dashboard, Tabs editable, and Drawer 4-side
+  const progRoot = await openComponent(page, 'progress');
+  await expect(example(progRoot, 'circle-dashboard').locator('.rd-progress-ring')).toHaveCount(3);
+
+  const tabsRoot = await openComponent(page, 'tabs');
+  const tabsEdit = example(tabsRoot, 'editable');
+  await tabsEdit.getByRole('button', { name: '新增标签页' }).click();
+  await expect(tabsEdit).toContainText('共 4 个标签页');
+  await tabsEdit.getByRole('button', { name: '关闭 工作区 4' }).click();
+  await expect(tabsEdit).toContainText('共 3 个标签页');
+
+  const drawerRoot = await openComponent(page, 'drawer');
+  const drawerFour = example(drawerRoot, 'four-sides');
+  await drawerFour.getByRole('button', { name: /打开 left/ }).click();
+  const leftDrawer = page.locator('.rd-drawer--left');
+  await expect(leftDrawer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(leftDrawer).toBeHidden();
 });

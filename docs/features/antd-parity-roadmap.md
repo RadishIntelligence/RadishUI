@@ -18,8 +18,8 @@
 | **Phase 1：全局底座与高频基础** | `ConfigProvider`（中英文内置语言包 + 默认配置）、`Badge`（角标/红点/`99+`）、`AvatarGroup`（头像叠堆）、`Spin`（容器级加载遮罩）、`Popconfirm`（原地气泡确认）、`ContextMenu`（右键菜单）、`HoverCard`（悬停预览卡）、`ScrollArea`（克制自定义滚动条） | 已完成本地实现、Chrome 验证与 `dev` 本地提交 |
 | **Phase 2：表单与选择深度升级** | **2-A**：`Checkbox` `indeterminate` + `CheckboxGroup`、`Input.Password` / `PasswordInput` + `showCount`、`Form` 水平/行内布局与动态 `FormList`；**2-B**：`MultiSelect`、`Cascader`、`Rate`、`ColorPicker` | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`c3ea01c` / `c706302`） |
 | **Phase 3：日期与时间体系** | `Calendar`（月/年/十年网格键盘导航）、`DatePicker`、`DateRangePicker`（快捷区间预设、禁用规则、双月面板）、`TimePicker`（纯原生 `Intl` 零日期库依赖） | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`b819422`） |
-| **Phase 4：树形与企业级数据引擎** | `Tree`（展开动效、级联半选、搜索高亮）、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`（穿梭框） | 已完成本地实现与 Chrome 验证 |
-| **Phase 5：导航、多媒体与信息展示完备** | `Steps`（水平/垂直/点状步骤条）、`NavMenu`（多级可折叠侧栏菜单与收起悬浮子菜单）、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 排版增强、`Drawer` 四方位与尺寸 | 待启动 |
+| **Phase 4：树形与企业级数据引擎** | `Tree`（展开动效、级联半选、搜索高亮）、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`（穿梭框） | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`9e85b0e`） |
+| **Phase 5：导航、多媒体与信息展示完备** | `Steps`（水平/垂直/点状步骤条）、`NavMenu`（多级可折叠侧栏菜单与收起悬浮子菜单）、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 排版增强、`Drawer` 四方位与尺寸 | 已完成本地实现与 Chrome 验证 |
 | **Phase 6：旗舰级文档站与 Playground** | 吸收原 F-04 M4：清理内部代号、分离设计系统主站与演示工作台、Bento 实景首页、全站浮动 Theme Studio、可视缩略图目录、企业级综合演练场与交互式 Props Playground | 待启动 |
 
 ---
@@ -129,6 +129,31 @@
 - 零新增运行依赖，目录扩展至 **63 条（41 内部稳定 / 22 预览，新增 4 条诚实标为 `preview`）**、221 个交互示例、745 行双语 API、259 条行为声明、123 条站内搜索索引。
 - `npm run build`（279 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 44 文件 / `89.1 kB`、`dist/index.js` `222.86 kB` / gzip `45.64 kB`）全绿。
 - Playwright 49/49 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗与展开态 10 组实图（`output/f05-p4-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
+
+---
+
+## Phase 5：导航、多媒体与信息展示完备（设计基线与验收）
+
+### 1. 导航与流程组件：`Steps`、`NavMenu`
+- **`Steps`**：支持水平、垂直与紧凑点状三种形态，自动根据 `current` 推导 `finish` / `process` / `wait` 状态并允许单项显式覆写 `error`；提供 `onStepClick` 点击跳转、`aria-current="step"` 与 `< 640px` 窄屏水平自动折叠为垂直布局。
+- **`NavMenu`**：多级可折叠侧栏导航菜单，支持嵌套子菜单受控/非受控展开、前置图标、状态角标、链接项、禁用态与 `aria-current="page"`；收起态（`collapsed`）自动切换为图标窄轨并在点击分组时弹出悬浮子菜单面板（复用 `Popover`）。
+
+### 2. 信息展示与多媒体组件：`Timeline`、`Statistic`、`Result`、`Image`、`Typography`
+- **`Timeline`**：原生 `<ol>` 时间轴，支持 6 档语义节点色、自定义节点图标、`reverse` 倒序排列与 `pending` 末尾进行中旋转指示器。
+- **`Statistic`**：内置基于当前语言环境的千分位格式化（`Intl.NumberFormat`）与 `precision` 精度控制、前后缀、`trend` 涨跌语义胶囊（`up` / `down` / `neutral`）及 `loading` 骨架态。
+- **`Result`**：内置 `success` / `info` / `warning` / `error` 及 `404` / `403` / `500` 状态图标与等宽状态码徽章，支持主次操作区（`extra`）与明细卡片槽（`children`）。
+- **`Image`**：支持尺寸裁剪（`fit`）、圆角、加载失败降级占位（`fallback`）与基于 Radix `Dialog` 的全屏预览灯箱（缩放 `50%–300%`、左右 90° 旋转、Escape 关闭并无滚动回焦）。
+- **`Typography`**：提供 `TypographyTitle`（`h1–h5`）、`TypographyText`（行内 `code` / `strong` / `del` / `underline` / 7 档语义色 / 一键复制）与 `TypographyParagraph`（多行截断 `ellipsis`），同时挂载复合入口 `Typography.Title` / `Typography.Text` / `Typography.Paragraph`。
+
+### 3. 既有 `stable` 组件向后兼容深化：`Progress`、`Tabs`、`Drawer`
+- **`Progress`**：在保持默认 `type="line"` 零 DOM 变更的前提下新增 `type="circle"` 环形与 `type="dashboard"` 底部开口仪表盘 SVG 形态，支持自定义 `diameter`、`strokeWidth`、`showInfo` 与 `format`。
+- **`Tabs`**：新增 `orientation="vertical"` 左侧垂直轨（`< 640px` 自动回退为水平折行）及 `TabsList` 可编辑模式（`editable`、`onAdd`、`onRemove`、单项 `closable={false}` 锁定，采用无嵌套按钮的分段圆角容器并适配 320px 极窄屏多行折行）。
+- **`Drawer`**：扩展 `side` 为四方位（`'right' | 'left' | 'top' | 'bottom'`，默认 `'right'`）并新增三档尺寸 `size: 'sm' | 'md' | 'lg'`，补齐四方位对称进退场动效与 `prefers-reduced-motion` 静音。
+
+### 4. Phase 5 验收证据（2026-12-23）
+- 零新增运行依赖，目录扩展至 **70 条（41 内部稳定 / 29 预览，新增 7 条诚实标为 `preview`）**、246 个交互示例、842 行双语 API、280 条行为声明、130 条站内搜索索引。
+- `npm run build`（286 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 51 文件 / `100.4 kB`、`dist/index.js` `249.69 kB` / gzip `50.86 kB`）全绿。
+- Playwright 50/50 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗与灯箱展开态 12 组实图（`output/f05-p5-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
 
 ---
 

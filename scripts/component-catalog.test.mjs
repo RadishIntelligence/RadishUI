@@ -11,7 +11,7 @@ import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
 import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources, buildIconGeneratedCode, buildIconHighlightedCode, buildThemeGeneratedCode, buildThemeHighlightedCode } from './generate-code.mjs';
 
 test('component catalog has unique, routable ids and known groups', () => {
-  assert.equal(componentCatalog.length, 63);
+  assert.equal(componentCatalog.length, 70);
   assert.equal(new Set(componentCatalog.map(component => component.id)).size, componentCatalog.length);
   assert.equal(new Set(componentCatalog.map(component => component.name)).size, componentCatalog.length);
   for (const component of componentCatalog) {
@@ -26,7 +26,7 @@ test('component catalog has unique, routable ids and known groups', () => {
 
 test('component status follows real-page adoption', () => {
   assert.deepEqual(componentCatalog.filter(component => component.status === 'preview').map(component => component.id),
-    ['input-otp', 'multi-select', 'cascader', 'color-picker', 'calendar', 'date-picker', 'date-range-picker', 'time-picker', 'tree-select', 'badge', 'checkbox-group', 'rate', 'transfer', 'accordion', 'popconfirm', 'context-menu', 'hover-card', 'skeleton', 'spin', 'tree', 'data-table', 'scroll-area']);
+    ['input-otp', 'multi-select', 'cascader', 'color-picker', 'calendar', 'date-picker', 'date-range-picker', 'time-picker', 'tree-select', 'badge', 'checkbox-group', 'rate', 'transfer', 'accordion', 'popconfirm', 'context-menu', 'hover-card', 'result', 'skeleton', 'spin', 'steps', 'nav-menu', 'tree', 'data-table', 'timeline', 'statistic', 'image', 'typography', 'scroll-area']);
   // Component pages are documentation, not adoption: exclude the example source and the
   // detail-page template so only the real site pages (workbench, document, foundations,
   // chrome) decide whether a component is internally stable.
@@ -139,7 +139,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
   }
   const examples = readExampleMetadata();
   assert.equal(examples.size, componentCatalog.length);
-  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 221);
+  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 246);
   for (const component of componentCatalog) {
     const entries = examples.get(component.id);
     assert.ok(entries && entries.size >= 3, `${component.id} 的示例少于 3 个`);
@@ -157,7 +157,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
 
 test('pilot entries have API rows and a dedicated page', () => {
   const pilots = componentCatalog.filter(component => component.detail);
-  assert.deepEqual(pilots.map(component => component.id), ['button', 'icon-button', 'form-field', 'form', 'input', 'input-number', 'textarea', 'input-otp', 'select', 'combobox', 'multi-select', 'cascader', 'slider', 'color-picker', 'calendar', 'date-picker', 'date-range-picker', 'time-picker', 'tree-select', 'tag-input', 'upload', 'radio-group', 'avatar', 'badge', 'tag', 'toggle-group', 'checkbox', 'checkbox-group', 'rate', 'transfer', 'switch', 'tabs', 'status-badge', 'dialog', 'confirm-dialog', 'accordion', 'drawer', 'menu', 'popover', 'popconfirm', 'context-menu', 'hover-card', 'inline-alert', 'empty', 'skeleton', 'progress', 'spin', 'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'command', 'card', 'section', 'description-list', 'table', 'tree', 'data-table', 'separator', 'theme', 'config-provider', 'scroll-area']);
+  assert.deepEqual(pilots.map(component => component.id), ['button', 'icon-button', 'form-field', 'form', 'input', 'input-number', 'textarea', 'input-otp', 'select', 'combobox', 'multi-select', 'cascader', 'slider', 'color-picker', 'calendar', 'date-picker', 'date-range-picker', 'time-picker', 'tree-select', 'tag-input', 'upload', 'radio-group', 'avatar', 'badge', 'tag', 'toggle-group', 'checkbox', 'checkbox-group', 'rate', 'transfer', 'switch', 'tabs', 'status-badge', 'dialog', 'confirm-dialog', 'accordion', 'drawer', 'menu', 'popover', 'popconfirm', 'context-menu', 'hover-card', 'inline-alert', 'empty', 'result', 'skeleton', 'progress', 'spin', 'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu', 'card', 'section', 'description-list', 'table', 'tree', 'data-table', 'timeline', 'statistic', 'image', 'typography', 'separator', 'theme', 'config-provider', 'scroll-area']);
   for (const component of pilots) {
     const doc = pilotDocs[component.id];
     assert.ok(doc, component.id);
@@ -188,8 +188,8 @@ test('API rows and behavior declarations carry English copy', () => {
       assert.notEqual(item.textEn, item.text, `${component.id} 的英文行为声明与中文相同`);
     }
   }
-  assert.equal(apiRows, 745);
-  assert.equal(behaviorEntries, 259);
+  assert.equal(apiRows, 842);
+  assert.equal(behaviorEntries, 280);
 });
 
 test('component-api.generated.ts matches component source types', () => {
@@ -291,6 +291,13 @@ test('descriptions and default values come from component source', () => {
   assert.equal(row('tree-select', 'searchable').defaultValue, 'true');
   assert.equal(row('data-table', 'childrenColumnName', 'DataTable').defaultValue, "'children'");
   assert.equal(row('transfer', 'searchable', 'Transfer').defaultValue, 'false');
+  assert.equal(row('steps', 'orientation', 'Steps').defaultValue, "'horizontal'");
+  assert.equal(row('nav-menu', 'collapsed', 'NavMenu').defaultValue, 'false');
+  assert.equal(row('timeline', 'reverse', 'Timeline').defaultValue, 'false');
+  assert.equal(row('result', 'status').defaultValue, "'info'");
+  assert.equal(row('image', 'preview').defaultValue, 'true');
+  assert.equal(row('progress', 'type').defaultValue, "'line'");
+  assert.equal(row('drawer', 'size').defaultValue, "'md'");
   assert.equal(row('table', 'direction', 'TableSortButton').defaultValue, "'none'");
   assert.equal(row('table', 'disabled', 'TableSelectCheckbox').defaultValue, 'false');
   assert.equal(row('badge', 'overflowCount').defaultValue, '99');

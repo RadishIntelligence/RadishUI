@@ -28,15 +28,19 @@ export interface DialogProps {
   className?: string;
 }
 
-function DialogSurface({ open, onOpenChange, title, description, children, footer, initialFocusRef, closeDisabled = false, role = 'dialog', closeLabel = '关闭', className = '', drawer = false, side = 'right' }: DialogProps & { drawer?: boolean; side?: 'right' | 'bottom' }) {
+export type DrawerSide = 'right' | 'left' | 'top' | 'bottom';
+export type DrawerSize = 'sm' | 'md' | 'lg';
+
+function DialogSurface({ open, onOpenChange, title, description, children, footer, initialFocusRef, closeDisabled = false, role = 'dialog', closeLabel = '关闭', className = '', drawer = false, side = 'right', drawerSize = 'md' }: DialogProps & { drawer?: boolean; side?: DrawerSide; drawerSize?: DrawerSize }) {
   const previousFocus = useRef<HTMLElement | null>(null);
   // A menu item is removed when its menu closes. Remember the menu trigger too, so a
   // dialog opened from that item can return focus somewhere stable on close.
   const menuTriggerFocus = useRef<HTMLElement | null>(null);
+  const drawerSideCls = drawer && side !== 'right' ? `rd-drawer--${side}` : '';
   return <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="rd-dialog-overlay" />
-      <DialogPrimitive.Content role={role} className={`rd-dialog ${drawer ? 'rd-drawer' : ''} ${drawer && side === 'bottom' ? 'rd-drawer--bottom' : ''} ${className}`.trim()}
+      <DialogPrimitive.Content role={role} data-drawer-size={drawer ? drawerSize : undefined} className={`rd-dialog ${drawer ? 'rd-drawer' : ''} ${drawerSideCls} ${className}`.trim()}
         onOpenAutoFocus={event => {
           previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           menuTriggerFocus.current = document.querySelector<HTMLElement>('[aria-haspopup="menu"][aria-expanded="true"]');
@@ -62,10 +66,12 @@ function DialogSurface({ open, onOpenChange, title, description, children, foote
 export function Dialog(props: DialogProps) { return <DialogSurface {...props} />; }
 
 export interface DrawerProps extends DialogProps {
-  /** 出现方位；right 从侧边滑入（默认），bottom 为底部抽屉。 */
-  side?: 'right' | 'bottom';
+  /** 出现方位：right 右侧（默认）、left 左侧、top 顶部、bottom 底部。 */
+  side?: DrawerSide;
+  /** 抽屉尺寸档位：sm 320px、md 400px（默认）、lg 560px。 */
+  size?: DrawerSize;
 }
-export function Drawer({ side = 'right', ...props }: DrawerProps) { return <DialogSurface {...props} drawer side={side} />; }
+export function Drawer({ side = 'right', size = 'md', ...props }: DrawerProps) { return <DialogSurface {...props} drawer side={side} drawerSize={size} />; }
 
 export interface MenuItem {
   /** 稳定标识。 */

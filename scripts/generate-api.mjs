@@ -91,6 +91,7 @@ const typeMap = {
   'hover-card': ['HoverCardProps'],
   'inline-alert': ['InlineAlertProps'],
   empty: ['EmptyProps'],
+  result: ['ResultProps'],
   skeleton: ['SkeletonProps'],
   progress: ['ProgressProps'],
   spin: ['SpinProps'],
@@ -110,6 +111,14 @@ const typeMap = {
     { component: 'Command', type: 'CommandProps' },
     { component: 'CommandDialog', type: 'CommandDialogProps' },
     { component: 'CommandItem', type: 'CommandItem' },
+  ],
+  steps: [
+    { component: 'Steps', type: 'StepsProps' },
+    { component: 'StepItem', type: 'StepItem' },
+  ],
+  'nav-menu': [
+    { component: 'NavMenu', type: 'NavMenuProps' },
+    { component: 'NavMenuItem', type: 'NavMenuItem' },
   ],
   card: [
     { component: 'Card', type: 'CardProps' },
@@ -131,6 +140,17 @@ const typeMap = {
   'data-table': [
     { component: 'DataTable', type: 'DataTableProps' },
     { component: 'DataTableColumn', type: 'DataTableColumn' },
+  ],
+  timeline: [
+    { component: 'Timeline', type: 'TimelineProps' },
+    { component: 'TimelineItem', type: 'TimelineItem' },
+  ],
+  statistic: ['StatisticProps'],
+  image: ['ImageProps'],
+  typography: [
+    { component: 'TypographyTitle', type: 'TypographyTitleProps' },
+    { component: 'TypographyText', type: 'TypographyTextProps' },
+    { component: 'TypographyParagraph', type: 'TypographyParagraphProps' },
   ],
   separator: ['SeparatorProps'],
   theme: ['ThemeProps'],

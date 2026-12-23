@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type FocusEvent, type ReactNode } from 'react';
 import { Accordion as AccordionPrimitive, Switch as SwitchPrimitive, Tabs as TabsPrimitive, ToggleGroup as ToggleGroupPrimitive } from 'radix-ui';
+import { useRadishConfig } from './ConfigProvider';
 import { useFieldContext } from './Fields';
-import { CheckIcon, ChevronDownIcon } from './Icons';
+import { CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from './Icons';
 import { useSlidingIndicator } from './useSlidingIndicator';
 
 interface CheckboxGroupContextValue {
@@ -151,7 +152,13 @@ export function Tabs({ className = '', ...props }: TabsProps) {
   return <TabsPrimitive.Root {...props} className={`rd-tabs ${className}`} />;
 }
 
-export interface TabOption { value: string; label: ReactNode; disabled?: boolean }
+export interface TabOption {
+  value: string;
+  label: ReactNode;
+  disabled?: boolean;
+  /** 可编辑模式下是否允许关闭该标签，默认 true。 */
+  closable?: boolean;
+}
 export interface TabsListProps {
   /** 标签组的可访问名称。 */
   label: string;
@@ -159,16 +166,27 @@ export interface TabsListProps {
   items: readonly TabOption[];
   /** 标签轨道尺寸；默认随站点尺度。 */
   size?: 'sm' | 'md' | 'lg';
+  /** 启用可编辑模式（展示新增与关闭标签按钮）。 */
+  editable?: boolean;
+  /** 可编辑模式下点击新增按钮回调。 */
+  onAdd?: () => void;
+  /** 可编辑模式下点击关闭标签回调。 */
+  onRemove?: (value: string) => void;
+  /** 新增标签按钮的可访问名称；未传时读取 ConfigProvider 语言包。 */
+  addLabel?: string;
+  /** 关闭标签按钮的可访问名称生成函数。 */
+  removeLabel?: (value: string) => string;
   /** 附加类名。 */
   className?: string;
 }
-export function TabsList({ label, items, size, className = '' }: TabsListProps) {
+export function TabsList({ label, items, size, editable = false, onAdd, onRemove, addLabel, removeLabel, className = '' }: TabsListProps) {
+  const { locale } = useRadishConfig();
   // Radix focuses the trigger on pointerdown, which Chrome reports as :focus-visible.
   // Track pointer-driven focus so mouse clicks don't leave a ring that the toolbar
   // ToggleGroup does not show; keyboard focus still gets the regular ring.
   const [pointerFocus, setPointerFocus] = useState(false);
-  const { containerRef, thumbRef } = useSlidingIndicator('.rd-tab', '.rd-tab[data-state="active"]', items.length > 1);
-  return <TabsPrimitive.List ref={containerRef} aria-label={label} className={`rd-tabs-list ${className}`} data-size={size}
+  const { containerRef, thumbRef } = useSlidingIndicator('.rd-tab', '.rd-tab[data-state="active"]', !editable && items.length > 1);
+  return <TabsPrimitive.List ref={containerRef} aria-label={label} className={`rd-tabs-list ${editable ? 'rd-tabs-list--editable' : ''} ${className}`.trim()} data-size={size}
     data-pointer-focus={pointerFocus || undefined}
     onPointerDownCapture={() => setPointerFocus(true)}
     onKeyDownCapture={() => setPointerFocus(false)}
@@ -186,8 +204,28 @@ export function TabsList({ label, items, size, className = '' }: TabsListProps) 
       });
     }}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPointerFocus(false); }}>
-    <span ref={thumbRef} className="rd-segmented-thumb" aria-hidden="true" />
-    {items.map(item => <TabsPrimitive.Trigger key={item.value} className="rd-tab" value={item.value} disabled={item.disabled}>{item.label}</TabsPrimitive.Trigger>)}
+    {!editable && <span ref={thumbRef} className="rd-segmented-thumb" aria-hidden="true" />}
+    {items.map(item => editable ? (
+      <span key={item.value} className="rd-tab-editable">
+        <TabsPrimitive.Trigger className="rd-tab" value={item.value} disabled={item.disabled}>{item.label}</TabsPrimitive.Trigger>
+        {item.closable !== false && onRemove && !item.disabled && (
+          <button
+            type="button"
+            className="rd-tab__close"
+            aria-label={removeLabel ? removeLabel(item.value) : locale.tabs.remove(typeof item.label === 'string' ? item.label : item.value)}
+            onClick={() => onRemove(item.value)}>
+            <XIcon size={12} />
+          </button>
+        )}
+      </span>
+    ) : (
+      <TabsPrimitive.Trigger key={item.value} className="rd-tab" value={item.value} disabled={item.disabled}>{item.label}</TabsPrimitive.Trigger>
+    ))}
+    {editable && onAdd && (
+      <button type="button" className="rd-tab__add" aria-label={addLabel ?? locale.tabs.add} onClick={onAdd}>
+        <PlusIcon size={14} />
+      </button>
+    )}
   </TabsPrimitive.List>;
 }
 
