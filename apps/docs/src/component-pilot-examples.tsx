@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Copy, FileText, ListChecks, PanelsTopLeft, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Card, CardBody, CardFooter, CardHeader, Checkbox, Combobox, Command, CommandDialog, ConfigProvider, ConfirmDialog, ContextMenu, DescriptionList, Dialog, Drawer, Empty, Form, FormField, HoverCard, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, Popconfirm, Popover, Progress, RadioGroup, ScrollArea, Section, Select, Separator, Skeleton, Slider, Spin, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, enUS, toast, zhCN, type TableSortDirection, type UploadFile } from '@radishintelligence/radish-ui-react';
+import { Accordion, Avatar, AvatarGroup, Badge, Breadcrumb, Button, Card, CardBody, CardFooter, CardHeader, Checkbox, CheckboxGroup, Combobox, Command, CommandDialog, ConfigProvider, ConfirmDialog, ContextMenu, DescriptionList, Dialog, Drawer, Empty, Form, FormField, FormList, HoverCard, IconButton, InlineAlert, Input, InputNumber, InputOTP, Menu, Pagination, PasswordInput, Popconfirm, Popover, Progress, RadioGroup, ScrollArea, Section, Select, Separator, Skeleton, Slider, Spin, StatusBadge, Switch, Table, TableOfContents, TableSelectCheckbox, TableSortButton, Tabs, TabsContent, TabsList, Tag, TagInput, Textarea, Theme, Toast, ToggleGroup, Tooltip, Upload, enUS, toast, zhCN, type FormLayout, type TableSortDirection, type UploadFile } from '@radishintelligence/radish-ui-react';
 
 export interface PilotExample {
   id: string;
@@ -365,7 +365,7 @@ function CheckboxBasic() {
   return <Checkbox checked={checked} onChange={event => setChecked(event.target.checked)}>接收发布通知</Checkbox>;
 }
 
-function CheckboxGroup() {
+function CheckboxGroupLegacy() {
   const [selected, setSelected] = useState<string[]>(['document']);
   const toggle = (value: string) => setSelected(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value]);
   return <div className="doc-example-stack">
@@ -373,6 +373,88 @@ function CheckboxGroup() {
     <Checkbox checked={selected.includes('checklist')} onChange={() => toggle('checklist')}>清单</Checkbox>
     <Checkbox checked={selected.includes('example')} onChange={() => toggle('example')}>范例</Checkbox>
   </div>;
+}
+
+function CheckboxIndeterminateDemo() {
+  const [state, setState] = useState<'none' | 'mixed' | 'all'>('mixed');
+  return <div className="doc-example-stack">
+    <Checkbox
+      checked={state === 'all'}
+      indeterminate={state === 'mixed'}
+      onChange={() => setState(current => current === 'all' ? 'none' : 'all')}>
+      同步全部子项
+    </Checkbox>
+    <div className="doc-example-row">
+      <Button size="sm" variant="secondary" onClick={() => setState('none')}>未选</Button>
+      <Button size="sm" variant="secondary" onClick={() => setState('mixed')}>半选</Button>
+      <Button size="sm" variant="secondary" onClick={() => setState('all')}>全选</Button>
+    </div>
+  </div>;
+}
+
+const channelOptions = [
+  { value: 'email', label: '邮件通知' },
+  { value: 'webhook', label: 'Webhook 回调' },
+  { value: 'digest', label: '周报汇总' },
+  { value: 'sms', label: '短信通道（暂不可用）', disabled: true },
+];
+
+function CheckboxGroupDeclarativeDemo() {
+  const [values, setValues] = useState<string[]>(['email', 'digest']);
+  const [orientation, setOrientation] = useState<'vertical' | 'horizontal'>('horizontal');
+  return <div className="doc-example-stack">
+    <ToggleGroup label="排列方向" size="sm" value={orientation} onValueChange={next => setOrientation(next as 'vertical' | 'horizontal')}
+      items={[{ value: 'horizontal', label: '水平' }, { value: 'vertical', label: '垂直' }]} />
+    <CheckboxGroup label="通知通道" orientation={orientation} options={channelOptions} value={values} onValueChange={setValues} />
+    <p className="doc-example-note">已选：{values.length ? values.join(', ') : '无'}</p>
+  </div>;
+}
+
+const permissionItems = [
+  { value: 'read', label: '查看文档' },
+  { value: 'edit', label: '编辑草稿' },
+  { value: 'publish', label: '发布版本' },
+];
+
+function CheckboxGroupSelectAllDemo() {
+  const [selected, setSelected] = useState<string[]>(['read']);
+  const allValues = permissionItems.map(item => item.value);
+  const allChecked = selected.length === allValues.length;
+  const indeterminate = selected.length > 0 && !allChecked;
+  return <div className="doc-example-stack">
+    <Checkbox
+      checked={allChecked}
+      indeterminate={indeterminate}
+      onChange={event => setSelected(event.target.checked ? allValues : [])}>
+      全选权限（{selected.length} / {allValues.length}）
+    </Checkbox>
+    <Separator />
+    <CheckboxGroup label="成员权限" orientation="horizontal" options={permissionItems} value={selected} onValueChange={setSelected} />
+  </div>;
+}
+
+function CheckboxGroupValidationDemo() {
+  const [scopes, setScopes] = useState<string[]>([]);
+  const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState('');
+  function validate() {
+    const message = scopes.length === 0 ? '请至少选择一项发布范围。' : '';
+    setError(message);
+    return { 'cg-scope': message };
+  }
+  return <Form className="doc-example-stack" validate={validate} onValidSubmit={() => setSubmitted(scopes.join('、'))}>
+    <FormField id="cg-scope" label="发布范围" required error={error || undefined}>
+      <CheckboxGroup value={scopes} onValueChange={next => { setScopes(next); if (error) setError(''); }}>
+        <Checkbox value="web">Web 展示站</Checkbox>
+        <Checkbox value="tokens">设计 Token</Checkbox>
+        <Checkbox value="react">React 组件包</Checkbox>
+      </CheckboxGroup>
+    </FormField>
+    <div className="doc-example-row">
+      <Button type="submit" variant="secondary">校验提交</Button>
+      {submitted && <span className="doc-example-note">已提交：{submitted}</span>}
+    </div>
+  </Form>;
 }
 
 function CheckboxStates() {
@@ -1041,6 +1123,96 @@ function InputAffixes() {
     <FormField label="子域名">
       <Input prefix="https://" suffix=".radishx.com" value={domain} onChange={event => setDomain(event.target.value)} />
     </FormField>
+  </div>;
+}
+
+function InputPasswordDemo() {
+  const [secret, setSecret] = useState('Radish@2026');
+  const [visible, setVisible] = useState(false);
+  return <div className="doc-example-stack">
+    <FormField label="访问密钥">
+      <Input.Password clearable value={secret} onChange={event => setSecret(event.target.value)} onClear={() => setSecret('')} placeholder="请输入访问密钥" />
+    </FormField>
+    <FormField label="受控显隐">
+      <PasswordInput visible={visible} onVisibleChange={setVisible} defaultValue="token-94bfcb5" />
+    </FormField>
+    <p className="doc-example-note">受控密码当前状态：{visible ? '明文可见' : '密文隐藏'}</p>
+  </div>;
+}
+
+function InputShowCountDemo() {
+  const [title, setTitle] = useState('RadishUI 表单增强');
+  const [slug, setSlug] = useState('phase-2a');
+  return <div className="doc-example-stack">
+    <FormField label="文档标题">
+      <Input value={title} maxLength={24} showCount clearable onChange={event => setTitle(event.target.value)} onClear={() => setTitle('')} />
+    </FormField>
+    <FormField label="自定义计数">
+      <Input value={slug} maxLength={16} showCount={{ formatter: ({ count, maxLength }) => `剩 ${(maxLength ?? 0) - count} 字` }}
+        onChange={event => setSlug(event.target.value)} />
+    </FormField>
+  </div>;
+}
+
+function TextareaShowCountDemo() {
+  const [summary, setSummary] = useState('内置字数统计在底行右对齐显示，不遮挡原生垂直 resize。');
+  return <FormField label="变更摘要">
+    <Textarea rows={3} value={summary} maxLength={120} showCount onChange={event => setSummary(event.target.value)} />
+  </FormField>;
+}
+
+function FormLayoutDemo() {
+  const [layout, setLayout] = useState<FormLayout>('horizontal');
+  const [project, setProject] = useState('RadishUI');
+  const [owner, setOwner] = useState('设计系统组');
+  return <div className="doc-example-stack">
+    <ToggleGroup label="表单布局" size="sm" value={layout} onValueChange={next => setLayout(next as FormLayout)}
+      items={[
+        { value: 'horizontal', label: '水平' },
+        { value: 'inline', label: '行内' },
+        { value: 'vertical', label: '纵向' },
+      ]} />
+    <Form layout={layout} labelWidth={92} onValidSubmit={() => {}}>
+      <FormField label="项目名称" required>
+        <Input value={project} onChange={event => setProject(event.target.value)} />
+      </FormField>
+      <FormField label="负责团队">
+        <Input value={owner} onChange={event => setOwner(event.target.value)} />
+      </FormField>
+      <div><Button type="submit" variant="secondary">筛选</Button></div>
+    </Form>
+  </div>;
+}
+
+interface MemberRow { id: string; name: string; role: string }
+
+function FormListDemo() {
+  const nextId = useRef(3);
+  const [members, setMembers] = useState<MemberRow[]>([
+    { id: 'm-1', name: '林晨', role: '设计审阅' },
+    { id: 'm-2', name: '周宁', role: '前端交付' },
+  ]);
+  return <div className="doc-example-stack">
+    <FormList
+      label="协作者列表"
+      items={members}
+      onChange={setMembers}
+      minItems={1}
+      maxItems={4}
+      reorderable
+      addLabel="添加协作者"
+      getKey={item => item.id}
+      createItem={() => ({ id: `m-${nextId.current++}`, name: '', role: '' })}
+      renderItem={(item, index) => (
+        <div className="doc-example-row">
+          <Input aria-label={`第 ${index + 1} 项姓名`} placeholder="姓名" value={item.name}
+            onChange={event => setMembers(current => current.map((row, idx) => idx === index ? { ...row, name: event.target.value } : row))} />
+          <Input aria-label={`第 ${index + 1} 项职责`} placeholder="职责" value={item.role}
+            onChange={event => setMembers(current => current.map((row, idx) => idx === index ? { ...row, role: event.target.value } : row))} />
+        </div>
+      )}
+    />
+    <p className="doc-example-note">当前共 {members.length} 位协作者（最少 1 项，最多 4 项）</p>
   </div>;
 }
 
@@ -2147,6 +2319,48 @@ function validate() {
 </Form>`,
       preview: <FormEvents />,
     },
+    {
+      id: 'layout',
+      title: '水平与行内布局',
+      titleEn: 'Horizontal and inline layouts',
+      description: '通过 layout 与 labelWidth 切换排列方式；水平布局在 640px 以下自动回退为纵向堆叠。',
+      descriptionEn: 'Switch layout and labelWidth across vertical, horizontal, and inline modes; horizontal stacks vertically below 640px.',
+      code: `<Form layout="horizontal" labelWidth={92} onValidSubmit={save}>
+  <FormField label="项目名称" required>
+    <Input value={project} onChange={e => setProject(e.target.value)} />
+  </FormField>
+  <FormField label="负责团队">
+    <Input value={owner} onChange={e => setOwner(e.target.value)} />
+  </FormField>
+  <Button type="submit" variant="secondary">筛选</Button>
+</Form>`,
+      preview: <FormLayoutDemo />,
+    },
+    {
+      id: 'form-list',
+      title: '动态字段列表',
+      titleEn: 'Dynamic form list',
+      description: 'FormList 管理动态条目的增删与上下排序，支持最小/最大条数限制与移除后焦点保护。',
+      descriptionEn: 'FormList manages dynamic row addition, removal, and reordering with min/max bounds and focus preservation.',
+      code: `<FormList
+  label="协作者列表"
+  items={members}
+  onChange={setMembers}
+  minItems={1}
+  maxItems={4}
+  reorderable
+  addLabel="添加协作者"
+  getKey={item => item.id}
+  createItem={() => ({ id: crypto.randomUUID(), name: '', role: '' })}
+  renderItem={(item, index) => (
+    <div>
+      <Input aria-label={\`第 \${index + 1} 项姓名\`} value={item.name} onChange={e => updateName(index, e.target.value)} />
+      <Input aria-label={\`第 \${index + 1} 项职责\`} value={item.role} onChange={e => updateRole(index, e.target.value)} />
+    </div>
+  )}
+/>`,
+      preview: <FormListDemo />,
+    },
   ],
   input: [
     {
@@ -2216,6 +2430,26 @@ const limit = 20;
       code: `<Input prefix={<Search size={15} />} clearable clearLabel="清除关键词" value={query} onChange={e => setQuery(e.target.value)} onClear={() => setQuery('')} />
 <Input prefix="https://" suffix=".radishx.com" value={domain} onChange={e => setDomain(e.target.value)} />`,
       preview: <InputAffixes />,
+    },
+    {
+      id: 'password',
+      title: '密码与显隐切换',
+      titleEn: 'Password visibility toggle',
+      description: '支持 Input.Password 与独立 PasswordInput，内置无障碍切换按钮并兼容 clearable 与受控显隐。',
+      descriptionEn: 'Supports both Input.Password and standalone PasswordInput with an accessible visibility toggle, clearable, and controlled mode.',
+      code: `<Input.Password clearable value={secret} onChange={e => setSecret(e.target.value)} onClear={() => setSecret('')} />
+<PasswordInput visible={visible} onVisibleChange={setVisible} defaultValue="token-94bfcb5" />`,
+      preview: <InputPasswordDemo />,
+    },
+    {
+      id: 'show-count',
+      title: '内置字数统计',
+      titleEn: 'Built-in character counter',
+      description: 'showCount 与 maxLength 联动呈现等宽字数统计，也支持自定义 formatter。',
+      descriptionEn: 'showCount pairs with maxLength for a tabular character counter and accepts a custom formatter.',
+      code: `<Input value={title} maxLength={24} showCount clearable onChange={e => setTitle(e.target.value)} />
+<Input value={slug} maxLength={16} showCount={{ formatter: ({ count, maxLength }) => \`剩 \${(maxLength ?? 0) - count} 字\` }} onChange={e => setSlug(e.target.value)} />`,
+      preview: <InputShowCountDemo />,
     },
   ],
   'input-number': [
@@ -2325,6 +2559,17 @@ const limit = 40;
   <p>当前长度：{note.length} / {limit}</p>
 </div>`,
       preview: <TextareaControlled />,
+    },
+    {
+      id: 'show-count',
+      title: '内置字数统计',
+      titleEn: 'Built-in character counter',
+      description: 'showCount 在底行右对齐显示当前字数与上限，不干扰原生垂直 resize。',
+      descriptionEn: 'showCount renders a right-aligned counter below the textarea without blocking native vertical resize.',
+      code: `<FormField label="变更摘要">
+  <Textarea rows={3} value={summary} maxLength={120} showCount onChange={e => setSummary(e.target.value)} />
+</FormField>`,
+      preview: <TextareaShowCountDemo />,
     },
   ],
   select: [
@@ -2843,7 +3088,18 @@ const toggle = (value: string) => setSelected(current =>
   <Checkbox checked={selected.includes('checklist')} onChange={() => toggle('checklist')}>清单</Checkbox>
   <Checkbox checked={selected.includes('example')} onChange={() => toggle('example')}>范例</Checkbox>
 </div>`,
-      preview: <CheckboxGroup />,
+      preview: <CheckboxGroupLegacy />,
+    },
+    {
+      id: 'indeterminate',
+      title: '半选态',
+      titleEn: 'Indeterminate state',
+      description: 'indeterminate 同步原生半选状态与 aria-checked="mixed"，用于全选 / 部分选中联动。',
+      descriptionEn: 'indeterminate syncs the native indeterminate property and aria-checked="mixed" for select-all controls.',
+      code: `<Checkbox checked={state === 'all'} indeterminate={state === 'mixed'} onChange={() => toggleAll()}>
+  同步全部子项
+</Checkbox>`,
+      preview: <CheckboxIndeterminateDemo />,
     },
     {
       id: 'states',
@@ -2886,6 +3142,61 @@ const [error, setError] = useState('');
   <p>{selected.length ? '已选：' + selected.join('、') : '尚未选择。'}</p>
 </form>`,
       preview: <CheckboxGroupError />,
+    },
+  ],
+  'checkbox-group': [
+    {
+      id: 'basic',
+      title: '声明式选项与方向',
+      titleEn: 'Declarative options and orientation',
+      description: '传入 options 与受控 value / onValueChange，支持水平折行与垂直排布以及单项禁用。',
+      descriptionEn: 'Pass declarative options with controlled value / onValueChange, vertical or horizontal orientation, and per-item disabled state.',
+      code: `<CheckboxGroup
+  label="通知通道"
+  orientation="horizontal"
+  options={[
+    { value: 'email', label: '邮件通知' },
+    { value: 'webhook', label: 'Webhook 回调' },
+    { value: 'digest', label: '周报汇总' },
+    { value: 'sms', label: '短信通道（暂不可用）', disabled: true },
+  ]}
+  value={values}
+  onValueChange={setValues}
+/>`,
+      preview: <CheckboxGroupDeclarativeDemo />,
+    },
+    {
+      id: 'select-all',
+      title: '全选与半选联动',
+      titleEn: 'Select all and indeterminate',
+      description: '结合 Checkbox indeterminate 实现批量全选、部分选中与清空联动。',
+      descriptionEn: 'Pair Checkbox indeterminate with CheckboxGroup for select-all, mixed, and clear-all coordination.',
+      code: `<Checkbox
+  checked={allChecked}
+  indeterminate={selected.length > 0 && !allChecked}
+  onChange={e => setSelected(e.target.checked ? allValues : [])}>
+  全选权限
+</Checkbox>
+<CheckboxGroup label="成员权限" orientation="horizontal" options={permissionItems} value={selected} onValueChange={setSelected} />`,
+      preview: <CheckboxGroupSelectAllDemo />,
+    },
+    {
+      id: 'validation',
+      title: '表单字段关联与校验',
+      titleEn: 'FormField association and validation',
+      description: '支持 children 组合子项，并自动继承 FormField 的标签、错误态与 alert 播报。',
+      descriptionEn: 'Supports composed Checkbox children and automatically inherits FormField label, error styling, and alert semantics.',
+      code: `<Form validate={validate} onValidSubmit={submit}>
+  <FormField id="cg-scope" label="发布范围" required error={error}>
+    <CheckboxGroup value={scopes} onValueChange={setScopes}>
+      <Checkbox value="web">Web 展示站</Checkbox>
+      <Checkbox value="tokens">设计 Token</Checkbox>
+      <Checkbox value="react">React 组件包</Checkbox>
+    </CheckboxGroup>
+  </FormField>
+  <Button type="submit" variant="secondary">校验提交</Button>
+</Form>`,
+      preview: <CheckboxGroupValidationDemo />,
     },
   ],
   switch: [

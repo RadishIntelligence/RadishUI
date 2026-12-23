@@ -49,13 +49,13 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'form', name: 'Form', group: 'fields', status: 'stable', detail: true,
-    summary: '原生 form 语义与提交门禁：noValidate、调用方校验、首个错误字段聚焦；不渲染错误文案。',
-    summaryEn: 'Native form semantics and a submission gate: noValidate, caller-owned validation, and focus on the first invalid field; it does not render error text.',
+    summary: '原生 form 语义与提交门禁：支持 vertical / horizontal / inline 布局、动态列表 FormList 与首个错误字段聚焦；不渲染错误文案。',
+    summaryEn: 'Native form semantics and submission gate supporting vertical / horizontal / inline layouts, dynamic FormList rows, and first-error focus without rendering error copy.',
   },
   {
     id: 'input', name: 'Input', group: 'fields', status: 'stable', detail: true,
-    summary: '单行文本输入，支持 outline / filled 表面、前后缀插槽与一键清除；原生属性与 ref 透传。',
-    summaryEn: 'Single-line text input with outline / filled surfaces, prefix / suffix affixes, and one-click clear; native attributes and ref pass through.',
+    summary: '单行文本输入，支持 outline / filled 表面、前后缀、一键清除、showCount 字数统计与 Input.Password 密码显隐。',
+    summaryEn: 'Single-line text input with outline / filled surfaces, affixes, one-click clear, showCount character counter, and Input.Password visibility toggle.',
   },
   {
     id: 'input-number', name: 'InputNumber', group: 'fields', status: 'stable', detail: true,
@@ -64,8 +64,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'textarea', name: 'Textarea', group: 'fields', status: 'stable', detail: true,
-    summary: '多行文本输入，支持只读、禁用与字段错误；保留垂直 resize。',
-    summaryEn: 'Multiline text input supporting read-only, disabled, and field errors; vertical resize is preserved.',
+    summary: '多行文本输入，支持 showCount 字数统计、只读、禁用与字段错误；保留垂直 resize。',
+    summaryEn: 'Multiline text input supporting showCount character counts, read-only, disabled, and field errors while preserving vertical resize.',
   },
   {
     id: 'input-otp', name: 'InputOTP', group: 'fields', status: 'preview', detail: true,
@@ -124,8 +124,13 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'checkbox', name: 'Checkbox', group: 'selection', status: 'stable', detail: true,
-    summary: '原生复选框与键盘行为；标签、禁用与焦点由调用方提供。',
-    summaryEn: 'Native checkbox and keyboard behavior; the caller provides the label, disabled state, and focus.',
+    summary: '原生复选框与键盘行为，支持 indeterminate 半选态与 CheckboxGroup 上下文联动。',
+    summaryEn: 'Native checkbox and keyboard behavior supporting indeterminate state and CheckboxGroup context integration.',
+  },
+  {
+    id: 'checkbox-group', name: 'CheckboxGroup', group: 'selection', status: 'preview', detail: true,
+    summary: '受控/非受控多选复选组，支持 options 声明与 children 组合、水平/垂直排布、批量禁用与 FormField 语义关联。',
+    summaryEn: 'Controlled or uncontrolled checkbox group supporting declarative options, composed Checkbox children, vertical/horizontal layout, and FormField semantics.',
   },
   {
     id: 'switch', name: 'Switch', group: 'selection', status: 'stable', detail: true,

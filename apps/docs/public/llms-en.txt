@@ -4,7 +4,7 @@
 
 - Docs channel: Workspace latest / next (latest release: 26.12.1, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 - Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.1). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
-- Entries: 50 (42 components + 8 page primitives)
+- Entries: 51 (43 components + 8 page primitives)
 - Patterns: 4
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -150,61 +150,89 @@ Related: Input, Textarea, Select
 ### Form
 
 - Page: https://ui.radishx.com/#/components/form
-- Summary: Native form semantics and a submission gate: noValidate, caller-owned validation, and focus on the first invalid field; it does not render error text.
+- Summary: Native form semantics and submission gate supporting vertical / horizontal / inline layouts, dynamic FormList rows, and first-error focus without rendering error copy.
 - Import:
 
 ```ts
-import { Form, FormField, Input } from '@radishintelligence/radish-ui-react';
+import { Form, FormField, FormList, Input } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 Props:
 
-- `validate` — type `() => FormErrors | undefined` — Provides validation before submit and returns errors keyed by field id, or an empty object or undefined when all fields pass.
-- `onValidSubmit` — type `(event: FormEvent<HTMLFormElement>) => void` — Handles submission after validation passes, with native submit already prevented.
-- `onInvalid` — type `(errors: FormErrors) => void` — Runs when validation fails so the caller can sync error state.
-- `children` — type `ReactNode`; required — Renders the fields and the action area.
-- `className` — type `string`; default `''` — Adds a class name; layout and spacing are decided by the caller's classes or styles.
-- `Other props` — type `ComponentPropsWithoutRef<'form'>` — Other native form props are passed through, while onSubmit / noValidate are handled by Form.
+- `Form.validate` — type `() => FormErrors | undefined` — Provides validation before submit and returns errors keyed by field id, or an empty object or undefined when all fields pass.
+- `Form.onValidSubmit` — type `(event: FormEvent<HTMLFormElement>) => void` — Handles submission after validation passes, with native submit already prevented.
+- `Form.onInvalid` — type `(errors: FormErrors) => void` — Runs when validation fails so the caller can sync error state.
+- `Form.layout` — type `FormLayout`; default `'vertical'` — Sets the form layout mode: vertical stacking, horizontal label alignment, or wrapping inline filters.
+- `Form.labelWidth` — type `number | string` — Sets the label column width in horizontal layout (px number or CSS length); falls back to vertical stacking on narrow screens.
+- `Form.children` — type `ReactNode`; required — Renders the fields and the action area.
+- `Form.className` — type `string`; default `''` — Adds a class name; other native form props pass through while onSubmit / noValidate are handled by Form.
+- `FormList.items` — type `readonly T[]`; required — Provides the controlled array of dynamic list entries.
+- `FormList.onChange` — type `(items: T[]) => void`; required — Receives the updated array after adding, removing, or reordering rows.
+- `FormList.createItem` — type `() => T`; required — Creates the default data for a new row when the add button is activated.
+- `FormList.renderItem` — type `(item: T, index: number, operations: FormListOperations<T>) => ReactNode`; required — Renders one row with the entry value, index, and list operations.
+- `FormList.getKey` — type `(item: T, index: number) => string | number` — Extracts a stable React key per row, falling back to the row index when omitted.
+- `FormList.label` — type `string` — Sets the accessible name of the dynamic list region.
+- `FormList.minItems` — type `number`; default `0` — Sets the minimum number of rows and disables row removal once reached.
+- `FormList.maxItems` — type `number` — Sets the maximum number of rows and disables the add button once reached.
+- `FormList.reorderable` — type `boolean`; default `false` — Shows built-in move-up and move-down buttons for each row.
+- `FormList.removable` — type `boolean`; default `true` — Renders the built-in remove button for each row.
+- `FormList.addLabel` — type `ReactNode` — Overrides the add button label; defaults to the ConfigProvider locale.
+- `FormList.emptyText` — type `ReactNode` — Renders placeholder content when the list has no items.
+- `FormList.className` — type `string`; default `''` — Adds a class name to the dynamic list container.
 
 Behavior and accessibility:
 
 - Keyboard · Browser-native: Pressing Enter in a single-line input triggers form submission, and Form handles the submit event.
-- Focus · RadishUI: When validation fails, focus moves to the first invalid field in DOM order.
-- ARIA · Browser-native: The native form provides form semantics; field errors are announced by FormField's role=alert.
-- Known limitations · RadishUI: Form does not compute validation rules and does not render error text; the caller maintains the rules, error state, and FormField error.
+- Focus · RadishUI: When validation fails, focus moves to the first invalid field in DOM order; removing a FormList item moves focus to the adjacent remove button or the add button.
+- ARIA · Browser-native: The native form provides form semantics; field errors use FormField role=alert, and FormList groups dynamic rows with role=group and indexed action labels.
+- Known limitations · RadishUI: Form does not compute validation rules or render error text; horizontal layout automatically stacks vertically below 640px.
 
-Related: FormField, Input
+Related: FormField, Input, CheckboxGroup
 
 ### Input
 
 - Page: https://ui.radishx.com/#/components/input
-- Summary: Single-line text input with outline / filled surfaces, prefix / suffix affixes, and one-click clear; native attributes and ref pass through.
+- Summary: Single-line text input with outline / filled surfaces, affixes, one-click clear, showCount character counter, and Input.Password visibility toggle.
 - Import:
 
 ```ts
-import { FormField, Input } from '@radishintelligence/radish-ui-react';
+import { FormField, Input, PasswordInput } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
 Props:
 
-- `value` — type `string` — Sets the controlled value; use it or defaultValue, not both.
-- `defaultValue` — type `string` — Sets the uncontrolled initial value.
-- `onChange` — type `ChangeEventHandler<HTMLInputElement>` — Calls the input change callback and passes through all other native input events.
-- `placeholder` — type `string` — Shows a hint when the value is empty; it does not replace the field label.
-- `surface` — type `FieldSurface`; default `'outline'` — Sets the input surface; use filled for emphasis or a grouped background.
-- `prefix` — type `ReactNode` — Renders a leading icon or short text affix inside the input.
-- `suffix` — type `ReactNode` — Renders a trailing icon or unit text affix inside the input.
-- `clearable` — type `boolean`; default `false` — Shows a one-click clear button when the input has a value and is editable.
-- `clearLabel` — type `string`; default `'清除'` — Sets the accessible name for the clear button.
-- `onClear` — type `() => void` — Calls the callback when cleared; native input clearing is also dispatched.
-- `id` — type `string` — Sets the control id, inherited automatically inside FormField.
-- `required` — type `boolean` — Inherits required from FormField when omitted.
-- `aria-describedby` — type `string` — Merges with the field description / error without overriding the field context.
-- `aria-invalid` — type `boolean` — Takes priority when passed explicitly and becomes true automatically when FormField has an error.
-- `className` — type `string`; default `''` — Adds a class name without replacing surface.
-- `ref` — type `Ref<HTMLInputElement>` — The ref is forwarded to the native input, and all other native props are passed through as well.
+- `Input.value` — type `string` — Sets the controlled value; use it or defaultValue, not both.
+- `Input.defaultValue` — type `string` — Sets the uncontrolled initial value.
+- `Input.onChange` — type `ChangeEventHandler<HTMLInputElement>` — Calls the input change callback and passes through all other native input events.
+- `Input.placeholder` — type `string` — Shows a hint when the value is empty; it does not replace the field label.
+- `Input.surface` — type `FieldSurface`; default `'outline'` — Sets the input surface; use filled for emphasis or a grouped background.
+- `Input.prefix` — type `ReactNode` — Renders a leading icon or short text affix inside the input.
+- `Input.suffix` — type `ReactNode` — Renders a trailing icon or unit text affix inside the input.
+- `Input.clearable` — type `boolean`; default `false` — Shows a one-click clear button when the input has a value and is editable.
+- `Input.clearLabel` — type `string` — Sets the accessible name for the clear button; defaults to the ConfigProvider locale.
+- `Input.onClear` — type `() => void` — Calls the callback when cleared; native input clearing is also dispatched.
+- `Input.showCount` — type `ShowCount`; default `false` — Displays the character count (or count / maxLength) with an optional custom formatter.
+- `Input.id` — type `string` — Sets the control id, inherited automatically inside FormField.
+- `Input.required` — type `boolean` — Inherits required from FormField when omitted.
+- `Input.aria-describedby` — type `string` — Merges with the field description / error without overriding the field context.
+- `Input.aria-invalid` — type `boolean` — Takes priority when passed explicitly and becomes true automatically when FormField has an error.
+- `Input.className` — type `string` — Adds a class name without replacing surface.
+- `Input.ref` — type `Ref<HTMLInputElement>` — The ref is forwarded to the native input, and all other native props are passed through as well.
+- `PasswordInput.visibilityToggle` — type `boolean`; default `true` — Controls whether the show/hide password toggle button is rendered.
+- `PasswordInput.visible` — type `boolean` — Sets the controlled password visibility state; use it or defaultVisible, not both.
+- `PasswordInput.defaultVisible` — type `boolean`; default `false` — Sets the initial uncontrolled password visibility state.
+- `PasswordInput.onVisibleChange` — type `(visible: boolean) => void` — Called whenever password visibility is toggled.
+- `PasswordInput.showLabel` — type `string` — Accessible name for the button when password is hidden; defaults to the ConfigProvider locale.
+- `PasswordInput.hideLabel` — type `string` — Accessible name for the button when password is visible; defaults to the ConfigProvider locale.
+- `PasswordInput.surface` — type `FieldSurface`; default `'outline'` — Sets the input surface; use filled for emphasis or a grouped background.
+- `PasswordInput.prefix` — type `ReactNode` — Renders a leading icon or short text affix inside the password input.
+- `PasswordInput.suffix` — type `ReactNode` — Renders a trailing icon or text affix after the visibility toggle.
+- `PasswordInput.clearable` — type `boolean`; default `false` — Shows a one-click clear button when the password input has a value and is editable.
+- `PasswordInput.clearLabel` — type `string` — Sets the accessible name for the clear button; defaults to the ConfigProvider locale.
+- `PasswordInput.onClear` — type `() => void` — Calls the callback when cleared; native input clearing is also dispatched.
+- `PasswordInput.showCount` — type `ShowCount`; default `false` — Displays the character count (or count / maxLength) with an optional custom formatter.
 
 Behavior and accessibility:
 
@@ -212,7 +240,8 @@ Behavior and accessibility:
 - ARIA · RadishUI: Errors are announced with role=alert, and both the description and the error are associated through aria-describedby.
 - ARIA · Browser-native: required uses the native attribute and is recognized by form validation and assistive technology.
 - ARIA · RadishUI: Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid.
-- Focus · RadishUI: With clearable, the clear button is keyboard-focusable and returns focus to the input after clearing; without affixes or clearable, Input renders a plain native input.
+- Focus · RadishUI: With clearable, the clear button is keyboard-focusable and returns focus to the input after clearing; without enhanced props, Input renders a plain native input.
+- ARIA · RadishUI: PasswordInput / Input.Password exposes aria-pressed and localized labels on its visibility toggle; showCount counters are aria-hidden to avoid redundant announcements.
 
 Related: FormField, Textarea, InputOTP
 
@@ -260,7 +289,7 @@ Related: FormField, Input, Pagination
 ### Textarea
 
 - Page: https://ui.radishx.com/#/components/textarea
-- Summary: Multiline text input supporting read-only, disabled, and field errors; vertical resize is preserved.
+- Summary: Multiline text input supporting showCount character counts, read-only, disabled, and field errors while preserving vertical resize.
 - Import:
 
 ```ts
@@ -276,6 +305,7 @@ Props:
 - `rows` — type `number` — Sets the initial number of visible rows, while the actual height can still be adjusted by dragging.
 - `readOnly` — type `boolean`; default `false` — Makes the field read-only; selection and copying are kept, and edits are not accepted.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the input surface and uses the same semantic set as Input.
+- `showCount` — type `ShowCount`; default `false` — Displays the character count below the textarea (or count / maxLength) with an optional custom formatter.
 - `id` — type `string` — Sets the control id, inherited automatically inside FormField.
 - `required` — type `boolean` — Inherits required from FormField when omitted.
 - `aria-describedby` — type `string` — Merges with the field description / error without overriding the field context.
@@ -287,7 +317,7 @@ Behavior and accessibility:
 - Keyboard · Browser-native: Tab focuses it and Enter inserts a line break; editing shortcuts follow the native textarea.
 - Known limitations · RadishUI: Vertical resize is kept, so page layout must allow height changes; dragging the size does not change keyboard behavior.
 - ARIA · RadishUI: The description and error are associated through aria-describedby, and the error is announced with role=alert.
-- ARIA · RadishUI: Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid.
+- ARIA · RadishUI: Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid; enabling showCount renders a tabular character counter below the field.
 
 Related: FormField, Input
 
@@ -679,7 +709,7 @@ Related: Tabs, RadioGroup
 ### Checkbox
 
 - Page: https://ui.radishx.com/#/components/checkbox
-- Summary: Native checkbox and keyboard behavior; the caller provides the label, disabled state, and focus.
+- Summary: Native checkbox and keyboard behavior supporting indeterminate state and CheckboxGroup context integration.
 - Import:
 
 ```ts
@@ -691,6 +721,7 @@ Props:
 
 - `checked` — type `boolean` — Sets the controlled checked state; use it or defaultChecked, not both.
 - `defaultChecked` — type `boolean` — Sets the uncontrolled initial state.
+- `indeterminate` — type `boolean`; default `false` — Sets the indeterminate mixed visual and ARIA state for select-all controls.
 - `onChange` — type `ChangeEventHandler<HTMLInputElement>` — Calls the native change callback.
 - `children` — type `ReactNode` — Shows the visible label text; an accessible name must be provided when there is no text.
 - `disabled` — type `boolean` — Uses native disabled and stays out of the Tab order.
@@ -704,10 +735,46 @@ Behavior and accessibility:
 
 - Keyboard · Browser-native: The native checkbox toggles the selected state with Space and takes focus with Tab.
 - Keyboard · Browser-native: Disabled items stay out of the Tab order.
-- Keyboard · Browser-native: Clicking the label is equivalent to Space.
+- ARIA · RadishUI: indeterminate syncs the native indeterminate property and aria-checked="mixed" for select-all controls.
 - Focus · RadishUI: The focus ring uses the shared 1px token and shows only for keyboard focus.
 
-Related: RadioGroup, Switch, FormField
+Related: CheckboxGroup, RadioGroup, Switch, FormField
+
+### CheckboxGroup
+
+- Page: https://ui.radishx.com/#/components/checkbox-group
+- Summary: Controlled or uncontrolled checkbox group supporting declarative options, composed Checkbox children, vertical/horizontal layout, and FormField semantics.
+- Import:
+
+```ts
+import { Checkbox, CheckboxGroup } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `CheckboxGroup.value` — type `readonly string[]` — Sets the controlled list of checked values; use it or defaultValue, not both.
+- `CheckboxGroup.defaultValue` — type `readonly string[]`; default `[]` — Sets the initial uncontrolled list of checked values.
+- `CheckboxGroup.onValueChange` — type `(value: string[]) => void` — Called with the updated list of checked values whenever an option toggles.
+- `CheckboxGroup.options` — type `readonly CheckboxOption[]` — Provides declarative checkbox options; omit when composing Checkbox children directly.
+- `CheckboxGroup.children` — type `ReactNode` — Composes Checkbox items inside the group context when options is not provided.
+- `CheckboxGroup.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
+- `CheckboxGroup.name` — type `string` — Sets the shared form field name passed down to group checkboxes.
+- `CheckboxGroup.disabled` — type `boolean`; default `false` — Disables all checkboxes in the group.
+- `CheckboxGroup.orientation` — type `'vertical' | 'horizontal'`; default `'vertical'` — Sets vertical or wrapping horizontal layout for the options.
+- `CheckboxGroup.className` — type `string`; default `''` — Adds a class name to the group container.
+- `CheckboxGroup.id` — type `string` — Sets the id for the first option or group container, inherited automatically inside FormField.
+- `CheckboxOption.value` — type `string`; required — Option value stored in the selected values array.
+- `CheckboxOption.label` — type `ReactNode`; required — Visible label rendered beside the checkbox.
+- `CheckboxOption.disabled` — type `boolean` — Disables this individual option.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Each enabled checkbox in the group enters the Tab order independently and toggles with Space; disabled items are skipped.
+- ARIA · RadishUI: The container uses role="group"; inside FormField it links label, hint, and error automatically, and standalone groups use label.
+- Known limitations · RadishUI: Minimum-selection rules are validated by the caller, and select-all / indeterminate states are coordinated with an external Checkbox.
+
+Related: Checkbox, RadioGroup, FormField
 
 ### Switch
 

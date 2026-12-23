@@ -1,11 +1,11 @@
 # 当前规划
 
-2026-12-22 更新：[F-04 M1–M3](../features/v2-framework-evolution.md)（`d3ee009` / `9eb3c66` / `94bfcb5` / `bd015ce` / `bbf8bbf`）已全部完成本地提交。按萝卜SAMA 战略决策，项目正式升维并启动 **[F-05 Antd 级高标准组件库长期建设计划（Phase 1–6）](../features/antd-parity-roadmap.md)**——以 Ant Design 的能力广度与工程深度为功能标尺，融合现代参考系的视觉材质与物理动效，零新增依赖优先、诚实维护组件状态双轨制，原 M4 展示站重构并入 Phase 6。
+2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md) 与 [F-05 Phase 1](../features/antd-parity-roadmap.md)（`47cfdc5`）均已完成本地提交；**F-05 Phase 2-A**（`Input.Password` / `PasswordInput`、`showCount`、`Checkbox` `indeterminate`、`CheckboxGroup`、`Form` 水平/行内布局与动态 `FormList`）已完成本地实现、全量检查与 Chrome 多端明暗验证。
 
-**当前目标**　**F-05 Phase 1（全局底座与高频基础）** 已完成本地实现、Chrome 验证并提交至本地 `dev`；下一步顺位推进 **F-05 Phase 2（表单与选择深度升级）**。
+**当前目标**　下一步顺位推进 **F-05 Phase 2-B（复合选择器与富输入）**——`MultiSelect`、`Cascader`、`Rate`、`ColorPicker`。
 
 **接下来的事项（接手清单）**
-1. **F-05 Phase 2（当前顺位）**：表单与选择深度升级——`CheckboxGroup`、`Input.Password` / `showCount`、`MultiSelect`、`Cascader`、`Rate`、`ColorPicker`、`Form` 布局与动态 `FormList`。
+1. **F-05 Phase 2-B（当前顺位）**：表单与选择复合控件——`MultiSelect`、`Cascader`、`Rate`、`ColorPicker`。
 2. **F-05 Phase 3**：日期与时间体系——`Calendar`、`DatePicker`、`DateRangePicker`、`TimePicker`（纯原生 `Intl` 零外部日期库）。
 3. **F-05 Phase 4–5**：`Tree`、`TreeSelect`、`DataTable` 引擎化、`Transfer`、`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 灯箱、`Progress` 环形、`Tabs` 垂直/可编辑、`Typography` 与 `Drawer` 四方位。
 4. **F-05 Phase 6 & 跨端复验**：旗舰级展示站、Theme Studio、企业级综合演练场与 Props Playground，并在关键里程碑统一补跑 Safari / Firefox 全量跨端复验；未获明确授权不推送、不发包、不触发生产部署。

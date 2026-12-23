@@ -50,6 +50,16 @@ export interface RadishLocale {
     confirm: string;
     cancel: string;
   };
+  password: {
+    show: string;
+    hide: string;
+  };
+  formList: {
+    add: string;
+    remove: (index: number) => string;
+    moveUp: (index: number) => string;
+    moveDown: (index: number) => string;
+  };
 }
 
 export const zhCN: RadishLocale = {
@@ -99,6 +109,16 @@ export const zhCN: RadishLocale = {
     confirm: '确认',
     cancel: '取消',
   },
+  password: {
+    show: '显示密码',
+    hide: '隐藏密码',
+  },
+  formList: {
+    add: '添加一项',
+    remove: index => `移除第 ${index + 1} 项`,
+    moveUp: index => `上移第 ${index + 1} 项`,
+    moveDown: index => `下移第 ${index + 1} 项`,
+  },
 };
 
 export const enUS: RadishLocale = {
@@ -147,6 +167,16 @@ export const enUS: RadishLocale = {
   popconfirm: {
     confirm: 'Confirm',
     cancel: 'Cancel',
+  },
+  password: {
+    show: 'Show password',
+    hide: 'Hide password',
+  },
+  formList: {
+    add: 'Add item',
+    remove: index => `Remove item ${index + 1}`,
+    moveUp: index => `Move item ${index + 1} up`,
+    moveDown: index => `Move item ${index + 1} down`,
   },
 };
 

@@ -22,15 +22,15 @@ React 与 Flutter 分别实现，共享设计语义与关键状态；egui、自�
 | F-04 本体框架升级（M1–M3） | 2026-12-19 立项：从工程 Demo 迈向成熟 UI 框架。**M1（`d3ee009`）、M2（`9eb3c66`）、M3-A（`94bfcb5`）、M3-B（`bd015ce`）与 M3-C（`bbf8bbf`）全部完成本地提交**；原 M4 展示站重构并入 F-05 Phase 6 | [F-04 演进计划](../features/v2-framework-evolution.md) |
 | F-05 Antd 级组件库长期建设（Phase 1–6） | 2026-12-22 立项：对标 Ant Design 能力广度与工程深度 × 融合现代参考系视觉与动效，分 6 阶段长期深耕（Phase 1 全局底座与高频基础 → Phase 2 表单选择深化 → Phase 3 日期时间 → Phase 4 树形与数据引擎 → Phase 5 导航/多媒体/展示完备 → Phase 6 旗舰文档站与 Playground） | [F-05 长期建设计划](../features/antd-parity-roadmap.md) |
 
-## 当前演进进度图（2026-12-22）
+## 当前演进进度图（2026-12-23）
 
 ```mermaid
 flowchart LR
   P0["P0 工程基线\n已完成"] --> P1["P1 视觉基准 + F-03\n已签收"]
   P1 --> P4R["P4 首版 26.12.1\n受限发行完成"]
   P4R --> F04["F-04 M1–M3\n已完成 bbf8bbf"]
-  F04 --> F05P1["F-05 Phase 1\n全局底座与高频基础 · 进行中"]
-  F05P1 --> F05P2["Phase 2–3\n表单深化与日期时间"]
+  F04 --> F05P1["F-05 Phase 1\n已完成 47cfdc5"]
+  F05P1 --> F05P2["Phase 2–3\n2-A 完成 · 2-B 待启"]
   F05P2 --> F05P4["Phase 4–5\n树形/数据引擎与导航展示"]
   F05P4 --> F05P6["Phase 6\n旗舰文档站与 Playground"]
   F05P6 -. 按授权评估 .-> P3["P3 Flutter / 后续发行\n暂缓"]

@@ -1,18 +1,142 @@
-import { useState, type ComponentProps, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type FocusEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type FocusEvent, type ReactNode } from 'react';
 import { Accordion as AccordionPrimitive, Switch as SwitchPrimitive, Tabs as TabsPrimitive, ToggleGroup as ToggleGroupPrimitive } from 'radix-ui';
+import { useFieldContext } from './Fields';
 import { CheckIcon, ChevronDownIcon } from './Icons';
 import { useSlidingIndicator } from './useSlidingIndicator';
 
+interface CheckboxGroupContextValue {
+  values: readonly string[];
+  disabled?: boolean;
+  name?: string;
+  toggle: (value: string, checked: boolean) => void;
+}
+const CheckboxGroupContext = createContext<CheckboxGroupContextValue | undefined>(undefined);
+
 export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'type'> {
+  /** 半选态；常用于全选 / 部分选中联动。 */
+  indeterminate?: boolean;
   /** 可见标签文字；无文字时必须提供可访问名称。 */
   children?: ReactNode;
 }
-export function Checkbox({ children, className = '', ...props }: CheckboxProps) {
-  return <label className={`rd-checkbox ${className}`}>
-    <input {...props} type="checkbox" />
-    <span className="rd-checkbox-box" aria-hidden="true"><CheckIcon size={12} /></span>
+export function Checkbox({ indeterminate = false, children, className = '', checked, disabled, name, value, onChange, ref, ...props }: CheckboxProps) {
+  const group = useContext(CheckboxGroupContext);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const assignRef = (node: HTMLInputElement | null) => {
+    inputRef.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) (ref as { current: HTMLInputElement | null }).current = node;
+  };
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.indeterminate = indeterminate;
+  }, [indeterminate]);
+
+  const inGroup = group !== undefined && typeof value === 'string';
+  const resolvedChecked = inGroup ? group.values.includes(value) : checked;
+  const resolvedDisabled = inGroup ? (disabled || group.disabled) : disabled;
+  const resolvedName = inGroup ? (name ?? group.name) : name;
+
+  return <label className={`rd-checkbox ${className}`.trim()} data-indeterminate={indeterminate || undefined}>
+    <input
+      {...props}
+      ref={assignRef}
+      type="checkbox"
+      name={resolvedName}
+      value={value}
+      disabled={resolvedDisabled}
+      checked={resolvedChecked}
+      aria-checked={indeterminate ? 'mixed' : undefined}
+      onChange={event => {
+        if (inGroup) group.toggle(value, event.target.checked);
+        onChange?.(event);
+      }}
+    />
+    <span className="rd-checkbox-box" aria-hidden="true">
+      {indeterminate ? <span className="rd-checkbox-dash" /> : <CheckIcon size={12} />}
+    </span>
     {children && <span>{children}</span>}
   </label>;
+}
+
+export interface CheckboxOption {
+  /** 选项值。 */
+  value: string;
+  /** 选项可见文案。 */
+  label: ReactNode;
+  /** 禁用该选项。 */
+  disabled?: boolean;
+}
+
+export interface CheckboxGroupProps {
+  /** 受控已选值列表；与 defaultValue 二选一。 */
+  value?: readonly string[];
+  /** 非受控初始已选值列表。 */
+  defaultValue?: readonly string[];
+  /** 选中列表变化时回调。 */
+  onValueChange?: (value: string[]) => void;
+  /** 声明式选项列表；也可通过 children 组合 Checkbox。 */
+  options?: readonly CheckboxOption[];
+  /** 组合式 Checkbox 子项；传入 options 时可省略。 */
+  children?: ReactNode;
+  /** 独立使用时的可访问名称；FormField 内自动由字段标签关联。 */
+  label?: string;
+  /** 表单提交字段名；传递给组内复选框。 */
+  name?: string;
+  /** 禁用整组复选框。 */
+  disabled?: boolean;
+  /** 排列方向；horizontal 用于紧凑多选。 */
+  orientation?: 'vertical' | 'horizontal';
+  /** 附加类名。 */
+  className?: string;
+  /** 组内首项或容器 id；FormField 内自动继承。 */
+  id?: string;
+}
+
+export function CheckboxGroup({
+  value,
+  defaultValue = [],
+  onValueChange,
+  options,
+  children,
+  label,
+  name,
+  disabled = false,
+  orientation = 'vertical',
+  className = '',
+  id: suppliedId,
+}: CheckboxGroupProps) {
+  const field = useFieldContext();
+  const generatedId = useId();
+  const [uncontrolled, setUncontrolled] = useState<string[]>(() => [...defaultValue]);
+  const isControlled = value !== undefined;
+  const currentValues = isControlled ? value : uncontrolled;
+  const groupId = suppliedId ?? field?.id ?? generatedId;
+
+  function toggle(itemValue: string, checked: boolean) {
+    const next = checked
+      ? (currentValues.includes(itemValue) ? [...currentValues] : [...currentValues, itemValue])
+      : currentValues.filter(existing => existing !== itemValue);
+    if (!isControlled) setUncontrolled(next);
+    onValueChange?.(next);
+  }
+
+  return <CheckboxGroupContext.Provider value={{ values: currentValues, disabled, name, toggle }}>
+    <div
+      id={options ? undefined : groupId}
+      role="group"
+      aria-label={field ? undefined : label}
+      aria-labelledby={field?.labelId}
+      aria-describedby={field?.describedBy}
+      aria-invalid={field?.invalid || undefined}
+      className={`rd-checkbox-group ${orientation === 'horizontal' ? 'rd-checkbox-group--horizontal' : ''} ${className}`.trim()}>
+      {options
+        ? options.map((option, index) => (
+          <Checkbox key={option.value} id={index === 0 ? groupId : undefined} value={option.value} disabled={option.disabled}>
+            {option.label}
+          </Checkbox>
+        ))
+        : children}
+    </div>
+  </CheckboxGroupContext.Provider>;
 }
 
 export interface SwitchProps extends ComponentProps<typeof SwitchPrimitive.Root> {}

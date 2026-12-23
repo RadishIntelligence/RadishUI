@@ -16,8 +16,14 @@ const typeMap = {
   button: ['ButtonProps'],
   'icon-button': ['IconButtonProps'],
   'form-field': ['FormFieldProps'],
-  form: ['FormProps'],
-  input: ['InputProps'],
+  form: [
+    { component: 'Form', type: 'FormProps' },
+    { component: 'FormList', type: 'FormListProps' },
+  ],
+  input: [
+    { component: 'Input', type: 'InputProps' },
+    { component: 'PasswordInput', type: 'PasswordInputProps' },
+  ],
   'input-number': ['InputNumberProps'],
   textarea: ['TextareaProps'],
   'input-otp': ['InputOTPProps'],
@@ -38,6 +44,10 @@ const typeMap = {
   tag: ['TagProps'],
   'toggle-group': ['ToggleGroupProps'],
   checkbox: ['CheckboxProps'],
+  'checkbox-group': [
+    { component: 'CheckboxGroup', type: 'CheckboxGroupProps' },
+    { component: 'CheckboxOption', type: 'CheckboxOption' },
+  ],
   switch: ['SwitchProps'],
   tabs: [
     { component: 'Tabs', type: 'TabsProps' },

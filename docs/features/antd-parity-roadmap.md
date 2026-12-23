@@ -16,7 +16,7 @@
 | 阶段 | 核心交付范围 | 当前状态 |
 | --- | --- | --- |
 | **Phase 1：全局底座与高频基础** | `ConfigProvider`（中英文内置语言包 + 默认配置）、`Badge`（角标/红点/`99+`）、`AvatarGroup`（头像叠堆）、`Spin`（容器级加载遮罩）、`Popconfirm`（原地气泡确认）、`ContextMenu`（右键菜单）、`HoverCard`（悬停预览卡）、`ScrollArea`（克制自定义滚动条） | 已完成本地实现、Chrome 验证与 `dev` 本地提交 |
-| **Phase 2：表单与选择深度升级** | `CheckboxGroup`（批量联动）、`Input.Password` + 字数统计 `showCount`、`MultiSelect`（多选可搜索标签下拉 + `+N` 折叠）、`Cascader`（级联选择）、`Rate`（评分）、`ColorPicker`（色盘/预设/HEX）、`Form` 水平/行内布局与动态 `FormList` | 待启动 |
+| **Phase 2：表单与选择深度升级** | **2-A**：`Checkbox` `indeterminate` + `CheckboxGroup`、`Input.Password` / `PasswordInput` + `showCount`、`Form` 水平/行内布局与动态 `FormList`；**2-B**：`MultiSelect`、`Cascader`、`Rate`、`ColorPicker` | 2-A 已完成本地实现与 Chrome 验证；2-B 待启动 |
 | **Phase 3：日期与时间体系** | `Calendar`（月/年/十年网格键盘导航）、`DatePicker`、`DateRangePicker`（快捷区间预设、禁用规则、双月面板）、`TimePicker`（纯原生 `Intl` 零日期库依赖） | 待启动 |
 | **Phase 4：树形与企业级数据引擎** | `Tree`（展开动效、级联半选、搜索高亮）、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`（穿梭框） | 待启动 |
 | **Phase 5：导航、多媒体与信息展示完备** | `Steps`（水平/垂直/点状步骤条）、`NavMenu`（多级可折叠侧栏菜单与收起悬浮子菜单）、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 排版增强、`Drawer` 四方位与尺寸 | 待启动 |
@@ -46,6 +46,27 @@
 - 零新增运行依赖，目录扩展至 **50 条（41 内部稳定 / 9 预览）**、176 个交互示例、496 行双语 API、219 条行为声明、110 条站内搜索索引。
 - `npm run build`（266 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 31 文件 / `55.0 kB`、`dist/index.js` `104.23 kB` / gzip `23.79 kB`）全绿。
 - Playwright 45/45 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗 9 组实图（`output/f05-p1-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
+
+---
+
+## Phase 2-A：高频表单增强与布局底座（设计基线与验收）
+
+### 1. 输入深化：`PasswordInput` / `Input.Password` 与 `showCount`
+- 导出独立 `PasswordInput` 并同时挂载 `Input.Password`（兼顾 tree-shaking 与 Antd 习惯），内置明文/密文切换按钮、`aria-pressed` 与 `ConfigProvider` 国际化标签，支持受控/非受控可见态、`clearable`、`showCount`、`prefix` / `suffix` 与 `FormField` 上下文；`Icons.tsx` 新增内置轻量 `EyeIcon` / `EyeOffIcon` / `PlusIcon` 维持零新增依赖。
+- `Input` 与 `Textarea` 均支持 `showCount`（布尔或 `{ formatter }`），未开启增强属性时继续直出纯原生 `<input>` / `<textarea>` 保持 100% 向后兼容；`Textarea` 计数置于底行右对齐，不遮挡原生垂直 resize。
+
+### 2. 多选与半选：`Checkbox` `indeterminate` 与 `CheckboxGroup`
+- `Checkbox` 新增 `indeterminate`（同步原生 DOM 半选属性、`aria-checked="mixed"` 与横杠样式），并在 `<CheckboxGroup>` 上下文内自动联动 `checked` / `disabled` / `name` / `onChange`。
+- 新增 `CheckboxGroup`（独立目录条目 `checkbox-group`，按诚实双轨制标为 `preview`）：支持受控/非受控、`options` 声明式与 `children` 组合式、`orientation: 'vertical' | 'horizontal'`、批量禁用及 `FormField` 标签/错误关联。
+
+### 3. 表单布局与动态列表：`Form` 布局深化与 `FormList`
+- `Form` 扩展 `layout?: 'vertical' | 'horizontal' | 'inline'`（默认 `'vertical'` 零破坏）与 `labelWidth?: number | string`；`horizontal` 布局在 `< 640px` 窄屏自动回退为单列纵向堆叠，防止移动端挤压或溢出。
+- 新增泛型 `FormList<T>` 动态条目容器（`items` / `onChange` / `createItem` / `renderItem` / `getKey` / `minItems` / `maxItems` / `reorderable` / `removable` / `addLabel` / `emptyText`），内置 `ConfigProvider` 国际化序号标签与移除后焦点保护（回落相邻移除按钮或添加按钮）。
+
+### 4. Phase 2-A 验收证据（2026-12-23）
+- 零新增运行依赖，目录扩展至 **51 条（41 内部稳定 / 10 预览）**、185 个交互示例、540 行双语 API、223 条行为声明、111 条站内搜索索引。
+- `npm run build`（266 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 31 文件 / `60.0 kB`、`dist/index.js` `115.93 kB` / gzip `26.54 kB`）全绿。
+- Playwright 46/46 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗 10 组实图（`output/f05-p2a-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
 
 ---
 

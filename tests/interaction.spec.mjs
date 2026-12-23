@@ -110,7 +110,7 @@ test('模式示例：新建资源对话框与破坏性确认', async ({ page }) 
 
 async function componentIds(page) {
   await page.goto('/#/catalog');
-  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 50);
+  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 51);
   const hrefs = await page.locator('a.catalog-card[href^="#/components/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
   return [...new Set(hrefs.map(href => href.replace('#/components/', '')))];
 }
@@ -247,7 +247,7 @@ test.describe('强制颜色', () => {
 test('全部组件页可加载，结构、行为表与高亮齐全', async ({ page }) => {
   test.setTimeout(120_000);
   const ids = await componentIds(page);
-  expect(ids.length).toBe(50);
+  expect(ids.length).toBe(51);
   const failures = [];
   for (const id of ids) {
     const errors = [];
@@ -377,7 +377,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 110 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 111 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('3 个结果');
@@ -514,7 +514,7 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
   await page.getByRole('button', { name: '清空输入' }).click();
-  await expect(page.locator('a.catalog-card')).toHaveCount(50);
+  await expect(page.locator('a.catalog-card')).toHaveCount(51);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的资源');
@@ -528,7 +528,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
   await expect(page.locator('.catalog-footnote')).toContainText('41 个条目已由站内真实页面采用');
-  await expect(page.locator('.catalog-footnote')).toContainText('9 个条目仅有组件页示例');
+  await expect(page.locator('.catalog-footnote')).toContainText('10 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
   await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
@@ -537,7 +537,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
   await expect(page.locator('.changelog-version')).toContainText('41 个内部稳定');
-  await expect(page.locator('.changelog-version')).toContainText('9 个预览');
+  await expect(page.locator('.changelog-version')).toContainText('10 个预览');
 });
 
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
@@ -786,7 +786,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('110 entries');
+  await expect(page.locator('.search-count')).toHaveText('111 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(5);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
@@ -863,7 +863,7 @@ test('目录分组筛选、多角色代码高亮与色块点击复制', async ({
   await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
   await expect(page.locator('.catalog-card')).toHaveCount(2);
   await page.getByRole('button', { name: '清除', exact: true }).click();
-  await expect(page.locator('.catalog-count')).toHaveText('50 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('51 个组件');
 
   const buttonRoot = await openComponent(page, 'button');
   await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
@@ -1245,7 +1245,7 @@ test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Ta
   await page.getByRole('button', { name: '清空输入' }).click();
   await expect(catalogInput).toHaveValue('');
   await expect(catalogInput).toBeFocused();
-  await expect(page.locator('.catalog-count')).toHaveText('50 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('51 个组件');
 
   // 2. Select groups & leading icons
   const selectRoot = await openComponent(page, 'select');
@@ -1337,4 +1337,69 @@ test('F-05 Phase 1：ConfigProvider、Badge、AvatarGroup、Spin、Popconfirm、
   // 8. ScrollArea mounts viewport and scrollbar
   const saRoot = await openComponent(page, 'scroll-area');
   await expect(example(saRoot, 'horizontal').locator('.rd-scroll-area__bar')).toHaveCount(1);
+});
+
+test('F-05 Phase 2-A：Input.Password、showCount、CheckboxGroup、Form 布局与 FormList', async ({ page }) => {
+  // 1. Input.Password visibility toggle & controlled PasswordInput
+  const inputRoot = await openComponent(page, 'input');
+  const pwEx = example(inputRoot, 'password');
+  const secretInput = pwEx.getByLabel('访问密钥');
+  await expect(secretInput).toHaveAttribute('type', 'password');
+  const toggleBtn = pwEx.getByRole('button', { name: '显示密码' }).first();
+  await toggleBtn.click();
+  await expect(secretInput).toHaveAttribute('type', 'text');
+  await expect(pwEx.getByRole('button', { name: '隐藏密码' }).first()).toHaveAttribute('aria-pressed', 'true');
+  await pwEx.getByRole('button', { name: '显示密码' }).click();
+  await expect(pwEx).toContainText('明文可见');
+
+  // 2. Input & Textarea showCount
+  const countEx = example(inputRoot, 'show-count');
+  const titleInput = countEx.getByLabel('文档标题');
+  await expect(countEx.locator('.rd-input-group__count').first()).toHaveText('13 / 24');
+  await titleInput.fill('测试');
+  await expect(countEx.locator('.rd-input-group__count').first()).toHaveText('2 / 24');
+  await expect(countEx.locator('.rd-input-group__count').nth(1)).toHaveText('剩 8 字');
+
+  const taRoot = await openComponent(page, 'textarea');
+  const taCountEx = example(taRoot, 'show-count');
+  await taCountEx.getByLabel('变更摘要').fill('新摘要');
+  await expect(taCountEx.locator('.rd-textarea__count')).toHaveText('3 / 120');
+
+  // 3. Checkbox indeterminate & CheckboxGroup (select-all + validation)
+  const cbRoot = await openComponent(page, 'checkbox');
+  const indetBox = example(cbRoot, 'indeterminate').getByRole('checkbox', { name: '同步全部子项' });
+  await expect(indetBox).toHaveAttribute('aria-checked', 'mixed');
+
+  const cgRoot = await openComponent(page, 'checkbox-group');
+  const selectAllEx = example(cgRoot, 'select-all');
+  const masterCb = selectAllEx.getByRole('checkbox', { name: /全选权限/ });
+  await expect(masterCb).toHaveAttribute('aria-checked', 'mixed');
+  await masterCb.click();
+  await expect(masterCb).toBeChecked();
+  await expect(selectAllEx).toContainText('3 / 3');
+
+  const cgValEx = example(cgRoot, 'validation');
+  await cgValEx.getByRole('button', { name: '校验提交' }).click();
+  await expect(cgValEx.getByRole('alert')).toHaveText('请至少选择一项发布范围。');
+  await cgValEx.getByRole('checkbox', { name: 'Web 展示站' }).check();
+  await cgValEx.getByRole('button', { name: '校验提交' }).click();
+  await expect(cgValEx).toContainText('已提交：web');
+
+  // 4. Form horizontal / inline layout & FormList add / reorder / remove with focus return
+  const formRoot = await openComponent(page, 'form');
+  const layoutEx = example(formRoot, 'layout');
+  await expect(layoutEx.locator('form.rd-form')).toHaveAttribute('data-layout', 'horizontal');
+  await layoutEx.getByRole('radio', { name: '行内' }).click();
+  await expect(layoutEx.locator('form.rd-form')).toHaveAttribute('data-layout', 'inline');
+
+  const listEx = example(formRoot, 'form-list');
+  await expect(listEx.locator('.rd-form-list__item')).toHaveCount(2);
+  await listEx.getByRole('button', { name: '添加协作者' }).click();
+  await expect(listEx.locator('.rd-form-list__item')).toHaveCount(3);
+  await listEx.getByRole('button', { name: '下移第 1 项' }).click();
+  await expect(listEx.getByLabel('第 1 项姓名')).toHaveValue('周宁');
+  await expect(listEx.getByLabel('第 2 项姓名')).toHaveValue('林晨');
+  await listEx.getByRole('button', { name: '移除第 3 项' }).click();
+  await expect(listEx.locator('.rd-form-list__item')).toHaveCount(2);
+  await expect(listEx.getByRole('button', { name: '移除第 2 项' })).toBeFocused();
 });

@@ -28,9 +28,9 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
   ],
   form: [
     { topic: 'keyboard', source: 'native', text: '单行输入内按 Enter 触发表单提交，提交事件由 Form 接管。', textEn: 'Pressing Enter in a single-line input triggers form submission, and Form handles the submit event.' },
-    { topic: 'focus', source: 'radish', text: '校验未通过时把焦点移到 DOM 顺序中的第一个错误字段。', textEn: 'When validation fails, focus moves to the first invalid field in DOM order.' },
-    { topic: 'aria', source: 'native', text: '原生 form 提供表单语义；字段错误由 FormField 的 role=alert 播报。', textEn: 'The native form provides form semantics; field errors are announced by FormField\'s role=alert.' },
-    { topic: 'limitation', source: 'radish', text: 'Form 不计算校验规则、不渲染错误文案；规则、错误状态与 FormField error 由调用方维护。', textEn: 'Form does not compute validation rules and does not render error text; the caller maintains the rules, error state, and FormField error.' },
+    { topic: 'focus', source: 'radish', text: '校验未通过时把焦点移到 DOM 顺序中的第一个错误字段；FormList 移除条目后焦点移至相邻移除按钮或添加按钮。', textEn: 'When validation fails, focus moves to the first invalid field in DOM order; removing a FormList item moves focus to the adjacent remove button or the add button.' },
+    { topic: 'aria', source: 'native', text: '原生 form 提供表单语义；字段错误由 FormField 的 role=alert 播报，FormList 以 role=group 组织动态条目并提供带序号的操作标签。', textEn: 'The native form provides form semantics; field errors use FormField role=alert, and FormList groups dynamic rows with role=group and indexed action labels.' },
+    { topic: 'limitation', source: 'radish', text: 'Form 不计算校验规则、不渲染错误文案；horizontal 布局在 640px 以下窄屏自动回退为纵向堆叠。', textEn: 'Form does not compute validation rules or render error text; horizontal layout automatically stacks vertically below 640px.' },
   ],
   'form-field': [
     { topic: 'keyboard', source: 'native', text: '字段原语不承担键盘行为；点击标签聚焦关联控件。', textEn: 'The field primitive adds no keyboard behavior; clicking the label focuses the associated control.' },
@@ -43,7 +43,8 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'aria', source: 'radish', text: '错误以 role=alert 播报，说明与错误通过 aria-describedby 关联。', textEn: 'Errors are announced with role=alert, and both the description and the error are associated through aria-describedby.' },
     { topic: 'aria', source: 'native', text: 'required 使用原生属性，由表单校验与辅助技术识别。', textEn: 'required uses the native attribute and is recognized by form validation and assistive technology.' },
     { topic: 'aria', source: 'radish', text: '在 FormField 内自动继承 id、required、aria-describedby 与 aria-invalid。', textEn: 'Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid.' },
-    { topic: 'focus', source: 'radish', text: '启用 clearable 时清除按钮可键盘聚焦激活，清空后自动将焦点还给输入框；未传前缀/后缀/clearable 时保持纯原生 input 结构。', textEn: 'With clearable, the clear button is keyboard-focusable and returns focus to the input after clearing; without affixes or clearable, Input renders a plain native input.' },
+    { topic: 'focus', source: 'radish', text: '启用 clearable 时清除按钮可键盘聚焦激活，清空后自动将焦点还给输入框；未传增强属性时保持纯原生 input 结构。', textEn: 'With clearable, the clear button is keyboard-focusable and returns focus to the input after clearing; without enhanced props, Input renders a plain native input.' },
+    { topic: 'aria', source: 'radish', text: 'PasswordInput / Input.Password 的明文切换按钮带 aria-pressed 与国际化可访问名称；showCount 计数文本标记 aria-hidden 避免重复朗读。', textEn: 'PasswordInput / Input.Password exposes aria-pressed and localized labels on its visibility toggle; showCount counters are aria-hidden to avoid redundant announcements.' },
   ],
   'input-number': [
     { topic: 'keyboard', source: 'native', text: '输入框沿用原生文本编辑：Tab 聚焦，Home / End 与编辑快捷键按浏览器处理。', textEn: 'The input follows native text editing: Tab focuses it, while Home / End and editing shortcuts are handled by the browser.' },
@@ -57,7 +58,7 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
     { topic: 'keyboard', source: 'native', text: 'Tab 聚焦，Enter 换行；编辑快捷键沿用原生 textarea。', textEn: 'Tab focuses it and Enter inserts a line break; editing shortcuts follow the native textarea.' },
     { topic: 'limitation', source: 'radish', text: '保留垂直 resize，页面布局需允许高度变化；拖拽尺寸不改变键盘行为。', textEn: 'Vertical resize is kept, so page layout must allow height changes; dragging the size does not change keyboard behavior.' },
     { topic: 'aria', source: 'radish', text: '说明与错误通过 aria-describedby 关联，错误以 role=alert 播报。', textEn: 'The description and error are associated through aria-describedby, and the error is announced with role=alert.' },
-    { topic: 'aria', source: 'radish', text: '在 FormField 内自动继承 id、required、aria-describedby 与 aria-invalid。', textEn: 'Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid.' },
+    { topic: 'aria', source: 'radish', text: '在 FormField 内自动继承 id、required、aria-describedby 与 aria-invalid；启用 showCount 时在底行呈现等宽字数统计。', textEn: 'Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid; enabling showCount renders a tabular character counter below the field.' },
   ],
   select: [
     { topic: 'keyboard', source: 'radix', text: 'Space / Enter 展开，方向键与 Home / End 移动。', textEn: 'Space / Enter expands it, and arrow keys with Home / End move through the options.' },
@@ -124,8 +125,13 @@ export const authoredBehavior: Record<string, readonly BehaviorEntry[]> = {
   checkbox: [
     { topic: 'keyboard', source: 'native', text: '原生复选框：Space 切换选中，Tab 聚焦。', textEn: 'The native checkbox toggles the selected state with Space and takes focus with Tab.' },
     { topic: 'keyboard', source: 'native', text: '禁用项不进入 Tab 顺序。', textEn: 'Disabled items stay out of the Tab order.' },
-    { topic: 'keyboard', source: 'native', text: '标签点击与 Space 等价。', textEn: 'Clicking the label is equivalent to Space.' },
+    { topic: 'aria', source: 'radish', text: 'indeterminate 同步设置原生半选属性与 aria-checked="mixed"，便于全选 / 部分选中联动。', textEn: 'indeterminate syncs the native indeterminate property and aria-checked="mixed" for select-all controls.' },
     { topic: 'focus', source: 'radish', text: '焦点环使用共享 1px token，仅键盘焦点显示。', textEn: 'The focus ring uses the shared 1px token and shows only for keyboard focus.' },
+  ],
+  'checkbox-group': [
+    { topic: 'keyboard', source: 'native', text: '组内每个复选框独立进入 Tab 顺序，Space 切换选中；禁用项跳过。', textEn: 'Each enabled checkbox in the group enters the Tab order independently and toggles with Space; disabled items are skipped.' },
+    { topic: 'aria', source: 'radish', text: '容器使用 role="group"；在 FormField 内自动关联标签、说明与错误态，独立使用时通过 label 提供可访问名称。', textEn: 'The container uses role="group"; inside FormField it links label, hint, and error automatically, and standalone groups use label.' },
+    { topic: 'limitation', source: 'radish', text: '多选必填或最少勾选数由调用方校验，全选 / 半选状态由外部搭配 Checkbox indeterminate 协同控制。', textEn: 'Minimum-selection rules are validated by the caller, and select-all / indeterminate states are coordinated with an external Checkbox.' },
   ],
   switch: [
     { topic: 'keyboard', source: 'native', text: 'Tab 聚焦；Space / Enter 由原生 button 转为点击。', textEn: 'Tab focuses it; the native button turns Space / Enter into a click.' },
