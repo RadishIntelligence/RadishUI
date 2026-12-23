@@ -4,19 +4,23 @@ import { Button, Empty, Input, StatusBadge, ToggleGroup } from '@radishintellige
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
 import { componentCatalog, componentGroups, filterComponents, groupLabel, type ComponentEntry, type ComponentGroupId } from './component-catalog';
+import { CatalogThumbnail } from './CatalogThumbnails';
 import './component-site.css';
 
 function ComponentCard({ entry, t, locale }: { entry: ComponentEntry; t: Translate; locale: Locale }) {
   const href = entry.detail ? `#/components/${entry.id}` : '#/components';
   return <a className="catalog-card" href={href}>
-    <span className="catalog-card__title">
-      <strong className="catalog-card__name">{entry.name}</strong>
-      {entry.status === 'preview' && <StatusBadge className="catalog-card__status">{t('预览', 'Preview')}</StatusBadge>}
-    </span>
-    <span className="catalog-card__summary">{locale === 'en' ? entry.summaryEn : entry.summary}</span>
-    <span className="catalog-card__meta">
-      {entry.detail ? t('独立文档页', 'Dedicated page') : t('在组件用法中查看', 'In the component reference')}
-      <span aria-hidden="true">→</span>
+    <CatalogThumbnail id={entry.id} group={entry.group} />
+    <span className="catalog-card__body">
+      <span className="catalog-card__title">
+        <strong className="catalog-card__name">{entry.name}</strong>
+        {entry.status === 'preview' && <StatusBadge className="catalog-card__status">{t('预览', 'Preview')}</StatusBadge>}
+      </span>
+      <span className="catalog-card__summary">{locale === 'en' ? entry.summaryEn : entry.summary}</span>
+      <span className="catalog-card__meta">
+        {entry.detail ? t('独立文档页', 'Dedicated page') : t('在组件用法中查看', 'In the component reference')}
+        <span aria-hidden="true">→</span>
+      </span>
     </span>
   </a>;
 }

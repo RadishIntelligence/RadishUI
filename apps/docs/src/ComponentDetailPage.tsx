@@ -10,6 +10,7 @@ import { pilotDocs } from './component-api.generated';
 import { highlightedCode } from './component-code.generated';
 import { behaviorSourceLabels, behaviorTopicLabels } from './component-api-types';
 import { pilotExamples } from './component-pilot-examples';
+import { ComponentPlayground, hasComponentPlayground } from './ComponentPlayground';
 import './component-site.css';
 
 const documentationSectionIds = ['doc-import', 'doc-examples', 'doc-api', 'doc-keyboard'] as const;
@@ -25,8 +26,16 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
   const entry = findComponent(id);
   const doc = pilotDocs[id];
   const examples = pilotExamples[id];
+  const showPlayground = Boolean(entry && hasComponentPlayground(entry.id));
   const related = (doc?.related ?? []).map(relatedId => findComponent(relatedId)).filter((item): item is ComponentEntry => Boolean(item));
-  const sectionIds = related.length ? [...documentationSectionIds, 'doc-related'] : [...documentationSectionIds];
+  const sectionIds = [
+    'doc-import',
+    ...(showPlayground ? ['doc-playground'] : []),
+    'doc-examples',
+    'doc-api',
+    'doc-keyboard',
+    ...(related.length ? ['doc-related'] : []),
+  ];
   const { outlineOpen, setOutlineOpen, activeSection, scrollToSection } = useDocOutline({ sectionIds, section, scrollRoot, id });
 
   if (!entry || !entry.detail || !doc || !examples) {
@@ -40,6 +49,7 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
   const hasComponentColumn = doc.api.some(row => row.component);
   const outlineItems = [
     { id: 'doc-import', text: t('导入', 'Import') },
+    ...(showPlayground ? [{ id: 'doc-playground', text: t('属性演练', 'Playground') }] : []),
     { id: 'doc-examples', text: t('示例', 'Examples') },
     { id: 'doc-api', text: t('API', 'API') },
     { id: 'doc-keyboard', text: t('键盘与可访问性', 'Keyboard and accessibility') },
@@ -88,6 +98,11 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
           <p className="component-doc__note">{t(`组件包已通过受限 GitHub Packages 发布 ${siteVersion}（latest）；安装前需配置 @radishintelligence registry 与读取凭据。`,
             `The package is published as ${siteVersion} (latest) on restricted GitHub Packages; configure the @radishintelligence registry and read credentials before installing.`)}</p>
         </section>
+
+        {showPlayground && <section className="doc-section" aria-labelledby="doc-playground">
+          <h2 id="doc-playground">{t('属性演练', 'Props Playground')}</h2>
+          <ComponentPlayground key={entry.id} id={entry.id} t={t} locale={locale} />
+        </section>}
 
         <section className="doc-section" aria-labelledby="doc-examples">
           <h2 id="doc-examples">{t('示例', 'Examples')}</h2>

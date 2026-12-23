@@ -31,12 +31,12 @@ test('site search index covers static content and points at existing pages', () 
   const ids = siteSearchEntries.map(entry => entry.id);
   assert.equal(new Set(ids).size, ids.length, '站点搜索 id 不重复');
   assert.deepEqual([...new Set(siteSearchEntries.map(entry => entry.kind))].sort(), [...siteSearchKindOrder].sort());
-  assert.equal(siteSearchEntries.filter(entry => entry.kind === 'page').length, 10);
+  assert.equal(siteSearchEntries.filter(entry => entry.kind === 'page').length, 11);
   assert.equal(siteSearchEntries.filter(entry => entry.kind === 'pattern').length, patternCatalog.length);
   assert.equal(siteSearchEntries.filter(entry => entry.kind === 'component').length, componentCatalog.length);
   assert.equal(siteSearchEntries.filter(entry => entry.kind === 'icon').length, iconReference.length);
   assert.equal(siteSearchEntries.filter(entry => entry.kind === 'changelog').length, changelog.length);
-  const standalone = new Set(['#/overview', '#/catalog', '#/patterns', '#/foundations', '#/icons', '#/changelog', '#/platforms', '#/resources', '#/settings', '#/document']);
+  const standalone = new Set(['#/overview', '#/catalog', '#/playground', '#/patterns', '#/foundations', '#/icons', '#/changelog', '#/platforms', '#/resources', '#/settings', '#/document']);
   for (const entry of siteSearchEntries) {
     assert.ok(entry.title.zh.trim() && entry.title.en.trim(), entry.id);
     assert.ok(entry.description.zh.trim() && entry.description.en.trim(), entry.id);
@@ -234,6 +234,7 @@ test('routes distinguish pages, resource ids and section anchors', () => {
   assert.equal(parseRoute('#/settings').page, 'settings');
   assert.equal(parseRoute('#/icons').page, 'icons');
   assert.equal(parseRoute('#/search').page, 'search');
+  assert.equal(parseRoute('#/playground').page, 'playground');
   // The retired single-page reference resolves to the catalog route; App rewrites the hash.
   assert.deepEqual(parseRoute('#/components'), { page: 'components', resourceId: undefined, section: undefined, catalog: true });
   assert.deepEqual(parseRoute('#/components/'), { page: 'components', resourceId: undefined, section: undefined, catalog: true });

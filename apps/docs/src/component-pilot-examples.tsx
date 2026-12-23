@@ -2271,9 +2271,9 @@ function NavMenuLinks() {
 }
 
 const timelineEntries: readonly TimelineItem[] = [
-  { time: '2026-12-19', title: 'F-04 框架级底座完成', description: '交付 Theme、Toaster、Command 与高频组件增强。', tone: 'success' },
-  { time: '2026-12-22', title: 'F-05 Phase 1 启动与落地', description: '建立 ConfigProvider 国际化体系与 8 项全局基础组件。', tone: 'accent' },
-  { time: '2026-12-23', title: 'F-05 Phase 2–4 连续推进', description: '零外部依赖完成表单深化、日期时间与企业级数据引擎。', tone: 'info' },
+  { time: '2026-12-19', title: '框架级底座就绪', description: '交付 Theme、Toaster、Command 与高频组件增强。', tone: 'success' },
+  { time: '2026-12-22', title: '全局配置与国际化落地', description: '建立 ConfigProvider 国际化体系与 8 项全局基础组件。', tone: 'accent' },
+  { time: '2026-12-23', title: '日期时间与数据引擎完备', description: '零外部依赖完成复合选择、日期时间与企业级数据引擎。', tone: 'info' },
 ];
 
 function TimelineBasic() {
@@ -2284,7 +2284,7 @@ function TimelinePending() {
   const [reverse, setReverse] = useState(false);
   return <div className="doc-example-stack">
     <div><Button size="sm" variant="secondary" onClick={() => setReverse(r => !r)}>{reverse ? '恢复正序' : '切换倒序'}</Button></div>
-    <Timeline items={timelineEntries} reverse={reverse} pending="F-05 Phase 5 验收进行中…" label="进行中时间轴" />
+    <Timeline items={timelineEntries} reverse={reverse} pending="多端视觉巡检进行中…" label="进行中时间轴" />
   </div>;
 }
 

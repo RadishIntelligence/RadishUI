@@ -26,6 +26,12 @@ const pageEntries = [
     href: '#/catalog', keywords: ['组件', '目录', 'components', 'catalog', '文档'],
   },
   {
+    id: 'page:playground', kind: 'page', group: { zh: '演练', en: 'Showcase' },
+    title: { zh: '综合演练场', en: 'Enterprise playground' },
+    description: { zh: '企业级综合演练场，串联展示数据表格、树形选择、步骤条、导航菜单与灯箱。', en: 'Enterprise showcase combining DataTable, tree pickers, steps, navigation menus, and media lightbox.' },
+    href: '#/playground', keywords: ['演练场', '综合演示', 'playground', 'enterprise', 'showcase'],
+  },
+  {
     id: 'page:patterns', kind: 'page', group: { zh: '文档', en: 'Docs' },
     title: { zh: '模式', en: 'Patterns' },
     description: { zh: `${patternCatalog.length} 个由共享组件组成的真实场景，含组成、状态、键盘与采用位置。`, en: `${patternCatalog.length} real scenarios composed from shared components, with composition, states, keyboard notes, and adoption links.` },

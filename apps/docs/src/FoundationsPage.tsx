@@ -42,21 +42,43 @@ const fontScale = [
 ] as const;
 const radii = ['radius-xs', 'radius-small', 'radius-control', 'radius-button', 'radius-panel', 'radius-shell', 'radius-pill'] as const;
 
-export function FoundationsPage({ t }: { t: Translate }) {
+export function FoundationsPage({
+  t,
+  accent: controlledAccent,
+  radius: controlledRadius,
+  onAccentChange,
+  onRadiusChange,
+}: {
+  t: Translate;
+  accent?: string;
+  radius?: string;
+  onAccentChange?: (next: 'jade' | 'slate' | 'cobalt' | 'amber') => void;
+  onRadiusChange?: (next: 'none' | 'sm' | 'md' | 'lg' | 'full') => void;
+}) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [accent, setAccent] = useState<string>(() => (typeof document !== 'undefined' ? document.documentElement.dataset.rdAccent || 'jade' : 'jade'));
-  const [radius, setRadius] = useState<string>(() => (typeof document !== 'undefined' ? document.documentElement.dataset.rdRadius || 'md' : 'md'));
+  const [localAccent, setLocalAccent] = useState<string>(() => (typeof document !== 'undefined' ? document.documentElement.dataset.rdAccent || 'jade' : 'jade'));
+  const [localRadius, setLocalRadius] = useState<string>(() => (typeof document !== 'undefined' ? document.documentElement.dataset.rdRadius || 'md' : 'md'));
+  const accent = controlledAccent ?? localAccent;
+  const radius = controlledRadius ?? localRadius;
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const handleAccentChange = (next: string) => {
-    setAccent(next);
+    if (onAccentChange) {
+      onAccentChange(next as 'jade' | 'slate' | 'cobalt' | 'amber');
+      return;
+    }
+    setLocalAccent(next);
     if (next === 'jade') delete document.documentElement.dataset.rdAccent;
     else document.documentElement.dataset.rdAccent = next;
   };
 
   const handleRadiusChange = (next: string) => {
-    setRadius(next);
+    if (onRadiusChange) {
+      onRadiusChange(next as 'none' | 'sm' | 'md' | 'lg' | 'full');
+      return;
+    }
+    setLocalRadius(next);
     if (next === 'md') delete document.documentElement.dataset.rdRadius;
     else document.documentElement.dataset.rdRadius = next;
   };

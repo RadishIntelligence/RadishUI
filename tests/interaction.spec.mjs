@@ -263,8 +263,10 @@ test('全部组件页可加载，结构、行为表与高亮齐全', async ({ pa
     if (await root.count() === 0) { page.off('pageerror', onError); continue; }
     const structure = await root.evaluate(node => {
       const examples = node.querySelectorAll('[data-example]').length;
+      const playgrounds = node.querySelectorAll('[data-playground]').length;
       return {
         examples,
+        playgrounds,
         apiRows: node.querySelectorAll('.doc-api tbody tr').length,
         behaviorRows: node.querySelectorAll('.doc-behavior tbody tr').length,
         copyButtons: node.querySelectorAll('.doc-code button').length,
@@ -279,8 +281,8 @@ test('全部组件页可加载，结构、行为表与高亮齐全', async ({ pa
     if (structure.apiRows < 2) failures.push(`${id}: API ${structure.apiRows} 行`);
     if (structure.behaviorRows < 3) failures.push(`${id}: 行为表 ${structure.behaviorRows} 行`);
     if (structure.sections !== 4) failures.push(`${id}: 章节 ${structure.sections}/4`);
-    if (structure.copyButtons !== structure.examples + 1) failures.push(`${id}: 复制按钮 ${structure.copyButtons} 个`);
-    const expectedOutline = structure.related > 0 ? 5 : 4;
+    if (structure.copyButtons !== structure.examples + 1 + structure.playgrounds) failures.push(`${id}: 复制按钮 ${structure.copyButtons} 个`);
+    const expectedOutline = (structure.related > 0 ? 5 : 4) + structure.playgrounds;
     if (structure.outlineLinks !== expectedOutline) failures.push(`${id}: 目录 ${structure.outlineLinks} 项`);
     const unhighlighted = await page.locator('.doc-code pre code').evaluateAll(nodes => nodes.filter(node => !node.querySelector('span[class^="tok-"]')).length);
     if (unhighlighted) failures.push(`${id}: ${unhighlighted} 个代码块无高亮`);
@@ -377,7 +379,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 130 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 131 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('3 个结果');
@@ -786,7 +788,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('130 entries');
+  await expect(page.locator('.search-count')).toHaveText('131 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(5);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
@@ -1587,7 +1589,7 @@ test('F-05 Phase 5：Steps、NavMenu、Timeline、Statistic、Result、Image、T
   const tlPending = example(tlRoot, 'pending');
   await expect(tlPending.locator('.rd-timeline__item--pending')).toBeVisible();
   await tlPending.getByRole('button', { name: '切换倒序' }).click();
-  await expect(tlPending.locator('.rd-timeline__title').first()).toContainText('Phase 2–4');
+  await expect(tlPending.locator('.rd-timeline__title').first()).toContainText('日期时间与数据引擎完备');
 
   // 4. Statistic & Result
   const statRoot = await openComponent(page, 'statistic');
@@ -1630,4 +1632,56 @@ test('F-05 Phase 5：Steps、NavMenu、Timeline、Statistic、Result、Image、T
   await expect(leftDrawer).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(leftDrawer).toBeHidden();
+});
+
+test('F-05 Phase 6：Bento 实景首页、Theme Studio、可视缩略图目录、Props Playground 与企业级综合演练场', async ({ page }) => {
+  // 1. Overview Bento stage & internal code cleanup
+  await page.goto('/#/overview');
+  await expect(page.locator('[data-bento-stage]')).toBeVisible();
+  const overviewText = await page.locator('.overview-page').innerText();
+  expect(overviewText).not.toMatch(/F-02\.4|E-03|F-01 · C-02|M1 视觉基线/);
+  await page.locator('[data-bento-stage]').getByRole('button', { name: '提升进度' }).click();
+  await expect(page.locator('[data-bento-stage]')).toContainText('82%');
+
+  // 2. Floating Theme Studio: accent, radius, copy JSX, reset
+  await page.locator('.rail-studio').getByRole('button', { name: '打开 Theme Studio' }).click();
+  const studio = page.locator('[data-theme-studio]');
+  await expect(studio).toBeVisible();
+  await studio.getByRole('radio', { name: '钴蓝' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-rd-accent', 'cobalt');
+  await studio.getByRole('radio', { name: 'lg', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-rd-radius', 'lg');
+  await expect(studio.locator('.theme-studio__code')).toContainText('accent="cobalt"');
+  await expect(studio.locator('.theme-studio__code')).toContainText('radius="lg"');
+  await studio.getByRole('button', { name: '恢复默认主题' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-rd-accent', /.+/);
+  await page.keyboard.press('Escape');
+  await expect(studio).toBeHidden();
+
+  // 3. Visual catalog thumbnails on all 70 cards
+  await page.goto('/#/catalog');
+  await expect(page.locator('.catalog-card__thumb')).toHaveCount(70);
+
+  // 4. Component detail interactive Props Playground
+  const btnRoot = await openComponent(page, 'button');
+  const pg = btnRoot.locator('[data-playground="button"]');
+  await expect(pg).toBeVisible();
+  await pg.getByRole('combobox', { name: '变体' }).click();
+  await page.getByRole('option', { name: 'danger', exact: true }).click();
+  await expect(pg.locator('.doc-playground__canvas .rd-button')).toHaveClass(/rd-button--danger/);
+  await expect(pg.locator('.doc-playground__code')).toContainText('variant="danger"');
+  await pg.getByRole('button', { name: '重置参数' }).click();
+  await expect(pg.locator('.doc-playground__canvas .rd-button')).toHaveClass(/rd-button--primary/);
+
+  // 5. Enterprise Playground route & multi-section interactivity
+  await page.goto('/#/playground');
+  const ep = page.locator('[data-enterprise-playground]');
+  await expect(ep).toBeVisible();
+  await expect(ep.locator('.rd-statistic')).toHaveCount(4);
+  await expect(ep.locator('.rd-datatable')).toBeVisible();
+  await ep.getByRole('tab', { name: '高级表单与灰度' }).click();
+  await expect(ep.locator('.rd-transfer')).toBeVisible();
+  await ep.getByRole('tab', { name: '媒体、排版与状态' }).click();
+  await expect(ep.locator('.rd-progress-ring')).toHaveCount(2);
+  await expect(ep.locator('.rd-result')).toBeVisible();
 });

@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | **M1 视觉语言与材质底座重塑** | 方案 A：提纯青玉主轴、微冷陶瓷浅色与深炭黑暗色中性面、4 套官方主题色预设、5 档全局圆角预设、Button 七变体、顶部微高光与焦点光环 | 已签收并提交（`d3ee009`） |
 | **M2 动效引擎与触感微交互** | 浮层对称进出场动画、`Tabs` / `ToggleGroup` 真实物理滑动指示器（含折行与 200% 降级）、Checkbox 路径勾绘、Switch 按压拉伸、Select 箭头旋转与 `prefers-reduced-motion` 全链路 | 已实现并提交（`9eb3c66`） |
-| **M3 框架级组件深度补全** | `Toaster` + `toast()`、`<Theme>`、`Popover`、`Separator`、`Breadcrumb`（**M3-A `94bfcb5`**）；`Command / CommandDialog`、`Combobox`、`Slider`、`Progress`（**M3-B `bd015ce`**）；`Input` / `Select` / `Table` / `Card` 深度增强（**M3-C 本地验证完成**） | 已完成本地实现与验收 |
-| **M4 展示站「去 Demo 化」品牌重构** | 清理内部代号（`F-02.4` / `E-03`）、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录与交互式 Props Playground | 下一步（待启动） |
+| **M3 框架级组件深度补全** | `Toaster` + `toast()`、`<Theme>`、`Popover`、`Separator`、`Breadcrumb`（**M3-A `94bfcb5`**）；`Command / CommandDialog`、`Combobox`、`Slider`、`Progress`（**M3-B `bd015ce`**）；`Input` / `Select` / `Table` / `Card` 深度增强（**M3-C `bbf8bbf`**） | 已完成本地实现与提交 |
+| **M4 展示站「去 Demo 化」品牌重构** | 已并入 [F-05 Phase 6](antd-parity-roadmap.md#phase-6旗舰级文档站与-playground设计基线与验收)：清理内部代号、分离设计系统主站与演示工作台、Bento 组件实景首页、全站浮动 Theme Studio、可视缩略图目录、组件页 Props Playground 与企业级综合演练场 | 已在 F-05 Phase 6 完成本地实现与 Chrome 验证 |
 
 ---
 

@@ -33,9 +33,9 @@ flowchart LR
   F05P1 --> F05P2["F-05 Phase 2\n已完成 c706302"]
   F05P2 --> F05P3["F-05 Phase 3\n已完成 b819422"]
   F05P3 --> F05P4["F-05 Phase 4\n已完成 9e85b0e"]
-  F05P4 --> F05P5["F-05 Phase 5\n导航/多媒体/展示 · 已完成"]
-  F05P5 --> F05P6["Phase 6\n旗舰文档站与 Playground · 待启"]
-  F05P6 -. 按授权评估 .-> P3["P3 Flutter / 后续发行\n暂缓"]
+  F05P4 --> F05P5["F-05 Phase 5\n已完成 6f50c10"]
+  F05P5 --> F05P6["F-05 Phase 6\n旗舰文档站与 Playground · 已完成"]
+  F05P6 -. 跨端复验 / 后续发行 .-> P3["Safari/Firefox 跨端复验\n与 P3 Flutter（暂缓）"]
 ```
 
 ## 全局验收

@@ -19,8 +19,8 @@
 | **Phase 2：表单与选择深度升级** | **2-A**：`Checkbox` `indeterminate` + `CheckboxGroup`、`Input.Password` / `PasswordInput` + `showCount`、`Form` 水平/行内布局与动态 `FormList`；**2-B**：`MultiSelect`、`Cascader`、`Rate`、`ColorPicker` | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`c3ea01c` / `c706302`） |
 | **Phase 3：日期与时间体系** | `Calendar`（月/年/十年网格键盘导航）、`DatePicker`、`DateRangePicker`（快捷区间预设、禁用规则、双月面板）、`TimePicker`（纯原生 `Intl` 零日期库依赖） | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`b819422`） |
 | **Phase 4：树形与企业级数据引擎** | `Tree`（展开动效、级联半选、搜索高亮）、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`（穿梭框） | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`9e85b0e`） |
-| **Phase 5：导航、多媒体与信息展示完备** | `Steps`（水平/垂直/点状步骤条）、`NavMenu`（多级可折叠侧栏菜单与收起悬浮子菜单）、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 排版增强、`Drawer` 四方位与尺寸 | 已完成本地实现与 Chrome 验证 |
-| **Phase 6：旗舰级文档站与 Playground** | 吸收原 F-04 M4：清理内部代号、分离设计系统主站与演示工作台、Bento 实景首页、全站浮动 Theme Studio、可视缩略图目录、企业级综合演练场与交互式 Props Playground | 待启动 |
+| **Phase 5：导航、多媒体与信息展示完备** | `Steps`（水平/垂直/点状步骤条）、`NavMenu`（多级可折叠侧栏菜单与收起悬浮子菜单）、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 排版增强、`Drawer` 四方位与尺寸 | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`6f50c10`） |
+| **Phase 6：旗舰级文档站与 Playground** | 吸收原 F-04 M4：清理内部代号、分离设计系统主站与演示工作台、Bento 实景首页、全站浮动 Theme Studio、可视缩略图目录、企业级综合演练场与交互式 Props Playground | 已完成本地实现与 Chrome 验证 |
 
 ---
 
@@ -154,6 +154,28 @@
 - 零新增运行依赖，目录扩展至 **70 条（41 内部稳定 / 29 预览，新增 7 条诚实标为 `preview`）**、246 个交互示例、842 行双语 API、280 条行为声明、130 条站内搜索索引。
 - `npm run build`（286 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 51 文件 / `100.4 kB`、`dist/index.js` `249.69 kB` / gzip `50.86 kB`）全绿。
 - Playwright 50/50 项交互回归全部确认通过；Chrome 1440 / 390 / 320 明暗与灯箱展开态 12 组实图（`output/f05-p5-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
+
+---
+
+## Phase 6：旗舰级文档站与 Playground（设计基线与验收）
+
+### 1. 去 Demo 化品牌架构与全站 Theme Studio
+- **去内部代号与导航清晰分离**：彻底清理展示站面向外部访问者的内部工程代号（`F-02.4` / `E-03` / `F-01 · C-02` / `M1 视觉基线` 及示例中的内部阶段号）；侧栏以分隔线清晰划分「设计系统」与「演示工作台」，新增独立懒加载路由 `#/playground`（综合演练场）并同步接入 `⌘K` 快捷命令与站内搜索索引（131 条）。
+- **全站浮动 `ThemeStudio`（`apps/docs/src/ThemeStudio.tsx`）**：挂载于桌面侧栏顶区与移动顶栏，支持全站实时调节外观（浅/深/系统）、4 套官方主题色（`jade` / `slate` / `cobalt` / `amber`）、5 档全局圆角（`0` / `sm` / `md` / `lg` / `pill`）、3 档界面密度与中英双语切换，并与 `FoundationsPage` 实时双向同步，内置一键复制 `<Theme ...>` 标签与重置默认。
+
+### 2. Bento 实景首页、可视缩略图目录与组件页 Props Playground
+- **Bento 实景交互首页（`OverviewPage.tsx`）**：保留语义色板一键复制与快速主题色切换条，新增 4 张全部由共享 `stable` 组件直接渲染的可交互 Bento 舞台卡（触感控件与滑块联动进度、表单与快速直达 Combobox、微冷陶瓷浅色 × 三层炭黑实时材质对照、70 条目诚实双轨指标速览）。
+- **可视缩略图目录（`CatalogThumbnails.tsx` + `CatalogPage.tsx`）**：为全部 70 个目录卡片顶部配备响应全站主题色、圆角与明暗模式的纯语义 Token 可视预览缩略图，零额外运行时负担。
+- **交互式 Props Playground（`ComponentPlayground.tsx` + `ComponentDetailPage.tsx`）**：为 14 个代表性高频与新组件（`Button`、`Input`、`StatusBadge`、`Badge`、`Progress`、`Slider`、`Switch`、`Rate`、`Steps`、`Statistic`、`Result`、`InlineAlert`、`Avatar`、`Typography`）提供实时调参画布、一键重置与带多角色语法高亮的实时 JSX 代码生成复制。
+
+### 3. 企业级综合演练场（`PlaygroundPage.tsx`）与诚实双轨保持
+- 围绕「企业级发布与运营控制台」真实连贯场景，在 `#/playground` 串联展示 `Statistic`、`AvatarGroup`、`Badge`、`NavMenu`（含收起悬浮子菜单）、`Steps`、`TreeSelect`、`MultiSelect`、`DateRangePicker`、`DataTable`（排序/筛选/多选/展开行）、`Popconfirm`、`Timeline`、`Cascader`、`DatePicker`、`TimePicker`、`ColorPicker`、`Rate`、`CheckboxGroup`、`PasswordInput`、`Transfer`、`Image` 灯箱、`Typography`、`Progress` 环形/仪表盘、`Result` 与 `Spin`。
+- 在 `scripts/component-catalog.test.mjs` 的 `documentationOnly` 中显式登记 `ComponentPlayground.tsx` 与 `PlaygroundPage.tsx`，明确演练场属于文档展示范畴而非真实业务工作台采用，严格保持 **41 内部稳定 / 29 预览** 的诚实双轨口径。
+
+### 4. Phase 6 验收证据（2026-12-23）
+- 零新增运行依赖，目录保持 **70 条（41 内部稳定 / 29 预览）**，站内搜索索引增至 **131 条**（新增 `#/playground`）。
+- `npm run build`（291 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 51 文件 / `100.4 kB`、`dist/index.js` `249.69 kB` / gzip `50.86 kB`）全绿。
+- Playwright 51/51 项交互回归全部确认通过（全部 70 个组件页 1440 / 390 结构与多角色语法高亮零失败 + 第 51 项 Phase 6 端到端场景全绿）；Chrome 1440 / 390 / 320 明暗 12 组实图（`output/f05-p6-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
 
 ---
 

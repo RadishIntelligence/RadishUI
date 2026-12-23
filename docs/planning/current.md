@@ -1,12 +1,12 @@
 # 当前规划
 
-2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md)、[F-05 Phase 1](../features/antd-parity-roadmap.md)（`47cfdc5`）、**F-05 Phase 2**（`c3ea01c` / `c706302`）、**F-05 Phase 3**（`b819422`）与 **F-05 Phase 4**（`9e85b0e`）均已完成本地提交；**F-05 Phase 5（导航、多媒体与信息展示完备）**——`Steps`、`NavMenu`、`Timeline`、`Statistic`、`Result`、`Image` 灯箱、`Typography` 以及 `Progress` 环形/仪表盘、`Tabs` 垂直/可编辑与 `Drawer` 四方位尺寸增强已完成本地实现、全量检查与 Chrome 多端明暗验证。
+2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md) 与 **[F-05 Antd 级组件库长期建设计划](../features/antd-parity-roadmap.md) Phase 1–5**（`47cfdc5`、`c3ea01c`、`c706302`、`b819422`、`9e85b0e`、`6f50c10`）均已完成本地提交；**F-05 Phase 6（旗舰级展示站、Theme Studio、可视缩略图目录、组件页 Props Playground 与企业级综合演练场）**已完成本地实现、全量检查与 Chrome 多端明暗验证，至此 F-05 规划的 6 个阶段全部在本地落地。
 
-**当前目标**　下一步顺位推进 **F-05 Phase 6（旗舰级展示站、Theme Studio、企业级综合演练场与 Props Playground）**，并在关键里程碑统一补跑 Safari / Firefox 全量跨端复验。
+**当前目标**　在萝卜SAMA 审阅确认 Phase 6 本地改动后，顺位开展 **F-05 全量里程碑 Safari / Firefox 跨端复验**（含 1440 / 390 / 320 与明暗核对），再按授权决定后续版本发行或兄弟产品升级节奏。
 
 **接下来的事项（接手清单）**
-1. **F-05 Phase 6（当前顺位）**：吸收原 F-04 M4——清理内部代号、分离设计系统主站与演示工作台、Bento 实景首页、全站浮动 Theme Studio、可视缩略图目录、企业级综合演练场与交互式 Props Playground。
-2. **里程碑跨端复验**：在 Phase 6 落地前后统一补跑 Safari / Firefox 全量跨端回归；未获明确授权不推送、不发包、不触发生产部署。
+1. **里程碑跨端复验（当前顺位）**：补跑全站与 70 个组件条目的 Safari / Firefox 跨端回归，核对暗色材质、动效与窄屏兼容，填平 Phase 1–6 的跨浏览器验证缺口。
+2. **后续演进与发行评估（需另行授权）**：跨端复验通过后，按萝卜SAMA 决定评估下一次组件包发行、版本化文档策略或兄弟产品接入；未获明确授权不推送、不发包、不触发生产部署。
 
 **完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 

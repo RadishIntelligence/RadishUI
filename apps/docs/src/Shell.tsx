@@ -1,20 +1,21 @@
 import type { ReactNode } from 'react';
 import { Avatar, IconButton, Menu, Tooltip } from '@radishintelligence/radish-ui-react';
-import { BookOpen, Boxes, Check, ChevronDown, Compass, FileText, FolderOpen, History, Layers, LifeBuoy, Package, Palette, PanelLeftClose, PanelLeftOpen, Search, Shapes, SlidersHorizontal, Star, SunMoon } from 'lucide-react';
+import { BookOpen, Boxes, Check, ChevronDown, Compass, FileText, FolderOpen, History, Layers, LayoutGrid, LifeBuoy, Package, Palette, PanelLeftClose, PanelLeftOpen, Search, Shapes, SlidersHorizontal, Star, SunMoon } from 'lucide-react';
 import type { Page, Translate } from './model';
 
 interface ShellProps {
   page: Page; collapsed: boolean; onCollapse(): void; onHelp(): void; onTheme(): void; onCommand(): void;
-  t: Translate; notice: ReactNode; children: ReactNode;
+  t: Translate; notice: ReactNode; themeStudio: ReactNode; children: ReactNode;
 }
-export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, onCommand, t, notice, children }: ShellProps) {
+export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, onCommand, t, notice, themeStudio, children }: ShellProps) {
   const designLinks = [
     { page: 'overview', href: '#/overview', label: t('概览', 'Overview'), Icon: Compass },
-    { page: 'search', href: '#/search', label: t('搜索', 'Search'), Icon: Search },
     { page: 'foundations', href: '#/foundations', label: t('视觉基础', 'Foundations'), Icon: Palette },
     { page: 'components', href: '#/catalog', label: t('组件目录', 'Component catalog'), Icon: Boxes },
+    { page: 'playground', href: '#/playground', label: t('综合演练场', 'Playground'), Icon: LayoutGrid },
     { page: 'patterns', href: '#/patterns', label: t('模式', 'Patterns'), Icon: Layers },
     { page: 'icons', href: '#/icons', label: t('图标参考', 'Icon reference'), Icon: Shapes },
+    { page: 'search', href: '#/search', label: t('搜索', 'Search'), Icon: Search },
     { page: 'changelog', href: '#/changelog', label: t('变更记录', 'Changelog'), Icon: History },
     { page: 'platforms', href: '#/platforms', label: t('平台与接入', 'Platforms'), Icon: Package },
   ] as const;
@@ -31,7 +32,8 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, onCommand,
     </button>
   } items={[
     { id: 'demo', label: t('演示空间', 'Demo space'), icon: <Check />, disabled: true },
-    { id: 'help', label: t('关于本地演示', 'About this demo'), icon: <LifeBuoy />, onSelect: onHelp },
+    { id: 'playground', label: t('企业级演练场', 'Enterprise playground'), icon: <LayoutGrid />, href: '#/playground' },
+    { id: 'help', label: t('关于本地演示', 'About this demo'), icon: <LifeBuoy />, onSelect: onHelp, separatorBefore: true },
   ]} />;
   const account = <Menu label={t('林杏 · 示例成员', 'Lin Xing · Demo member')} trigger={
     <button className="account-switch" aria-label={t('账号菜单', 'Account menu')}>
@@ -43,6 +45,7 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, onCommand,
     { id: 'overview', label: t('概览', 'Overview'), icon: <Compass />, href: '#/overview' },
     { id: 'foundations', label: t('视觉基础', 'Foundations'), icon: <Palette />, href: '#/foundations' },
     { id: 'components', label: t('组件目录', 'Component catalog'), icon: <Boxes />, href: '#/catalog' },
+    { id: 'playground', label: t('综合演练场', 'Playground'), icon: <LayoutGrid />, href: '#/playground' },
     { id: 'platforms', label: t('平台与接入', 'Platforms'), icon: <Package />, href: '#/platforms' },
     { id: 'preferences', label: t('外观与偏好', 'Appearance & preferences'), icon: <SlidersHorizontal />, href: '#/settings', separatorBefore: true },
     { id: 'project', label: t('项目文档', 'Project documentation'), icon: <BookOpen />, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/docs', separatorBefore: true },
@@ -53,6 +56,7 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, onCommand,
       <div className="rail-surface">
         <div className="rail-brand"><a href="#/overview" aria-label="RadishUI"><span className="brand-full">RadishUI</span><span className="brand-short">R</span></a>
           <div className="rail-brand-actions">
+            <span className="rail-studio">{themeStudio}</span>
             <Tooltip content={t('切换明暗外观', 'Toggle appearance')}><IconButton className="rail-theme" label={t('切换明暗外观', 'Toggle appearance')} onClick={onTheme}><SunMoon /></IconButton></Tooltip>
             <Tooltip content={collapsed ? t('展开侧栏', 'Expand sidebar') : t('收起侧栏', 'Collapse sidebar')}>
               <IconButton label={collapsed ? t('展开侧栏', 'Expand sidebar') : t('收起侧栏', 'Collapse sidebar')} onClick={onCollapse}>
@@ -61,7 +65,6 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, onCommand,
             </Tooltip>
           </div>
         </div>
-        {workspace}
         <button type="button" className="rail-link rail-command" onClick={onCommand}
           aria-label={t('打开快捷命令面板', 'Open command palette')}
           title={collapsed ? t('快捷命令 (⌘K)', 'Command palette (⌘K)') : undefined}>
@@ -76,15 +79,16 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, onCommand,
             <Icon aria-hidden="true" /><span className="rail-label">{label}</span>
           </a>)}
         </nav>
-        <nav className="rail-navigation" aria-label={t('演示', 'Demo')}>
-          <span className="rail-group-label rail-label">{t('演示', 'Demo')}</span>
+        <div className="rail-divider" aria-hidden="true" />
+        <nav className="rail-navigation" aria-label={t('演示工作台', 'Workbench demo')}>
+          <span className="rail-group-label rail-label">{t('演示工作台', 'Workbench demo')}</span>
           {links.map(({ href, page: key, label, Icon }) => <a className={`rail-link ${page === key ? 'is-active' : ''}`} key={key} href={href}
             aria-current={page === key ? 'page' : undefined} aria-label={label} title={collapsed ? label : undefined}>
             <Icon aria-hidden="true" /><span className="rail-label">{label}</span>
           </a>)}
         </nav>
         <nav className="rail-favorites" aria-label={t('收藏', 'Favorites')}>
-          <span className="rail-group-label rail-label">{t('收藏', 'Favorites')}</span>
+          <span className="rail-group-label rail-label">{t('快速查阅', 'Quick docs')}</span>
           <a className="rail-link" href="#/document/theme-colors" aria-label={t('主题与配色', 'Theme & colors')} title={collapsed ? t('主题与配色', 'Theme & colors') : undefined}><Star aria-hidden="true" /><span className="rail-label">{t('主题与配色', 'Theme & colors')}</span></a>
           <a className="rail-link" href="#/document/control-states" aria-label={t('控件状态检查表', 'Control states')} title={collapsed ? t('控件状态检查表', 'Control states') : undefined}><Star aria-hidden="true" /><span className="rail-label">{t('控件状态检查表', 'Control states')}</span></a>
         </nav>
@@ -93,11 +97,12 @@ export function Shell({ page, collapsed, onCollapse, onHelp, onTheme, onCommand,
         {account}
       </div>
     </aside>
-    <section className="workspace-panel" aria-label={t('演示空间', 'Demo space')}>
+    <section className="workspace-panel" aria-label={t('RadishUI 展示站', 'RadishUI showcase')}>
       <header className="workspace-header">
         <div className="mobile-workspace">{workspace}</div>
         <div className="header-actions">
           <a className="header-search" href="#/search" aria-label={t('打开站点搜索', 'Open site search')}><Search size={18} aria-hidden="true" /></a>
+          {themeStudio}
           <Tooltip content={t('切换明暗外观', 'Toggle appearance')}><IconButton label={t('切换明暗外观', 'Toggle appearance')} onClick={onTheme}><SunMoon /></IconButton></Tooltip>
           <div className="mobile-account">{account}</div>
         </div>

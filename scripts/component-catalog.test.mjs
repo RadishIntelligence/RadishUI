@@ -27,11 +27,11 @@ test('component catalog has unique, routable ids and known groups', () => {
 test('component status follows real-page adoption', () => {
   assert.deepEqual(componentCatalog.filter(component => component.status === 'preview').map(component => component.id),
     ['input-otp', 'multi-select', 'cascader', 'color-picker', 'calendar', 'date-picker', 'date-range-picker', 'time-picker', 'tree-select', 'badge', 'checkbox-group', 'rate', 'transfer', 'accordion', 'popconfirm', 'context-menu', 'hover-card', 'result', 'skeleton', 'spin', 'steps', 'nav-menu', 'tree', 'data-table', 'timeline', 'statistic', 'image', 'typography', 'scroll-area']);
-  // Component pages are documentation, not adoption: exclude the example source and the
-  // detail-page template so only the real site pages (workbench, document, foundations,
-  // chrome) decide whether a component is internally stable.
+  // Component pages and interactive playgrounds are documentation showcases, not real
+  // workbench adoption: exclude them so only real site pages (workbench, document,
+  // foundations, chrome) decide whether a component is internally stable.
   const sourceDir = new URL('../apps/docs/src/', import.meta.url);
-  const documentationOnly = new Set(['component-pilot-examples.tsx', 'ComponentDetailPage.tsx', 'pattern-examples.tsx', 'PatternsPage.tsx', 'PatternDetailPage.tsx']);
+  const documentationOnly = new Set(['component-pilot-examples.tsx', 'ComponentDetailPage.tsx', 'ComponentPlayground.tsx', 'PlaygroundPage.tsx', 'pattern-examples.tsx', 'PatternsPage.tsx', 'PatternDetailPage.tsx']);
   const pageImports = new Set();
   for (const file of readdirSync(sourceDir)) {
     if (!file.endsWith('.tsx') || documentationOnly.has(file)) continue;
