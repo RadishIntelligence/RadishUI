@@ -2,11 +2,11 @@
 
 Radish 家族共享设计系统：集中维护视觉基础、通用组件与可运行的界面范例，让设计改进通过版本升级服务多个产品。
 
-Workbench 是 Web 范例的单一入口，包含概览、站点搜索、视觉基础、组件目录、模式目录、图标参考、变更记录、组件用法、平台与接入，以及资源库、设置和文档三页演示。范例使用合成数据、亮暗语义 token、31 个共享 React 组件与 4 个页面原语。三代表页的第二版运行基线已登记，后续顺位见[当前规划](docs/planning/current.md)。Flutter 暂为预留目录。
+RadishUI 展示站是设计系统与演示工作台的统一 Web 入口，包含 Bento 实景首页、全站浮动 Theme Studio、站点搜索、视觉基础、70 条目可视缩略图组件目录、交互式 Props Playground、企业级综合演练场、模式目录、图标参考、变更记录、平台与接入，以及资源库、文档与偏好设置三页 Workbench 演示工作台。本地 `dev` 现已覆盖 **70 个目录条目**（56 个组件与 14 个页面/全局原语；按站内真实页面采用诚实分为 41 内部稳定 / 29 预览），后续顺位见[当前规划](docs/planning/current.md)。Flutter 暂为预留目录。
 
 React 组件和语义 token 的首版 `26.12.1` 已通过受限 GitHub Packages 发布。认证、安装与支持范围见 [RadishUI 26.12.1 发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)。
 
-组件站 1.0（P0–P5）已于 2026-11-25 完成内部收口，收口后追加 P4-⑥ Upload（文件附件字段，资源新建与详情采用）。2026-12-19 起本地 `dev` 已解除 `packages/react` 对 `lucide-react` 的运行时强依赖（内置 11 个基础 SVG 图标），并沿 [F-04 框架级演进计划](docs/features/v2-framework-evolution.md) 完成 **M1 视觉语言与材质底座（方案 A：青玉主轴 + 4 套主题色 + 5 档圆角 + 按钮七变体）** 与 **M2 动效引擎与触感微交互（浮层对称退场 + 分段物理滑动指示器 + Checkbox 勾绘）**；下一步将推进 M3 框架级组件深度补全与 M4 展示站重构。外部采用、Flutter、后续发行与部署按任务另行确认。[组件站 1.0](docs/features/component-site-1.md#closeout-2026-11-25)
+组件站 1.0（P0–P5）已于 2026-11-25 内部收口；2026-12-19 至 2026-12-23 期间，本地 `dev` 在零新增运行依赖前提下（内置 29 个基础 UI SVG 图标与纯原生 `Intl` 日期引擎）陆续完成 [F-04 框架级演进（M1–M3）](docs/features/v2-framework-evolution.md) 与 [F-05 Antd 级高标准组件库建设（Phase 1–6）](docs/features/antd-parity-roadmap.md)，涵盖青玉主轴 + 4 套主题色 + 5 档圆角、物理微交互、国际化 `ConfigProvider`、复合表单选择器、日期时间体系、树形与 `DataTable` 数据引擎、导航/多媒体/展示组件、旗舰展示站与企业级综合演练场，并通过 Chrome（51/51）、Firefox 159.0.1（165/165）与 Safari 27.3（165/165）三端全量复验。外部采用、Flutter、后续发行与部署按任务另行确认。
 
 ## 项目结构
 

@@ -189,7 +189,7 @@
 - **复验定位并根治的两项真实跨端问题**：
   1. `ThemeStudio.tsx` 点击「重置」时条件卸载按钮导致 Firefox / Safari 焦点逸出到 `document.body` → 改为常驻按钮（`disabled={isDefault}`）并在重置后将焦点安全托管回弹层容器。
   2. `packages/react/src/Feedback.tsx` 的 `StackedToastItem` 在未聚焦状态下按 `Escape` 会与当前活跃的 `Popover`（如 `Theme Studio`）抢占退场事件 → 为 `StackedToastItem` 补充焦点守卫（仅焦点位于 Toast 区域内时由 Toast 消费 `Escape`），并在 `App.tsx` 让 `ThemeStudio` 实时调参静默保存，避免遮挡与按键争抢。
-- **最终结果与实图**：
+- **最终结果与实图**（已随跨端修复本地提交 `35396cd`）：
   - **Chrome（Playwright）**：**51 / 51** 通过；
   - **Firefox 159.0.1（WebDriver BiDi）**：**165 / 165** 通过（0 失败、0 溢出、0 加载期与交互期错误）；
   - **Safari 27.3（safaridriver）**：**165 / 165** 通过（0 失败、0 溢出、0 加载期与交互期错误）；

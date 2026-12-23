@@ -13,8 +13,8 @@ flowchart LR
   TokensJSON["packages/tokens/src/tokens.json\n明暗语义 · 4 主题色 · 5 圆角"]
   GenTokens["scripts/generate-tokens.mjs"]
   TokensCSS["packages/tokens/dist/tokens.css\n--rd-* CSS 变量"]
-  ReactPkg["packages/react\nRadix Primitives + 内置 Icons.tsx\n+ useSlidingIndicator（无 lucide 强依赖）"]
-  DocsApp["apps/docs\n展示站 + Workbench + Shiki 高亮\n+ lucide-react 图标参考"]
+  ReactPkg["packages/react（70 条目）\nRadix Primitives + 29 内置 SVG\n+ Intl 日期内核 + ConfigProvider\n（零外部日期/图标强依赖）"]
+  DocsApp["apps/docs 旗舰展示站\nBento 首页 + Theme Studio\n+ 70 项缩略图目录 + Props Playground\n+ 企业演练场 + Workbench"]
   Products["Radish 家族产品\n（如 RadishX · 显式版本接入）"]
   FlutterPkg["packages/flutter\n预留边界（暂缓）"]
 
@@ -37,10 +37,10 @@ flowchart LR
 
 2026-12-19 起采用 [F-04 M1 方案 A](../features/v2-framework-evolution.md) 作为正式运行时视觉底座：以矿石青玉为主轴统一品牌与核心操作（2026-11-15 青玉/雾蓝组合保留作历史对照），配微冷陶瓷浅色与深炭黑三层暗色表面、语义解耦状态色及 `data-rd-accent` / `data-rd-radius` 预设，详见 [F-01](../features/token-foundation.md) 与 [02 色彩](../design/foundations/02-color.md)。Pen 变量不直接参与运行时生成，机器来源仍只有 token JSON。本仓研究资料在 [docs/design](../design/README.md)，原生候选在 `designs/`，原创导出在 `assets/design-baselines/candidates/`。受限参考副本仍在仓库外私有库，历史 token 不参与构建。
 
-共享控件采用原生元素与 Radix Primitives 行为基础，视觉与对称进出场动效由本仓语义 token 与 `packages/react/src/styles.css` 维护，分段物理滑块由内部 Hook `useSlidingIndicator.ts` 承载；`packages/react` 内置 11 个轻量 UI SVG 图标（`Icons.tsx`），不再强依赖 `lucide-react`（展示站 `apps/docs` 保留 `lucide-react` 用于 `#/icons` 图标参考与演示页）。第三方依赖、版本和声明见[依赖说明](../development/third-party-dependencies.md)，不引入 antd、产品接口或网络字体。Web 范例使用 hash 地址与本地合成数据；存储、恢复和页面导航留在 `apps/docs`。
+共享控件采用原生元素与 Radix Primitives 行为基础，视觉与对称进出场动效由本仓语义 token 与 `packages/react/src/styles.css` 维护，分段物理滑块由内部 Hook `useSlidingIndicator.ts` 承载；日期时间体系采用纯原生 `Intl.DateTimeFormat` 内核（`dateUtils.ts`），全局国际化与配置由 `ConfigProvider` 提供；`packages/react` 内置 29 个轻量 UI SVG 图标（`Icons.tsx`），不强依赖 `lucide-react` 或外部日期库（展示站 `apps/docs` 保留 `lucide-react` 用于 `#/icons` 图标参考与演示页）。第三方依赖、版本和声明见[依赖说明](../development/third-party-dependencies.md)，不引入 antd、产品接口或网络字体。Web 范例使用 hash 地址与本地合成数据；存储、恢复和页面导航留在 `apps/docs`。
 
 ## 平台边界
 
-- React：React 19 共享包已覆盖 31 个通用组件与 4 个页面原语（35 个目录条目），经 `apps/docs` 与 RadishX 路线 1 真实站点验证；React 18 与 SSR / RSC 尚未验证。
+- React：React 19 共享包已覆盖 **70 个目录条目**（56 个组件与 14 个页面/全局原语；按站内真实页面采用诚实分为 41 内部稳定 / 29 预览），已完成 Chrome（51/51）、Firefox 159.0.1（165/165）与 Safari 27.3（165/165）全量跨端复验，并经 `apps/docs` 与 RadishX 路线 1 真实站点验证；React 18 与 SSR / RSC 尚未验证。
 - Flutter：当前只有目录说明，按所有者决定暂缓启动，未安装 SDK、创建 pub 包或宣称组件可用。
 - egui、Root 与 Godot：根据真实采用需求提供适配，不进入当前运行依赖。

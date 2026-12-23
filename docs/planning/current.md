@@ -1,12 +1,14 @@
 # 当前规划
 
-2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md) 与 **[F-05 Antd 级组件库长期建设计划](../features/antd-parity-roadmap.md) Phase 1–6**（`47cfdc5`、`c3ea01c`、`c706302`、`b819422`、`9e85b0e`、`6f50c10`、`27c11eb`）均已完成本地提交，且 **F-05 全量里程碑三端复验（Chrome 51/51、Firefox 159.0.1 165/165、Safari 27.3 165/165）全部零失败通过**，并同步落地复验发现的 `Toaster` 未聚焦 Escape 守卫与 `ThemeStudio` 重置焦点留存修复。
+2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md) 与 **[F-05 Antd 级组件库长期建设计划](../features/antd-parity-roadmap.md) Phase 1–6**（`47cfdc5`、`c3ea01c`、`c706302`、`b819422`、`9e85b0e`、`6f50c10`、`27c11eb`）均已完成本地提交，且 **F-05 全量里程碑三端复验（Chrome 51/51、Firefox 159.0.1 165/165、Safari 27.3 165/165）全部零失败通过**，复验定位的 `Toaster` 未聚焦 Escape 守卫与 `ThemeStudio` 重置焦点留存修复已本地提交（`35396cd`）。
 
-**当前目标**　F-05（Phase 1–6）工程实现与三端全量复验已收口；待萝卜SAMA 审阅确认本轮跨端修复与记录后，按所有者决策评估下一阶段方向（下一次受限发行 / 版本化文档评估 / 兄弟产品接入升级 / Flutter 试点评估）。
+**当前目标**　F-05（Phase 1–6）工程实现与三端全量复验已完整收口；下一轮开工由萝卜SAMA 按下方建议顺位拍板具体方向。
 
-**接下来的事项（接手清单）**
-1. **待定下一阶段决策（需萝卜SAMA 拍板）**：确认本次跨端修复与验收记录提交后，按产品实际优先级选择后续路线（如 `26.12.x` 新版受限发包准备、RadishX 等兄弟产品消费新组件升级，或进入维护态）；未获明确授权不推送、不发包、不触发生产部署。
-2. **长期辅助技术与真机证据**：真实屏幕阅读器（VoiceOver / NVDA）、Windows 高对比实机、实体移动设备与真实浏览器 200% 整页缩放仍为待补项，不超证据范围扩大支持声明。
+**接下来的事项（接手清单与下一步建议）**
+1. **真实业务页面采用与体验打磨（建议优先）**：按真实场景需要，评估将高频 `preview` 组件（如 `Badge`、`Spin`、`Popconfirm`、`DatePicker`、`Statistic`、`Steps`、`Typography`、`ScrollArea`）自然接入展示站与演示工作台，缩小 `preview` 占比并用真实交互细节继续打磨；同步整理展示站 `changelog.ts` 记录 F-04 / F-05 演进里程碑。
+2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05 已交付 70 个目录条目（较 `26.12.1` 新增 35 条并完成三端全量复验），可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
+3. **兄弟产品升级采用评估（需跨仓授权）**：在组件包新版本就绪后，评估 RadishX 等家族产品按需升级消费新组件（`ConfigProvider`、`Theme`、`Toaster`、`DataTable`、`DateRangePicker`、`Image` 灯箱等），由真实产品使用反哺共享 API 演进。
+4. **辅助技术与真机证据补齐（长期基线）**：补齐真实屏幕阅读器（VoiceOver / NVDA）、Windows 真实高对比、实体移动设备与真实浏览器 200% 整页缩放证据；React 18 / SSR 与 Flutter 试点继续等待真实需求触发后再启。
 
 **完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 
