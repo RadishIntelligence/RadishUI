@@ -299,10 +299,12 @@ function StackedToastItem({
   item,
   defaultDuration,
   closeLabel,
+  viewportRef,
 }: {
   item: ToastRecord;
   defaultDuration: number;
   closeLabel: string;
+  viewportRef: { current: HTMLOListElement | null };
 }) {
   const [paused, setPaused] = useState(false);
   const rawDuration = item.duration ?? defaultDuration;
@@ -314,6 +316,10 @@ function StackedToastItem({
     key={`${item.id}:${item.revision}`}
     open={item.open}
     onOpenChange={open => { if (!open) dismissToast(item.id); }}
+    onEscapeKeyDown={event => {
+      const active = document.activeElement;
+      if (!active || !viewportRef.current?.contains(active)) event.preventDefault();
+    }}
     duration={effectiveDuration}
     type={item.tone === 'danger' ? 'foreground' : 'background'}
     className="rd-toast rd-toast--stacked"
@@ -416,7 +422,7 @@ export function Toaster({
     : undefined;
 
   return <ToastPrimitive.Provider duration={duration} label={label} swipeDirection={swipeDirection}>
-    {items.map(item => <StackedToastItem key={item.id} item={item} defaultDuration={duration} closeLabel={closeLabel} />)}
+    {items.map(item => <StackedToastItem key={item.id} item={item} defaultDuration={duration} closeLabel={closeLabel} viewportRef={viewport} />)}
     <ToastPrimitive.Viewport
       ref={viewport}
       className="rd-toaster-viewport"

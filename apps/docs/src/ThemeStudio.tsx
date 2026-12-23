@@ -54,6 +54,7 @@ export function ThemeStudio({
   className = '',
 }: ThemeStudioProps) {
   const [copied, setCopied] = useState(false);
+  const studioRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
@@ -89,15 +90,18 @@ export function ThemeStudio({
         <SlidersHorizontal />
       </IconButton>
     }>
-    <div className="theme-studio" data-theme-studio>
+    <div className="theme-studio" data-theme-studio ref={studioRef} tabIndex={-1}>
       <div className="theme-studio__head">
         <div>
           <strong>Theme Studio</strong>
           <span>{t('全站实时变量调试', 'Live semantic token tuning')}</span>
         </div>
-        {!isDefault && <Button size="sm" variant="ghost" onClick={onReset} aria-label={t('恢复默认主题', 'Reset theme defaults')}>
+        <Button size="sm" variant="ghost" disabled={isDefault} onClick={() => {
+          onReset();
+          studioRef.current?.focus({ preventScroll: true });
+        }} aria-label={t('恢复默认主题', 'Reset theme defaults')}>
           <RotateCcw size={13} aria-hidden="true" />{t('重置', 'Reset')}
-        </Button>}
+        </Button>
       </div>
 
       <div className="theme-studio__group">

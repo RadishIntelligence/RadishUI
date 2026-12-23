@@ -131,10 +131,14 @@ export function App() {
     if (!enabled) return;
     toast.success(message);
   }
-  function savePreferences(next: Preferences) {
+  function savePreferences(next: Preferences, silent = false) {
     if (externalChange) return t('其他标签页已更新，请重新载入后再保存。', 'Another tab made changes. Reload before saving.');
     const error = writeStored(storageKeys.preferences, next, 3);
-    if (!error) { setPreferences(next); setPreferenceError(undefined); notify(next.locale === 'en' ? 'Preferences saved in this browser' : '偏好已保存到当前浏览器', next.notifications); }
+    if (!error) {
+      setPreferences(next);
+      setPreferenceError(undefined);
+      if (!silent) notify(next.locale === 'en' ? 'Preferences saved in this browser' : '偏好已保存到当前浏览器', next.notifications);
+    }
     return error;
   }
   function saveResources(next: Resource[]) {
@@ -144,9 +148,9 @@ export function App() {
     return error;
   }
 
-  function updateQuickPreference<K extends keyof Preferences>(key: K, value: Preferences[K]) {
+  function updateQuickPreference<K extends keyof Preferences>(key: K, value: Preferences[K], silent = false) {
     if (dirty) { setPreferenceError(t('请先保存或取消当前更改，再切换快捷外观。', 'Save or cancel your edits before using the appearance shortcut.')); return; }
-    const error = savePreferences({ ...preferences, [key]: value });
+    const error = savePreferences({ ...preferences, [key]: value }, silent);
     if (error) setPreferenceError(error);
   }
 
@@ -154,7 +158,7 @@ export function App() {
     setAccent('jade');
     setRadius('md');
     if (!dirty && (preferences.theme !== 'system' || preferences.density !== 'standard')) {
-      const error = savePreferences({ ...preferences, theme: 'system', density: 'standard' });
+      const error = savePreferences({ ...preferences, theme: 'system', density: 'standard' }, true);
       if (error) setPreferenceError(error);
     }
   }
@@ -209,11 +213,11 @@ export function App() {
     radius={radius}
     density={preferences.density}
     locale={preferences.locale}
-    onThemeChange={next => updateQuickPreference('theme', next)}
+    onThemeChange={next => updateQuickPreference('theme', next, true)}
     onAccentChange={setAccent}
     onRadiusChange={setRadius}
-    onDensityChange={next => updateQuickPreference('density', next)}
-    onLocaleChange={next => updateQuickPreference('locale', next)}
+    onDensityChange={next => updateQuickPreference('density', next, true)}
+    onLocaleChange={next => updateQuickPreference('locale', next, true)}
     onReset={resetStudio}
     t={t}
   />;

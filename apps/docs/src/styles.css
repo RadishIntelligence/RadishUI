@@ -427,7 +427,7 @@ html[data-density="compact"] .settings-footer { padding: var(--rd-space-1) var(-
 .rail-studio { display: inline-flex; }
 
 /* Theme Studio floating popover */
-.theme-studio { display: grid; gap: var(--rd-space-3); width: min(280px, calc(100vw - 48px)); max-width: 100%; min-width: 0; }
+.theme-studio { display: grid; gap: var(--rd-space-3); width: min(280px, calc(100vw - 48px)); max-width: 100%; min-width: 0; outline: none; }
 .theme-studio > * { min-width: 0; }
 .theme-studio__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--rd-space-2); }
 .theme-studio__head > div { min-width: 0; }

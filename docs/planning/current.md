@@ -1,12 +1,12 @@
 # 当前规划
 
-2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md) 与 **[F-05 Antd 级组件库长期建设计划](../features/antd-parity-roadmap.md) Phase 1–5**（`47cfdc5`、`c3ea01c`、`c706302`、`b819422`、`9e85b0e`、`6f50c10`）均已完成本地提交；**F-05 Phase 6（旗舰级展示站、Theme Studio、可视缩略图目录、组件页 Props Playground 与企业级综合演练场）**已完成本地实现、全量检查与 Chrome 多端明暗验证，至此 F-05 规划的 6 个阶段全部在本地落地。
+2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md) 与 **[F-05 Antd 级组件库长期建设计划](../features/antd-parity-roadmap.md) Phase 1–6**（`47cfdc5`、`c3ea01c`、`c706302`、`b819422`、`9e85b0e`、`6f50c10`、`27c11eb`）均已完成本地提交，且 **F-05 全量里程碑三端复验（Chrome 51/51、Firefox 159.0.1 165/165、Safari 27.3 165/165）全部零失败通过**，并同步落地复验发现的 `Toaster` 未聚焦 Escape 守卫与 `ThemeStudio` 重置焦点留存修复。
 
-**当前目标**　在萝卜SAMA 审阅确认 Phase 6 本地改动后，顺位开展 **F-05 全量里程碑 Safari / Firefox 跨端复验**（含 1440 / 390 / 320 与明暗核对），再按授权决定后续版本发行或兄弟产品升级节奏。
+**当前目标**　F-05（Phase 1–6）工程实现与三端全量复验已收口；待萝卜SAMA 审阅确认本轮跨端修复与记录后，按所有者决策评估下一阶段方向（下一次受限发行 / 版本化文档评估 / 兄弟产品接入升级 / Flutter 试点评估）。
 
 **接下来的事项（接手清单）**
-1. **里程碑跨端复验（当前顺位）**：补跑全站与 70 个组件条目的 Safari / Firefox 跨端回归，核对暗色材质、动效与窄屏兼容，填平 Phase 1–6 的跨浏览器验证缺口。
-2. **后续演进与发行评估（需另行授权）**：跨端复验通过后，按萝卜SAMA 决定评估下一次组件包发行、版本化文档策略或兄弟产品接入；未获明确授权不推送、不发包、不触发生产部署。
+1. **待定下一阶段决策（需萝卜SAMA 拍板）**：确认本次跨端修复与验收记录提交后，按产品实际优先级选择后续路线（如 `26.12.x` 新版受限发包准备、RadishX 等兄弟产品消费新组件升级，或进入维护态）；未获明确授权不推送、不发包、不触发生产部署。
+2. **长期辅助技术与真机证据**：真实屏幕阅读器（VoiceOver / NVDA）、Windows 高对比实机、实体移动设备与真实浏览器 200% 整页缩放仍为待补项，不超证据范围扩大支持声明。
 
 **完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 
@@ -20,6 +20,7 @@
 | [P5-⑥ 双语说明](../features/component-site-1.md#p5-llms-bilingual-2026-12-02) | 2026-12-14 已签收；`llms.txt` / `llms-en.txt` 互链、通道口径与示例代码边界一致 |
 | [P5-⑧ 模式层](../features/component-site-1.md#p5-patterns-2026-12-03) | 2026-12-14 已签收；4 张模式卡、7 个章节、95 条搜索、4 个组合示例与 2026-12-14 视觉 / DR-01 / DR-18 修订已通过[跨端复验](../features/component-site-1.md#cross-browser-patterns-polish-2026-12-14)（Chrome 35/35、Safari 153/153、Firefox 153/153） |
 | [F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md#2026-12-19-跨端复验与正式签收) | 2026-12-19 已签收；R1–R7 与平台页重构通过 `build`、`pack:verify`、Chrome Playwright 37/37 及 Firefox 212/212 + Safari 212/212 跨端复验（含 320px 窄屏与 14 张实图核对） |
+| [F-05 Antd 级组件库建设（Phase 1–6）](../features/antd-parity-roadmap.md#2026-12-23-f-05-全量里程碑三端复验chrome--safari--firefox) | 2026-12-23 已完成本地实现与三端全量复验；70 个目录条目（41 内部稳定 / 29 预览）、零新增运行依赖，通过 `build`、`pack:verify`、Chrome Playwright 51/51 及 Firefox 159.0.1（165/165）+ Safari 27.3（165/165）全量复验（含 70/70 组件页遍历与 16 张双端实图核对） |
 
 仅整理文档运行 `npm run check:repo`。若后续产生实现修订，按 [package.json](../../package.json) 选择 `npm run test:catalog`、`npm run test:workbench` 或相应交互检查。视觉变化复核 1440 / 390 / 320 与 200% 缩放、明暗、键盘和焦点。真实屏幕阅读器 VoiceOver / NVDA、Windows 高对比、实体设备及真实 200% 证据仍待补，不能据此扩大支持声明。
 

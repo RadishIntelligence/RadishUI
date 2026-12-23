@@ -20,7 +20,7 @@
 | **Phase 3：日期与时间体系** | `Calendar`（月/年/十年网格键盘导航）、`DatePicker`、`DateRangePicker`（快捷区间预设、禁用规则、双月面板）、`TimePicker`（纯原生 `Intl` 零日期库依赖） | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`b819422`） |
 | **Phase 4：树形与企业级数据引擎** | `Tree`（展开动效、级联半选、搜索高亮）、`TreeSelect`、`DataTable` 引擎化（声明式列、左右固定列、表头筛选、可展开行、树形行、内置空态/加载态）、`Transfer`（穿梭框） | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`9e85b0e`） |
 | **Phase 5：导航、多媒体与信息展示完备** | `Steps`（水平/垂直/点状步骤条）、`NavMenu`（多级可折叠侧栏菜单与收起悬浮子菜单）、`Timeline`、`Statistic`、`Result`、`Image` 预览灯箱、`Progress` 环形/仪表盘、`Tabs` 垂直/可编辑、`Typography` 排版增强、`Drawer` 四方位与尺寸 | 已完成本地实现、Chrome 验证与 `dev` 本地提交（`6f50c10`） |
-| **Phase 6：旗舰级文档站与 Playground** | 吸收原 F-04 M4：清理内部代号、分离设计系统主站与演示工作台、Bento 实景首页、全站浮动 Theme Studio、可视缩略图目录、企业级综合演练场与交互式 Props Playground | 已完成本地实现与 Chrome 验证 |
+| **Phase 6：旗舰级文档站与 Playground** | 吸收原 F-04 M4：清理内部代号、分离设计系统主站与演示工作台、Bento 实景首页、全站浮动 Theme Studio、可视缩略图目录、企业级综合演练场与交互式 Props Playground | 已完成本地实现、三端复验与 `dev` 本地提交（`27c11eb`） |
 
 ---
 
@@ -176,6 +176,25 @@
 - 零新增运行依赖，目录保持 **70 条（41 内部稳定 / 29 预览）**，站内搜索索引增至 **131 条**（新增 `#/playground`）。
 - `npm run build`（291 文件仓库校验 + 50 项单测 + 类型检查 + 构建）与 `npm run pack:verify`（`@radishintelligence/radish-ui-react` 51 文件 / `100.4 kB`、`dist/index.js` `249.69 kB` / gzip `50.86 kB`）全绿。
 - Playwright 51/51 项交互回归全部确认通过（全部 70 个组件页 1440 / 390 结构与多角色语法高亮零失败 + 第 51 项 Phase 6 端到端场景全绿）；Chrome 1440 / 390 / 320 明暗 12 组实图（`output/f05-p6-qa/shots/`）0 横向溢出、0 `pageerror` 并已完成逐张目视核对。
+
+---
+
+## 2026-12-23 F-05 全量里程碑三端复验（Chrome / Safari / Firefox）
+
+- **复验基线与环境**：基于 Phase 1–6 全量提交（`27c11eb`）构建生产包，通过本地 preview（`4510`）与无侵入加载期错误注入代理（`4511`），零新增依赖直接驱动本机 **Mozilla Firefox 159.0.1**（headless WebDriver BiDi `9224`）与 **Safari 27.3**（`safaridriver` `4452`，WebDriver BiDi + W3C HTTP）运行同一套全量复验套件（`output/cross-browser-2026-12-23/`）。
+- **覆盖范围**：
+  - 7 组视口 × 语言 × 主题矩阵（`1440×900` 亮/暗 × 中/英、`390×844` 亮/暗 × 中/英、`320×800` 极窄屏暗色中文），逐一核对 Bento 首页、全站 Theme Studio、70 项可视缩略图目录、`#/playground` 企业级综合演练场、组件页 Props Playground、`#/search`（131 条）及 Workbench 承载页（资源库、文档、320px 单行顶栏）。
+  - 双端各自全量遍历全部 **70/70 个组件独立文档页**（`#/components/<id>`），逐页校验示例数量、API 与行为表、全量代码块语法高亮、0 横向溢出与 0 运行时错误。
+  - 跨引擎深度交互专项：`Image` 灯箱打开与 `125%` 缩放 + `Escape` 关闭、`PasswordInput` 显隐切换、`DateRangePicker` 双月浮层、`Tree` ARIA 树项、`Steps` 点击切步、`Tabs` 可编辑新增与 `Drawer` 左侧抽屉。
+- **复验定位并根治的两项真实跨端问题**：
+  1. `ThemeStudio.tsx` 点击「重置」时条件卸载按钮导致 Firefox / Safari 焦点逸出到 `document.body` → 改为常驻按钮（`disabled={isDefault}`）并在重置后将焦点安全托管回弹层容器。
+  2. `packages/react/src/Feedback.tsx` 的 `StackedToastItem` 在未聚焦状态下按 `Escape` 会与当前活跃的 `Popover`（如 `Theme Studio`）抢占退场事件 → 为 `StackedToastItem` 补充焦点守卫（仅焦点位于 Toast 区域内时由 Toast 消费 `Escape`），并在 `App.tsx` 让 `ThemeStudio` 实时调参静默保存，避免遮挡与按键争抢。
+- **最终结果与实图**：
+  - **Chrome（Playwright）**：**51 / 51** 通过；
+  - **Firefox 159.0.1（WebDriver BiDi）**：**165 / 165** 通过（0 失败、0 溢出、0 加载期与交互期错误）；
+  - **Safari 27.3（safaridriver）**：**165 / 165** 通过（0 失败、0 溢出、0 加载期与交互期错误）；
+  - 双端合计 **330 / 330** 全部通过，16 张真实 Firefox / Safari 关键页实图（`output/cross-browser-2026-12-23/firefox/` 与 `safari/`）已目视核对一致；全部临时端口（`4510` / `4511` / `9224` / `4452`）与临时 Firefox profile 均已清理。
+- **仍未覆盖边界**：真实屏幕阅读器（VoiceOver / NVDA）、Windows 真实高对比、实体移动设备与真实浏览器 200% 整页缩放仍为长期未覆盖项，不据此扩大支持声明。
 
 ---
 
