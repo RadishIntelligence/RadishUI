@@ -30,6 +30,7 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == 'pull_request' ]]; then
             bash .radish-assets/check.sh --range "$RADISH_ASSET_BASE" "$RADISH_ASSET_HEAD"
+            bash .radish-size/check.sh --range "$RADISH_ASSET_BASE" "$RADISH_ASSET_HEAD"
           fi
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
