@@ -1,0 +1,550 @@
+import type { BehaviorEntry } from '../component-api-types';
+
+export const authoredBehaviorActionsFields: Record<string, readonly BehaviorEntry[]> = {
+  button: [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: 'Tab 聚焦，Enter / Space 触发。',
+      textEn: 'Tab moves focus to the button; Enter / Space activates it.',
+    },
+    {
+      topic: 'focus',
+      source: 'radish',
+      text: 'loading 时保留焦点，重复激活被拦截。',
+      textEn: 'loading keeps focus and blocks repeated activation.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: 'loading 时设置 aria-disabled / aria-busy。',
+      textEn: 'loading sets aria-disabled / aria-busy.',
+    },
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: 'disabled 使用原生 disabled，不进入 Tab 顺序。',
+      textEn: 'disabled uses the native disabled attribute and stays out of the Tab order.',
+    },
+    {
+      topic: 'aria',
+      source: 'radix',
+      text: 'asChild 时通过 Radix Slot 把样式与状态交给唯一子元素并保留原有语义，不注入 spinner；disabled / loading 以 aria-disabled 表达并拦截点击。',
+      textEn: 'With asChild, Radix Slot passes styles and state to the single child element while preserving its semantics without injecting a spinner; disabled / loading are expressed via aria-disabled and block clicks.',
+    },
+  ],
+  'icon-button': [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: 'Tab 聚焦，Enter / Space 触发。',
+      textEn: 'Tab moves focus to the button; Enter / Space activates it.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: 'label 提供可访问名称；不要用图标替代名称。',
+      textEn: 'label provides the accessible name; do not let the icon replace the name.',
+    },
+    {
+      topic: 'focus',
+      source: 'radish',
+      text: 'loading 时保留焦点并只显示 spinner，重复激活被拦截。',
+      textEn: 'loading keeps focus, shows only the spinner, and blocks repeated activation.',
+    },
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: 'disabled 使用原生 disabled，不进入 Tab 顺序。',
+      textEn: 'disabled uses the native disabled attribute and stays out of the Tab order.',
+    },
+  ],
+  form: [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '单行输入内按 Enter 触发表单提交，提交事件由 Form 接管。',
+      textEn: 'Pressing Enter in a single-line input triggers form submission, and Form handles the submit event.',
+    },
+    {
+      topic: 'focus',
+      source: 'radish',
+      text: '校验未通过时把焦点移到 DOM 顺序中的第一个错误字段；FormList 移除条目后焦点移至相邻移除按钮或添加按钮。',
+      textEn: 'When validation fails, focus moves to the first invalid field in DOM order; removing a FormList item moves focus to the adjacent remove button or the add button.',
+    },
+    {
+      topic: 'aria',
+      source: 'native',
+      text: '原生 form 提供表单语义；字段错误由 FormField 的 role=alert 播报，FormList 以 role=group 组织动态条目并提供带序号的操作标签。',
+      textEn: 'The native form provides form semantics; field errors use FormField role=alert, and FormList groups dynamic rows with role=group and indexed action labels.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: 'Form 不计算校验规则、不渲染错误文案；horizontal 布局在 640px 以下窄屏自动回退为纵向堆叠。',
+      textEn: 'Form does not compute validation rules or render error text; horizontal layout automatically stacks vertically below 640px.',
+    },
+  ],
+  'form-field': [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '字段原语不承担键盘行为；点击标签聚焦关联控件。',
+      textEn: 'The field primitive adds no keyboard behavior; clicking the label focuses the associated control.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '错误以 role=alert 播报，说明与错误通过 aria-describedby 关联。',
+      textEn: 'Errors are announced with role=alert, and both the description and the error are associated through aria-describedby.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '必填标记对辅助技术隐藏，required 由字段内控件原生表达。',
+      textEn: 'The required marker is hidden from assistive technology; required is expressed natively by the control inside the field.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: 'error 存在时不显示 hint；两者都需要时由调用方组织文案。',
+      textEn: 'When error is present, hint is not shown; when both are needed, the caller composes the text.',
+    },
+  ],
+  input: [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '原生文本输入：Tab 聚焦，方向键 / Home / End 移动光标，编辑快捷键沿用浏览器。',
+      textEn: 'As a native text input, it takes focus with Tab, moves the caret with arrow keys / Home / End, and follows browser editing shortcuts.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '错误以 role=alert 播报，说明与错误通过 aria-describedby 关联。',
+      textEn: 'Errors are announced with role=alert, and both the description and the error are associated through aria-describedby.',
+    },
+    {
+      topic: 'aria',
+      source: 'native',
+      text: 'required 使用原生属性，由表单校验与辅助技术识别。',
+      textEn: 'required uses the native attribute and is recognized by form validation and assistive technology.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '在 FormField 内自动继承 id、required、aria-describedby 与 aria-invalid。',
+      textEn: 'Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid.',
+    },
+    {
+      topic: 'focus',
+      source: 'radish',
+      text: '启用 clearable 时清除按钮可键盘聚焦激活，清空后自动将焦点还给输入框；未传增强属性时保持纯原生 input 结构。',
+      textEn: 'With clearable, the clear button is keyboard-focusable and returns focus to the input after clearing; without enhanced props, Input renders a plain native input.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: 'PasswordInput / Input.Password 的明文切换按钮带 aria-pressed 与国际化可访问名称；showCount 计数文本标记 aria-hidden 避免重复朗读。',
+      textEn: 'PasswordInput / Input.Password exposes aria-pressed and localized labels on its visibility toggle; showCount counters are aria-hidden to avoid redundant announcements.',
+    },
+  ],
+  'input-number': [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '输入框沿用原生文本编辑：Tab 聚焦，Home / End 与编辑快捷键按浏览器处理。',
+      textEn: 'The input follows native text editing: Tab focuses it, while Home / End and editing shortcuts are handled by the browser.',
+    },
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '方向键上 / 下按 step 调整并阻止光标移动；上下按钮不进入 Tab 顺序，点击同样按 min / max 钳制。',
+      textEn: 'The Up / Down arrow keys adjust by step and prevent caret movement; the up and down buttons stay out of the Tab order, and clicks are clamped by min / max as well.',
+    },
+    {
+      topic: 'focus',
+      source: 'radish',
+      text: '失焦时把空值还原为最近一次有效值，越界值钳制到 min / max。',
+      textEn: 'On blur, an empty value returns to the last valid value, and out-of-range values are clamped to min / max.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '输入框使用 role=spinbutton 与 aria-valuenow / min / max；FormField 的标签、说明与错误自动关联。',
+      textEn: 'The input uses role=spinbutton with aria-valuenow / min / max; FormField\'s label, description, and error are associated automatically.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '受控值由调用方持有；不做千分位、货币前缀、精度格式化、异步校验或空值提交。',
+      textEn: 'The caller owns the controlled value; the component does not add thousands separators, currency prefixes, or precision formatting, and does not perform async validation or empty-value submission.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '粗指针 / 触屏隐藏上下步进按钮，改用数字键盘输入；控件本身不扩大触控命中。',
+      textEn: 'With a coarse pointer / touch, the up and down step buttons are hidden and input switches to the numeric keypad; the control itself does not enlarge the touch target.',
+    },
+  ],
+  textarea: [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: 'Tab 聚焦，Enter 换行；编辑快捷键沿用原生 textarea。',
+      textEn: 'Tab focuses it and Enter inserts a line break; editing shortcuts follow the native textarea.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '保留垂直 resize，页面布局需允许高度变化；拖拽尺寸不改变键盘行为。',
+      textEn: 'Vertical resize is kept, so page layout must allow height changes; dragging the size does not change keyboard behavior.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '说明与错误通过 aria-describedby 关联，错误以 role=alert 播报。',
+      textEn: 'The description and error are associated through aria-describedby, and the error is announced with role=alert.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '在 FormField 内自动继承 id、required、aria-describedby 与 aria-invalid；启用 showCount 时在底行呈现等宽字数统计。',
+      textEn: 'Inside FormField it automatically inherits id, required, aria-describedby, and aria-invalid; enabling showCount renders a tabular character counter below the field.',
+    },
+  ],
+  select: [
+    {
+      topic: 'keyboard',
+      source: 'radix',
+      text: 'Space / Enter 展开，方向键与 Home / End 移动。',
+      textEn: 'Space / Enter expands it, and arrow keys with Home / End move through the options.',
+    },
+    {
+      topic: 'keyboard',
+      source: 'radix',
+      text: 'Enter 确认，Escape 关闭并把焦点还给触发器。',
+      textEn: 'Enter confirms, and Escape closes it and returns focus to the trigger.',
+    },
+    {
+      topic: 'focus',
+      source: 'radix',
+      text: '选项的键盘焦点由 Radix 设置 data-highlighted 表达。',
+      textEn: 'Keyboard focus on an option is expressed by data-highlighted, which Radix sets.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '选项高亮不叠加 1px 环；强制颜色下改用 2px 系统色描边。',
+      textEn: 'The option highlight does not add a 1px ring; under forced colors it uses a 2px system-color outline instead.',
+    },
+    {
+      topic: 'aria',
+      source: 'radix',
+      text: 'groups 通过 Radix Select Group / Label 组织分组语义，项前图标统一 aria-hidden 并在选中后同步显示。',
+      textEn: 'groups render through Radix Select Group and Label semantics, while leading option icons stay aria-hidden and mirror into the selected trigger.',
+    },
+  ],
+  'input-otp': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '输入数字自动进入下一位；粘贴多位数字会从当前位起填充。',
+      textEn: 'Typing a digit advances to the next slot automatically; pasting multiple digits fills from the current slot onward.',
+    },
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: 'Backspace 删除当前位或回退删除前一位；Delete 清空当前位；方向键与 Home / End 可逐位移动。',
+      textEn: 'Backspace deletes the current slot or moves back to delete the previous one; Delete clears the current slot; arrow keys and Home / End move one slot at a time.',
+    },
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '有 onEnterPress 时 Enter 只触发回调；没有回调时 Enter 交给表单提交；非数字键被忽略。',
+      textEn: 'With onEnterPress, Enter only triggers the callback; without a callback, Enter is left to form submission; non-digit keys are ignored.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '错误用 role=alert，并通过 aria-describedby 关联到每一位输入。',
+      textEn: 'The error uses role=alert and is associated with every input slot through aria-describedby.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: 'required 以 group aria-required 表达，原生表单校验由调用方基于受控值处理。',
+      textEn: 'required is expressed with aria-required on the group, and native form validation is handled by the caller based on the controlled value.',
+    },
+  ],
+  'tag-input': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: 'Enter 添加当前草稿；输入框为空时 Backspace 删除最后一个标签。',
+      textEn: 'Enter adds the current draft; when the input is empty, Backspace removes the last tag.',
+    },
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '每个标签的删除按钮可 Tab 到达，也可用 Enter / Space 触发。',
+      textEn: 'Each tag\'s remove button is reachable with Tab and can also be triggered with Enter / Space.',
+    },
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '中文输入法组合期间不触发添加；Safari 的组合确认键同样被忽略。',
+      textEn: 'No tag is added during Chinese IME composition; Safari\'s composition-confirm key is ignored as well.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '每个删除按钮通过 removeLabel 获得独立可访问名称。',
+      textEn: 'Each remove button gets an independent accessible name through removeLabel.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '是否去重、限长与表单提交由调用方负责。',
+      textEn: 'Deduplication, length limits, and form submission are the caller\'s responsibility.',
+    },
+  ],
+  upload: [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '文件选择器是原生 input[type=file]；Tab 聚焦后 Enter / Space 打开系统选择器，选择方式沿用浏览器。',
+      textEn: 'The file picker is a native input[type=file]; after Tab focus, Enter / Space opens the system picker and selection follows the browser.',
+    },
+    {
+      topic: 'focus',
+      source: 'radish',
+      text: '移除文件后焦点移到下一个删除按钮；移除最后一个文件后回到文件选择器。',
+      textEn: 'After removal, focus moves to the next remove button; removing the last file returns focus to the file picker.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: 'FormField 自动关联标签、说明与错误；文件列表使用列表语义，删除按钮有可访问名称，进度条以 progressbar 数值表达。',
+      textEn: 'FormField associates the label, hint, and error automatically; the file list keeps list semantics, remove buttons have accessible names, and progress is exposed as a progressbar value.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '不内置上传、网络请求、分片或图片处理；类型、大小、数量、去重与进度状态由调用方维护。',
+      textEn: 'It does not include upload transport, network requests, chunking, or image processing; the caller owns type, size, count, deduplication, and progress state.',
+    },
+  ],
+  combobox: [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '触发器支持 Enter / Space 打开并聚焦搜索框；浮层内上下方向键、Home / End 移动高亮（自动跳过禁用项），Enter 选中，Escape 关闭。',
+      textEn: 'Enter or Space opens the popover and focuses the search input; Arrow keys, Home, and End move the highlight (skipping disabled options), Enter selects, and Escape closes.',
+    },
+    {
+      topic: 'focus',
+      source: 'radish',
+      text: '选中或 Escape 关闭后焦点自动回到触发器且不触发意外滚动。',
+      textEn: 'Closing via selection or Escape returns focus to the trigger without unexpected scrolling.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '触发器与搜索框声明 combobox / listbox / option / aria-activedescendant 关联；在 FormField 内自动读取标签、说明与错误状态。',
+      textEn: 'Uses combobox, listbox, option, and aria-activedescendant semantics; inherits label, description, and error state automatically inside FormField.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '专注本地选项过滤与单选；远程异步分页搜索由调用方监听查询状态或按需加载选项。',
+      textEn: 'Focused on local filtering and single selection; remote async queries are managed by the caller.',
+    },
+  ],
+  slider: [
+    {
+      topic: 'keyboard',
+      source: 'radix',
+      text: '方向键按 step 步进，PageUp / PageDown 大步调整，Home / End 跳至最小值或最大值。',
+      textEn: 'Arrow keys adjust by step, PageUp / PageDown adjust in larger steps, and Home / End jump to min or max.',
+    },
+    {
+      topic: 'focus',
+      source: 'radix',
+      text: '每个滑块拇指独立进入 Tab 顺序并呈现 3px 焦点光环，区间模式下按左右顺序聚焦。',
+      textEn: 'Each thumb enters the Tab order with a 3px focus halo; range sliders focus thumbs in order.',
+    },
+    {
+      topic: 'aria',
+      source: 'radix',
+      text: '每个拇指输出 role="slider" 与 aria-valuemin / aria-valuemax / aria-valuenow；在 FormField 内自动关联标签与错误。',
+      textEn: 'Each thumb exposes role="slider" with aria-valuemin, aria-valuemax, and aria-valuenow, and associates with FormField labels and errors.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '需要精确键入大范围数值时请配合或改用 InputNumber。',
+      textEn: 'Pair with or prefer InputNumber when users need to type exact numbers across a wide range.',
+    },
+  ],
+  'multi-select': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '触发器支持 Enter / Space / ArrowDown 展开与 Backspace 移除末项；浮层内搜索框支持方向键、Home / End、Enter 切换勾选与空搜索 Backspace 回删。',
+      textEn: 'The trigger opens on Enter / Space / ArrowDown and removes the last chip with Backspace; inside the dropdown, arrows, Home / End, Enter toggle items, and Backspace on an empty query removes the last selection.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '触发器声明 role="combobox" 与 aria-expanded，列表声明 aria-multiselectable="true"，每个标签删除按钮具名且不嵌套于 button 内。',
+      textEn: 'The trigger exposes role="combobox" and aria-expanded, the listbox sets aria-multiselectable="true", and each tag remove control is independently named without nested buttons.',
+    },
+    {
+      topic: 'focus',
+      source: 'radish',
+      text: '打开浮层自动聚焦搜索框，Escape 或点击外部关闭后无滚动回焦至触发器；maxTagCount 超出部分折叠为 +N 胶囊。',
+      textEn: 'Opening focuses the search box, closing via Escape or outside click returns focus without scrolling, and selections past maxTagCount fold into a +N chip.',
+    },
+  ],
+  cascader: [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '触发器支持 Enter / Space / ArrowDown 展开；面板内支持上下键在同列移动（跳过禁用项）、右键进入子级、左键返回父级、Enter / Space 选中。',
+      textEn: 'The trigger opens on Enter / Space / ArrowDown; inside the panel, Up / Down moves within the column skipping disabled items, Right enters children, Left returns to parent, and Enter / Space selects.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '各列使用 role="menu"，选项使用 role="menuitemradio" 配合 aria-checked 与 aria-expanded 表达路径与子级状态；在 FormField 内自动关联标签与错误。',
+      textEn: 'Each column uses role="menu" and options use role="menuitemradio" with aria-checked and aria-expanded; FormField label and error states link automatically.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '窄屏下多级列通过面板内部横向滚动承载，不撑宽页面；异步动态加载子节点由调用方按需更新 options。',
+      textEn: 'On narrow viewports multi-column panels scroll horizontally inside the popover without widening the page; lazy-loading children is managed by updating options.',
+    },
+  ],
+  'color-picker': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '2D 饱和度/明度色板与色相滑块均支持 Tab 聚焦与方向键微调（按住 Shift 1% 精细步进），HEX 输入框支持键盘输入并在失焦时规范化。',
+      textEn: 'Both the 2D saturation/value board and hue slider support Tab focus and arrow-key stepping (Shift for 1% precision), and the HEX input normalizes on blur.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '色板与色相条均声明 role="slider" 及实时 aria-valuetext，预设色卡使用 aria-pressed 表达当前命中状态。',
+      textEn: 'The board and hue bar expose role="slider" with live aria-valuetext, and preset swatches announce active selection via aria-pressed.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '当前输出规范化 6 位大写 HEX（暂不含 Alpha 透明度通道），所有色域换算纯原生零外部依赖。',
+      textEn: 'Outputs normalized uppercase 6-digit HEX without an alpha channel, using pure native HSV/HEX math with zero external dependencies.',
+    },
+  ],
+  calendar: [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '月视图采用 roving tabindex，支持方向键逐日/逐周移动、PageUp / PageDown 翻月（按住 Shift 翻年）、Home / End 跳周首尾及 Enter / Space 确认。',
+      textEn: 'The month grid uses roving tabindex with arrow keys for day/week movement, PageUp / PageDown for months (Shift for years), Home / End for week bounds, and Enter / Space to select.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '网格使用 role="grid" / role="gridcell" 与 aria-selected / aria-current="date"，月份与星期标题基于浏览器原生 Intl.DateTimeFormat 随 ConfigProvider 语言自动切换。',
+      textEn: 'The grid uses role="grid" / role="gridcell" with aria-selected and aria-current="date", localizing month and weekday labels via native Intl.DateTimeFormat.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '日期值统一采用本地 ISO 字符串 YYYY-MM-DD，避免跨时区 Date 序列化漂移；零外部日期库依赖。',
+      textEn: 'Date values use local ISO strings (YYYY-MM-DD) to avoid timezone drift with zero external date library dependencies.',
+    },
+  ],
+  'date-picker': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '触发器支持 Enter / Space / ArrowDown 展开日历浮层，浮层内沿用 Calendar 全套网格键盘导航，Escape 关闭并无滚动回焦。',
+      textEn: 'The trigger opens on Enter / Space / ArrowDown, the popover inherits full Calendar grid navigation, and Escape closes with scroll-safe focus return.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '触发器使用 role="combobox" 与 aria-haspopup="dialog"，自动继承 FormField 的标签、说明与错误态；清空按钮独立具名不嵌套按钮。',
+      textEn: 'The trigger exposes role="combobox" and aria-haspopup="dialog", inherits FormField bindings, and keeps the clear control independent without nested buttons.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '默认展示等宽 YYYY-MM-DD，如需本地化长日期格式请传入 formatDate 回调；日期+时间联合选择可与 TimePicker 并列组合。',
+      textEn: 'Displays tabular YYYY-MM-DD by default; pass formatDate for custom display strings, and pair with TimePicker when time selection is needed.',
+    },
+  ],
+  'date-range-picker': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '触发器支持 Enter / Space / ArrowDown 展开双月面板，预设按钮、翻月导航与日期格均可键盘激活，Escape 关闭并无滚动回焦。',
+      textEn: 'The trigger opens on Enter / Space / ArrowDown; presets, month navigation, and date cells are keyboard-activatable, and Escape closes with focus return.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '触发器采用 role="combobox" 关联 FormField 上下文；区间起止与中途日期以视觉与 aria-selected / forced-colors 边框同步表达。',
+      textEn: 'The trigger links to FormField via role="combobox"; range endpoints and spans convey state with aria-selected and forced-colors borders.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '640px 以下窄屏自动降级为单月视图并将快捷预设折行至顶部，保持零横向溢出；选择第二端早于第一端时自动按早到晚排序提交。',
+      textEn: 'Viewports below 640px automatically collapse to a single month with wrapped top presets for zero horizontal overflow; endpoints are sorted chronologically on commit.',
+    },
+  ],
+  'time-picker': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '触发器支持 Enter / Space / ArrowDown 展开滚轮列，每列选项支持上下方向键循环步进与 Enter 选择，Escape 关闭并回焦。',
+      textEn: 'The trigger opens on Enter / Space / ArrowDown; each column supports Up / Down looping navigation and Enter selection, and Escape closes with focus return.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '各时间列声明 role="listbox" 与本地化名称（时 / 分 / 秒），选中项标记 aria-selected；触发器自动继承 FormField 错误与标签关联。',
+      textEn: 'Each column exposes role="listbox" with localized labels and aria-selected options, while the trigger inherits FormField label and error bindings.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '当前采用 24 小时制（HH:mm / HH:mm:ss），不依赖外部日期库；支持按 hourStep / minuteStep / secondStep 裁剪粒度。',
+      textEn: 'Uses 24-hour HH:mm or HH:mm:ss format with zero external dependencies and configurable hour, minute, and second steps.',
+    },
+  ],
+  'tree-select': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '触发器支持 Enter / Space / ArrowDown 展开树面板，浮层内沿用 Tree 完整搜索与树形键盘导航，Escape 关闭并无滚动回焦。',
+      textEn: 'The trigger opens on Enter / Space / ArrowDown, the dropdown reuses full Tree search and keyboard navigation, and Escape closes with scroll-safe focus return.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '触发器声明 role="combobox" 与 aria-haspopup="tree"，自动继承 FormField 标签与错误态；多选芯片移除与一键清空独立具名不嵌套按钮。',
+      textEn: 'The trigger sets role="combobox" and aria-haspopup="tree", links to FormField automatically, and keeps chip remove and clear controls unnested.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '多选模式启用父子级联勾选并在触发器以 maxTagCount 折叠为 +N 胶囊；单选模式点击节点即关闭面板。',
+      textEn: 'Multiple mode uses cascaded checkboxes and folds excess chips into +N via maxTagCount; single mode closes immediately on selection.',
+    },
+  ],
+};

@@ -331,30 +331,57 @@ test('descriptions and default values come from component source', () => {
 });
 
 test('example catalog covers every detail component with usable snippets', () => {
-  const file = new URL('../apps/docs/src/component-pilot-examples.tsx', import.meta.url);
-  const source = ts.createSourceFile('component-pilot-examples.tsx', readFileSync(file, 'utf8'),
-    ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
-  let catalog;
-  const findCatalog = node => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'pilotExamples') catalog = node.initializer;
-    ts.forEachChild(node, findCatalog);
-  };
-  ts.forEachChild(source, findCatalog);
-  assert.ok(catalog && ts.isObjectLiteralExpression(catalog), 'pilotExamples 必须是对象字面量');
+  function collectExampleProperties(fileUrl, variableName) {
+    const source = ts.createSourceFile(fileUrl.pathname, readFileSync(fileUrl, 'utf8'),
+      ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
+    let catalog;
+    const findCatalog = node => {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === variableName) catalog = node.initializer;
+      ts.forEachChild(node, findCatalog);
+    };
+    ts.forEachChild(source, findCatalog);
+    assert.ok(catalog && ts.isObjectLiteralExpression(catalog), `${variableName} 必须是对象字面量`);
 
+    const collected = [];
+    for (const property of catalog.properties) {
+      if (ts.isSpreadAssignment(property)) {
+        assert.ok(ts.isIdentifier(property.expression), `${variableName} 的展开项必须是具名标识符`);
+        const spreadName = property.expression.text;
+        let target;
+        for (const stmt of source.statements) {
+          if (!ts.isImportDeclaration(stmt) || !stmt.importClause?.namedBindings
+            || !ts.isNamedImports(stmt.importClause.namedBindings)) continue;
+          for (const spec of stmt.importClause.namedBindings.elements) {
+            if (spec.name.text !== spreadName) continue;
+            const rel = stmt.moduleSpecifier.text;
+            const resolved = /\.(tsx|ts)$/.test(rel) ? rel : `${rel}.tsx`;
+            target = { url: new URL(resolved, fileUrl), name: spec.propertyName?.text ?? spec.name.text };
+          }
+        }
+        assert.ok(target, `找不到展开模块 ${spreadName}`);
+        collected.push(...collectExampleProperties(target.url, target.name));
+        continue;
+      }
+      assert.ok(ts.isPropertyAssignment(property), '示例目录项必须是属性赋值或模块展开');
+      collected.push({ property, source });
+    }
+    return collected;
+  }
+
+  const rootFile = new URL('../apps/docs/src/component-pilot-examples.tsx', import.meta.url);
   const details = new Map();
-  for (const property of catalog.properties) {
-    assert.ok(ts.isPropertyAssignment(property), '示例目录项必须是属性赋值');
+  for (const { property, source } of collectExampleProperties(rootFile, 'pilotExamples')) {
     const key = ts.isIdentifier(property.name) || ts.isStringLiteral(property.name) ? property.name.text : undefined;
     assert.ok(key, '示例目录键必须可静态读取');
+    assert.ok(!details.has(key), `示例目录键重复：${key}`);
     assert.ok(ts.isArrayLiteralExpression(property.initializer), `${key} 的示例必须是数组`);
     const examples = property.initializer.elements;
     assert.ok(examples.length >= 3, `${key} 至少需要 3 个示例`);
     const ids = new Set();
     for (const element of examples) {
       assert.ok(ts.isObjectLiteralExpression(element), `${key} 的示例必须是对象字面量`);
-      const fields = new Map(element.properties.filter(property => ts.isPropertyAssignment(property))
-        .map(property => [property.name.getText(source).replace(/^'|'$/g, ''), property.initializer]));
+      const fields = new Map(element.properties.filter(entry => ts.isPropertyAssignment(entry))
+        .map(entry => [entry.name.getText(source).replace(/^'|'$/g, ''), entry.initializer]));
       const id = fields.get('id');
       const title = fields.get('title');
       const description = fields.get('description');

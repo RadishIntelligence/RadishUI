@@ -89,6 +89,22 @@ function readLiteralField(fields, componentId, exampleId, name) {
  * here so `code:generate --check` fails when a translation is missing, and the test
  * entry points below expose them for coverage assertions.
  */
+function resolveSpreadImport(source, filePath, identifierName) {
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || !statement.importClause?.namedBindings
+      || !ts.isNamedImports(statement.importClause.namedBindings)) continue;
+    for (const specifier of statement.importClause.namedBindings.elements) {
+      if (specifier.name.text !== identifierName) continue;
+      const specPath = specifier.parent.parent.parent.moduleSpecifier.text;
+      const baseDir = filePath.slice(0, filePath.lastIndexOf('/') + 1);
+      const raw = specPath.replace(/^\.\//, baseDir);
+      const resolved = /\.(tsx|ts)$/.test(raw) ? raw : `${raw}.tsx`;
+      return { filePath: resolved, variableName: specifier.propertyName?.text ?? specifier.name.text };
+    }
+  }
+  throw new Error(`${filePath} 中未找到展开标识符 ${identifierName} 的导入声明`);
+}
+
 function readExampleCatalog(filePath, variableName) {
   const file = fileURLToPath(new URL(filePath, root));
   const source = ts.createSourceFile(filePath, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
@@ -102,7 +118,16 @@ function readExampleCatalog(filePath, variableName) {
 
   const entries = new Map();
   for (const property of catalog.properties) {
-    if (!ts.isPropertyAssignment(property)) throw new Error(`${variableName} 的目录项必须是属性赋值`);
+    if (ts.isSpreadAssignment(property)) {
+      if (!ts.isIdentifier(property.expression)) throw new Error(`${variableName} 的展开项必须是具名标识符`);
+      const target = resolveSpreadImport(source, filePath, property.expression.text);
+      for (const [id, examples] of readExampleCatalog(target.filePath, target.variableName)) {
+        if (entries.has(id)) throw new Error(`${variableName} 的目录键重复：${id}`);
+        entries.set(id, examples);
+      }
+      continue;
+    }
+    if (!ts.isPropertyAssignment(property)) throw new Error(`${variableName} 的目录项必须是属性赋值或模块展开`);
     const id = ts.isIdentifier(property.name) || ts.isStringLiteral(property.name) ? property.name.text : undefined;
     if (!id) throw new Error(`${variableName} 的目录键必须可静态读取`);
     if (!ts.isArrayLiteralExpression(property.initializer)) throw new Error(`${id} 的示例必须是数组`);
@@ -124,6 +149,7 @@ function readExampleCatalog(filePath, variableName) {
         descriptionEn: readLiteralField(fields, id, exampleId.text, 'descriptionEn'),
       });
     }
+    if (entries.has(id)) throw new Error(`${variableName} 的目录键重复：${id}`);
     entries.set(id, examples);
   }
   return entries;

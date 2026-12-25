@@ -1,14 +1,14 @@
 # 当前规划
 
-2026-12-25 更新：已完成首批 **8 项高频预览组件（`Badge`、`Popconfirm`、`Spin`、`Result`、`Timeline`、`Statistic`、`Typography`、`ScrollArea`）真实页面采用**（`9972217`，目录 **49 内部稳定 / 21 预览**），并推进 **体量门禁治理 Batch 1**：将 `packages/react/src/styles.css` 按组件域拆分为 7 个子样式表（打包期由 `copy-assets.mjs` 无缝内联为单一 `dist/styles.css` 保持 100% 向后兼容），同步清理 12 个零散源码/样式/脚本与 `topics.md` 超长行，全仓体量审计存量超标文件已由 **34 → 10**（仅余文档站 4 个大型组件数据/示例源与 6 份历史/归档大文档）。
+2026-12-25 更新：本日依次完成首批 **8 项高频预览组件真实页面采用**（`9972217`，目录 **49 内部稳定 / 21 预览**）、**体量治理 Batch 1**（`db14dd7`，拆分 `packages/react/src/styles.css` 为 7 个子样式表并清理 12 个超长行文件）以及 **体量治理 Batch 2**（拆分文档站 4 个大型组件契约/示例源为 20 个组件域子模块并适配 AST 生成与测试链路）。全仓单文件体量审计存量超标由 **34 → 6**，**全仓所有活跃源码（`code_source`）与测试代码（`code_test`）体量超标已彻底清零**（仅余 6 份早期历史/归档大文档）。
 
-**当前目标**　继续推进体量治理 Batch 2（文档站 4 个大型组件数据/示例源模块化）或转入模式层/Playground 深化与下一版发行评估；下一轮方向由萝卜SAMA 按下方顺位拍板。
+**当前目标**　工程健康度与体量治理收口完成；下一轮可按下方顺位切入模式层与 Playground 深化、下一次受限发行评估或长期质量基线补强，具体方向由萝卜SAMA 拍板。
 
 **接下来的事项（接手清单与下一步建议）**
-1. **文档站大型组件数据/示例源模块化（Batch 2，建议优先）**：按组件分组拆分剩余 4 个活跃源码超标文件（`apps/docs/src/component-pilot-examples.tsx`、`component-api.ts`、`component-api-en.ts`、`component-behavior.ts`）并适配生成与测试脚本，将全仓活跃源码体量超标彻底清零。
-2. **模式层与 Playground 深化**：结合本轮新晋 `stable` 的 8 项组件扩充 `#/patterns` 模式层，或扩展 `ComponentPlayground.tsx` 覆盖面至 `DataTable`、`DatePicker`、`Popconfirm`、`Tree` 等高频复合组件。
-3. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05 及本轮采用深化已交付 70 个目录条目（49 内部稳定 / 21 预览），可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
-4. **兄弟产品升级采用与长期基线补齐**：组件包新版本就绪后再按跨仓授权评估 RadishX 升级采用；持续补齐本轮采用变更的 Safari / Firefox 增量复验、真实 200% 整页缩放、屏幕阅读器（VoiceOver / NVDA）、Windows 高对比与实体设备证据；React 18 / SSR 与 Flutter 试点继续等待真实需求触发后再启。
+1. **模式层与 Playground 深化（建议优先）**：结合新晋 `stable` 的 8 项组件（`Popconfirm`、`Result`、`Spin`、`Badge`、`Timeline`、`Statistic`、`Typography`、`ScrollArea`）扩充 `#/patterns` 组合模式（如异步加载与异常恢复、轻量确认与草稿保护），并扩展 `ComponentPlayground.tsx` 覆盖面至 `DataTable`、`DatePicker`、`Popconfirm`、`Tree` 等高频复合组件；按真实需求评估剩余 21 项 `preview` 组件的体验打磨。
+2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05、本轮采用深化与样式/源码模块化已交付 70 个目录条目（49 内部稳定 / 21 预览），可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
+3. **兄弟产品升级采用评估（需跨仓授权）**：在组件包新版本就绪后，评估 RadishX 等家族产品按需升级消费新组件（`ConfigProvider`、`Theme`、`Toaster`、`DataTable`、`DateRangePicker`、`Image` 灯箱等），由真实产品使用反哺共享 API 演进。
+4. **辅助技术与跨端基线补齐（长期基线）**：补做本轮采用变更的 Safari / Firefox 增量复验，持续补齐真实浏览器 200% 整页缩放、真实屏幕阅读器（VoiceOver / NVDA）、Windows 高对比与实体移动设备证据；React 18 / SSR 与 Flutter 试点继续等待真实需求触发后再启。
 
 **完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 
