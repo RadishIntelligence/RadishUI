@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Card, Checkbox, Combobox, Input, Progress, Slider, StatusBadge, Switch, Tag, Theme, ToggleGroup } from '@radishintelligence/radish-ui-react';
+import {
+  Button, Card, Checkbox, Combobox, Input, Progress, Slider,
+  Statistic, StatusBadge, Switch, Tag, Theme, ToggleGroup,
+} from '@radishintelligence/radish-ui-react';
 import { ArrowRight, ArrowUpRight, Command as CommandIcon, FileText, FolderOpen, Layers, LayoutGrid, Palette, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Locale, Translate } from './model';
 import { componentCatalog, groupLabel } from './component-catalog';
@@ -57,16 +60,55 @@ export function OverviewPage({
   };
 
   const system = [
-    { href: '#/foundations', icon: Palette, title: t('视觉基础', 'Foundations'), text: t('陶瓷浅色与三层炭黑表面、4 套主题色、5 档圆角与动效节奏。', 'Ceramic light & charcoal dark surfaces, 4 accents, 5 radii, and motion.'), meta: t('Tokens · 主题预设', 'Tokens · Presets') },
-    { href: '#/catalog', icon: Layers, title: t('组件目录', 'Component catalog'), text: t(`${componentCatalog.length} 个共享条目的可视目录、交互示例与双语 API 契约。`, `Visual catalog, interactive examples, and bilingual API for ${componentCatalog.length} entries.`), meta: `${stableCount} ${t('稳定', 'stable')} · ${previewCount} ${t('预览', 'preview')}` },
-    { href: '#/playground', icon: LayoutGrid, title: t('综合演练场', 'Enterprise playground'), text: t('一站式串联数据表格、树形筛选、日期区间、步骤条与多级菜单。', 'End-to-end showcase linking DataTable, tree filters, date ranges, steps, and nav menus.'), meta: t('全套组件联动', 'Full-suite live demo') },
-    { href: '#/platforms', icon: Sparkles, title: t('平台与接入', 'Platforms'), text: t('Tokens、React 19 导出、零冗余依赖与版本采用边界。', 'Tokens, React 19 exports, zero extra runtime deps, and adoption boundaries.'), meta: 'React 19 · Tokens' },
+    {
+      href: '#/foundations',
+      icon: Palette,
+      title: t('视觉基础', 'Foundations'),
+      text: t('陶瓷浅色与三层炭黑表面、4 套主题色、5 档圆角与动效节奏。', 'Ceramic light & charcoal dark surfaces, 4 accents, 5 radii, and motion.'),
+      meta: t('Tokens · 主题预设', 'Tokens · Presets'),
+    },
+    {
+      href: '#/catalog',
+      icon: Layers,
+      title: t('组件目录', 'Component catalog'),
+      text: t(`${componentCatalog.length} 个共享条目的可视目录、交互示例与双语 API 契约。`, `Visual catalog, interactive examples, and bilingual API for ${componentCatalog.length} entries.`),
+      meta: `${stableCount} ${t('稳定', 'stable')} · ${previewCount} ${t('预览', 'preview')}`,
+    },
+    {
+      href: '#/playground',
+      icon: LayoutGrid,
+      title: t('综合演练场', 'Enterprise playground'),
+      text: t('一站式串联数据表格、树形筛选、日期区间、步骤条与多级菜单。', 'End-to-end showcase linking DataTable, tree filters, date ranges, steps, and nav menus.'),
+      meta: t('全套组件联动', 'Full-suite live demo'),
+    },
+    {
+      href: '#/platforms',
+      icon: Sparkles,
+      title: t('平台与接入', 'Platforms'),
+      text: t('Tokens、React 19 导出、零冗余依赖与版本采用边界。', 'Tokens, React 19 exports, zero extra runtime deps, and adoption boundaries.'),
+      meta: 'React 19 · Tokens',
+    },
   ] as const;
 
   const demo = [
-    { href: '#/resources', icon: FolderOpen, title: t('资源库', 'Resources'), text: t('列表筛选、抽屉详情、标签附件与本地持久化操作。', 'Table filters, drawer details, tag attachments, and local persistence.') },
-    { href: '#/document', icon: FileText, title: t('文档', 'Documents'), text: t('实时大纲、阅读进度、正文编辑与未保存离开拦截。', 'Live outline, reading progress, editing, and dirty-state guards.') },
-    { href: '#/settings', icon: SlidersHorizontal, title: t('偏好设置', 'Preferences'), text: t('外观模式、界面密度、阅读字号与分页条数联动。', 'Appearance, density, reading scale, and pagination page size.') },
+    {
+      href: '#/resources',
+      icon: FolderOpen,
+      title: t('资源库', 'Resources'),
+      text: t('列表筛选、抽屉详情、标签附件与本地持久化操作。', 'Table filters, drawer details, tag attachments, and local persistence.'),
+    },
+    {
+      href: '#/document',
+      icon: FileText,
+      title: t('文档', 'Documents'),
+      text: t('实时大纲、阅读进度、正文编辑与未保存离开拦截。', 'Live outline, reading progress, editing, and dirty-state guards.'),
+    },
+    {
+      href: '#/settings',
+      icon: SlidersHorizontal,
+      title: t('偏好设置', 'Preferences'),
+      text: t('外观模式、界面密度、阅读字号与分页条数联动。', 'Appearance, density, reading scale, and pagination page size.'),
+    },
   ] as const;
 
   return <section className="overview-page">
@@ -74,7 +116,12 @@ export function OverviewPage({
       <div className="overview-copy">
         <div className="overview-badge"><StatusBadge tone="accent">{t(`工作区最新 / next · 最近发行 v${siteVersion}`, `Workspace latest / next · Latest release v${siteVersion}`)}</StatusBadge></div>
         <h1>{t('共同的设计，', 'Shared design,')}<br /><span>{t('落在每个细节。', 'in every detail.')}</span></h1>
-        <p>{t('Radish 家族的企业级 React 设计系统。以语义 Token、无障碍原语与物理微交互为底座，零多余运行依赖。', 'The enterprise React design system for the Radish family. Built on semantic tokens, accessible primitives, and tactile motion with zero extra runtime dependencies.')}</p>
+        <p>
+          {t(
+            'Radish 家族的企业级 React 设计系统。以语义 Token、无障碍原语与物理微交互为底座，零多余运行依赖。',
+            'The enterprise React design system for the Radish family. Built on semantic tokens, accessible primitives, and tactile motion with zero extra runtime dependencies.',
+          )}
+        </p>
         <div className="overview-actions">
           <Button asChild><a href="#/resources">{t('进入演示', 'Open the demo')}<ArrowRight size={16} aria-hidden="true" /></a></Button>
           <Button asChild variant="soft"><a href="#/playground">{t('综合演练场', 'Enterprise playground')}</a></Button>
@@ -227,16 +274,22 @@ export function OverviewPage({
         </div>
         <div className="bento-metrics">
           <div className="bento-metric">
-            <strong>{componentCatalog.length}</strong>
-            <span>{t('共享组件条目', 'Catalog entries')}</span>
+            <Statistic
+              title={t('共享组件条目', 'Catalog entries')}
+              value={componentCatalog.length}
+            />
           </div>
           <div className="bento-metric">
-            <strong>{stableCount} / {previewCount}</strong>
-            <span>{t('稳定 / 预览双轨', 'Stable / preview')}</span>
+            <Statistic
+              title={t('稳定 / 预览双轨', 'Stable / preview')}
+              value={`${stableCount} / ${previewCount}`}
+            />
           </div>
           <div className="bento-metric">
-            <strong>0</strong>
-            <span>{t('外部日期/图标强依赖', 'Extra runtime deps')}</span>
+            <Statistic
+              title={t('外部日期/图标强依赖', 'Extra runtime deps')}
+              value={0}
+            />
           </div>
         </div>
         <div className="bento-tags">
@@ -262,6 +315,10 @@ export function OverviewPage({
       <div className="overview-card-icon"><Icon size={18} aria-hidden="true" /></div><div><h3>{title}</h3><p>{text}</p></div><ArrowUpRight className="overview-card-arrow" size={16} aria-hidden="true" />
     </a></Card>)}</div>
     <div className="overview-footer-spacer" aria-hidden="true" />
-    <footer className="overview-footer"><span>{t(`工作区最新 / next · v${siteVersion}`, `Workspace latest / next · v${siteVersion}`)}</span><span>{t('React 19 · 语义 Token · 零冗余依赖', 'React 19 · Semantic tokens · Zero extra deps')}</span><a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a></footer>
+    <footer className="overview-footer">
+      <span>{t(`工作区最新 / next · v${siteVersion}`, `Workspace latest / next · v${siteVersion}`)}</span>
+      <span>{t('React 19 · 语义 Token · 零冗余依赖', 'React 19 · Semantic tokens · Zero extra deps')}</span>
+      <a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a>
+    </footer>
   </section>;
 }

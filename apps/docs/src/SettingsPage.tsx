@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { Button, Checkbox, FormField, InlineAlert, InputNumber, RadioGroup, Switch, Tabs, TabsContent, TabsList } from '@radishintelligence/radish-ui-react';
+import {
+  Button, Checkbox, FormField, InlineAlert, InputNumber,
+  Popconfirm, RadioGroup, Switch, Tabs, TabsContent, TabsList,
+} from '@radishintelligence/radish-ui-react';
 import { Check } from 'lucide-react';
 import { defaultPreferences, type Preferences, type Translate } from './model';
 import { PageHeader } from './PageHeader';
@@ -97,7 +100,20 @@ export function SettingsPage({ preferences, save, t, onDirtyChange }: SettingsPa
             <span className={`dirty-indicator ${dirty ? 'is-dirty' : ''}`}>
               <span ref={saveStatus} tabIndex={-1} aria-live="polite">{dirty ? t('有未保存的更改', 'Unsaved changes') : t('所有更改已保存', 'All changes saved')}</span>
             </span>
-            <Button variant="secondary" onClick={() => { setDraft({ ...defaultPreferences }); setError(undefined); }}>{t('恢复默认', 'Restore defaults')}</Button>
+            <Popconfirm
+              title={t('恢复默认偏好？', 'Restore default preferences?')}
+              description={t(
+                '将用默认值覆盖当前草稿，保存后生效。',
+                'Replaces the current draft with defaults; takes effect after saving.',
+              )}
+              confirmLabel={t('确认恢复', 'Confirm restore')}
+              cancelLabel={t('取消', 'Cancel')}
+              tone="warning"
+              side="top"
+              align="end"
+              onConfirm={() => { setDraft({ ...defaultPreferences }); setError(undefined); }}
+              trigger={<Button variant="secondary">{t('恢复默认', 'Restore defaults')}</Button>}
+            />
             <Button ref={saveButton} type="submit" disabled={!dirty}>{t('保存更改', 'Save changes')}</Button>
           </div>
         </form>

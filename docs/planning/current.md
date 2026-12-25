@@ -1,12 +1,12 @@
 # 当前规划
 
-2026-12-23 更新：[F-04 M1–M3](../features/v2-framework-evolution.md) 与 **[F-05 Antd 级组件库长期建设计划](../features/antd-parity-roadmap.md) Phase 1–6**（`47cfdc5`、`c3ea01c`、`c706302`、`b819422`、`9e85b0e`、`6f50c10`、`27c11eb`）均已完成本地提交，且 **F-05 全量里程碑三端复验（Chrome 51/51、Firefox 159.0.1 165/165、Safari 27.3 165/165）全部零失败通过**，复验定位的 `Toaster` 未聚焦 Escape 守卫与 `ThemeStudio` 重置焦点留存修复已本地提交（`35396cd`）。
+2026-12-25 更新：在 [F-04 M1–M3](../features/v2-framework-evolution.md) 与 [F-05 Phase 1–6](../features/antd-parity-roadmap.md) 收口及共享单文件体量门禁（`4b66352`）落地之后，本轮完成首批 **8 项高频预览组件（`Badge`、`Popconfirm`、`Spin`、`Result`、`Timeline`、`Statistic`、`Typography`、`ScrollArea`）在展示站与演示工作台的真实场景采用**，目录状态更新为 **49 内部稳定 / 21 预览**；同步用 `Timeline` 升级 `#/changelog` 补齐 12 月演进里程碑，并在受触及源码与测试中消化 11 项存量体量超标。
 
-**当前目标**　F-05（Phase 1–6）工程实现与三端全量复验已完整收口；下一轮开工由萝卜SAMA 按下方建议顺位拍板具体方向。
+**当前目标**　继续以真实场景驱动剩余 `preview` 组件的体验打磨与工程健壮性建设；下一轮具体方向由萝卜SAMA 按下方顺位拍板。
 
 **接下来的事项（接手清单与下一步建议）**
-1. **真实业务页面采用与体验打磨（建议优先）**：按真实场景需要，评估将高频 `preview` 组件（如 `Badge`、`Spin`、`Popconfirm`、`DatePicker`、`Statistic`、`Steps`、`Typography`、`ScrollArea`）自然接入展示站与演示工作台，缩小 `preview` 占比并用真实交互细节继续打磨；同步整理展示站 `changelog.ts` 记录 F-04 / F-05 演进里程碑。
-2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05 已交付 70 个目录条目（较 `26.12.1` 新增 35 条并完成三端全量复验），可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
+1. **核心热点大文件体量治理与模块化拆分（建议优先）**：全仓仍余 23 个存量超标文件，建议优先拆分高频改动热点（`packages/react/src/styles.css`、`apps/docs/src/component-pilot-examples.tsx`、`component-api*.ts`、`component-behavior.ts` 与 `docs/planning/topics.md` 超长段落），保持 100% 向后兼容并扫清后续演进的门禁摩擦；同步按真实需要评估剩余高频 `preview` 组件（如 `DatePicker`、`Steps`、`DataTable`）及扩充模式层（`#/patterns`）或 Props Playground 覆盖面。
+2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05 及本轮采用深化已交付 70 个目录条目（49 内部稳定 / 21 预览），可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
 3. **兄弟产品升级采用评估（需跨仓授权）**：在组件包新版本就绪后，评估 RadishX 等家族产品按需升级消费新组件（`ConfigProvider`、`Theme`、`Toaster`、`DataTable`、`DateRangePicker`、`Image` 灯箱等），由真实产品使用反哺共享 API 演进。
 4. **辅助技术与真机证据补齐（长期基线）**：补齐真实屏幕阅读器（VoiceOver / NVDA）、Windows 真实高对比、实体移动设备与真实浏览器 200% 整页缩放证据；React 18 / SSR 与 Flutter 试点继续等待真实需求触发后再启。
 
@@ -30,7 +30,7 @@
 
 - [组件站 1.0](../features/component-site-1.md) 已内部收口。优先完善本站共享组件、文档和视觉，Workbench 是唯一承载页面。页面通过业务参数和 `size` 使用组件，不堆叠尺寸覆盖。保留 lucide-react、Inter Variable / JetBrains Mono Variable 与 CJK 回退策略。
 - [P4 用量复核](../features/family-component-demand.md#2026-11-23-复核p4-下一项的真实用量与承载)后，其余组件等实际承载场景，优先组合现有能力。不以组件数量判断完成度。
-- RadishX 全站采用重构已完成本地提交（`94438df` 与顶栏 `28px` 对齐 `cc4ceda`），并反哺本仓完成首轮 React 依赖减负与组件/Token 补强（`2c9ef86`）；当前暂停新增外部试点与 Flutter / Tauri，按 [F-04 框架级演进计划](../features/v2-framework-evolution.md) 先完成本体 M1 → M4 升级。
+- RadishX 全站采用重构已完成本地提交（`94438df` 与顶栏 `28px` 对齐 `cc4ceda`），并反哺本仓完成首轮 React 依赖减负与组件/Token 补强（`2c9ef86`）；本体 [F-04（M1–M3）](../features/v2-framework-evolution.md) 与 [F-05（Phase 1–6）](../features/antd-parity-roadmap.md) 已完成本地收口，当前继续暂停新增外部试点与 Flutter / Tauri。
 - [版本化文档评估](../features/versioned-docs.md)已完成；2026-12-14 已完成站点与 `llms` 的「工作区最新 / next」语义校准并链接 `v26.12.1-release` 发行说明。第二次正式发行前或出现外部旧版需求时，再确认 `26.12.1` 快照、`next` 与 `latest stable` 双通道及第 9 节的保留策略。目前暂不实施完整版本化。
 
 ## 当前停止线

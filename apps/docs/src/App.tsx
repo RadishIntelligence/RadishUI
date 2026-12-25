@@ -1,5 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, CommandDialog, ConfigProvider, ConfirmDialog, Dialog, InlineAlert, Toaster, enUS, toast, zhCN, type CommandItem } from '@radishintelligence/radish-ui-react';
+import {
+  Button, CommandDialog, ConfigProvider, ConfirmDialog, Dialog, InlineAlert,
+  Spin, Toaster, enUS, toast, zhCN, type CommandItem,
+} from '@radishintelligence/radish-ui-react';
 import { Shell } from './Shell';
 import { SettingsPage } from './SettingsPage';
 import { ResourcesPage } from './ResourcesPage';
@@ -123,7 +126,20 @@ export function App() {
     const title = route.catalog ? t('组件目录', 'Component catalog')
       : route.componentId ? findComponent(route.componentId)?.name ?? t('组件用法', 'Components')
         : pattern ? (preferences.locale === 'en' ? pattern.en : pattern.zh)
-          : { resources: t('资源库', 'Resources'), settings: t('外观与偏好', 'Preferences'), document: t('文档', 'Document'), overview: t('概览', 'Overview'), components: t('组件用法', 'Components'), patterns: t('模式', 'Patterns'), foundations: t('视觉基础', 'Foundations'), platforms: t('平台与接入', 'Platforms'), changelog: t('变更记录', 'Changelog'), icons: t('图标参考', 'Icon reference'), search: t('搜索', 'Search'), playground: t('综合演练场', 'Enterprise playground') }[route.page];
+          : {
+            resources: t('资源库', 'Resources'),
+            settings: t('外观与偏好', 'Preferences'),
+            document: t('文档', 'Document'),
+            overview: t('概览', 'Overview'),
+            components: t('组件用法', 'Components'),
+            patterns: t('模式', 'Patterns'),
+            foundations: t('视觉基础', 'Foundations'),
+            platforms: t('平台与接入', 'Platforms'),
+            changelog: t('变更记录', 'Changelog'),
+            icons: t('图标参考', 'Icon reference'),
+            search: t('搜索', 'Search'),
+            playground: t('综合演练场', 'Enterprise playground'),
+          }[route.page];
     document.title = `${title} · RadishUI`;
   }, [route.page, route.catalog, route.componentId, route.patternId, preferences.locale, t]);
 
@@ -232,7 +248,7 @@ export function App() {
         const error = savePreferences(preferences); if (error) setPreferenceError(error);
       }}>{t('重新保存当前偏好', 'Save current preferences again')}</Button></InlineAlert>}
       {route.page === 'overview' && <OverviewPage t={t} locale={preferences.locale} accent={accent} onAccentChange={setAccent} onCommand={() => setCommandOpen(true)} />}
-      <Suspense fallback={<p className="page-loading">{t('正在加载组件文档…', 'Loading component docs…')}</p>}>
+      <Suspense fallback={<div className="page-loading"><Spin size="sm" tip={t('正在加载组件文档…', 'Loading component docs…')} /></div>}>
         {route.catalog && <CatalogPage t={t} locale={preferences.locale} />}
         {route.page === 'components' && route.componentId && <ComponentDetailPage id={route.componentId} section={route.componentSection} scrollRoot={main} t={t} locale={preferences.locale} />}
         {route.page === 'patterns' && !route.patternId && <PatternsPage t={t} locale={preferences.locale} />}
@@ -241,7 +257,7 @@ export function App() {
       </Suspense>
       {route.page === 'foundations' && <FoundationsPage t={t} accent={accent} radius={radius} onAccentChange={setAccent} onRadiusChange={setRadius} />}
       {route.page === 'platforms' && <PlatformsPage t={t} locale={preferences.locale} />}
-      <Suspense fallback={<p className="page-loading">{t('正在加载页面…', 'Loading page…')}</p>}>
+      <Suspense fallback={<div className="page-loading"><Spin size="sm" tip={t('正在加载页面…', 'Loading page…')} /></div>}>
         {route.page === 'changelog' && <ChangelogPage t={t} />}
         {route.page === 'icons' && <IconsPage t={t} locale={preferences.locale} />}
         {route.page === 'search' && <SearchPage t={t} locale={preferences.locale} />}
@@ -258,7 +274,13 @@ export function App() {
       <p>{t('当前页面已阻止覆盖写入，避免覆盖另一个标签页保存的内容。重新载入后会使用最新数据。', 'Saving is blocked here so the other tab’s changes are not overwritten. Reload to continue with the latest data.')}</p>
     </Dialog>
     <Dialog open={helpOpen} onOpenChange={setHelpOpen} title={t('关于演示空间', 'About the demo space')} closeLabel={t('关闭', 'Close')}>
-      <div className="help-content"><p>{t('这里使用合成资源与示例成员。资源、文档和偏好仅保存在当前浏览器，不会发送到产品服务，也没有真实账号登录。', 'This space uses synthetic resources and a demo member. Resources, documents and preferences are saved only in this browser. There is no product service or real sign-in.')}</p>
+      <div className="help-content">
+        <p>
+          {t(
+            '这里使用合成资源与示例成员。资源、文档和偏好仅保存在当前浏览器，不会发送到产品服务，也没有真实账号登录。',
+            'This space uses synthetic resources and a demo member. Resources, documents and preferences are saved only in this browser. There is no product service or real sign-in.',
+          )}
+        </p>
         <p>{t('你可以尝试搜索、筛选、新建资源、编辑文档和切换外观。浏览器清除站点数据后，本地修改也会移除。', 'Try searching, filtering, creating resources, editing documents and changing appearance. Clearing site data also removes your local changes.')}</p>
         <a className="text-link" href="https://github.com/RadishIntelligence/RadishUI">{t('查看 RadishUI 项目', 'View the RadishUI project')} ↗</a>
         <a className="text-link" href={`${import.meta.env.BASE_URL}third-party-notices.txt`}>{t('第三方许可声明', 'Third-party license notices')}</a>

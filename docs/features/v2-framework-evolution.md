@@ -99,15 +99,12 @@
 
 ---
 
-## 下一步：M4 展示站「去 Demo 化」品牌重构（待启动）
+## M4 展示站「去 Demo 化」品牌重构（已并入 F-05 Phase 6 完成）
 
-- 清理展示站面向外部访问者的内部工程代号（如 `F-02.4` / `E-03`），分离「设计系统主站」与「演示工作台」体验；
-- Bento 真实组件交互首页、全站浮动 Theme Studio（基于 `<Theme>` 与 `<Popover>`）、可视缩略图目录与交互式 Props Playground；
-- 在 M3 / M4 收口节点统一补跑 Safari / Firefox 全量跨端复验。
-
-> M3 每批完成后同步补齐组件目录、中英双语 API / 行为声明 / 示例、`llms.txt` 与 Playwright 交互断言；待 M3 收口后进入 **M4（展示站去 Demo 化、Bento 首页、全站浮动 Theme Studio、可视目录缩略图与 Props Playground）**，并在 M3/M4 关键里程碑节点统一补做 Safari / Firefox 跨端复验。
+- 已于 2026-12-23 在 [F-05 Phase 6](antd-parity-roadmap.md#phase-6旗舰级文档站与-playground设计基线与验收)（`27c11eb`）全部落地：清理展示站面向外部访问者的内部工程代号、分离设计系统主站与演示工作台、交付 Bento 真实组件交互首页、全站浮动 Theme Studio、70 条目可视缩略图目录、交互式 Props Playground 与企业级综合演练场；
+- 同日完成 Chrome（51/51）、Firefox 159.0.1（165/165）与 Safari 27.3（165/165）三端全量复验，并提交跨端修复（`35396cd`）。
 
 ## 验收与边界
 
 - 验收标准：WCAG 2.1 对比度全项达标（正文 ≥ 4.5:1、控件边界 ≥ 3:1）、`npm run build` / `npm run pack:verify` / Playwright 交互回归全绿、1440 / 390 / 明暗与多预设实图核对无溢出与对比度问题。
-- 遗留边界：跨浏览器（Safari / Firefox）全量复验可随 M2 合并阶段复查或在版本发行前统一完成；真实屏幕阅读器与 Windows 高对比实机测试仍为长期未覆盖项。
+- 遗留边界：F-04 / F-05 三端跨浏览器复验已于 2026-12-23 完成；真实屏幕阅读器（VoiceOver / NVDA）、Windows 真实高对比实机、实体设备与真实 200% 整页缩放仍为长期未覆盖项。

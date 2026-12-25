@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Button, Card, ConfirmDialog, DescriptionList, Dialog, Drawer, Form, FormField, IconButton, InlineAlert, Input, Progress, Separator, StatusBadge, TableOfContents, Textarea, Tag, type FormErrors } from '@radishintelligence/radish-ui-react';
+import {
+  Button, Card, ConfirmDialog, DescriptionList, Dialog, Drawer, Form, FormField,
+  IconButton, InlineAlert, Input, Progress, Result, Separator, Spin, StatusBadge,
+  TableOfContents, Tag, Textarea, type FormErrors,
+} from '@radishintelligence/radish-ui-react';
 import { Check, ChevronLeft, Copy, Info, ListTree, LockKeyhole, Pencil, Share2 } from 'lucide-react';
 import { articleForResource, welcomeArticle } from './document-seed';
 import { formatDate, isArticles, parseArticle, type Article, type Preferences, type Resource, type Translate } from './model';
@@ -21,8 +25,21 @@ function headingScrollTop(root: HTMLElement, heading: HTMLElement) {
 export function ArticlePage(props: ArticlePageProps) {
   const resource = props.resources?.find(item => item.id === props.resourceId);
   if (props.resourceId && props.resourceId !== 'welcome' && !resource) {
-    if (props.resources === undefined && !props.resourcesError) return <p role="status">{props.t('正在读取文档…', 'Loading document…')}</p>;
-    return <div className="resource-state"><InlineAlert tone="danger">{props.t('资源不存在或未能读取。', 'This resource is missing or could not be read.')}</InlineAlert><a className="text-link" href="#/resources">{props.t('返回资源库', 'Back to resources')}</a></div>;
+    if (props.resources === undefined && !props.resourcesError) {
+      return <div className="resource-state">
+        <Spin tip={props.t('正在读取文档…', 'Loading document…')} />
+      </div>;
+    }
+    return <div className="resource-state">
+      <Result
+        status="404"
+        title={props.t('资源不存在或未能读取', 'This resource is missing or could not be read')}
+        subTitle={props.resourcesError}
+        extra={<Button asChild variant="secondary">
+          <a href="#/resources">{props.t('返回资源库', 'Back to resources')}</a>
+        </Button>}
+      />
+    </div>;
   }
   return <DocumentReader {...props} key={props.resourceId ?? 'welcome'} resource={resource} />;
 }
@@ -170,15 +187,53 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
     {storeError && <div className="document-storage-error"><InlineAlert tone="danger" title={t('本地文档未能读取', 'Local documents could not be read')}>{storeError}</InlineAlert>
       <Button variant="secondary" onClick={() => { setRestoreError(''); setRestoreOpen(true); }}>{t('重新初始化文档库', 'Reinitialize documents')}</Button></div>}
     {editing ? <Form className="document-editor" validate={validateForm} onValidSubmit={save}>
-      <FormField id="document-title" label={t('文档标题', 'Document title')} hint={t('最多 120 个字符。', 'Up to 120 characters.')} error={titleError} required><Input ref={titleInput} value={draft.title} maxLength={120} onBlur={validateTitle} onChange={event => { setDraft({ ...draft, title: event.target.value }); setTitleError(''); }} /></FormField>
-      <FormField id="document-body" label={t('正文', 'Content')} hint={t('使用 ## 和 ### 分别表示二、三级标题；以 > 开头添加提示。其他内容以纯文本显示。', 'Use ## and ### for section and subsection headings, or > for a callout. Other content is displayed as plain text.')}>
+      <FormField
+        id="document-title"
+        label={t('文档标题', 'Document title')}
+        hint={t('最多 120 个字符。', 'Up to 120 characters.')}
+        error={titleError}
+        required>
+        <Input
+          ref={titleInput}
+          value={draft.title}
+          maxLength={120}
+          onBlur={validateTitle}
+          onChange={event => { setDraft({ ...draft, title: event.target.value }); setTitleError(''); }}
+        />
+      </FormField>
+      <FormField
+        id="document-body"
+        label={t('正文', 'Content')}
+        hint={t(
+          '使用 ## 和 ### 分别表示二、三级标题；以 > 开头添加提示。其他内容以纯文本显示。',
+          'Use ## and ### for section and subsection headings, or > for a callout. Other content is displayed as plain text.',
+        )}>
         <Textarea value={draft.body} maxLength={50000} rows={18} onChange={event => setDraft({ ...draft, body: event.target.value })} />
       </FormField>
       {formError && <InlineAlert tone="danger">{formError}</InlineAlert>}
       <div className="editor-actions"><Button variant="secondary" onClick={() => { if (dirty) setDiscardOpen(true); else exitEditing(); }}>{t('取消', 'Cancel')}</Button><Button type="submit" disabled={!dirty || externalChange || Boolean(storeError)}>{t('保存文档', 'Save document')}</Button></div>
     </Form> : <div className="document-layout">
       <article className="article-body" data-font-size={preferences.fontSize} data-line-height={preferences.lineHeight}>
-        <header className="article-header"><h1>{article.title}</h1><div className="article-meta"><span>{resource?.creator ?? t('林杏', 'Lin Xing')}</span><span>·</span><time dateTime={article.updatedAt}>{formatDate(article.updatedAt, preferences.locale)}</time><span>·</span><span>{t(`约 ${Math.max(1, Math.ceil(article.body.length / 350))} 分钟`, `${Math.max(1, Math.ceil(article.body.length / 350))} min read`)}</span><StatusBadge tone={readonly ? 'neutral' : dirty ? 'warning' : 'success'}>{readonly ? <LockKeyhole /> : dirty ? <Pencil /> : <Check />}{readonly ? t('只读', 'Read only') : dirty ? t('未保存', 'Unsaved') : t('已保存', 'Saved')}</StatusBadge><StatusBadge tone="info">Workbench</StatusBadge></div></header>
+        <header className="article-header">
+          <h1>{article.title}</h1>
+          <div className="article-meta">
+            <span>{resource?.creator ?? t('林杏', 'Lin Xing')}</span>
+            <span>·</span>
+            <time dateTime={article.updatedAt}>{formatDate(article.updatedAt, preferences.locale)}</time>
+            <span>·</span>
+            <span>
+              {t(
+                `约 ${Math.max(1, Math.ceil(article.body.length / 350))} 分钟`,
+                `${Math.max(1, Math.ceil(article.body.length / 350))} min read`,
+              )}
+            </span>
+            <StatusBadge tone={readonly ? 'neutral' : dirty ? 'warning' : 'success'}>
+              {readonly ? <LockKeyhole /> : dirty ? <Pencil /> : <Check />}
+              {readonly ? t('只读', 'Read only') : dirty ? t('未保存', 'Unsaved') : t('已保存', 'Saved')}
+            </StatusBadge>
+            <StatusBadge tone="info">Workbench</StatusBadge>
+          </div>
+        </header>
         {blocks.length ? blocks.map((block, index) => block.type === 'heading' ? block.level === 2
           ? <h2 className="article-heading" id={block.id} key={block.id}>{block.text}</h2>
           : <h3 className="article-heading" id={block.id} key={block.id}>{block.text}</h3>

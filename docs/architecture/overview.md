@@ -41,6 +41,6 @@ flowchart LR
 
 ## 平台边界
 
-- React：React 19 共享包已覆盖 **70 个目录条目**（56 个组件与 14 个页面/全局原语；按站内真实页面采用诚实分为 41 内部稳定 / 29 预览），已完成 Chrome（51/51）、Firefox 159.0.1（165/165）与 Safari 27.3（165/165）全量跨端复验，并经 `apps/docs` 与 RadishX 路线 1 真实站点验证；React 18 与 SSR / RSC 尚未验证。
+- React：React 19 共享包已覆盖 **70 个目录条目**（56 个组件与 14 个页面/全局原语；按站内真实页面采用诚实分为 49 内部稳定 / 21 预览），已完成 Chrome、Firefox 159.0.1 与 Safari 27.3 跨端验证，并经 `apps/docs` 与 RadishX 路线 1 真实站点验证；React 18 与 SSR / RSC 尚未验证。
 - Flutter：当前只有目录说明，按所有者决定暂缓启动，未安装 SDK、创建 pub 包或宣称组件可用。
 - egui、Root 与 Godot：根据真实采用需求提供适配，不进入当前运行依赖。

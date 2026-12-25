@@ -148,7 +148,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Initial- or image-based avatar and AvatarGroup stacking (with max and +N overflow pill), three sizes; purely presentational and stays out of the Tab order.',
   },
   {
-    id: 'badge', name: 'Badge', group: 'selection', status: 'preview', detail: true,
+    id: 'badge', name: 'Badge', group: 'selection', status: 'stable', detail: true,
     summary: '数字角标、99+ 封顶、状态红点与行内状态点；六档语义色，区分于文字状态标签 StatusBadge。',
     summaryEn: 'Numeric badge, 99+ overflow cap, status dot, and inline status indicator across six semantic tones, distinct from StatusBadge.',
   },
@@ -228,7 +228,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Lightweight interactive overlay supporting side, alignment, arrow, collision avoidance, and symmetric motion; Escape or outside click closes and returns focus.',
   },
   {
-    id: 'popconfirm', name: 'Popconfirm', group: 'feedback', status: 'preview', detail: true,
+    id: 'popconfirm', name: 'Popconfirm', group: 'feedback', status: 'stable', detail: true,
     summary: '原地轻量气泡确认，支持 warning / danger / info 语义与异步 Promise 自动 loading 拦截关闭。',
     summaryEn: 'Inline popover confirmation supporting warning, danger, and info tones plus automatic async Promise loading states.',
   },
@@ -253,7 +253,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Empty-result or first-use state: icon, title, description, and action; start or center alignment, and it can fill the list area.',
   },
   {
-    id: 'result', name: 'Result', group: 'feedback', status: 'preview', detail: true,
+    id: 'result', name: 'Result', group: 'feedback', status: 'stable', detail: true,
     summary: '结果状态页：支持 success / info / warning / error / 404 / 403 / 500 内置图标、说明、操作区与明细区域。',
     summaryEn: 'Outcome status view with built-in icons for success, info, warning, error, 404, 403, and 500 plus actions and detail content.',
   },
@@ -268,7 +268,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Linear, circular, and dashboard progress indicators supporting determinate/indeterminate modes, five semantic tones, and custom formatting.',
   },
   {
-    id: 'spin', name: 'Spin', group: 'feedback', status: 'preview', detail: true,
+    id: 'spin', name: 'Spin', group: 'feedback', status: 'stable', detail: true,
     summary: '独立加载指示器与容器级半透明遮罩，支持延迟防闪烁、提示文案、aria-busy 与减少动效降级。',
     summaryEn: 'Standalone spinner and container loading overlay with anti-flicker delay, tip copy, aria-busy, and reduced-motion fallback.',
   },
@@ -343,12 +343,12 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Declarative data table engine with sorting, column filters, left/right fixed columns, row selection, expandable rows, tree rows, and built-in loading/empty states.',
   },
   {
-    id: 'timeline', name: 'Timeline', group: 'primitives', status: 'preview', detail: true,
+    id: 'timeline', name: 'Timeline', group: 'primitives', status: 'stable', detail: true,
     summary: '垂直时间轴：支持六档语义节点色、自定义图标、倒序排列与进行中加载尾节点。',
     summaryEn: 'Vertical timeline supporting six semantic dot tones, custom icons, reverse ordering, and a pending loading tail node.',
   },
   {
-    id: 'statistic', name: 'Statistic', group: 'primitives', status: 'preview', detail: true,
+    id: 'statistic', name: 'Statistic', group: 'primitives', status: 'stable', detail: true,
     summary: '指标数值展示原语：内置本地化千分位与精度控制、前后缀、趋势涨跌胶囊与加载骨架。',
     summaryEn: 'Metric figure primitive with localized number formatting, precision, affixes, trend pills, and loading skeleton.',
   },
@@ -358,7 +358,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Media image with a built-in lightbox preview supporting zoom, rotation, error fallback, and scroll-safe focus return.',
   },
   {
-    id: 'typography', name: 'Typography', group: 'primitives', status: 'preview', detail: true,
+    id: 'typography', name: 'Typography', group: 'primitives', status: 'stable', detail: true,
     summary: '排版增强原语：提供 Title / Text / Paragraph、七档语义色、行内代码、多行截断与一键复制。',
     summaryEn: 'Typography primitives providing Title, Text, and Paragraph with semantic tones, inline code, multi-line ellipsis, and one-click copy.',
   },
@@ -378,7 +378,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Global configuration and locale provider switching built-in zhCN / enUS component dictionaries, default control size, and scoped theme options.',
   },
   {
-    id: 'scroll-area', name: 'ScrollArea', group: 'primitives', status: 'preview', detail: true,
+    id: 'scroll-area', name: 'ScrollArea', group: 'primitives', status: 'stable', detail: true,
     summary: '克制细轨道自定义滚动区域，支持垂直、水平与双向滚动以及悬停/常驻显示策略。',
     summaryEn: 'Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling with hover or persistent visibility.',
   },

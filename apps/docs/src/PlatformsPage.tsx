@@ -1,4 +1,4 @@
-import { Card, DescriptionList, StatusBadge, Tag } from '@radishintelligence/radish-ui-react';
+import { Card, DescriptionList, StatusBadge, Tag, TypographyText } from '@radishintelligence/radish-ui-react';
 import { ArrowUpRight, Boxes, Code2, Layers, Package } from 'lucide-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
@@ -14,32 +14,97 @@ export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: 
   const primitiveCount = componentCatalog.filter(item => item.group === 'primitives').length;
   const componentCount = componentCatalog.length - primitiveCount;
   const platforms = [
-    { icon: Package, title: 'Tokens', text: t('JSON 单一来源，生成 CSS 语义变量；颜色、字体、间距、圆角与状态共用一套角色。', 'A single JSON source generates CSS semantic variables for color, type, space, radius, and state.'), status: t('已建立', 'Established'), tone: 'success' as const, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/tokens' },
-    { icon: Code2, title: 'React', text: t(`${componentCount} 个共享组件与 ${primitiveCount} 个页面原语，展示站直接引用 workspace 源码；${siteVersion} 已发布到受限 GitHub Packages。`, `The preview imports ${componentCount} shared components and ${primitiveCount} page primitives directly from the workspace; ${siteVersion} is published on restricted GitHub Packages.`), status: t('受限发行', 'Restricted release'), tone: 'success' as const, href: '#/catalog' },
-    { icon: Layers, title: 'Flutter', text: t('预留主题与组件适配目录；等真实试点、范围和产物格式确认。', 'Reserved theme and component adapter directory, pending a real pilot, scope, and output format.'), status: t('待建设', 'Planned'), tone: 'neutral' as const, href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/flutter' },
+    {
+      icon: Package,
+      title: 'Tokens',
+      text: t(
+        'JSON 单一来源，生成 CSS 语义变量；颜色、字体、间距、圆角与状态共用一套角色。',
+        'A single JSON source generates CSS semantic variables for color, type, space, radius, and state.',
+      ),
+      status: t('已建立', 'Established'),
+      tone: 'success' as const,
+      href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/tokens',
+    },
+    {
+      icon: Code2,
+      title: 'React',
+      text: t(
+        `${componentCount} 个共享组件与 ${primitiveCount} 个页面原语，展示站直接引用 workspace 源码；${siteVersion} 已发布到受限 GitHub Packages。`,
+        `The preview imports ${componentCount} shared components and ${primitiveCount} page primitives directly from the workspace; ${siteVersion} is published on restricted GitHub Packages.`,
+      ),
+      status: t('受限发行', 'Restricted release'),
+      tone: 'success' as const,
+      href: '#/catalog',
+    },
+    {
+      icon: Layers,
+      title: 'Flutter',
+      text: t(
+        '预留主题与组件适配目录；等真实试点、范围和产物格式确认。',
+        'Reserved theme and component adapter directory, pending a real pilot, scope, and output format.',
+      ),
+      status: t('待建设', 'Planned'),
+      tone: 'neutral' as const,
+      href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/flutter',
+    },
   ] as const;
+
   const packageSpecs = [
-    { label: 'Registry', value: <code>npm.pkg.github.com</code> },
-    { label: t('React 包', 'React package'), value: <code>@radishintelligence/radish-ui-react</code> },
-    { label: t('Tokens 包', 'Tokens package'), value: <code>@radishintelligence/radish-ui-tokens</code> },
-    { label: t('最近发行', 'Latest release'), value: <a className="platform-inline-link" href={latestReleaseUrl}><code>v{siteVersion}</code> ({latestReleaseTag} ↗)</a> },
+    { label: 'Registry', value: <TypographyText code copyable>npm.pkg.github.com</TypographyText> },
+    {
+      label: t('React 包', 'React package'),
+      value: <TypographyText code copyable>@radishintelligence/radish-ui-react</TypographyText>,
+    },
+    {
+      label: t('Tokens 包', 'Tokens package'),
+      value: <TypographyText code copyable>@radishintelligence/radish-ui-tokens</TypographyText>,
+    },
+    {
+      label: t('最近发行', 'Latest release'),
+      value: <a className="platform-inline-link" href={latestReleaseUrl}>
+        <code>v{siteVersion}</code> ({latestReleaseTag} ↗)
+      </a>,
+    },
     { label: t('支持范围', 'Runtime support'), value: 'React 19 · ESM · TypeScript · CSS' },
     { label: t('运行依赖', 'Runtime deps'), value: <code>radix-ui · tokens</code> },
   ];
+
   const boundaries = [
-    { title: t('设计系统负责', 'Owned by RadishUI'), text: t('语义 token、视觉层级、通用交互组件与可访问性状态。', 'Semantic tokens, visual hierarchy, shared interactive components, and accessibility states.') },
-    { title: t('产品侧负责', 'Owned by products'), text: t('业务数据、接口请求、身份权限、路由与领域组件。', 'Business data, API requests, auth and permissions, routing, and domain components.') },
-    { title: t('显式版本升级', 'Explicit upgrades'), text: t('消费方按固定版本升级生效并保留回滚路径，不自动改写产品。', 'Consumers upgrade on pinned versions with rollback paths rather than receiving silent overrides.') },
+    {
+      title: t('设计系统负责', 'Owned by RadishUI'),
+      text: t('语义 token、视觉层级、通用交互组件与可访问性状态。', 'Semantic tokens, visual hierarchy, shared interactive components, and accessibility states.'),
+    },
+    {
+      title: t('产品侧负责', 'Owned by products'),
+      text: t('业务数据、接口请求、身份权限、路由与领域组件。', 'Business data, API requests, auth and permissions, routing, and domain components.'),
+    },
+    {
+      title: t('显式版本升级', 'Explicit upgrades'),
+      text: t('消费方按固定版本升级生效并保留回滚路径，不自动改写产品。', 'Consumers upgrade on pinned versions with rollback paths rather than receiving silent overrides.'),
+    },
   ] as const;
+
   return <section className="platforms-page">
     <PageHeader title={t('平台与接入', 'Platforms & adoption')} back={{ href: '#/overview', label: t('概览', 'Overview') }} />
-    <div className="platforms-grid">{platforms.map(({ icon: Icon, title, text, status, tone, href }) => <Card asChild key={title}><a className="platform-card" href={href}>
-      <div className="platform-card-head"><span className="platform-icon"><Icon size={20} aria-hidden="true" /></span><StatusBadge tone={tone}>{status}</StatusBadge></div>
-      <h2>{title}</h2><p>{text}</p><span className="platform-link">{t('查看范围', 'View scope')}<ArrowUpRight size={16} aria-hidden="true" /></span>
-    </a></Card>)}</div>
+    <div className="platforms-grid">
+      {platforms.map(({ icon: Icon, title, text, status, tone, href }) => <Card asChild key={title}>
+        <a className="platform-card" href={href}>
+          <div className="platform-card-head">
+            <span className="platform-icon"><Icon size={20} aria-hidden="true" /></span>
+            <StatusBadge tone={tone}>{status}</StatusBadge>
+          </div>
+          <h2>{title}</h2>
+          <p>{text}</p>
+          <span className="platform-link">{t('查看范围', 'View scope')}<ArrowUpRight size={16} aria-hidden="true" /></span>
+        </a>
+      </Card>)}
+    </div>
     <div className="overview-section-head">
       <h2>{t('接入与边界', 'Adoption & boundaries')}</h2>
-      <a className="overview-link" href="https://github.com/RadishIntelligence/RadishUI/tree/master/docs">{t('阅读架构与接入文档', 'Read architecture and adoption docs')}<ArrowUpRight size={16} aria-hidden="true" /></a>
+      <a className="overview-link" href="https://github.com/RadishIntelligence/RadishUI/tree/master/docs">
+        {t('阅读架构与接入文档', 'Read architecture and adoption docs')}
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </a>
     </div>
     <div className="platform-details-grid">
       <Card className="platform-detail-card">
@@ -48,16 +113,23 @@ export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: 
           <StatusBadge tone="info">{t('受限通道', 'Restricted')}</StatusBadge>
         </div>
         <DescriptionList items={packageSpecs} />
-        <div className="platform-tags"><Tag>GitHub Packages</Tag><Tag>@radishintelligence</Tag><Tag>ESM + DTS</Tag><Tag>{t('内置基础图标', 'Bundled UI icons')}</Tag></div>
+        <div className="platform-tags">
+          <Tag>GitHub Packages</Tag>
+          <Tag>@radishintelligence</Tag>
+          <Tag>ESM + DTS</Tag>
+          <Tag>{t('内置基础图标', 'Bundled UI icons')}</Tag>
+        </div>
       </Card>
       <Card className="platform-detail-card">
         <div className="platform-detail-head">
           <h3>{t('职责分工与升级', 'Responsibilities & upgrades')}</h3>
         </div>
-        <ul className="platform-rules">{boundaries.map(item => <li key={item.title}>
-          <strong>{item.title}</strong>
-          <span>{item.text}</span>
-        </li>)}</ul>
+        <ul className="platform-rules">
+          {boundaries.map(item => <li key={item.title}>
+            <strong>{item.title}</strong>
+            <span>{item.text}</span>
+          </li>)}
+        </ul>
       </Card>
     </div>
     <Card className="platform-detail-card platform-theme-card">
@@ -65,10 +137,21 @@ export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: 
         <h3>{t('主题初始化与 theme-color 同步', 'Theme initialization & theme-color sync')}</h3>
         <Tag>FOUC-free</Tag>
       </div>
-      <DocCode code={themeInitCode[locale === 'en' ? 'en' : 'zh']} html={themeHighlightedCode[locale === 'en' ? 'en' : 'zh']}
-        label={t('复制主题初始化范例', 'Copy theme initialization snippet')} t={t} />
+      <DocCode
+        code={themeInitCode[locale === 'en' ? 'en' : 'zh']}
+        html={themeHighlightedCode[locale === 'en' ? 'en' : 'zh']}
+        label={t('复制主题初始化范例', 'Copy theme initialization snippet')}
+        t={t}
+      />
     </Card>
     <div className="platform-footer-spacer" aria-hidden="true" />
-    <div className="platform-footer"><a className="platform-footer-link" href="#/changelog">{t('工作区最新 / next', 'Workspace latest / next')} · {t('变更记录', 'Changelog')}</a><a className="platform-footer-link" href="#/icons">{t('图标参考', 'Icon reference')}</a><span>React 19 · v{siteVersion}</span><span><Boxes size={16} aria-hidden="true" />{t('Flutter 预留', 'Flutter reserved')}</span></div>
+    <div className="platform-footer">
+      <a className="platform-footer-link" href="#/changelog">
+        {t('工作区最新 / next', 'Workspace latest / next')} · {t('变更记录', 'Changelog')}
+      </a>
+      <a className="platform-footer-link" href="#/icons">{t('图标参考', 'Icon reference')}</a>
+      <span>React 19 · v{siteVersion}</span>
+      <span><Boxes size={16} aria-hidden="true" />{t('Flutter 预留', 'Flutter reserved')}</span>
+    </div>
   </section>;
 }

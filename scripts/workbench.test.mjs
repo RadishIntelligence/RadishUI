@@ -101,7 +101,10 @@ test('changelog records stay sorted and link to existing pages', () => {
   const dates = changelog.map(entry => entry.date);
   assert.deepEqual(dates, [...dates].sort().reverse(), '变更记录按日期倒序');
   assert.equal(new Set(dates).size, dates.length, '变更记录日期不重复');
-  const standaloneHrefs = new Set(['#/overview', '#/catalog', '#/platforms', '#/changelog', '#/resources', '#/settings', '#/document', '#/foundations', '#/search']);
+  const standaloneHrefs = new Set([
+    '#/overview', '#/catalog', '#/playground', '#/patterns', '#/platforms',
+    '#/changelog', '#/resources', '#/settings', '#/document', '#/foundations', '#/search',
+  ]);
   for (const entry of changelog) {
     assert.match(entry.date, /^\d{4}-\d{2}-\d{2}$/, entry.date);
     assert.ok(entry.title.zh.trim() && entry.title.en.trim(), entry.date);
@@ -129,7 +132,20 @@ test('stored preferences reject missing, coerced and unknown values', () => {
   assert(isPreferences({ ...defaultPreferences, density: 'spacious' }));
   assert(isPreferences({ ...defaultPreferences, pageSize: 5 }));
   assert(isPreferences({ ...defaultPreferences, pageSize: 50 }));
-  for (const value of [null, {}, { ...defaultPreferences, theme: ['dark'] }, { ...defaultPreferences, locale: 'fr' }, { ...defaultPreferences, showToc: 'true' }, { ...defaultPreferences, density: 'ultra' }, { ...defaultPreferences, density: 'comfortable' }, { ...defaultPreferences, pageSize: 4 }, { ...defaultPreferences, pageSize: 51 }, { ...defaultPreferences, pageSize: 1.5 }, { ...defaultPreferences, pageSize: '20' }]) assert.equal(isPreferences(value), false);
+  const invalidPreferences = [
+    null,
+    {},
+    { ...defaultPreferences, theme: ['dark'] },
+    { ...defaultPreferences, locale: 'fr' },
+    { ...defaultPreferences, showToc: 'true' },
+    { ...defaultPreferences, density: 'ultra' },
+    { ...defaultPreferences, density: 'comfortable' },
+    { ...defaultPreferences, pageSize: 4 },
+    { ...defaultPreferences, pageSize: 51 },
+    { ...defaultPreferences, pageSize: 1.5 },
+    { ...defaultPreferences, pageSize: '20' },
+  ];
+  for (const value of invalidPreferences) assert.equal(isPreferences(value), false);
 });
 
 test('version 2 preferences gain the default page size without losing their appearance', () => {

@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, Menu, Pagination, Select, Table, Textarea, Tag, TagInput, ToggleGroup, Upload, type FormErrors, type UploadFile } from '@radishintelligence/radish-ui-react';
+import {
+  Badge, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty,
+  Form, FormField, IconButton, InlineAlert, Input, Menu, Pagination, Result, Select,
+  Spin, Table, Tag, TagInput, Textarea, ToggleGroup, Upload, type FormErrors, type UploadFile,
+} from '@radishintelligence/radish-ui-react';
 import { ArrowUpRight, FileText, History, ListChecks, LockKeyhole, MoreHorizontal, Palette, PanelsTopLeft, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { PageHeader } from './PageHeader';
 import { appendResourceTags, attachmentError, filterResources, formatDate, kindLabel, pageCount, resourceAttachmentExtensions, resourceAttachmentLimits, resourceTagError, resourceTagLimits, statusLabel, type Preferences, type Resource, type ResourceAttachment, type ResourceKind, type Translate } from './model';
@@ -12,10 +16,17 @@ function formatAttachmentSize(bytes: number) {
   return `${value >= 10 ? Math.round(value) : Number(value.toFixed(1))} KB`;
 }
 function ResourceStatus({ resource, t }: { resource: Resource; t: Translate }) {
-  return <span className={`resource-status is-${resource.status}`}>
-    {resource.status === 'readonly' ? <LockKeyhole size={16} aria-hidden="true" /> : <span className="resource-status-dot" aria-hidden="true" />}
-    {statusLabel(resource.status, t)}
-  </span>;
+  if (resource.status === 'readonly') {
+    return <span className="resource-status is-readonly">
+      <LockKeyhole size={16} aria-hidden="true" />
+      {statusLabel(resource.status, t)}
+    </span>;
+  }
+  return <Badge
+    className={`resource-status is-${resource.status}`}
+    tone={resource.status === 'ready' ? 'success' : 'warning'}
+    text={statusLabel(resource.status, t)}
+  />;
 }
 
 interface ResourcesPageProps {
@@ -112,9 +123,19 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
   const drawerDetails = selected && <ResourceDetails variant="drawer" resource={selected} t={t} locale={locale}
     onVersion={() => setVersionTarget(selected)} onDelete={() => { setMutationError(''); setDeleteTarget(selected); }} />;
 
-  const content = error ? <div className="resource-state"><InlineAlert tone="danger" title={t('资源未能载入', 'Resources could not be loaded')}>{error}</InlineAlert>
-    <div className="state-actions"><Button variant="secondary" onClick={retry}>{t('重试', 'Retry')}</Button><Button variant="secondary" onClick={openRestore}>{t('恢复演示数据', 'Restore demo data')}</Button></div>
-  </div> : resources === undefined ? <div className="resource-state" role="status">{t('正在读取本地资源…', 'Loading local resources…')}</div>
+  const content = error ? <div className="resource-state">
+    <Result
+      status="error"
+      title={t('资源未能载入', 'Resources could not be loaded')}
+      subTitle={error}
+      extra={<>
+        <Button variant="secondary" onClick={retry}>{t('重试', 'Retry')}</Button>
+        <Button variant="secondary" onClick={openRestore}>{t('恢复演示数据', 'Restore demo data')}</Button>
+      </>}
+    />
+  </div> : resources === undefined ? <div className="resource-state">
+    <Spin tip={t('正在读取本地资源…', 'Loading local resources…')} />
+  </div>
     : <div className={`resources-layout ${selected ? '' : 'is-empty'}`}>
       <Card padding="none" className="resource-table-panel">
         <div className="resource-table-scroll">
@@ -180,7 +201,18 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
         { value: 'document', label: t('文档', 'Docs') },
         { value: 'checklist', label: t('清单', 'Lists') },
       ]} />
-        <div className="resource-search-tools"><label className="resource-search" htmlFor="resource-search"><span className="sr-only">{t('搜索资源', 'Search resources')}</span><Search size={18} aria-hidden="true" /><Input id="resource-search" type="search" value={query} placeholder={t('搜索资源…', 'Search resources…')} onChange={event => { setQuery(event.target.value); resetPage(); }} /></label>
+        <div className="resource-search-tools">
+          <label className="resource-search" htmlFor="resource-search">
+            <span className="sr-only">{t('搜索资源', 'Search resources')}</span>
+            <Search size={18} aria-hidden="true" />
+            <Input
+              id="resource-search"
+              type="search"
+              value={query}
+              placeholder={t('搜索资源…', 'Search resources…')}
+              onChange={event => { setQuery(event.target.value); resetPage(); }}
+            />
+          </label>
           <Select value={status} onValueChange={value => { setStatus(value); resetPage(); }} label={t('筛选资源状态', 'Filter resource status')} size="sm" options={[
             { value: 'all', label: t('所有状态', 'All statuses') }, { value: 'ready', label: t('已就绪', 'Ready') }, { value: 'draft', label: t('草稿', 'Draft') }, { value: 'readonly', label: t('只读', 'Read only') },
           ]} />
@@ -350,7 +382,20 @@ function CreateResource({ open, onOpenChange, t, resources, save }: { open: bool
   return <Dialog open={open} onOpenChange={onOpenChange} title={t('新建资源', 'New resource')} closeLabel={t('关闭', 'Close')} initialFocusRef={nameInput}
     footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>{t('取消', 'Cancel')}</Button><Button type="submit" form="create-resource">{t('创建资源', 'Create resource')}</Button></>}>
     <Form id="create-resource" className="resource-form" validate={validateForm} onValidSubmit={submit}>
-      <FormField id="resource-name" label={t('资源名称', 'Resource name')} required hint={t('最多 120 个字符；名称不可重复。', 'Up to 120 characters; names must be unique.')} error={nameError}><Input ref={nameInput} value={name} maxLength={120} onBlur={validateName} onChange={event => { setName(event.target.value); setNameError(''); }} /></FormField>
+      <FormField
+        id="resource-name"
+        label={t('资源名称', 'Resource name')}
+        required
+        hint={t('最多 120 个字符；名称不可重复。', 'Up to 120 characters; names must be unique.')}
+        error={nameError}>
+        <Input
+          ref={nameInput}
+          value={name}
+          maxLength={120}
+          onBlur={validateName}
+          onChange={event => { setName(event.target.value); setNameError(''); }}
+        />
+      </FormField>
       <FormField label={t('资源类型', 'Resource type')}><Select value={kind} onValueChange={value => setKind(value as ResourceKind)} options={(['document', 'spec', 'checklist', 'example'] as const).map(value => ({ value, label: kindLabel(value, t) }))} /></FormField>
       <FormField label={t('摘要', 'Summary')} hint={t('最多 1000 个字符。', 'Up to 1,000 characters.')}><Textarea value={summary} maxLength={1000} rows={3} onChange={event => setSummary(event.target.value)} /></FormField>
       <FormField id="resource-tags" label={t('标签', 'Tags')} error={tagError}

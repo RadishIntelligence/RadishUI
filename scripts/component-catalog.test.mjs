@@ -25,8 +25,11 @@ test('component catalog has unique, routable ids and known groups', () => {
 });
 
 test('component status follows real-page adoption', () => {
-  assert.deepEqual(componentCatalog.filter(component => component.status === 'preview').map(component => component.id),
-    ['input-otp', 'multi-select', 'cascader', 'color-picker', 'calendar', 'date-picker', 'date-range-picker', 'time-picker', 'tree-select', 'badge', 'checkbox-group', 'rate', 'transfer', 'accordion', 'popconfirm', 'context-menu', 'hover-card', 'result', 'skeleton', 'spin', 'steps', 'nav-menu', 'tree', 'data-table', 'timeline', 'statistic', 'image', 'typography', 'scroll-area']);
+  assert.deepEqual(componentCatalog.filter(component => component.status === 'preview').map(component => component.id), [
+    'input-otp', 'multi-select', 'cascader', 'color-picker', 'calendar', 'date-picker', 'date-range-picker',
+    'time-picker', 'tree-select', 'checkbox-group', 'rate', 'transfer', 'accordion', 'context-menu',
+    'hover-card', 'skeleton', 'steps', 'nav-menu', 'tree', 'data-table', 'image',
+  ]);
   // Component pages and interactive playgrounds are documentation showcases, not real
   // workbench adoption: exclude them so only real site pages (workbench, document,
   // foundations, chrome) decide whether a component is internally stable.
@@ -157,7 +160,17 @@ test('catalog summaries and examples keep English copy in sync', () => {
 
 test('pilot entries have API rows and a dedicated page', () => {
   const pilots = componentCatalog.filter(component => component.detail);
-  assert.deepEqual(pilots.map(component => component.id), ['button', 'icon-button', 'form-field', 'form', 'input', 'input-number', 'textarea', 'input-otp', 'select', 'combobox', 'multi-select', 'cascader', 'slider', 'color-picker', 'calendar', 'date-picker', 'date-range-picker', 'time-picker', 'tree-select', 'tag-input', 'upload', 'radio-group', 'avatar', 'badge', 'tag', 'toggle-group', 'checkbox', 'checkbox-group', 'rate', 'transfer', 'switch', 'tabs', 'status-badge', 'dialog', 'confirm-dialog', 'accordion', 'drawer', 'menu', 'popover', 'popconfirm', 'context-menu', 'hover-card', 'inline-alert', 'empty', 'result', 'skeleton', 'progress', 'spin', 'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu', 'card', 'section', 'description-list', 'table', 'tree', 'data-table', 'timeline', 'statistic', 'image', 'typography', 'separator', 'theme', 'config-provider', 'scroll-area']);
+  assert.deepEqual(pilots.map(component => component.id), [
+    'button', 'icon-button', 'form-field', 'form', 'input', 'input-number', 'textarea', 'input-otp',
+    'select', 'combobox', 'multi-select', 'cascader', 'slider', 'color-picker', 'calendar', 'date-picker',
+    'date-range-picker', 'time-picker', 'tree-select', 'tag-input', 'upload', 'radio-group', 'avatar',
+    'badge', 'tag', 'toggle-group', 'checkbox', 'checkbox-group', 'rate', 'transfer', 'switch', 'tabs',
+    'status-badge', 'dialog', 'confirm-dialog', 'accordion', 'drawer', 'menu', 'popover', 'popconfirm',
+    'context-menu', 'hover-card', 'inline-alert', 'empty', 'result', 'skeleton', 'progress', 'spin',
+    'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu',
+    'card', 'section', 'description-list', 'table', 'tree', 'data-table', 'timeline', 'statistic',
+    'image', 'typography', 'separator', 'theme', 'config-provider', 'scroll-area',
+  ]);
   for (const component of pilots) {
     const doc = pilotDocs[component.id];
     assert.ok(doc, component.id);
