@@ -201,8 +201,13 @@ export function FoundationsPage({
       <div className="foundation-font-stack"><div><strong>Sans</strong><code>Inter Variable, Inter, system CJK</code></div><div><strong>Mono</strong><code>JetBrains Mono Variable, system mono</code></div></div>
     </Section>
 
-    <Section eyebrow="03 / Icons" title={t('图标', 'Icons')}
-      description={t('组件包内置 11 个极轻基础 UI 图标（无 lucide-react 强依赖）；产品业务图标推荐按需选用 lucide-react（16 / 18 / 20，stroke 2，currentColor）。', 'The React package bundles 11 minimal built-in UI icons with no lucide-react runtime dependency; products can optionally use lucide-react (16 / 18 / 20, stroke 2, currentColor) for app icons.')}>
+    <Section
+      eyebrow="03 / Icons"
+      title={t('图标', 'Icons')}
+      description={t(
+        '组件包内置 11 个极轻基础 UI 图标（无 lucide-react 强依赖）；产品业务图标推荐按需选用 lucide-react（16 / 18 / 20，stroke 2，currentColor）。',
+        'The React package bundles 11 minimal built-in UI icons with no lucide-react runtime dependency; products can optionally use lucide-react (16 / 18 / 20, stroke 2, currentColor) for app icons.',
+      )}>
       <div className="foundation-icon-grid">{icons.map(({ Icon, label }) => <div className="foundation-icon" key={label}><Icon size={18} aria-hidden="true" /><span>{label}</span></div>)}</div>
       <div className="foundation-icon-sizes"><span><Check size={16} aria-hidden="true" />16</span><span><Check size={18} aria-hidden="true" />18</span><span><Check size={20} aria-hidden="true" />20</span></div>
     </Section>
@@ -223,16 +228,50 @@ export function FoundationsPage({
       <div className="foundation-shape-grid">
         <Card className="foundation-shape-card"><span className="foundation-meta">{t('间距', 'Spacing')}</span>{spaces.map(space => <div className="foundation-space-row" key={space}><code>{space}</code><span className="foundation-space-bar" style={{ width: `var(--rd-${space})` }} aria-hidden="true" /></div>)}</Card>
         <Card className="foundation-shape-card"><span className="foundation-meta">{t('圆角', 'Radius')}</span><div className="foundation-radius-grid">{radii.map(radius => <div className="foundation-radius" key={radius} style={{ borderRadius: `var(--rd-${radius})` }}><code>{radius}</code></div>)}</div></Card>
-        <Card className="foundation-shape-card"><span className="foundation-meta">{t('层级', 'Elevation')}</span><div className="foundation-shadow-grid"><div className="foundation-shadow" style={{ boxShadow: 'var(--rd-shadow-raised)' }}><code>shadow-raised</code></div><div className="foundation-shadow" style={{ boxShadow: 'var(--rd-shadow-popup)' }}><code>shadow-popup</code></div></div></Card>
+        <Card className="foundation-shape-card">
+          <span className="foundation-meta">{t('层级', 'Elevation')}</span>
+          <div className="foundation-shadow-grid">
+            <div className="foundation-shadow" style={{ boxShadow: 'var(--rd-shadow-raised)' }}>
+              <code>shadow-raised</code>
+            </div>
+            <div className="foundation-shadow" style={{ boxShadow: 'var(--rd-shadow-popup)' }}>
+              <code>shadow-popup</code>
+            </div>
+          </div>
+        </Card>
       </div>
     </Section>
 
     <Section eyebrow="05 / States" title={t('组件状态', 'Component states')}
       description={t('状态不只靠颜色：动作、文字、边框和焦点共同说明当前可做什么。', 'State is not color alone: action, text, border, and focus together explain what can be done.')}>
       <div className="foundation-state-grid">
-        <Card className="foundation-state-card"><span className="foundation-meta">{t('按钮', 'Buttons')}</span><div className="foundation-state-row"><Button>{t('主要', 'Primary')}</Button><Button variant="soft">{t('柔底', 'Soft')}</Button><Button variant="secondary">{t('次要', 'Secondary')}</Button><Button variant="outline">{t('描边', 'Outline')}</Button><Button variant="ghost">{t('幽灵', 'Ghost')}</Button><Button variant="danger">{t('危险', 'Danger')}</Button><Button variant="danger-soft">{t('柔危', 'Danger Soft')}</Button><Button loading>{t('处理中', 'Loading')}</Button><Button disabled>{t('不可用', 'Disabled')}</Button></div></Card>
+        <Card className="foundation-state-card">
+          <span className="foundation-meta">{t('按钮', 'Buttons')}</span>
+          <div className="foundation-state-row">
+            <Button>{t('主要', 'Primary')}</Button>
+            <Button variant="soft">{t('柔底', 'Soft')}</Button>
+            <Button variant="secondary">{t('次要', 'Secondary')}</Button>
+            <Button variant="outline">{t('描边', 'Outline')}</Button>
+            <Button variant="ghost">{t('幽灵', 'Ghost')}</Button>
+            <Button variant="danger">{t('危险', 'Danger')}</Button>
+            <Button variant="danger-soft">{t('柔危', 'Danger Soft')}</Button>
+            <Button loading>{t('处理中', 'Loading')}</Button>
+            <Button disabled>{t('不可用', 'Disabled')}</Button>
+          </div>
+        </Card>
         <Card className="foundation-state-card"><FormField label={t('错误字段', 'Invalid field')} error={t('请补充适用范围。', 'Add the applicable scope.')}><Input readOnly value={t('保留输入，说明原因', 'Input stays, explain why')} /></FormField></Card>
-        <Card className="foundation-state-card"><span className="foundation-meta">{t('标签与状态', 'Tags & status')}</span><div className="foundation-state-row"><Tag>排版</Tag><Tag>English tag</Tag><StatusBadge tone="accent">{t('主轴', 'Accent')}</StatusBadge><StatusBadge tone="info">{t('信息', 'Info')}</StatusBadge><StatusBadge tone="success">{t('已就绪', 'Ready')}</StatusBadge><StatusBadge tone="warning">{t('草稿', 'Draft')}</StatusBadge><StatusBadge tone="danger">{t('失败', 'Failed')}</StatusBadge></div></Card>
+        <Card className="foundation-state-card">
+          <span className="foundation-meta">{t('标签与状态', 'Tags & status')}</span>
+          <div className="foundation-state-row">
+            <Tag>排版</Tag>
+            <Tag>English tag</Tag>
+            <StatusBadge tone="accent">{t('主轴', 'Accent')}</StatusBadge>
+            <StatusBadge tone="info">{t('信息', 'Info')}</StatusBadge>
+            <StatusBadge tone="success">{t('已就绪', 'Ready')}</StatusBadge>
+            <StatusBadge tone="warning">{t('草稿', 'Draft')}</StatusBadge>
+            <StatusBadge tone="danger">{t('失败', 'Failed')}</StatusBadge>
+          </div>
+        </Card>
         <Card className="foundation-state-card">
           <FormField label={t('快速定位组件', 'Jump to component')}>
             <Combobox

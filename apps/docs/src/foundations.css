@@ -1,6 +1,12 @@
 .foundations-page { max-width: 1184px; min-width: 0; }
 .foundations-back { display: inline-flex; align-items: center; gap: 4px; }
-.foundation-preset-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rd-space-2) var(--rd-space-3); padding: var(--rd-space-2) var(--rd-space-3); border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-control); background: var(--rd-bg-surface); box-shadow: var(--rd-specular-surface), var(--rd-shadow-xs); }
+.foundation-preset-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--rd-space-2) var(--rd-space-3); padding: var(--rd-space-2) var(--rd-space-3);
+  border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-control);
+  background: var(--rd-bg-surface);
+  box-shadow: var(--rd-specular-surface), var(--rd-shadow-xs);
+}
 .foundation-preset-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--rd-space-2); font-size: var(--rd-font-size-xs); font-weight: 500; color: var(--rd-text-primary); }
 .foundation-preset-label code { padding: 1px 6px; border-radius: var(--rd-radius-xs); background: var(--rd-bg-muted); color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); }
 .foundation-preset-popover { display: grid; gap: var(--rd-space-2); min-width: 220px; }
@@ -12,7 +18,14 @@
 .foundation-theme-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rd-space-1) var(--rd-space-3); margin-bottom: var(--rd-space-3); }
 .foundation-theme-head code { color: var(--rd-text-secondary); overflow-wrap: anywhere; }
 .foundation-swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-space-1); }
-.foundation-swatch { display: flex; align-items: center; gap: var(--rd-space-2); min-width: 0; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--rd-radius-control); background: transparent; color: var(--rd-text-primary); text-align: left; cursor: pointer; transition: border-color var(--rd-motion-fast) var(--rd-ease-enter), background-color var(--rd-motion-fast) var(--rd-ease-enter); }
+.foundation-swatch {
+  display: flex; align-items: center; gap: var(--rd-space-2); min-width: 0; padding: 6px 8px;
+  border: 1px solid transparent; border-radius: var(--rd-radius-control);
+  background: transparent; color: var(--rd-text-primary); text-align: left; cursor: pointer;
+  transition:
+    border-color var(--rd-motion-fast) var(--rd-ease-enter),
+    background-color var(--rd-motion-fast) var(--rd-ease-enter);
+}
 .foundation-swatch:hover { border-color: var(--rd-border-soft); background: var(--rd-bg-surface); }
 .foundation-swatch:focus-visible { outline: 1px solid var(--rd-focus-ring); outline-offset: 2px; }
 .foundation-swatch.is-copied { border-color: var(--rd-text-action); background: var(--rd-bg-selected); }

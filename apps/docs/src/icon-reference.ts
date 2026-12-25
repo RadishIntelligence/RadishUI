@@ -1,5 +1,11 @@
 import type { LucideIcon } from 'lucide-react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Boxes, Check, ChevronDown, ChevronLeft, Code2, Compass, Copy, FileText, FolderOpen, History, Info, Layers, LifeBuoy, ListChecks, ListTree, LockKeyhole, MoreHorizontal, Package, Palette, PanelLeftClose, PanelLeftOpen, PanelsTopLeft, Pencil, Plus, RefreshCw, Search, Share2, Shapes, ShieldCheck, SlidersHorizontal, Sparkles, Star, SunMoon, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Boxes, Check, ChevronDown, ChevronLeft,
+  Code2, Compass, Copy, FileText, FolderOpen, History, Info, Layers, LifeBuoy, ListChecks,
+  ListTree, LockKeyhole, MoreHorizontal, Package, Palette, PanelLeftClose, PanelLeftOpen,
+  PanelsTopLeft, Pencil, Plus, RefreshCw, Search, Share2, Shapes, ShieldCheck,
+  SlidersHorizontal, Sparkles, Star, SunMoon, Trash2,
+} from 'lucide-react';
 
 export type IconReferenceGroup = 'navigation' | 'action' | 'status' | 'content' | 'decoration';
 

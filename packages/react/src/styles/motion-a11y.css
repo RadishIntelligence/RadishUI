@@ -1,0 +1,124 @@
+/* A narrow desktop pane still uses desktop controls. Size touch targets by input device. */
+@media (pointer: coarse), (pointer: none) {
+  [data-rd-density="compact"] { --rd-control-height: 38px; --rd-control-height-sm: 38px; --rd-touch-height: 44px; }
+  [data-rd-density="standard"] { --rd-control-height: 42px; --rd-control-height-sm: 42px; --rd-touch-height: 44px; }
+  [data-rd-density="spacious"] { --rd-control-height: 46px; --rd-control-height-sm: 46px; --rd-touch-height: 46px; }
+  .rd-checkbox { min-height: var(--rd-touch-height); }
+  .rd-accordion__trigger { min-height: var(--rd-touch-height); }
+  .rd-switch::after { content: ''; position: absolute; inset-inline: 0; top: 50%; height: var(--rd-touch-height); transform: translateY(-50%); }
+  .rd-tag-input__tag { min-height: var(--rd-control-height); }
+  .rd-tag-input__tag > .rd-icon-button { width: var(--rd-control-height); min-width: var(--rd-control-height); min-height: var(--rd-control-height); }
+  .rd-button { position: relative; }
+  .rd-button::after { content: ''; position: absolute; inset: calc((var(--rd-touch-height) - var(--rd-control-height) + 2px) / -2) 0; }
+  .rd-button--sm::after { inset: calc((var(--rd-touch-height) - var(--rd-control-height-sm) + 2px) / -2) 0; }
+  .rd-button--lg::after { inset: calc((var(--rd-touch-height) - var(--rd-control-height-lg) + 2px) / -2) 0; }
+  .rd-icon-button { position: relative; }
+  .rd-icon-button::after { content: ''; position: absolute; inset: calc((var(--rd-touch-height) - var(--rd-control-height) + 2px) / -2); }
+  .rd-select-item, .rd-menu-item, .rd-command__item { min-height: var(--rd-touch-height); }
+  .rd-select-content, .rd-select-item, .rd-menu-item, .rd-command__input, .rd-input, .rd-input-group__input, .rd-select { font-size: var(--rd-font-size-body); }
+  .rd-slider__thumb::after { content: ''; position: absolute; inset: -13px; }
+  .rd-switch { width: 44px; height: 28px; }
+  .rd-switch-thumb { width: 22px; height: 22px; }
+  .rd-switch:active:not(:disabled) .rd-switch-thumb { width: 25px; }
+  .rd-switch[data-state="checked"] .rd-switch-thumb { transform: translateX(16px); }
+  .rd-switch[data-state="checked"]:active:not(:disabled) .rd-switch-thumb { transform: translateX(13px); }
+}
+/* Chrome selects keep the 13px chrome label size on touch; form selects use the 16px touch text size. */
+.rd-select[data-size="sm"], .rd-select-content[data-size="sm"], .rd-select-content[data-size="sm"] .rd-select-item { font-size: var(--rd-font-size-sm); }
+@media (prefers-reduced-motion: reduce) {
+  .rd-button, .rd-input, .rd-input-group, .rd-input-group__clear, .rd-input-group__action,
+  .rd-form-list__action, .rd-form-list__add, .rd-multiselect__trigger,
+  .rd-multiselect__chip-remove, .rd-multiselect__chevron svg, .rd-cascader__trigger,
+  .rd-cascader__option, .rd-command__checkbox, .rd-rate__star, .rd-color-picker__trigger,
+  .rd-color-picker__preset, .rd-picker__trigger, .rd-calendar__nav-btn, .rd-calendar__title-btn,
+  .rd-calendar__cell, .rd-calendar__panel-cell, .rd-calendar__today-btn, .rd-range-picker__preset,
+  .rd-time-picker__cell, .rd-tree__item, .rd-tree__switcher, .rd-tree__switcher svg,
+  .rd-datatable__filter-btn, .rd-transfer__item, .rd-progress-ring__bar, .rd-tab__close,
+  .rd-tab__add, .rd-nav-menu__item, .rd-image__mask, .rd-image-lightbox__img,
+  .rd-typography__copy, .rd-select, .rd-select > span:last-child svg, .rd-otp__input,
+  .rd-checkbox-box, .rd-checkbox-box svg, .rd-checkbox-box path, .rd-radio__item,
+  .rd-switch, .rd-switch-thumb,
+  .rd-tab, .rd-toggle-group__item, .rd-segmented-thumb, .rd-tabs-list[data-sliding="animated"] > .rd-segmented-thumb, .rd-toggle-group[data-sliding="animated"] > .rd-segmented-thumb,
+  .rd-select-item, .rd-menu-item, .rd-command__item, .rd-command__clear, .rd-slider__thumb, .rd-progress__indicator, .rd-accordion__trigger, .rd-toc a, .rd-breadcrumb__link, .rd-table__sort,
+  .rd-upload__dropzone, .rd-upload__item, .rd-upload__progress-bar, .rd-input-number__controls button, .rd-table td, .rd-card--interactive { transition: none; }
+  .rd-button:active:not(:disabled):not([aria-disabled="true"]),
+  .rd-card--interactive:hover,
+  .rd-slider__thumb:hover:not([data-disabled]),
+  .rd-slider__thumb:active:not([data-disabled]),
+  .rd-radio__item:active:not(:disabled),
+  .rd-checkbox:active:has(input:not(:disabled)) .rd-checkbox-box,
+  .rd-rate:not([data-disabled]):not([data-readonly]) .rd-rate__star:hover,
+  .rd-color-picker__preset:hover { transform: none; }
+  .rd-switch:active:not(:disabled) .rd-switch-thumb { width: 16px; }
+  .rd-switch[data-state="checked"]:active:not(:disabled) .rd-switch-thumb { transform: translateX(16px); }
+  .rd-button__spinner, .rd-radio__indicator, .rd-spin__ring, .rd-timeline__spinner { animation: none; }
+  .rd-dialog-overlay[data-state="open"], .rd-dialog-overlay[data-state="closed"],
+  .rd-dialog[data-state="open"], .rd-dialog[data-state="closed"],
+  .rd-command-dialog[data-state="open"], .rd-command-dialog[data-state="closed"],
+  .rd-drawer[data-state="open"], .rd-drawer[data-state="closed"],
+  .rd-drawer--left[data-state="open"], .rd-drawer--left[data-state="closed"],
+  .rd-drawer--top[data-state="open"], .rd-drawer--top[data-state="closed"],
+  .rd-drawer--bottom[data-state="open"], .rd-drawer--bottom[data-state="closed"] { animation: none; }
+  .rd-progress[data-state="indeterminate"] .rd-progress__indicator { animation: none; transform: translateX(65%); opacity: .7; }
+  .rd-accordion__content[data-state="open"], .rd-accordion__content[data-state="closed"] { animation: none; }
+  .rd-select-content[data-state="open"], .rd-select-content[data-state="closed"],
+  .rd-menu[data-state="open"], .rd-menu[data-state="closed"],
+  .rd-popover[data-state="open"], .rd-popover[data-state="closed"],
+  .rd-hover-card[data-state="open"], .rd-hover-card[data-state="closed"],
+  .rd-tooltip[data-state$="open"], .rd-tooltip[data-state="closed"] { animation: none; }
+  .rd-toast[data-state="open"], .rd-toast[data-state="closed"], .rd-toast-ring-progress,
+  .rd-toaster-viewport[data-position^="bottom"] .rd-toast--stacked[data-state="open"],
+  .rd-toaster-viewport[data-position^="bottom"] .rd-toast--stacked[data-state="closed"] { animation: none; }
+}
+
+/* Forced colors replace authored surfaces and shadows with system colors. State
+   is restored with system-color borders and outlines; text keeps CanvasText
+   because filling a text run with Highlight/HighlightText is not reliably
+   painted as glyphs in Chromium's forced-colors emulation. */
+@media (forced-colors: active) {
+  .rd-segmented-thumb { display: none !important; }
+  .rd-select-item[data-highlighted],
+  .rd-menu-item[data-highlighted],
+  .rd-command__item[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; transition: none; }
+  .rd-tab[data-state="active"],
+  .rd-toggle-group__item[data-state="on"] { position: relative; transition: none; }
+  .rd-tab[data-state="active"]::before,
+  .rd-toggle-group__item[data-state="on"]::before {
+    content: ''; position: absolute; inset: 0; border: 2px solid Highlight; border-radius: inherit; pointer-events: none;
+  }
+  .rd-radio__item[data-state="checked"] { border-color: Highlight; background: Canvas; }
+  .rd-radio__item[data-state="checked"]:hover:not(:disabled) { border-color: Highlight; background: Canvas; }
+  .rd-radio__item[data-state="checked"] .rd-radio__indicator { background: Highlight; }
+  .rd-checkbox input:checked + .rd-checkbox-box,
+  .rd-checkbox[data-indeterminate] .rd-checkbox-box { border-color: Highlight; background: Canvas; color: Highlight; }
+  .rd-checkbox[data-indeterminate] .rd-checkbox-dash { background: Highlight; }
+  .rd-checkbox input:checked:hover:not(:disabled) + .rd-checkbox-box { border-color: Highlight; background: Canvas; }
+  .rd-switch-thumb { background: ButtonText; transition: none; }
+  .rd-switch[data-state="checked"] { border-color: Highlight; background: Highlight; }
+  .rd-switch[data-state="checked"]:hover:not(:disabled) { border-color: Highlight; background: Highlight; }
+  .rd-switch[data-state="checked"] .rd-switch-thumb { background: HighlightText; }
+  .rd-pagination__number[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; transition: none; }
+  .rd-pagination__number[aria-current="page"]:hover:not([aria-disabled="true"]) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .rd-separator { background: CanvasText; opacity: 0.4; }
+  .rd-popover, .rd-hover-card, .rd-toast--stacked, .rd-command-dialog { border-color: CanvasText; }
+  .rd-badge-sup, .rd-badge-dot { border: 1px solid CanvasText; }
+  .rd-scroll-area__thumb { background: CanvasText; }
+  .rd-slider__track, .rd-progress { border: 1px solid CanvasText; }
+  .rd-slider__range, .rd-progress__indicator { background: Highlight; }
+  .rd-slider__thumb { border-color: Highlight; background: Canvas; }
+  .rd-form-list__item, .rd-form-list__add, .rd-form-list__empty { border-color: CanvasText; }
+  .rd-checkbox-group[aria-invalid="true"] .rd-checkbox-box { border-color: Highlight; }
+  .rd-command__checkbox[data-checked] { border-color: Highlight; background: Canvas; color: Highlight; }
+  .rd-cascader__option[data-highlighted], .rd-cascader__option[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .rd-rate__fg { color: Highlight; }
+  .rd-color-picker__swatch, .rd-color-picker__preset { forced-color-adjust: none; border-color: CanvasText; }
+  .rd-calendar__cell[data-selected], .rd-calendar__panel-cell[data-selected], .rd-time-picker__cell[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .rd-calendar__cell[data-in-range] { border-block: 1px solid Highlight; }
+  .rd-tree__item[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .rd-datatable__scroll, .rd-transfer__pane { border-color: CanvasText; }
+  .rd-datatable__filter-btn[data-active] { outline: 2px solid Highlight; }
+  .rd-progress-ring__track { stroke: CanvasText; opacity: .35; }
+  .rd-progress-ring__bar { stroke: Highlight; }
+  .rd-nav-menu__item.is-selected { outline: 2px solid Highlight; outline-offset: -2px; }
+  .rd-steps__item[data-status="process"] .rd-steps__icon, .rd-steps__item[data-status="finish"] .rd-steps__icon { border-color: Highlight; }
+}
