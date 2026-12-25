@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
-  Button, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty, Form, FormField,
-  InlineAlert, Input, InputNumber, RadioGroup, Select, StatusBadge, Switch, Table, Tabs,
-  TabsContent, TabsList, Tag, TagInput, Textarea, Upload, type UploadFile,
+  Badge, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty,
+  Form, FormField, InlineAlert, Input, InputNumber, Popconfirm, RadioGroup, Result,
+  Select, Spin, StatusBadge, Switch, Table, Tabs, TabsContent, TabsList, Tag, TagInput,
+  Textarea, ToggleGroup, Upload, type UploadFile,
 } from '@radishintelligence/radish-ui-react';
 import { Search } from 'lucide-react';
 import type { PatternId } from './pattern-catalog';
@@ -197,6 +198,97 @@ function DestructiveConfirmationExample() {
       onConfirm={() => { setOpen(false); setResult('发布检查清单已删除。'); }}>
       <p>“发布检查清单”将被永久删除。</p>
     </ConfirmDialog>
+  </div>;
+}
+
+type AsyncViewState = 'loading' | 'ready' | 'empty' | 'error' | 'not-found';
+
+function AsyncStateRecoveryExample() {
+  const [view, setView] = useState<AsyncViewState>('loading');
+  const [notice, setNotice] = useState('');
+
+  return <div className="doc-example-stack">
+    <ToggleGroup
+      label="切换页面状态"
+      size="sm"
+      value={view}
+      onValueChange={next => { if (next) { setView(next as AsyncViewState); setNotice(''); } }}
+      items={[
+        { value: 'loading', label: '加载中' },
+        { value: 'ready', label: '已载入' },
+        { value: 'empty', label: '空数据' },
+        { value: 'error', label: '读取失败' },
+        { value: 'not-found', label: '404 缺失' },
+      ]}
+    />
+    {notice && <InlineAlert tone="success">{notice}</InlineAlert>}
+    <Card tone="muted" padding="md">
+      {view === 'loading' && <Spin tip="正在读取本地资源…" />}
+      {view === 'ready' && <DescriptionList items={[
+        { label: '当前状态', value: <Badge tone="success" text="已就绪" /> },
+        { label: '记录数', value: '12 项共享资源' },
+      ]} />}
+      {view === 'empty' && <Empty
+        icon={<Search aria-hidden="true" />}
+        title="还没有资源"
+        action={<Button size="sm" variant="secondary" onClick={() => { setView('ready'); setNotice('已载入示例资源。'); }}>载入示例</Button>}
+      />}
+      {view === 'error' && <Result
+        status="error"
+        title="资源未能载入"
+        subTitle="本地存储数据格式无效，可重试读取或恢复默认数据。"
+        extra={<>
+          <Button size="sm" variant="secondary" onClick={() => setView('loading')}>重试</Button>
+          <Button size="sm" onClick={() => { setView('ready'); setNotice('已恢复演示数据。'); }}>恢复演示数据</Button>
+        </>}
+      />}
+      {view === 'not-found' && <Result
+        status="404"
+        title="资源不存在或未能读取"
+        extra={<Button size="sm" variant="secondary" onClick={() => setView('ready')}>返回列表</Button>}
+      />}
+    </Card>
+  </div>;
+}
+
+function InlineDraftSafeguardExample() {
+  const defaults = { pageSize: 20, notifications: true };
+  const [draft, setDraft] = useState(defaults);
+  const [saved, setSaved] = useState(defaults);
+  const dirty = draft.pageSize !== saved.pageSize || draft.notifications !== saved.notifications;
+
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <Badge tone={dirty ? 'warning' : 'success'} text={dirty ? '有未保存草稿' : '所有更改已保存'} />
+    </div>
+    <FormField label="每页条数">
+      <InputNumber
+        value={draft.pageSize}
+        min={5}
+        max={50}
+        step={5}
+        onValueChange={next => setDraft(cur => ({ ...cur, pageSize: next ?? 20 }))}
+      />
+    </FormField>
+    <FormField label="本地完成提示">
+      <Switch
+        checked={draft.notifications}
+        aria-label="本地完成提示"
+        onCheckedChange={notifications => setDraft(cur => ({ ...cur, notifications }))}
+      />
+    </FormField>
+    <div className="doc-example-row">
+      <Popconfirm
+        title="恢复默认草稿？"
+        description="将用默认值覆盖当前草稿，点击保存后才会生效。"
+        confirmLabel="确认恢复"
+        cancelLabel="取消"
+        tone="warning"
+        onConfirm={() => setDraft({ ...defaults })}
+        trigger={<Button variant="secondary" size="sm">恢复默认</Button>}
+      />
+      <Button size="sm" disabled={!dirty} onClick={() => setSaved({ ...draft })}>保存更改</Button>
+    </div>
   </div>;
 }
 
@@ -405,6 +497,72 @@ export function DestructiveConfirmation() {
   </div>;
 }`,
       preview: <DestructiveConfirmationExample />,
+    },
+  ],
+  'async-state-recovery': [
+    {
+      id: 'state-matrix',
+      title: '加载、空态与失败恢复',
+      titleEn: 'Loading, empty, and error recovery',
+      description: '用 Spin、Empty 与 Result 明确隔离四种数据状态，出错时提供就地重试与恢复操作。',
+      descriptionEn: 'Isolate loading, empty, error, and 404 states with Spin, Empty, and Result while offering in-place retry and recovery.',
+      code: `import { useState } from 'react';
+import { Button, Card, Empty, Result, Spin, ToggleGroup } from '@radishintelligence/radish-ui-react';
+
+export function AsyncStateRecovery() {
+  const [view, setView] = useState<'loading' | 'empty' | 'error' | 'not-found'>('loading');
+  return <div className="doc-example-stack">
+    <ToggleGroup label="状态" size="sm" value={view} onValueChange={next => next && setView(next as typeof view)} items={[
+      { value: 'loading', label: '加载中' },
+      { value: 'empty', label: '空数据' },
+      { value: 'error', label: '读取失败' },
+      { value: 'not-found', label: '404 缺失' },
+    ]} />
+    <Card tone="muted" padding="md">
+      {view === 'loading' && <Spin tip="正在读取本地资源…" />}
+      {view === 'empty' && <Empty title="还没有资源" action={<Button size="sm" variant="secondary">新建资源</Button>} />}
+      {view === 'error' && <Result status="error" title="资源未能载入" subTitle="请重试或恢复默认数据。"
+        extra={<Button size="sm" onClick={() => setView('loading')}>重试</Button>} />}
+      {view === 'not-found' && <Result status="404" title="资源不存在或未能读取" />}
+    </Card>
+  </div>;
+}`,
+      preview: <AsyncStateRecoveryExample />,
+    },
+  ],
+  'inline-draft-safeguard': [
+    {
+      id: 'popconfirm-reset',
+      title: '原地确认恢复草稿',
+      titleEn: 'Inline Popconfirm draft reset',
+      description: '使用 Badge 标记草稿变更，通过 Popconfirm 原地确认恢复默认值，不打断当前表单焦点上下文。',
+      descriptionEn: 'Use Badge for dirty draft status and Popconfirm to confirm resetting defaults inline without leaving the form.',
+      code: `import { useState } from 'react';
+import { Badge, Button, FormField, InputNumber, Popconfirm, Switch } from '@radishintelligence/radish-ui-react';
+
+export function InlineDraftSafeguard() {
+  const defaults = { pageSize: 20, notifications: true };
+  const [draft, setDraft] = useState(defaults);
+  const [saved, setSaved] = useState(defaults);
+  const dirty = draft.pageSize !== saved.pageSize || draft.notifications !== saved.notifications;
+  return <div className="doc-example-stack">
+    <Badge tone={dirty ? 'warning' : 'success'} text={dirty ? '有未保存草稿' : '所有更改已保存'} />
+    <FormField label="每页条数">
+      <InputNumber value={draft.pageSize} min={5} max={50} step={5} onValueChange={v => setDraft(c => ({ ...c, pageSize: v ?? 20 }))} />
+    </FormField>
+    <FormField label="本地完成提示">
+      <Switch checked={draft.notifications} aria-label="本地完成提示" onCheckedChange={v => setDraft(c => ({ ...c, notifications: v }))} />
+    </FormField>
+    <div className="doc-example-row">
+      <Popconfirm title="恢复默认草稿？" description="将用默认值覆盖当前草稿，保存后生效。"
+        confirmLabel="确认恢复" cancelLabel="取消" tone="warning"
+        onConfirm={() => setDraft({ ...defaults })}
+        trigger={<Button variant="secondary" size="sm">恢复默认</Button>} />
+      <Button size="sm" disabled={!dirty} onClick={() => setSaved({ ...draft })}>保存更改</Button>
+    </div>
+  </div>;
+}`,
+      preview: <InlineDraftSafeguardExample />,
     },
   ],
 };

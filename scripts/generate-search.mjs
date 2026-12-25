@@ -89,6 +89,8 @@ const patternAliases = {
   'settings-form': ['设置', '偏好', '未保存', '保存', '表单', 'dirty', 'save'],
   'create-resource-dialog': ['新建', '创建', '对话框', '标签', '附件', '上传', 'dialog', 'create', 'upload'],
   'destructive-confirmation': ['删除', '确认', '危险', '放弃', 'confirm', 'danger'],
+  'async-state-recovery': ['加载', '失败', '重试', '恢复', '404', 'spin', 'result', 'error', 'loading', 'recovery'],
+  'inline-draft-safeguard': ['气泡确认', '恢复默认', '草稿', 'popconfirm', 'badge', 'draft', 'reset'],
 };
 
 // Component summaries are behavior prose; add a small explicit set of common Chinese aliases

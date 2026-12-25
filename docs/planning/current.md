@@ -1,14 +1,14 @@
 # 当前规划
 
-2026-12-25 更新：本日依次完成首批 **8 项高频预览组件真实页面采用**（`9972217`，目录 **49 内部稳定 / 21 预览**）、**体量治理 Batch 1**（`db14dd7`，拆分 `packages/react/src/styles.css` 为 7 个子样式表并清理 12 个超长行文件）以及 **体量治理 Batch 2**（拆分文档站 4 个大型组件契约/示例源为 20 个组件域子模块并适配 AST 生成与测试链路）。全仓单文件体量审计存量超标由 **34 → 6**，**全仓所有活跃源码（`code_source`）与测试代码（`code_test`）体量超标已彻底清零**（仅余 6 份早期历史/归档大文档）。
+2026-12-25 更新：本日依次完成首批 **8 项高频预览组件真实页面采用**（`9972217`，目录 **49 内部稳定 / 21 预览**）、**体量治理 Batch 1 & 2**（`db14dd7`、`b115ce3`，拆分 React 样式表与文档契约源码，**全仓活跃源码与测试体量超标彻底清零**，存量超标 `34 → 6`），以及 **模式层与 Props Playground 深化**（`#/patterns` 扩充至 **6** 项真实场景、`ComponentPlayground` 模块化并扩展至 **22** 个高频组件，搜索索引增至 **140** 条）。
 
-**当前目标**　工程健康度与体量治理收口完成；下一轮可按下方顺位切入模式层与 Playground 深化、下一次受限发行评估或长期质量基线补强，具体方向由萝卜SAMA 拍板。
+**当前目标**　工程健康度、体量治理与模式/演练场体验均已收口；下一轮可按下方顺位切入剩余 21 项预览组件体验打磨、下一次受限发行评估或长期质量基线补强，具体方向由萝卜SAMA 拍板。
 
 **接下来的事项（接手清单与下一步建议）**
-1. **模式层与 Playground 深化（建议优先）**：结合新晋 `stable` 的 8 项组件（`Popconfirm`、`Result`、`Spin`、`Badge`、`Timeline`、`Statistic`、`Typography`、`ScrollArea`）扩充 `#/patterns` 组合模式（如异步加载与异常恢复、轻量确认与草稿保护），并扩展 `ComponentPlayground.tsx` 覆盖面至 `DataTable`、`DatePicker`、`Popconfirm`、`Tree` 等高频复合组件；按真实需求评估剩余 21 项 `preview` 组件的体验打磨。
-2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05、本轮采用深化与样式/源码模块化已交付 70 个目录条目（49 内部稳定 / 21 预览），可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
+1. **剩余 21 项预览组件按需演进与展示站精细化（可选优先）**：针对 `DataTable`、`DatePicker`、`DateRangePicker`、`Tree`、`MultiSelect`、`Cascader` 等高频预览组件，结合真实业务场景持续评估采用价值与边界交互；不凑数量、仅在出现真实页面承载时晋级 `stable`。
+2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05、本轮采用深化、体量治理与模式/演练场扩展已交付 70 个目录条目（49 内部稳定 / 21 预览）与 6 项组合模式，可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
 3. **兄弟产品升级采用评估（需跨仓授权）**：在组件包新版本就绪后，评估 RadishX 等家族产品按需升级消费新组件（`ConfigProvider`、`Theme`、`Toaster`、`DataTable`、`DateRangePicker`、`Image` 灯箱等），由真实产品使用反哺共享 API 演进。
-4. **辅助技术与跨端基线补齐（长期基线）**：补做本轮采用变更的 Safari / Firefox 增量复验，持续补齐真实浏览器 200% 整页缩放、真实屏幕阅读器（VoiceOver / NVDA）、Windows 高对比与实体移动设备证据；React 18 / SSR 与 Flutter 试点继续等待真实需求触发后再启。
+4. **辅助技术与跨端基线补齐（长期基线）**：补做本轮采用与模式/演练场变更的 Safari / Firefox 增量复验，持续补齐真实浏览器 200% 整页缩放、真实屏幕阅读器（VoiceOver / NVDA）、Windows 高对比与实体移动设备证据；React 18 / SSR 与 Flutter 试点继续等待真实需求触发后再启。
 
 **完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 

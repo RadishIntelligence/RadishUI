@@ -5,7 +5,7 @@
 - Docs channel: Workspace latest / next (latest release: 26.12.1, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
 - Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.1). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
 - Entries: 70 (56 components + 14 page primitives)
-- Patterns: 4
+- Patterns: 6
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
 
@@ -19,7 +19,7 @@ This file is generated from `apps/docs/src/component-catalog.ts`, the props type
 - Summary: Filter and browse a resource list, inspect details without leaving the list, and move details into a drawer on narrow screens.
 - Composition: Input, Select, Button, Table, StatusBadge, Tag, Empty, Pagination, Drawer, DescriptionList
 - Adopted in: Resources (#/resources)
-- Related patterns: Create-resource dialog, Destructive confirmation
+- Related patterns: Create-resource dialog, Destructive confirmation, Async loading & recovery
 
 ### Settings form
 
@@ -27,7 +27,7 @@ This file is generated from `apps/docs/src/component-catalog.ts`, the props type
 - Summary: Edit several preferences in a sectioned form, always show dirty or saved state, and protect the draft before leaving.
 - Composition: Tabs, FormField, RadioGroup, InputNumber, Switch, Checkbox, Button
 - Adopted in: Preferences (#/settings)
-- Related patterns: Create-resource dialog, Destructive confirmation
+- Related patterns: Create-resource dialog, Destructive confirmation, Inline safeguard & draft reset
 
 ### Create-resource dialog
 
@@ -44,7 +44,24 @@ This file is generated from `apps/docs/src/component-catalog.ts`, the props type
 - Composition: ConfirmDialog, Button, InlineAlert
 - Adopted in: Resources · Delete / restore (#/resources)
 - Adopted in: Document editing · Discard changes (#/document/button-guidelines)
-- Related patterns: Resource browser, Create-resource dialog
+- Related patterns: Resource browser, Create-resource dialog, Inline safeguard & draft reset
+
+### Async loading & recovery
+
+- Page: https://ui.radishx.com/#/patterns/async-state-recovery
+- Summary: Separate loading, empty data, load errors, and 404 views without disguising errors as empty lists, offering in-place retry and recovery.
+- Composition: Spin, Result, Empty, Button, Card, InlineAlert
+- Adopted in: Resources · Loading & error recovery (#/resources)
+- Adopted in: Documents · Missing resource fallback (#/document/welcome)
+- Related patterns: Resource browser, Destructive confirmation
+
+### Inline safeguard & draft reset
+
+- Page: https://ui.radishx.com/#/patterns/inline-draft-safeguard
+- Summary: Use an inline Popconfirm instead of a heavy modal for reversible or draft-only resets, paired with a Badge marking unsaved changes.
+- Composition: Popconfirm, Badge, Button, InputNumber, Switch, FormField
+- Adopted in: Preferences · Restore defaults (#/settings)
+- Related patterns: Settings form, Destructive confirmation
 
 ## Actions
 

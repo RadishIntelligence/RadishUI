@@ -5,7 +5,7 @@
 - 文档通道：工作区最新 / next（最近正式发行：26.12.1，https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release）
 - 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 26.12.1）的新组件、页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 `package.json` 中实际安装的 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 版本。
 - 条目：70 个（56 个组件 + 14 个页面原语）
-- 模式：4
+- 模式：6
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
 
@@ -19,7 +19,7 @@
 - 摘要：筛选、浏览资源列表，在不离开列表的情况下查看详情；窄屏把详情变为抽屉。
 - 组合：Input、Select、Button、Table、StatusBadge、Tag、Empty、Pagination、Drawer、DescriptionList
 - 采用：资源库（#/resources）
-- 相关模式：新建资源对话框、破坏性确认
+- 相关模式：新建资源对话框、破坏性确认、异步加载与异常恢复
 
 ### 设置表单
 
@@ -27,7 +27,7 @@
 - 摘要：用分区表单编辑多项偏好，始终显示未保存或已保存状态，并在离开前保护草稿。
 - 组合：Tabs、FormField、RadioGroup、InputNumber、Switch、Checkbox、Button
 - 采用：外观与偏好（#/settings）
-- 相关模式：新建资源对话框、破坏性确认
+- 相关模式：新建资源对话框、破坏性确认、轻量确认与草稿保护
 
 ### 新建资源对话框
 
@@ -44,7 +44,24 @@
 - 组合：ConfirmDialog、Button、InlineAlert
 - 采用：资源库 · 删除 / 恢复（#/resources）
 - 采用：文档编辑 · 放弃修改（#/document/button-guidelines）
-- 相关模式：资源浏览、新建资源对话框
+- 相关模式：资源浏览、新建资源对话框、轻量确认与草稿保护
+
+### 异步加载与异常恢复
+
+- 页面：https://ui.radishx.com/#/patterns/async-state-recovery
+- 摘要：严格区分加载中、空数据、读取失败与 404 缺失态，不把错误伪装成空列表，并提供就地重试与恢复入口。
+- 组合：Spin、Result、Empty、Button、Card、InlineAlert
+- 采用：资源库 · 读取与异常恢复（#/resources）
+- 采用：文档 · 缺失资源兜底（#/document/welcome）
+- 相关模式：资源浏览、破坏性确认
+
+### 轻量确认与草稿保护
+
+- 页面：https://ui.radishx.com/#/patterns/inline-draft-safeguard
+- 摘要：对可逆或仅影响未保存草稿的重置操作，用原地 Popconfirm 替代重量级弹窗，并配合 Badge 标记草稿状态。
+- 组合：Popconfirm、Badge、Button、InputNumber、Switch、FormField
+- 采用：外观与偏好 · 恢复默认（#/settings）
+- 相关模式：设置表单、破坏性确认
 
 ## 操作（Actions）
 

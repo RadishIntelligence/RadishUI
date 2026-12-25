@@ -65,7 +65,7 @@ export const patternCatalog: readonly PatternEntry[] = [
     ],
     components: ['input', 'select', 'button', 'table', 'status-badge', 'tag', 'empty', 'pagination', 'drawer', 'description-list'],
     adoptedIn: [{ href: '#/resources', label: { zh: '资源库', en: 'Resources' } }],
-    related: ['create-resource-dialog', 'destructive-confirmation'],
+    related: ['create-resource-dialog', 'destructive-confirmation', 'async-state-recovery'],
   },
   {
     id: 'settings-form',
@@ -93,7 +93,7 @@ export const patternCatalog: readonly PatternEntry[] = [
     ],
     components: ['tabs', 'form-field', 'radio-group', 'input-number', 'switch', 'checkbox', 'button'],
     adoptedIn: [{ href: '#/settings', label: { zh: '外观与偏好', en: 'Preferences' } }],
-    related: ['create-resource-dialog', 'destructive-confirmation'],
+    related: ['create-resource-dialog', 'destructive-confirmation', 'inline-draft-safeguard'],
   },
   {
     id: 'create-resource-dialog',
@@ -152,7 +152,154 @@ export const patternCatalog: readonly PatternEntry[] = [
       { href: '#/resources', label: { zh: '资源库 · 删除 / 恢复', en: 'Resources · Delete / restore' } },
       { href: '#/document/button-guidelines', label: { zh: '文档编辑 · 放弃修改', en: 'Document editing · Discard changes' } },
     ],
-    related: ['resource-browser', 'create-resource-dialog'],
+    related: ['resource-browser', 'create-resource-dialog', 'inline-draft-safeguard'],
+  },
+  {
+    id: 'async-state-recovery',
+    title: patternTitles['async-state-recovery'],
+    summary: {
+      zh: '严格区分加载中、空数据、读取失败与 404 缺失态，不把错误伪装成空列表，并提供就地重试与恢复入口。',
+      en: 'Separate loading, empty data, load errors, and 404 views without disguising errors as empty lists, offering in-place retry and recovery.',
+    },
+    group: 'feedback',
+    whenToUse: [
+      {
+        zh: '页面或列表依赖异步数据、本地存储读取或路由参数解析。',
+        en: 'A page or list depends on async data, local storage parsing, or route parameters.',
+      },
+      {
+        zh: '需要让用户一眼分清「还没加载完」「真没有数据」与「读取出错」。',
+        en: 'Users need to tell loading, genuinely empty data, and read failures apart immediately.',
+      },
+      {
+        zh: '出错后仍要保留可操作的重试或安全恢复路径。',
+        en: 'Errors should keep an actionable retry or safe recovery path in context.',
+      },
+    ],
+    states: [
+      {
+        title: { zh: '加载中', en: 'Loading' },
+        text: {
+          zh: '使用共享 Spin 配合 aria-busy / status 播报进度，避免空表闪烁。',
+          en: 'Render shared Spin with aria-busy / status so the layout does not flash an empty table.',
+        },
+      },
+      {
+        title: { zh: '空数据', en: 'Empty' },
+        text: {
+          zh: '确认请求成功且列表为空时，再用共享 Empty 引导新建或清筛选。',
+          en: 'Show shared Empty only after loading succeeds with zero items, offering create or reset actions.',
+        },
+      },
+      {
+        title: { zh: '读取失败', en: 'Load error' },
+        text: {
+          zh: '使用 Result status="error" 呈现具体原因，并提供重试与安全恢复按钮。',
+          en: 'Use Result status="error" to explain the failure with retry and safe recovery buttons.',
+        },
+      },
+      {
+        title: { zh: '对象缺失（404）', en: 'Missing item (404)' },
+        text: {
+          zh: '路径指向不存在的对象时使用 Result status="404" 引导返回上级列表。',
+          en: 'When a route points to a missing record, show Result status="404" with a link back to the list.',
+        },
+      },
+    ],
+    keyboard: [
+      {
+        title: { zh: '状态播报', en: 'Live announcements' },
+        text: {
+          zh: 'Spin 与空态使用 status，错误 Result 使用 role="alert" 及时通知辅助技术。',
+          en: 'Spin and empty states use status, while error Result announces via role="alert".',
+        },
+      },
+      {
+        title: { zh: '可到达恢复操作', en: 'Reachable recovery' },
+        text: {
+          zh: '重试、恢复与返回按钮保留标准焦点环，恢复成功后焦点落回内容区。',
+          en: 'Retry, recovery, and back buttons keep visible focus rings and return to content after recovery.',
+        },
+      },
+    ],
+    components: ['spin', 'result', 'empty', 'button', 'card', 'inline-alert'],
+    adoptedIn: [
+      { href: '#/resources', label: { zh: '资源库 · 读取与异常恢复', en: 'Resources · Loading & error recovery' } },
+      { href: '#/document/welcome', label: { zh: '文档 · 缺失资源兜底', en: 'Documents · Missing resource fallback' } },
+    ],
+    related: ['resource-browser', 'destructive-confirmation'],
+  },
+  {
+    id: 'inline-draft-safeguard',
+    title: patternTitles['inline-draft-safeguard'],
+    summary: {
+      zh: '对可逆或仅影响未保存草稿的重置操作，用原地 Popconfirm 替代重量级弹窗，并配合 Badge 标记草稿状态。',
+      en: 'Use an inline Popconfirm instead of a heavy modal for reversible or draft-only resets, paired with a Badge marking unsaved changes.',
+    },
+    group: 'forms',
+    whenToUse: [
+      {
+        zh: '操作会覆盖当前未保存草稿，但不会立即销毁已持久化数据。',
+        en: 'The action overwrites an unsaved draft without destroying persisted data immediately.',
+      },
+      {
+        zh: '用户需要在原地快速确认并继续留在当前表单上下文。',
+        en: 'Users should confirm in place and stay inside the current form context.',
+      },
+      {
+        zh: '需要与不可逆删除的 ConfirmDialog 形成清晰的视觉与交互轻重分级。',
+        en: 'You need clear weight separation from ConfirmDialog used for irreversible deletes.',
+      },
+    ],
+    states: [
+      {
+        title: { zh: '已保存', en: 'Clean' },
+        text: {
+          zh: 'Badge 呈现中性已保存态，保存按钮禁用。',
+          en: 'Badge shows a calm saved state and the save button stays disabled.',
+        },
+      },
+      {
+        title: { zh: '有未保存草稿', en: 'Dirty draft' },
+        text: {
+          zh: 'Badge 切换为 warning 状态点提醒未保存，保存按钮启用。',
+          en: 'Badge switches to a warning status dot and enables the save button.',
+        },
+      },
+      {
+        title: { zh: '原地气泡确认', en: 'Inline Popconfirm' },
+        text: {
+          zh: '点击恢复默认弹出 Popconfirm 说明仅覆盖草稿；取消直接回焦触发按钮。',
+          en: 'Clicking restore opens Popconfirm stating only the draft is replaced; cancel returns focus to the trigger.',
+        },
+      },
+      {
+        title: { zh: '确认重置', en: 'Reset confirmed' },
+        text: {
+          zh: '草稿恢复默认值并保留未保存状态，等待用户显式点击保存。',
+          en: 'The draft resets to defaults and remains unsaved until the user explicitly saves.',
+        },
+      },
+    ],
+    keyboard: [
+      {
+        title: { zh: '无滚动回焦', en: 'Scroll-safe focus return' },
+        text: {
+          zh: 'Escape 或点击取消关闭气泡，焦点无滚动回到触发按钮。',
+          en: 'Escape or Cancel closes the popover and returns focus to the trigger without scrolling.',
+        },
+      },
+      {
+        title: { zh: '清晰动词', en: 'Explicit action verb' },
+        text: {
+          zh: '确认按钮写明具体动作（如「确认恢复」），避免含糊的「确定」。',
+          en: 'The confirm button names the concrete action rather than a vague OK.',
+        },
+      },
+    ],
+    components: ['popconfirm', 'badge', 'button', 'input-number', 'switch', 'form-field'],
+    adoptedIn: [{ href: '#/settings', label: { zh: '外观与偏好 · 恢复默认', en: 'Preferences · Restore defaults' } }],
+    related: ['settings-form', 'destructive-confirmation'],
   },
 ];
 

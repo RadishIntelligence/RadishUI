@@ -1,4 +1,10 @@
-export type PatternId = 'resource-browser' | 'settings-form' | 'create-resource-dialog' | 'destructive-confirmation';
+export type PatternId =
+  | 'resource-browser'
+  | 'settings-form'
+  | 'create-resource-dialog'
+  | 'destructive-confirmation'
+  | 'async-state-recovery'
+  | 'inline-draft-safeguard';
 
 export interface PatternTitle {
   zh: string;
@@ -11,6 +17,8 @@ export const patternTitles: Record<PatternId, PatternTitle> = {
   'settings-form': { zh: '设置表单', en: 'Settings form' },
   'create-resource-dialog': { zh: '新建资源对话框', en: 'Create-resource dialog' },
   'destructive-confirmation': { zh: '破坏性确认', en: 'Destructive confirmation' },
+  'async-state-recovery': { zh: '异步加载与异常恢复', en: 'Async loading & recovery' },
+  'inline-draft-safeguard': { zh: '轻量确认与草稿保护', en: 'Inline safeguard & draft reset' },
 };
 
 export function findPatternTitle(id: string) {

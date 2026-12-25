@@ -31,7 +31,10 @@ export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-25',
     kind: 'components',
-    title: { zh: '高频预览组件真实采用与变更时间轴升级', en: 'Real-page adoption wave & timeline changelog' },
+    title: {
+      zh: '高频组件真实采用、模式层扩充与属性演练场深化',
+      en: 'Real-page adoption, pattern expansion & playground deepening',
+    },
     items: [
       {
         zh: 'Badge、Popconfirm、Spin、Result、Timeline、Statistic、Typography 与 ScrollArea 八项高频组件自然接入展示站与演示工作台，目录状态更新为 49 个内部稳定与 21 个预览。',
@@ -47,6 +50,11 @@ export const changelog: readonly ChangelogEntry[] = [
         zh: '偏好设置页「恢复默认」接入 Popconfirm 原地确认，文档与资源库加载及异常态切换为共享 Spin 与 Result，平台页包坐标支持 Typography 一键复制。',
         en: 'Preferences restore-defaults now uses inline Popconfirm, document and resource loading/error views use Spin and Result, and platform package coordinates support Typography one-click copy.',
         href: '#/settings',
+      },
+      {
+        zh: '模式库扩充至 6 项真实场景（新增「异步加载与异常恢复」与「轻量确认与草稿保护」），交互式属性演练场扩展至 22 个高频组件（新增 Popconfirm、Spin、Timeline、DataTable、DatePicker、Tree、Tabs 与 Drawer）。',
+        en: 'Expanded the pattern library to 6 real scenarios (adding Async loading & recovery and Inline safeguard & draft reset) and extended the interactive Props Playground to 22 components (adding Popconfirm, Spin, Timeline, DataTable, DatePicker, Tree, Tabs, and Drawer).',
+        href: '#/patterns',
       },
     ],
   },

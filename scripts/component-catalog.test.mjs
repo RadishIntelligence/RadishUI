@@ -57,8 +57,15 @@ test('component status follows real-page adoption', () => {
 });
 
 test('pattern catalog composes stable components and keeps bilingual copy', () => {
-  assert.equal(patternCatalog.length, 4);
-  assert.deepEqual(patternCatalog.map(pattern => pattern.id), ['resource-browser', 'settings-form', 'create-resource-dialog', 'destructive-confirmation']);
+  assert.equal(patternCatalog.length, 6);
+  assert.deepEqual(patternCatalog.map(pattern => pattern.id), [
+    'resource-browser',
+    'settings-form',
+    'create-resource-dialog',
+    'destructive-confirmation',
+    'async-state-recovery',
+    'inline-draft-safeguard',
+  ]);
   assert.equal(new Set(patternCatalog.map(pattern => pattern.id)).size, patternCatalog.length);
   assert.ok(patternGroups.length >= 3);
   for (const pattern of patternCatalog) {
