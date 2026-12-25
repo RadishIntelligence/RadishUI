@@ -471,6 +471,27 @@ h1 { font-size: var(--rd-font-size-title); line-height: 1.2; font-weight: 680; l
   .mobile-workspace .workspace-switch strong.rail-label { display: none; }
 }
 
+/* Real 200% page zoom / short narrow viewports (e.g. 1280x720 or 1440x900 at 200%):
+   let the header scroll with page content and use a compact single-row bottom pill
+   so reading and primary controls stay unobstructed. */
+@media (max-width: 799px) and (max-height: 460px) {
+  html:is([data-density="standard"], [data-density="compact"], [data-density="spacious"]) {
+    --mobile-navigation-height: 40px;
+  }
+  .workspace-panel { overflow: auto; }
+  html .workspace-header { min-height: 44px; padding: 6px 12px; }
+  html .workspace-main {
+    flex: 0 0 auto; overflow: visible;
+    padding-top: 12px; padding-bottom: 58px;
+  }
+  html .mobile-navigation {
+    height: 40px; bottom: 6px;
+    max-width: min(calc(100vw - 16px), 340px);
+  }
+  .mobile-navigation a { flex-direction: row; gap: 5px; font-size: var(--rd-font-size-xs); }
+  html .mobile-navigation svg { width: 16px; height: 16px; }
+}
+
 /* Compact is one step tighter than standard; spacious keeps the base rhythm. */
 html[data-density="compact"] .workspace-main { padding-top: var(--rd-space-4); }
 html[data-density="compact"] .page-title { margin-bottom: var(--rd-space-3); }

@@ -1,14 +1,14 @@
 # 当前规划
 
-2026-12-25 更新：本日依次完成首批 **8 项高频预览组件真实页面采用**（`9972217`，目录 **49 内部稳定 / 21 预览**）、**体量治理 Batch 1 & 2**（`db14dd7`、`b115ce3`，拆分 React 样式表与文档契约源码，**全仓活跃源码与测试体量超标彻底清零**，存量超标 `34 → 6`），以及 **模式层与 Props Playground 深化**（`#/patterns` 扩充至 **6** 项真实场景、`ComponentPlayground` 模块化并扩展至 **22** 个高频组件，搜索索引增至 **140** 条）。
+2026-12-25 更新：本日依次完成 **8 项高频组件真实页面采用**（`9972217`，目录 **49 内部稳定 / 21 预览**）、**体量治理 Batch 1 & 2**（`db14dd7`、`b115ce3`，**全仓活跃源码与测试体量超标彻底清零**，存量 `34 → 6`）、**模式层与 Props Playground 深化**（`e0370c9`，`#/patterns` 扩充至 **6** 项、`ComponentPlayground` 模块化扩展至 **22** 个组件、搜索索引 **140** 条），以及 **三端增量复验与真实 200% 整页缩放实测**（Firefox 159.0.1 `27/27`、Safari 27.3 `27/27`、Firefox 原生 `devPixelsPerPx=2.0` + Chrome `DPR=2` 200% 缩放 `44/44`，同步补齐 200% 矮视口顶栏滚出与 40px 单行底栏适配）。
 
-**当前目标**　工程健康度、体量治理与模式/演练场体验均已收口；下一轮可按下方顺位切入剩余 21 项预览组件体验打磨、下一次受限发行评估或长期质量基线补强，具体方向由萝卜SAMA 拍板。
+**当前目标**　本轮采用深化、体量治理、模式/演练场扩展与三端及 200% 缩放复验已全部收口；下一轮可按下方顺位切入核心复合组件纯逻辑单测与打磨、下一次受限发行评估或兄弟产品升级评估，具体方向由萝卜SAMA 拍板。
 
 **接下来的事项（接手清单与下一步建议）**
-1. **剩余 21 项预览组件按需演进与展示站精细化（可选优先）**：针对 `DataTable`、`DatePicker`、`DateRangePicker`、`Tree`、`MultiSelect`、`Cascader` 等高频预览组件，结合真实业务场景持续评估采用价值与边界交互；不凑数量、仅在出现真实页面承载时晋级 `stable`。
-2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05、本轮采用深化、体量治理与模式/演练场扩展已交付 70 个目录条目（49 内部稳定 / 21 预览）与 6 项组合模式，可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
+1. **核心复合组件纯逻辑单测与体验打磨（建议下一轮优先）**：零新增依赖，通过 `node --test` 为 `packages/react` 复杂引擎补齐细粒度纯逻辑单测并挂载至 `npm run check`（覆盖 `dateUtils.ts` 日期解析/闰年/月网格/时间步进、`Tree.tsx` 的 `computeCascadeChecks` 级联半选与 `checkStrictly`、`ColorPicker.tsx` HSV/HEX 双向换算、`DataTable` 排序/筛选/树形与详情行展开边界、`Cascader` 路径匹配与 `FormList` 边界）；同时按真实场景评估剩余 21 项预览组件体验打磨，不凑数量、保持 49 稳定 / 21 预览诚实双轨。
+2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05、本轮采用深化、体量治理、模式/演练场扩展与三端增量复验已交付 70 个目录条目（49 内部稳定 / 21 预览）与 6 项组合模式，可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
 3. **兄弟产品升级采用评估（需跨仓授权）**：在组件包新版本就绪后，评估 RadishX 等家族产品按需升级消费新组件（`ConfigProvider`、`Theme`、`Toaster`、`DataTable`、`DateRangePicker`、`Image` 灯箱等），由真实产品使用反哺共享 API 演进。
-4. **辅助技术与跨端基线补齐（长期基线）**：补做本轮采用与模式/演练场变更的 Safari / Firefox 增量复验，持续补齐真实浏览器 200% 整页缩放、真实屏幕阅读器（VoiceOver / NVDA）、Windows 高对比与实体移动设备证据；React 18 / SSR 与 Flutter 试点继续等待真实需求触发后再启。
+4. **辅助技术与实机基线补齐（长期基线）**：真实屏幕阅读器（VoiceOver / NVDA）、Windows 真实高对比与实体移动设备证据仍待按需补齐；React 18 / SSR 与 Flutter 试点继续等待真实需求触发后再启。
 
 **完成条件**　每个 Phase 保持 100% 向后兼容，同步完成双语 API / 示例 / 行为声明 / `llms.txt` / 搜索索引生成、全量 `build` / `pack:verify` / Playwright 回归与明暗/窄屏实图核对。
 
@@ -23,8 +23,9 @@
 | [P5-⑧ 模式层](../features/component-site-1.md#p5-patterns-2026-12-03) | 2026-12-14 已签收；4 张模式卡、7 个章节、95 条搜索、4 个组合示例与 2026-12-14 视觉 / DR-01 / DR-18 修订已通过[跨端复验](../features/component-site-1.md#cross-browser-patterns-polish-2026-12-14)（Chrome 35/35、Safari 153/153、Firefox 153/153） |
 | [F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md#2026-12-19-跨端复验与正式签收) | 2026-12-19 已签收；R1–R7 与平台页重构通过 `build`、`pack:verify`、Chrome Playwright 37/37 及 Firefox 212/212 + Safari 212/212 跨端复验（含 320px 窄屏与 14 张实图核对） |
 | [F-05 Antd 级组件库建设（Phase 1–6）](../features/antd-parity-roadmap.md#2026-12-23-f-05-全量里程碑三端复验chrome--safari--firefox) | 2026-12-23 已完成本地实现与三端全量复验；70 个目录条目（41 内部稳定 / 29 预览）、零新增运行依赖，通过 `build`、`pack:verify`、Chrome Playwright 51/51 及 Firefox 159.0.1（165/165）+ Safari 27.3（165/165）全量复验（含 70/70 组件页遍历与 16 张双端实图核对） |
+| [采用深化、体量清零与模式/演练场增量三端及 200% 缩放复验](../devlogs/2026-W52.md#2026-12-25-增量跨端复验与真实-200-整页缩放实测) | 2026-12-25 已完成本地验证；目录 49 内部稳定 / 21 预览、6 项模式、22 个 Props Playground、活跃源码 0 体量超标，通过 Chrome Playwright 57/57、Firefox 159.0.1（27/27）、Safari 27.3（27/27）及真实 200% 整页缩放（44/44）与双端/缩放实图核对 |
 
-仅整理文档运行 `npm run check:repo`。若后续产生实现修订，按 [package.json](../../package.json) 选择 `npm run test:catalog`、`npm run test:workbench` 或相应交互检查。视觉变化复核 1440 / 390 / 320 与 200% 缩放、明暗、键盘和焦点。真实屏幕阅读器 VoiceOver / NVDA、Windows 高对比、实体设备及真实 200% 证据仍待补，不能据此扩大支持声明。
+仅整理文档运行 `npm run check:repo`。若后续产生实现修订，按 [package.json](../../package.json) 选择 `npm run test:catalog`、`npm run test:workbench` 或相应交互检查。视觉变化复核 1440 / 390 / 320 与 200% 缩放、明暗、键盘和焦点。真实屏幕阅读器 VoiceOver / NVDA、Windows 高对比与实体设备证据仍待补，不能据此扩大支持声明。
 
 ## 当前范围
 
