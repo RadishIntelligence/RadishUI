@@ -1,4 +1,4 @@
-export type SiteSearchKind = 'page' | 'component' | 'icon' | 'changelog';
+export type SiteSearchKind = 'page' | 'pattern' | 'component' | 'icon' | 'changelog';
 /** 站点搜索只匹配当前语言的文案；`keywords` 保留双语别名用于跨语言命中。 */
 export type SiteSearchLocale = 'zh-CN' | 'en';
 
@@ -22,10 +22,11 @@ export interface SiteSearchEntry {
   details?: readonly SiteSearchText[];
 }
 
-export const siteSearchKindOrder: readonly SiteSearchKind[] = ['page', 'component', 'icon', 'changelog'];
+export const siteSearchKindOrder: readonly SiteSearchKind[] = ['page', 'pattern', 'component', 'icon', 'changelog'];
 
 export const siteSearchKindLabels: Record<SiteSearchKind, SiteSearchText> = {
   page: { zh: '页面', en: 'Pages' },
+  pattern: { zh: '模式', en: 'Patterns' },
   component: { zh: '组件', en: 'Components' },
   icon: { zh: '图标', en: 'Icons' },
   changelog: { zh: '变更记录', en: 'Changelog' },

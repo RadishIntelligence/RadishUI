@@ -5,10 +5,13 @@ import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+export const CLAUDE_ENTRY_TEMPLATE = '# Claude Code Entry\n\nSee @AGENTS.md\n';
+export const AGENTS_MAX_LINES = 300;
+export const AGENTS_MAX_BYTES = 20480;
 const required = [
   'AGENTS.md', 'CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md',
   '.editorconfig', '.gitattributes', '.gitignore', '.node-version', 'package-lock.json',
-  'docs/README.md', 'docs/planning/current.md', 'docs/planning/roadmap.md', 'docs/planning/topics.md',
+  'docs/README.md', 'docs/STANDARDS.md', 'docs/planning/current.md', 'docs/planning/roadmap.md', 'docs/planning/topics.md',
   'docs/features/token-foundation.md', 'docs/features/react-button.md', 'docs/features/docs-preview.md',
   'docs/development/collaboration.md',
   'docs/development/repository-governance.md', 'docs/development/design-system.md',
@@ -28,6 +31,29 @@ const git = (args, cwd = root) => execFileSync('git', args, {
 const read = (file) => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
   .decode(readFileSync(resolve(root, file)));
 
+export function checkAgentEntries(agents, claude) {
+  assert.equal(claude, CLAUDE_ENTRY_TEMPLATE, 'CLAUDE.md 必须严格匹配 @AGENTS.md 指针模板');
+  assert(agents.trim().length > 0, 'AGENTS.md 不能为空');
+  const lineCount = agents.replace(/\n$/, '').split('\n').length;
+  const byteCount = Buffer.byteLength(agents, 'utf8');
+  assert(lineCount <= AGENTS_MAX_LINES, `AGENTS.md 超过 ${AGENTS_MAX_LINES} 行上限（当前 ${lineCount} 行）`);
+  assert(byteCount <= AGENTS_MAX_BYTES, `AGENTS.md 超过 ${AGENTS_MAX_BYTES} 字节上限（当前 ${byteCount} 字节）`);
+}
+
+export function createErrorCollector() {
+  const errors = [];
+  return {
+    errors,
+    check(condition, message) {
+      if (!condition) errors.push(message);
+    },
+    run(fn) {
+      try { fn(); }
+      catch (error) { errors.push(error instanceof Error ? error.message : String(error)); }
+    },
+  };
+}
+
 export function checkText(file, source) {
   assert(!source.startsWith('\uFEFF') && !source.includes('\r') && source.endsWith('\n'), `${file}：需 UTF-8 无 BOM、LF 和末尾换行`);
   assert(!/^(<{7}(?: |$)|={7}$|>{7}(?: |$))/m.test(source), `${file}：存在冲突标记`);
@@ -36,6 +62,80 @@ export function checkText(file, source) {
     assert(!/[\t ]+$/.test(line), `${file}：存在尾随空白`);
   }
   if (file.endsWith('.json')) JSON.parse(source);
+}
+
+const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
+const FRONTMATTER_KEY_RE = /^([A-Za-z_][A-Za-z0-9_-]*):(.*)$/;
+const ALLOWED_FRONTMATTER_MAINTENANCE = new Set(['frozen', 'living', 'normative']);
+const ALLOWED_FRONTMATTER_STATUS = new Set(['open', 'partial', 'done', 'blocked', 'closed']);
+
+function parseFrontmatterValue(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith('#')) return '';
+  if (trimmed.startsWith('"')) {
+    const match = trimmed.match(/^"((?:[^"\\]|\\.)*)"(?:\s+#.*)?$/);
+    if (match) return match[1].trim();
+  }
+  if (trimmed.startsWith("'")) {
+    const match = trimmed.match(/^'((?:[^']|'')*)'(?:\s+#.*)?$/);
+    if (match) return match[1].replace(/''/g, "'").trim();
+  }
+  const withoutComment = trimmed.replace(/\s+#.*$/, '').trim();
+  if (withoutComment === 'null' || withoutComment === '~') return '';
+  return withoutComment;
+}
+
+function extractFrontmatter(source) {
+  const match = source.match(FRONTMATTER_RE);
+  if (!match) return null;
+  const fields = Object.create(null);
+  for (const line of match[1].split(/\r?\n/)) {
+    if (!line.trim() || line.trimStart().startsWith('#')) continue;
+    if (line[0] === ' ' || line[0] === '\t') continue;
+    const keyMatch = line.match(FRONTMATTER_KEY_RE);
+    if (keyMatch) fields[keyMatch[1]] = parseFrontmatterValue(keyMatch[2]);
+  }
+  return fields;
+}
+
+export function checkDocFrontmatter(file, source, collector) {
+  const target = collector ?? createErrorCollector();
+  const fields = extractFrontmatter(source);
+  if (!fields) return target.errors;
+  if (Object.hasOwn(fields, 'maintenance')) {
+    target.check(
+      ALLOWED_FRONTMATTER_MAINTENANCE.has(fields.maintenance),
+      `${file}：frontmatter maintenance 值无效（${fields.maintenance || '<empty>'}），允许值：frozen / living / normative`,
+    );
+  }
+  const hasStatus = Object.hasOwn(fields, 'status');
+  const hasStatusNote = Object.hasOwn(fields, 'statusNote');
+  const status = hasStatus ? fields.status : '';
+  const statusNote = hasStatusNote ? fields.statusNote : '';
+  if (hasStatus) {
+    target.check(
+      ALLOWED_FRONTMATTER_STATUS.has(status),
+      `${file}：frontmatter status 值无效（${status || '<empty>'}），允许值：open / partial / done / blocked / closed`,
+    );
+  }
+  if (hasStatusNote) {
+    target.check(hasStatus, `${file}：frontmatter 存在 statusNote 时必须同时声明 status`);
+  }
+  if (status === 'partial' || status === 'blocked') {
+    target.check(
+      Boolean(statusNote),
+      `${file}：frontmatter status 为 ${status} 时必须提供非空 statusNote`,
+    );
+  } else if (hasStatusNote) {
+    target.check(Boolean(statusNote), `${file}：frontmatter statusNote 不能为空`);
+  }
+  if (Object.hasOwn(fields, 'authority')) {
+    target.check(
+      fields.authority === 'reference',
+      `${file}：frontmatter authority 值无效（${fields.authority || '<empty>'}），允许值：reference`,
+    );
+  }
+  return target.errors;
 }
 
 export function markdownTargets(source) {
@@ -119,7 +219,7 @@ export function checkWorkflow(source) {
     'node scripts/check-repo.mjs --base-ref "$PR_BASE_SHA" --head-ref "$PR_HEAD_SHA"',
     'npm run check:repo', 'npm run test:repo',
   ]) assert(jobs['repo-hygiene'].includes(line), `Repo Hygiene 缺少 ${line}`);
-  for (const command of ['npm ci', 'npm run test:workbench', 'npm run test:catalog', 'npm run check:tokens', 'npm run check:notices', 'npm run type-check', 'npm run build --workspace @radishintelligence/radish-ui-docs', 'npm run test:interaction']) {
+  for (const command of ['npm ci', 'npm run test:react', 'npm run test:workbench', 'npm run test:catalog', 'npm run check:tokens', 'npm run check:notices', 'npm run type-check', 'npm run build --workspace @radishintelligence/radish-ui-docs', 'npm run test:interaction']) {
     assert(jobs['web-build'].includes(`      - run: ${command}\n`), `Web Build 缺少 ${command}`);
   }
   const aggregate = jobs['candidate-quality'];
@@ -183,11 +283,13 @@ export function checkHistory(cwd, baseRef, headRef = 'HEAD') {
   const head = sha(headRef);
   // PR diff 从 merge-base 计算；不只检查最后一个提交。合并候选还包含目标分支组合。
   git(['diff', '--check', `${base}...HEAD`], cwd);
+  const errors = [];
   for (const line of git(['log', '--format=%H%x09%P%x09%s', `${base}..${head}`], cwd).trim().split('\n').filter(Boolean)) {
     const [commit, parents, ...subject] = line.split('\t');
     try { checkCommit(subject.join('\t'), parents.split(' ').filter(Boolean).length, commit); }
-    catch (error) { throw new Error(`${commit.slice(0, 12)}：${error.message}`); }
+    catch (error) { errors.push(`${commit.slice(0, 12)}：${error.message}`); }
   }
+  if (errors.length) throw new Error(errors.join('\n'));
 }
 
 export function checkVersions(rootPackage, packages, lockfile) {
@@ -209,57 +311,117 @@ function main() {
     options[key] = args.shift();
   }
   assert(!options['--head-ref'] || options['--base-ref'], '--head-ref 需要 --base-ref');
-  for (const file of required) assert(existsSync(resolve(root, file)), `缺少必需文件：${file}`);
-  assert(read('AGENTS.md') === read('CLAUDE.md'), 'AGENTS.md 与 CLAUDE.md 必须逐字节一致');
+  const collector = createErrorCollector();
+  const has = (file) => existsSync(resolve(root, file));
+  for (const file of required) collector.check(has(file), `缺少必需文件：${file}`);
+  if (has('AGENTS.md') && has('CLAUDE.md')) {
+    collector.run(() => checkAgentEntries(read('AGENTS.md'), read('CLAUDE.md')));
+  }
   const files = new Set(git(['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter(Boolean));
   for (const file of files) {
-    if (!existsSync(resolve(root, file))) continue; // 已删除的非必需文件不再读取。
-    assert(!lstatSync(resolve(root, file)).isSymbolicLink(), `仓库源文件不应是符号链接：${file}`);
+    if (!has(file)) continue; // 已删除的非必需文件不再读取。
+    if (lstatSync(resolve(root, file)).isSymbolicLink()) {
+      collector.errors.push(`仓库源文件不应是符号链接：${file}`);
+      continue;
+    }
     if (!/\.(md|json|css|tsx?|mjs|ya?ml|dart|html)$/.test(file) && !['.gitignore', '.gitattributes', '.editorconfig', '.node-version'].includes(file)) continue;
-    const source = read(file);
-    checkText(file, source);
+    let source;
+    try { source = read(file); }
+    catch (error) {
+      collector.errors.push(`${file}：${error instanceof Error ? error.message : String(error)}`);
+      continue;
+    }
+    collector.run(() => checkText(file, source));
+    if (file.startsWith('docs/') && file.endsWith('.md')) {
+      checkDocFrontmatter(file, source, collector);
+    }
     if (file.endsWith('.md')) for (const target of markdownTargets(source)) {
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(target)) continue;
       const path = decodeURIComponent(target.split(/[?#]/)[0]);
       if (!path) continue;
       const destination = resolve(root, dirname(file), path);
       const inside = relative(root, destination);
-      assert(!inside.startsWith('..') && !inside.startsWith('/'), `${file}：链接超出仓库 ${target}`);
-      assert(existsSync(destination), `${file}：无效相对链接 ${target}`);
+      if (inside.startsWith('..') || inside.startsWith('/')) {
+        collector.errors.push(`${file}：链接超出仓库 ${target}`);
+        continue;
+      }
+      collector.check(existsSync(destination), `${file}：无效相对链接 ${target}`);
     }
   }
-  checkRulesets({
-    master: JSON.parse(read('.github/rulesets/master-protection.json')),
-    shared: JSON.parse(read('.github/rulesets/shared-branch-protection.json')),
-    devAccess: JSON.parse(read('.github/rulesets/dev-access.json')),
-    masterAccess: JSON.parse(read('.github/rulesets/master-access.json')),
-  });
-  checkWorkflow(read('.github/workflows/pr-check.yml'));
-  checkReleaseWorkflow(read('.github/workflows/release.yml'));
-  assert.deepEqual(JSON.parse(read('.github/repository-settings.json')), {
-    default_branch: 'master', allow_merge_commit: true, allow_rebase_merge: true,
-    allow_squash_merge: false, delete_branch_on_merge: false,
-  });
-  const pkg = JSON.parse(read('package.json'));
-  checkVersions(pkg, {
-    'packages/react/package.json': JSON.parse(read('packages/react/package.json')),
-    'packages/tokens/package.json': JSON.parse(read('packages/tokens/package.json')),
-    'apps/docs/package.json': JSON.parse(read('apps/docs/package.json')),
-  }, JSON.parse(read('package-lock.json')));
-  assert.equal(pkg.engines.node, '24.x');
-  assert(/^24\.\d+\.\d+$/.test(read('.node-version').trim()), '.node-version 应固定 Node 24 的完整版本');
-  assert.equal(pkg.scripts['check:repo'], 'node scripts/check-repo.mjs');
-  assert.equal(pkg.scripts['test:repo'], 'node --test scripts/check-repo.test.mjs');
-  assert.equal(pkg.scripts['test:workbench'], 'node --test scripts/workbench.test.mjs');
-  assert.equal(pkg.scripts['check:notices'], 'node scripts/generate-notices.mjs --check');
-  assert.equal(pkg.scripts.check, 'npm run check:repo && npm run test:repo && npm run test:workbench && npm run test:catalog && npm run check:tokens && npm run check:search && npm run check:notices && npm run type-check');
-  assert.equal(pkg.scripts.build, 'npm run check && npm run build --workspace @radishintelligence/radish-ui-docs');
-  const pr = read('.github/PULL_REQUEST_TEMPLATE.md');
-  for (const text of ['token / API / 默认视觉 / 平台支持', '未验证范围', '回流负责人和时机', 'origin/master origin/dev', 'Vercel 生产部署']) assert(pr.includes(text), `PR 模板缺少 ${text}`);
-  assert(read('.github/ISSUE_TEMPLATE/config.yml').includes('https://github.com/RadishIntelligence/RadishUI/blob/master/SECURITY.md'));
-  git(['diff', '--check']);
-  git(['diff', '--cached', '--check']);
-  if (options['--base-ref']) checkHistory(root, options['--base-ref'], options['--head-ref']);
+  const rulesetFiles = [
+    '.github/rulesets/master-protection.json',
+    '.github/rulesets/shared-branch-protection.json',
+    '.github/rulesets/dev-access.json',
+    '.github/rulesets/master-access.json',
+  ];
+  if (rulesetFiles.every(has)) {
+    collector.run(() => checkRulesets({
+      master: JSON.parse(read('.github/rulesets/master-protection.json')),
+      shared: JSON.parse(read('.github/rulesets/shared-branch-protection.json')),
+      devAccess: JSON.parse(read('.github/rulesets/dev-access.json')),
+      masterAccess: JSON.parse(read('.github/rulesets/master-access.json')),
+    }));
+  }
+  if (has('.github/workflows/pr-check.yml')) collector.run(() => checkWorkflow(read('.github/workflows/pr-check.yml')));
+  if (has('.github/workflows/release.yml')) collector.run(() => checkReleaseWorkflow(read('.github/workflows/release.yml')));
+  if (has('.github/repository-settings.json')) {
+    collector.run(() => assert.deepEqual(JSON.parse(read('.github/repository-settings.json')), {
+      default_branch: 'master', allow_merge_commit: true, allow_rebase_merge: true,
+      allow_squash_merge: false, delete_branch_on_merge: false,
+    }));
+  }
+  if (has('package.json')) {
+    let pkg;
+    try { pkg = JSON.parse(read('package.json')); }
+    catch (error) { collector.errors.push(`package.json：${error instanceof Error ? error.message : String(error)}`); }
+    if (pkg) {
+      const versionFiles = ['packages/react/package.json', 'packages/tokens/package.json', 'apps/docs/package.json', 'package-lock.json'];
+      if (versionFiles.every(has)) {
+        collector.run(() => checkVersions(pkg, {
+          'packages/react/package.json': JSON.parse(read('packages/react/package.json')),
+          'packages/tokens/package.json': JSON.parse(read('packages/tokens/package.json')),
+          'apps/docs/package.json': JSON.parse(read('apps/docs/package.json')),
+        }, JSON.parse(read('package-lock.json'))));
+      }
+      collector.check(pkg.engines?.node === '24.x', `package.json engines.node 应为 24.x，实际为 ${pkg.engines?.node}`);
+      if (has('.node-version')) {
+        collector.check(/^24\.\d+\.\d+$/.test(read('.node-version').trim()), '.node-version 应固定 Node 24 的完整版本');
+      }
+      const expectedScripts = {
+        'check:repo': 'node scripts/check-repo.mjs',
+        'test:repo': 'node --test scripts/check-repo.test.mjs',
+        'test:react': 'node --test scripts/react-logic.test.mjs',
+        'test:workbench': 'node --test scripts/workbench.test.mjs',
+        'check:notices': 'node scripts/generate-notices.mjs --check',
+        check: 'npm run check:repo && npm run test:repo && npm run test:react && npm run test:workbench && npm run test:catalog && npm run check:tokens && npm run check:search && npm run check:notices && npm run type-check',
+        build: 'npm run check && npm run build --workspace @radishintelligence/radish-ui-docs',
+      };
+      for (const [name, expected] of Object.entries(expectedScripts)) {
+        collector.check(pkg.scripts?.[name] === expected, `package.json scripts.${name} 漂移`);
+      }
+    }
+  }
+  if (has('.github/PULL_REQUEST_TEMPLATE.md')) {
+    const pr = read('.github/PULL_REQUEST_TEMPLATE.md');
+    for (const text of ['token / API / 默认视觉 / 平台支持', '未验证范围', '回流负责人和时机', 'origin/master origin/dev', 'Vercel 生产部署']) {
+      collector.check(pr.includes(text), `PR 模板缺少 ${text}`);
+    }
+  }
+  if (has('.github/ISSUE_TEMPLATE/config.yml')) {
+    collector.check(
+      read('.github/ISSUE_TEMPLATE/config.yml').includes('https://github.com/RadishIntelligence/RadishUI/blob/master/SECURITY.md'),
+      'Issue 模板配置缺少 SECURITY.md 链接',
+    );
+  }
+  collector.run(() => git(['diff', '--check']));
+  collector.run(() => git(['diff', '--cached', '--check']));
+  if (options['--base-ref']) collector.run(() => checkHistory(root, options['--base-ref'], options['--head-ref']));
+  if (collector.errors.length) {
+    console.error(`Repository checks failed (${collector.errors.length}):`);
+    for (const error of collector.errors) console.error(`- ${error}`);
+    process.exitCode = 1;
+    return;
+  }
   console.log(`Repository checks passed (${files.size} files${options['--base-ref'] ? ', including PR history' : ''}).`);
 }
 

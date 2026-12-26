@@ -14,9 +14,103 @@ async function openComponent(page, id) {
 
 const example = (root, id) => root.locator(`[data-example="${id}"]`);
 
+test('模式目录、详情深链与窄屏目录', async ({ page }) => {
+  await page.goto('/#/patterns');
+  await expect(page.getByRole('heading', { level: 1, name: '模式' })).toBeVisible();
+  await expect(page.locator('a.catalog-card[href^="#/patterns/"]')).toHaveCount(6);
+  await expect(page.locator('.catalog-group')).toHaveCount(3);
+  await expect(page.locator('a.catalog-card[href="#/patterns/resource-browser"]')).toBeVisible();
+  await page.goto('/#/patterns/resource-browser');
+  const root = page.locator('[data-pattern="resource-browser"]');
+  await expect(root).toBeVisible();
+  await expect(root.locator('.component-doc__outline a')).toHaveCount(7);
+  await root.getByRole('link', { name: '示例', exact: true }).click();
+  await expect(page).toHaveURL(/#\/patterns\/resource-browser\/doc-example$/);
+  await expect.poll(() => page.locator('#doc-example').evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(400);
+  await page.goto('/#/patterns/resource-browser/doc-example');
+  await expect(page).toHaveURL(/#\/patterns\/resource-browser\/doc-example$/);
+  await expect(page.locator('[data-pattern="resource-browser"]')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/patterns/resource-browser');
+  await expect(root.locator('.component-doc__aside')).toBeHidden();
+  await page.getByRole('button', { name: '本页内容' }).click();
+  const drawer = page.locator('.component-doc__outline-drawer');
+  await expect(drawer).toBeVisible();
+  await page.waitForTimeout(300);
+  const statesLink = drawer.getByRole('link', { name: '状态', exact: true });
+  await statesLink.scrollIntoViewIfNeeded();
+  await statesLink.click();
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(/#\/patterns\/resource-browser\/doc-states$/);
+});
+
+test('模式示例：资源筛选空态与详情抽屉', async ({ page }) => {
+  await page.goto('/#/patterns/resource-browser');
+  const sample = page.locator('[data-pattern="resource-browser"] [data-example="browse"]');
+  const search = sample.getByLabel('搜索资源');
+  await search.fill('不存在的资源');
+  await expect(sample.getByRole('heading', { name: '没有匹配的资源' })).toBeVisible();
+  await sample.getByRole('button', { name: '清除筛选', exact: true }).click();
+  await expect(sample.getByRole('table')).toBeVisible();
+  const trigger = sample.getByRole('button', { name: '查看', exact: true }).first();
+  await trigger.click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toContainText('发布检查清单');
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('模式示例：设置表单未保存与已保存状态', async ({ page }) => {
+  await page.goto('/#/patterns/settings-form');
+  const sample = page.locator('[data-pattern="settings-form"] [data-example="dirty-save"]');
+  const status = sample.locator('[role="status"]');
+  const save = sample.getByRole('button', { name: '保存', exact: true });
+  await expect(status).toHaveText('所有更改已保存');
+  await expect(save).toBeDisabled();
+  await sample.getByRole('switch').click();
+  await expect(status).toHaveText('有未保存的更改');
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(status).toHaveText('所有更改已保存');
+  await expect(save).toBeDisabled();
+});
+
+test('模式示例：新建资源对话框与破坏性确认', async ({ page }) => {
+  await page.goto('/#/patterns/create-resource-dialog');
+  const createSample = page.locator('[data-pattern="create-resource-dialog"] [data-example="create"]');
+  const opener = createSample.getByRole('button', { name: '新建资源', exact: true });
+  await opener.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const name = dialog.getByLabel('资源名称');
+  await expect(name).toBeFocused();
+  await dialog.getByRole('button', { name: '创建', exact: true }).click();
+  await expect(dialog.getByText('请输入资源名称。')).toBeVisible();
+  await expect(name).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await page.goto('/#/patterns/destructive-confirmation');
+  const confirmSample = page.locator('[data-pattern="destructive-confirmation"] [data-example="confirm-delete"]');
+  const deleteTrigger = confirmSample.getByRole('button', { name: '删除资源', exact: true });
+  await deleteTrigger.click();
+  const confirm = page.getByRole('alertdialog');
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(confirm).toBeHidden();
+  await expect(deleteTrigger).toBeFocused();
+  await deleteTrigger.click();
+  await confirm.getByRole('button', { name: '删除', exact: true }).click();
+  await expect(confirmSample.locator('.rd-alert--success')).toContainText('发布检查清单已删除。');
+});
+
+
 async function componentIds(page) {
   await page.goto('/#/catalog');
-  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 35);
+  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 70);
   const hrefs = await page.locator('a.catalog-card[href^="#/components/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
   return [...new Set(hrefs.map(href => href.replace('#/components/', '')))];
 }
@@ -121,9 +215,13 @@ test('Checkbox 与 Switch 的键盘切换', async ({ page }) => {
 test('复制按钮取到纯文本源码', async ({ page }) => {
   await openComponent(page, 'button');
   const block = page.locator('.doc-code').first();
+  const paddingTop = await block.locator('pre').evaluate(element => parseFloat(getComputedStyle(element).paddingTop));
+  expect(paddingTop).toBeLessThanOrEqual(16);
   const source = await block.locator('pre code').evaluate(element => element.textContent);
-  await block.getByRole('button').click();
-  await expect(block.getByRole('button')).toContainText('已复制');
+  const copyButton = block.locator('.doc-copy');
+  await copyButton.click();
+  await expect(copyButton).toHaveAttribute('aria-label', '已复制');
+  await expect(copyButton).toHaveAttribute('data-copied', 'true');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(source);
 });
 
@@ -149,7 +247,7 @@ test.describe('强制颜色', () => {
 test('全部组件页可加载，结构、行为表与高亮齐全', async ({ page }) => {
   test.setTimeout(120_000);
   const ids = await componentIds(page);
-  expect(ids.length).toBe(35);
+  expect(ids.length).toBe(70);
   const failures = [];
   for (const id of ids) {
     const errors = [];
@@ -165,8 +263,10 @@ test('全部组件页可加载，结构、行为表与高亮齐全', async ({ pa
     if (await root.count() === 0) { page.off('pageerror', onError); continue; }
     const structure = await root.evaluate(node => {
       const examples = node.querySelectorAll('[data-example]').length;
+      const playgrounds = node.querySelectorAll('[data-playground]').length;
       return {
         examples,
+        playgrounds,
         apiRows: node.querySelectorAll('.doc-api tbody tr').length,
         behaviorRows: node.querySelectorAll('.doc-behavior tbody tr').length,
         copyButtons: node.querySelectorAll('.doc-code button').length,
@@ -181,8 +281,8 @@ test('全部组件页可加载，结构、行为表与高亮齐全', async ({ pa
     if (structure.apiRows < 2) failures.push(`${id}: API ${structure.apiRows} 行`);
     if (structure.behaviorRows < 3) failures.push(`${id}: 行为表 ${structure.behaviorRows} 行`);
     if (structure.sections !== 4) failures.push(`${id}: 章节 ${structure.sections}/4`);
-    if (structure.copyButtons !== structure.examples + 1) failures.push(`${id}: 复制按钮 ${structure.copyButtons} 个`);
-    const expectedOutline = structure.related > 0 ? 5 : 4;
+    if (structure.copyButtons !== structure.examples + 1 + structure.playgrounds) failures.push(`${id}: 复制按钮 ${structure.copyButtons} 个`);
+    const expectedOutline = (structure.related > 0 ? 5 : 4) + structure.playgrounds;
     if (structure.outlineLinks !== expectedOutline) failures.push(`${id}: 目录 ${structure.outlineLinks} 项`);
     const unhighlighted = await page.locator('.doc-code pre code').evaluateAll(nodes => nodes.filter(node => !node.querySelector('span[class^="tok-"]')).length);
     if (unhighlighted) failures.push(`${id}: ${unhighlighted} 个代码块无高亮`);
@@ -207,6 +307,8 @@ test('暗色代表页无横向溢出并应用暗色主题', async ({ page }) => 
     ['#/components/button', '[data-component="button"]'],
     ['#/components/table', '[data-component="table"]'],
     ['#/components/description-list', '[data-component="description-list"]'],
+    ['#/patterns', '.patterns-page'],
+    ['#/patterns/resource-browser', '[data-pattern="resource-browser"]'],
     ['#/resources', '.resources-page'],
     ['#/changelog', '.changelog-page'],
     ['#/icons', '.icons-page'],
@@ -276,13 +378,13 @@ test('组件页窄屏目录使用抽屉并跳转章节', async ({ page }) => {
 test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async ({ page }) => {
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
-  await expect(page.locator('.search-summary-card')).toHaveCount(4);
-  await expect(page.locator('.search-count')).toHaveText('共 90 个条目');
+  await expect(page.locator('.search-summary-card')).toHaveCount(5);
+  await expect(page.locator('.search-count')).toHaveText('共 141 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
-  await expect(page.locator('.search-count')).toHaveText('3 个结果');
+  await expect(page.locator('.search-count')).toHaveText('4 个结果');
   await expect(page.locator('.search-group')).toHaveCount(2);
-  await expect(page.locator('.search-result')).toHaveCount(3);
+  await expect(page.locator('.search-result')).toHaveCount(4);
   await page.keyboard.press('Tab');
   await expect(page.locator('.search-result').first()).toBeFocused();
   await page.locator('.search-result', { hasText: 'Button' }).first().click();
@@ -302,7 +404,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await search.fill('没有这个条目');
   await expect(page.locator('.search-empty')).toHaveText('没有匹配的条目。');
   await search.fill('');
-  await expect(page.locator('.search-summary-card')).toHaveCount(4);
+  await expect(page.locator('.search-summary-card')).toHaveCount(5);
 
   // The retired single-page reference redirects to the catalog.
   await page.goto('/#/components');
@@ -316,13 +418,18 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   expect(overflow, '搜索页在 390 下横向溢出').toBe(false);
 });
 
-test('变更记录页展示内部版本并链接到组件页', async ({ page }) => {
+test('变更记录页展示当前版本并链接到组件页', async ({ page }) => {
   await page.goto('/#/changelog');
   await expect(page.getByRole('heading', { level: 1, name: '变更记录' })).toBeVisible();
-  await expect(page.locator('.changelog-version')).toContainText('v26.12.1');
+  await expect(page.locator('.changelog-version')).toContainText('工作区最新 / next');
+  await expect(page.locator('.changelog-version')).toContainText('v26.12.2');
+  const releaseLink = page.locator('.changelog-version a[href="https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release"]');
+  await expect(releaseLink).toBeVisible();
+  await releaseLink.focus();
+  await expect(releaseLink).toBeFocused();
   const entries = page.locator('.changelog-entry');
-  await expect(entries).toHaveCount(8);
-  await expect(entries.first()).toContainText('2026-12-02');
+  await expect(entries).toHaveCount(16);
+  await expect(entries.first()).toContainText('2026-12-26');
   const componentLink = page.locator('.changelog-entry a[href="#/components/description-list"]').first();
   await expect(componentLink).toBeVisible();
   await componentLink.click();
@@ -333,12 +440,14 @@ test('变更记录页展示内部版本并链接到组件页', async ({ page }) 
   await expect(page.locator('.changelog-page')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   expect(overflow, '变更记录页在 390 下横向溢出').toBe(false);
-  await expect(page.locator('.changelog-entry')).toHaveCount(8);
+  await expect(page.locator('.changelog-entry')).toHaveCount(16);
 });
 
-test('图标参考页可搜索、复制导入且窄屏无溢出', async ({ page }) => {
+test('图标参考页可搜索、点击复制多种格式且窄屏无溢出', async ({ page }) => {
   await page.goto('/#/icons');
   await expect(page.getByRole('heading', { level: 1, name: '图标参考' })).toBeVisible();
+  await expect(page.locator('.icons-usage')).toContainText('lucide-react');
+  await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
   const cards = page.locator('.icon-card');
   await expect(cards).toHaveCount(38);
   const search = page.getByLabel('搜索图标');
@@ -349,10 +458,13 @@ test('图标参考页可搜索、复制导入且窄屏无溢出', async ({ page 
   await expect(page.locator('.icons-empty')).toHaveText('没有匹配的图标。');
   await search.fill('');
   await expect(cards).toHaveCount(38);
-  const first = cards.first();
-  await first.getByRole('button').click();
-  await expect(first.getByRole('button')).toContainText('已复制');
+  const firstTile = cards.first().locator('.icon-tile');
+  await firstTile.click();
+  await expect(firstTile).toContainText('已复制');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^import \{ [A-Za-z0-9]+ \} from 'lucide-react';$/);
+  await page.getByRole('radio', { name: 'JSX' }).click();
+  await firstTile.click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^<[A-Za-z0-9]+ size=\{18\} aria-hidden="true" \/>$/);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/icons');
   await expect(page.locator('.icons-page')).toBeVisible();
@@ -403,8 +515,8 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.goto('/#/catalog');
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
-  await page.getByRole('button', { name: '清除搜索' }).click();
-  await expect(page.locator('a.catalog-card')).toHaveCount(35);
+  await page.getByRole('button', { name: '清空输入' }).click();
+  await expect(page.locator('a.catalog-card')).toHaveCount(70);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的资源');
@@ -417,8 +529,8 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   const previewCard = page.locator('a.catalog-card[href="#/components/accordion"]');
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
-  await expect(page.locator('.catalog-footnote')).toContainText('32 个条目已由站内真实页面采用');
-  await expect(page.locator('.catalog-footnote')).toContainText('3 个条目仅有组件页示例');
+  await expect(page.locator('.catalog-footnote')).toContainText('49 个条目已由站内真实页面采用');
+  await expect(page.locator('.catalog-footnote')).toContainText('21 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
   await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
@@ -426,8 +538,8 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(preview.locator('.component-doc__status')).toHaveText('预览');
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
-  await expect(page.locator('.changelog-version')).toContainText('32 个内部稳定');
-  await expect(page.locator('.changelog-version')).toContainText('3 个预览');
+  await expect(page.locator('.changelog-version')).toContainText('49 个内部稳定');
+  await expect(page.locator('.changelog-version')).toContainText('21 个预览');
 });
 
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
@@ -460,6 +572,33 @@ test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
 
 test('设置页每页条数保存后由资源库分页消费', async ({ page }) => {
   await page.goto('/#/settings');
+  // 标签与右侧控件、底部状态与按钮应保持同一水平中线。
+  for (const field of await page.locator('.preference-field:has(> .rd-label)').all()) {
+    const labelBox = await field.locator('> .rd-label').boundingBox();
+    const controlBox = await field.locator('> .rd-radio-group, > .rd-input-number, > .rd-switch').boundingBox();
+    expect(Math.abs((labelBox.y + labelBox.height / 2) - (controlBox.y + controlBox.height / 2))).toBeLessThanOrEqual(2);
+  }
+  const statusBox = await page.locator('.dirty-indicator').boundingBox();
+  const saveBox = await page.getByRole('button', { name: '保存更改' }).boundingBox();
+  expect(Math.abs((statusBox.y + statusBox.height / 2) - (saveBox.y + saveBox.height / 2))).toBeLessThanOrEqual(2);
+  await page.getByRole('tab', { name: '阅读' }).click();
+  for (const field of await page.locator('.preference-field:has(> .rd-label)').all()) {
+    const labelBox = await field.locator('> .rd-label').boundingBox();
+    const controlBox = await field.locator('> .rd-radio-group, > .rd-switch').boundingBox();
+    expect(Math.abs((labelBox.y + labelBox.height / 2) - (controlBox.y + controlBox.height / 2))).toBeLessThanOrEqual(2);
+  }
+  await page.getByRole('tab', { name: '外观' }).click();
+  // 收起侧栏后宽 56px，导航与账号按钮保持 36px 正方形 / 圆形比例。
+  await page.getByRole('button', { name: '收起侧栏' }).click();
+  const railBox = await page.locator('.app-rail').boundingBox();
+  const activeLinkBox = await page.locator('.app-rail .rail-link.is-active').boundingBox();
+  const accountBox = await page.locator('.app-rail .account-switch').boundingBox();
+  expect(Math.round(railBox.width)).toBe(56);
+  expect(Math.round(activeLinkBox.width)).toBe(36);
+  expect(Math.round(activeLinkBox.height)).toBe(36);
+  expect(Math.round(accountBox.width)).toBe(36);
+  expect(Math.round(accountBox.height)).toBe(36);
+  await page.getByRole('button', { name: '展开侧栏' }).click();
   const input = page.getByLabel('资源库每页条数');
   await expect(input).toHaveValue('20');
   await input.fill('5');
@@ -615,7 +754,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Component catalog' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const buttonCard = page.locator('a.catalog-card[href="#/components/button"]');
-  await expect(buttonCard.locator('.catalog-card__group')).toHaveText('Actions');
+  await expect(buttonCard.locator('.catalog-card__group')).toHaveCount(0);
   expect(await buttonCard.locator('.catalog-card__summary').innerText(), 'Button 摘要仍是中文').not.toMatch(chinese);
   await expect(page.locator('.catalog-group__head h2').first()).toHaveText('Actions');
   const accordionCard = page.locator('a.catalog-card[href="#/components/accordion"]');
@@ -632,10 +771,10 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   expect(await root.locator('.component-doc__summary').innerText(), '组件页摘要仍是中文').not.toMatch(chinese);
   expect(await root.locator('.doc-example').first().locator('.doc-example__head').innerText(), '示例标题 / 说明仍是中文').not.toMatch(chinese);
   const copyButton = root.locator('.doc-copy').first();
-  await expect(copyButton).toHaveText('Copy');
+  await expect(copyButton).toHaveAttribute('aria-label', /Copy/);
   await copyButton.click();
   await expect(copyButton).toHaveAttribute('aria-label', 'Copied');
-  await expect(copyButton).toContainText('Copied');
+  await expect(copyButton).toHaveAttribute('data-copied', 'true');
 
   const apiDescriptions = await root.locator('.doc-api tbody td:last-child').allInnerTexts();
   expect(apiDescriptions.every(text => !chinese.test(text)), '英文 API 说明仍是中文').toBe(true);
@@ -645,18 +784,501 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
 
   await page.goto('/#/icons');
   await expect(page.locator('.icon-card').first()).toBeVisible();
-  await expect(page.locator('.doc-copy').first()).toHaveText('Copy');
+  await expect(page.locator('.icons-usage .doc-copy')).toHaveAttribute('aria-label', 'Copy icon usage example');
+  await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('90 entries');
+  await expect(page.locator('.search-count')).toHaveText('141 entries');
   await page.getByLabel('Search the site').fill('button');
-  await expect(page.locator('.search-result')).toHaveCount(5);
+  await expect(page.locator('.search-result')).toHaveCount(6);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
   expect(descriptions.every(text => !chinese.test(text)), '英文搜索结果说明仍是中文').toBe(true);
 
+  await page.goto('/#/changelog');
+  await expect(page.locator('.changelog-version')).toContainText('Workspace latest / next');
+  expect(await page.locator('.changelog-version').innerText(), '英文变更记录版本卡仍是中文').not.toMatch(chinese);
+  await expect(page.locator('.changelog-version a[href="https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release"]')).toBeVisible();
+
+  await page.goto('/#/overview');
+  await expect(page.locator('.overview-badge')).toContainText('Workspace latest / next');
+
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/overview');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文概览页在 390 下横向溢出').toBe(false);
+  await page.goto('/#/changelog');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文变更记录在 390 下横向溢出').toBe(false);
+  await page.goto('/#/platforms');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文平台页在 390 下横向溢出').toBe(false);
   await page.goto('/#/catalog');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文目录在 390 下横向溢出').toBe(false);
   await page.goto('/#/components/button');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), '英文组件页在 390 下横向溢出').toBe(false);
+});
+
+test('示例一体化舞台使用共享 Select 切换嵌套明暗与密度', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const root = await openComponent(page, 'tabs');
+  const first = example(root, 'basic');
+  const frame = first.locator('.doc-example__frame');
+  await expect(frame).toBeVisible();
+  await expect(frame.locator('.doc-preview-toolbar select')).toHaveCount(0);
+  const preview = frame.locator('.doc-preview');
+  const themeTrigger = frame.getByRole('combobox', { name: /预览主题：/ });
+  const densityTrigger = frame.getByRole('combobox', { name: /预览密度：/ });
+
+  const darkColors = await preview.locator('.rd-tabs-list').evaluate(list => {
+    const activeSurface = list.hasAttribute('data-sliding')
+      ? list.querySelector('.rd-segmented-thumb')
+      : list.querySelector('.rd-tab[data-state="active"]');
+    return {
+      track: getComputedStyle(list).backgroundColor,
+      active: getComputedStyle(activeSurface).backgroundColor,
+    };
+  });
+  expect(darkColors.track).not.toBe(darkColors.active);
+
+  await themeTrigger.click();
+  await page.getByRole('option', { name: '明', exact: true }).click();
+  await expect(preview).toHaveAttribute('data-rd-theme', 'light');
+  await expect(preview.locator('.rd-tabs-list[data-sliding] > .rd-segmented-thumb')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const nestedLightColors = await preview.locator('.rd-tabs-list').evaluate(list => {
+    const activeSurface = list.hasAttribute('data-sliding')
+      ? list.querySelector('.rd-segmented-thumb')
+      : list.querySelector('.rd-tab[data-state="active"]');
+    return {
+      track: getComputedStyle(list).backgroundColor,
+      active: getComputedStyle(activeSurface).backgroundColor,
+    };
+  });
+  expect(nestedLightColors.track).not.toBe(nestedLightColors.active);
+
+  await densityTrigger.click();
+  await page.getByRole('option', { name: '紧凑', exact: true }).click();
+  await expect(preview).toHaveAttribute('data-rd-density', 'compact');
+});
+
+test('目录分组筛选、多角色代码高亮与色块点击复制', async ({ page }) => {
+  await page.goto('/#/catalog');
+  const filterGroup = page.getByRole('radiogroup', { name: '按分组筛选组件' });
+  await expect(filterGroup).toBeVisible();
+  await filterGroup.getByRole('radio', { name: '操作', exact: true }).click();
+  await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
+  await expect(page.locator('.catalog-card')).toHaveCount(2);
+  await page.getByRole('button', { name: '清除', exact: true }).click();
+  await expect(page.locator('.catalog-count')).toHaveText('70 个组件');
+
+  const buttonRoot = await openComponent(page, 'button');
+  await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
+  await expect(buttonRoot.locator('.doc-code code .tok-a').first()).toBeVisible();
+
+  await page.goto('/#/foundations');
+  const brandSwatch = page.getByRole('button', { name: '复制 --rd-brand-primary' }).first();
+  await brandSwatch.click();
+  await expect(brandSwatch).toContainText('已复制');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('--rd-brand-primary');
+
+  await page.goto('/#/overview');
+  const overviewSwatch = page.getByRole('button', { name: '复制 --rd-action-primary' });
+  await overviewSwatch.click();
+  await expect(overviewSwatch).toContainText('已复制');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('--rd-action-primary');
+});
+
+test('Button asChild 链接语义与 ToggleGroup 纯图标分段可访问名称', async ({ page }) => {
+  await page.goto('/#/overview');
+  const demoLink = page.locator('.overview-actions a.rd-button--primary');
+  await expect(demoLink).toHaveAttribute('href', '#/resources');
+  await expect(demoLink).not.toHaveAttribute('type', /.+/);
+  await expect(demoLink).toHaveCSS('text-decoration-line', 'none');
+
+  const buttonRoot = await openComponent(page, 'button');
+  const asChildEx = example(buttonRoot, 'as-child');
+  const linkBtn = asChildEx.getByRole('link', { name: '进入资源库' });
+  await expect(linkBtn).toHaveClass(/rd-button--primary/);
+  const disabledLink = asChildEx.getByRole('link', { name: '暂不可用' });
+  await expect(disabledLink).toHaveAttribute('aria-disabled', 'true');
+  await expect(disabledLink).not.toHaveAttribute('disabled');
+  const hashBefore = await page.evaluate(() => location.hash);
+  await disabledLink.click({ force: true });
+  await disabledLink.focus();
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => location.hash)).toBe(hashBefore);
+
+  const toggleRoot = await openComponent(page, 'toggle-group');
+  const iconsEx = example(toggleRoot, 'icons');
+  const docRadio = iconsEx.getByRole('radio', { name: '文档视图' });
+  const listRadio = iconsEx.getByRole('radio', { name: '清单视图' });
+  await expect(docRadio).toHaveAttribute('title', '文档视图');
+  await expect(docRadio).toHaveAttribute('aria-checked', 'true');
+  await listRadio.click();
+  await expect(listRadio).toHaveAttribute('aria-checked', 'true');
+  await expect(iconsEx.locator('.doc-example-note')).toHaveText('当前视图：list');
+});
+
+test('实战反哺增强：Button lg、Card interactive、ToggleGroup iconOnly/rounded、Toast 避让刷新与平台主题范例', async ({ page }) => {
+  const buttonRoot = await openComponent(page, 'button');
+  const sizesEx = example(buttonRoot, 'sizes');
+  const lgBtn = sizesEx.getByRole('button', { name: '展示主操作' });
+  await expect(lgBtn).toHaveClass(/rd-button--lg/);
+  const lgHeight = await lgBtn.evaluate(el => Math.round(el.getBoundingClientRect().height));
+  expect(lgHeight).toBe(38);
+
+  const cardRoot = await openComponent(page, 'card');
+  const linkEx = example(cardRoot, 'link');
+  const interactiveCard = linkEx.getByRole('link', { name: '打开组件目录 →' });
+  await expect(interactiveCard).toHaveClass(/rd-card--interactive/);
+
+  const toggleRoot = await openComponent(page, 'toggle-group');
+  const iconsEx = example(toggleRoot, 'icons');
+  const iconGroup = iconsEx.getByRole('radiogroup', { name: '内容视图' });
+  await expect(iconGroup).toHaveAttribute('data-icon-only', 'true');
+  const iconWidth = await iconsEx.getByRole('radio', { name: '文档视图' }).evaluate(el => Math.round(el.getBoundingClientRect().width));
+  expect(iconWidth).toBe(28);
+
+  const roundedEx = example(toggleRoot, 'rounded');
+  const roundedGroup = roundedEx.getByRole('radiogroup', { name: '项目分类' });
+  await expect(roundedGroup).toHaveAttribute('data-shape', 'rounded');
+  await expect(roundedGroup).toHaveCSS('border-top-left-radius', '10px');
+
+  const toastRoot = await openComponent(page, 'toast');
+  const refreshEx = example(toastRoot, 'refresh');
+  const triggerBtn = refreshEx.getByRole('button', { name: /复制链接/ });
+  await triggerBtn.click();
+  const toastEl = page.locator('.rd-toast');
+  await expect(toastEl).toContainText('第 1 次');
+  const toastTop = await refreshEx.locator('.rd-toast-viewport').evaluate(el => Math.round(el.getBoundingClientRect().top));
+  expect(toastTop).toBeGreaterThanOrEqual(60);
+  await triggerBtn.click();
+  await expect(toastEl).toContainText('第 2 次');
+
+  await page.goto('/#/platforms');
+  await expect(page.locator('.platform-detail-card').first()).toContainText('radix-ui · tokens');
+  const themeCard = page.locator('.platform-theme-card');
+  await expect(themeCard).toContainText('主题初始化与 theme-color 同步');
+  await expect(themeCard.locator('.doc-code code .tok-k').first()).toBeVisible();
+  await themeCard.getByRole('button', { name: '复制主题初始化范例' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('meta[name="theme-color"]');
+
+  await page.goto('/#/foundations');
+  await expect(page.locator('.foundation-scale-strip')).toContainText('--rd-font-size-2xl');
+});
+
+test('M1 视觉基线：Button 七变体、透明 Ghost、StatusBadge accent 及 Foundations 主题色/圆角实时预设', async ({ page }) => {
+  const buttonRoot = await openComponent(page, 'button');
+  const variantsEx = example(buttonRoot, 'variants');
+  for (const [cls, label] of [
+    ['rd-button--primary', '发布资源'],
+    ['rd-button--soft', '保存草稿'],
+    ['rd-button--secondary', '预览'],
+    ['rd-button--outline', '导出'],
+    ['rd-button--ghost', '取消'],
+    ['rd-button--danger', '删除'],
+    ['rd-button--danger-soft', '撤销'],
+  ]) {
+    await expect(variantsEx.locator(`button.${cls}`, { hasText: label })).toBeVisible();
+  }
+  await expect(variantsEx.locator('button.rd-button--primary')).toHaveCSS('border-top-left-radius', '8px');
+  await expect(variantsEx.locator('button.rd-button--ghost')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  const badgeRoot = await openComponent(page, 'status-badge');
+  const tonesEx = example(badgeRoot, 'tones');
+  await expect(tonesEx.locator('.rd-badge--accent')).toHaveText('青玉主轴');
+  await expect(tonesEx.locator('.rd-badge--info')).toHaveText('审核中');
+
+  await page.goto('/#/foundations');
+  const accentGroup = page.getByRole('radiogroup', { name: '切换全站主题色预设' });
+  const radiusGroup = page.getByRole('radiogroup', { name: '切换全局圆角档位' });
+  const primaryBtn = page.locator('.foundation-state-card button.rd-button--primary').first();
+  const lightActionSwatch = page.locator('.foundation-theme-card[data-rd-theme="light"] button[aria-label="复制 --rd-action-primary"] .foundation-swatch-color');
+  const darkActionSwatch = page.locator('.foundation-theme-card[data-rd-theme="dark"] button[aria-label="复制 --rd-action-primary"] .foundation-swatch-color');
+
+  const jadeLight = await lightActionSwatch.evaluate(el => getComputedStyle(el).backgroundColor);
+  const jadeDark = await darkActionSwatch.evaluate(el => getComputedStyle(el).backgroundColor);
+
+  await accentGroup.getByRole('radio', { name: '钴蓝', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-rd-accent', 'cobalt');
+  const cobaltLight = await lightActionSwatch.evaluate(el => getComputedStyle(el).backgroundColor);
+  const cobaltDark = await darkActionSwatch.evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(cobaltLight).not.toBe(jadeLight);
+  expect(cobaltDark).not.toBe(jadeDark);
+
+  await accentGroup.getByRole('radio', { name: '青玉', exact: true }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-rd-accent', /.+/);
+
+  await radiusGroup.getByRole('radio', { name: '0', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-rd-radius', 'none');
+  await expect(primaryBtn).toHaveCSS('border-top-left-radius', '0px');
+
+  await radiusGroup.getByRole('radio', { name: 'pill', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-rd-radius', 'full');
+  await expect(primaryBtn).toHaveCSS('border-top-left-radius', '999px');
+
+  await radiusGroup.getByRole('radio', { name: 'md', exact: true }).click();
+  await expect(primaryBtn).toHaveCSS('border-top-left-radius', '8px');
+});
+
+test('M2 动效引擎：分段滑块位移/折行降级、浮层对称退出回焦、Checkbox 勾绘与减少动态静音', async ({ page }) => {
+  // 1. Tabs single-row sliding indicator tracks active tab precisely
+  const tabsRoot = await openComponent(page, 'tabs');
+  const tabsList = example(tabsRoot, 'basic').locator('.rd-tabs-list');
+  await expect(tabsList).toHaveAttribute('data-sliding', 'animated');
+  const firstTab = tabsList.getByRole('tab').nth(0);
+  const secondTab = tabsList.getByRole('tab').nth(1);
+  const thumb = tabsList.locator('.rd-segmented-thumb');
+  const alignDelta = async (tab) => {
+    const [tRect, bRect] = await Promise.all([
+      thumb.evaluate(el => el.getBoundingClientRect().toJSON()),
+      tab.evaluate(el => el.getBoundingClientRect().toJSON()),
+    ]);
+    return Math.abs(tRect.left - bRect.left) + Math.abs(tRect.width - bRect.width);
+  };
+  expect(await alignDelta(firstTab)).toBeLessThanOrEqual(2);
+  await secondTab.click();
+  await page.waitForTimeout(300);
+  expect(await alignDelta(secondTab)).toBeLessThanOrEqual(2);
+
+  // 2. ToggleGroup single slides; multiple stays per-item without sliding thumb
+  const tgRoot = await openComponent(page, 'toggle-group');
+  await expect(example(tgRoot, 'single').locator('.rd-toggle-group')).toHaveAttribute('data-sliding', 'animated');
+  const multiGroup = example(tgRoot, 'multiple').locator('.rd-toggle-group');
+  await expect(multiGroup).not.toHaveAttribute('data-sliding', /.+/);
+  await expect(multiGroup.locator('.rd-segmented-thumb')).toHaveCount(0);
+
+  // 3. Checkbox SVG stroke-draw path animates dashoffset 24 -> 0
+  const chkRoot = await openComponent(page, 'checkbox');
+  const chkEx = example(chkRoot, 'basic');
+  const chkInput = chkEx.getByRole('checkbox', { name: '接收发布通知' });
+  const chkPath = chkEx.locator('.rd-checkbox-box path').first();
+  await expect(chkPath).toHaveCSS('stroke-dashoffset', '24px');
+  await chkInput.check();
+  await expect(chkPath).toHaveCSS('stroke-dashoffset', '0px');
+
+  // 4. Dialog plays enter animation and exits cleanly with focus restoration
+  const dialogRoot = await openComponent(page, 'dialog');
+  const dialogTrigger = example(dialogRoot, 'focus').getByRole('button', { name: '重命名资源' });
+  await dialogTrigger.click();
+  const dialog = page.getByRole('dialog', { name: '重命名资源' });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate(el => getComputedStyle(el).animationName)).toBe('rd-dialog-in');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(dialogTrigger).toBeFocused();
+
+  // 5. Wrapped multi-row ToggleGroup on 320px falls back gracefully (no sliding attr)
+  await page.setViewportSize({ width: 320, height: 800 });
+  const wrappedTgRoot = await openComponent(page, 'toggle-group');
+  const roundedFilter = example(wrappedTgRoot, 'rounded').getByRole('radiogroup', { name: '项目分类' });
+  await expect(roundedFilter).toBeVisible();
+  await expect(roundedFilter).not.toHaveAttribute('data-sliding', /.+/);
+  const activeItemBg = await roundedFilter.locator('.rd-toggle-group__item[data-state="on"]').evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(activeItemBg).not.toBe('rgba(0, 0, 0, 0)');
+
+  // 6. prefers-reduced-motion silences sliding thumb transition, checkbox stroke transition & dialog animation
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const rmTabsRoot = await openComponent(page, 'tabs');
+  await expect(example(rmTabsRoot, 'basic').locator('.rd-segmented-thumb')).toHaveCSS('transition-property', 'none');
+  const rmDialogRoot = await openComponent(page, 'dialog');
+  await example(rmDialogRoot, 'focus').getByRole('button', { name: '重命名资源' }).click();
+  const rmDialog = page.getByRole('dialog', { name: '重命名资源' });
+  await expect(rmDialog).toBeVisible();
+  expect(await rmDialog.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  await page.keyboard.press('Escape');
+  await expect(rmDialog).toBeHidden();
+});
+
+test('M3-A 组件补全：Theme、Toaster 堆叠队列、Popover、Separator 与 Breadcrumb', async ({ page }) => {
+  // 1. Theme: isolated light/dark, dynamic accent/radius & scoped density
+  const themeRoot = await openComponent(page, 'theme');
+  const presets = example(themeRoot, 'presets');
+  const scopedCard = presets.locator('.rd-card.rd-theme');
+  await expect(scopedCard).toHaveAttribute('data-rd-accent', 'cobalt');
+  await expect(scopedCard).toHaveAttribute('data-rd-radius', 'lg');
+  await presets.getByRole('radio', { name: '琥珀' }).click();
+  await expect(scopedCard).toHaveAttribute('data-rd-accent', 'amber');
+  await presets.getByRole('radio', { name: '0', exact: true }).click();
+  await expect(scopedCard.getByRole('button', { name: '主操作' })).toHaveCSS('border-top-left-radius', '0px');
+  const densityEx = example(themeRoot, 'density');
+  const compactHeight = await densityEx.locator('[data-rd-density="compact"] .rd-button').evaluate(el => el.getBoundingClientRect().height);
+  const spaciousHeight = await densityEx.locator('[data-rd-density="spacious"] .rd-button').evaluate(el => el.getBoundingClientRect().height);
+  expect(spaciousHeight).toBeGreaterThan(compactHeight);
+
+  // 2. Toaster + imperative toast() stacking, tones, action button & dismiss
+  const toastRoot = await openComponent(page, 'toast');
+  const queueEx = example(toastRoot, 'queue');
+  await queueEx.getByRole('button', { name: '成功通知' }).click();
+  await queueEx.getByRole('button', { name: '错误通知' }).click();
+  const stacked = page.locator('.rd-toaster-viewport .rd-toast--stacked');
+  await expect(stacked).toHaveCount(2);
+  await expect(stacked.nth(0)).toHaveAttribute('data-tone', 'success');
+  await expect(stacked.nth(1)).toHaveAttribute('data-tone', 'danger');
+  const actionEx = example(toastRoot, 'action');
+  await actionEx.getByRole('button', { name: '归档资源' }).click();
+  const undoBtn = page.locator('.rd-toaster-viewport').getByRole('button', { name: '撤销' });
+  await expect(undoBtn).toBeVisible();
+  await undoBtn.click();
+  await expect(actionEx).toContainText('已撤销归档（1 次）');
+  await actionEx.getByRole('button', { name: '清空通知' }).click();
+  await expect(stacked).toHaveCount(0);
+
+  // 3. Popover: open, arrow, controlled form & Escape focus return + Foundations adoption
+  const popRoot = await openComponent(page, 'popover');
+  const popBasicTrigger = example(popRoot, 'basic').getByRole('button', { name: '查看状态' });
+  await popBasicTrigger.click();
+  const popover = page.locator('.rd-popover');
+  await expect(popover).toBeVisible();
+  await expect(popover.locator('.rd-popover-arrow')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(popover).toBeHidden();
+  await expect(popBasicTrigger).toBeFocused();
+  await page.goto('/#/foundations');
+  const presetTrigger = page.getByRole('button', { name: '当前预设' });
+  await presetTrigger.click();
+  await expect(page.locator('.foundation-preset-code')).toContainText('<Theme>');
+  await page.keyboard.press('Escape');
+  await expect(presetTrigger).toBeFocused();
+
+  // 4. Separator: horizontal, vertical & semantic role + ArticlePage adoption
+  const sepRoot = await openComponent(page, 'separator');
+  await expect(example(sepRoot, 'vertical').locator('.rd-separator')).toHaveCount(2);
+  await expect(example(sepRoot, 'vertical').locator('.rd-separator').first()).toHaveAttribute('data-orientation', 'vertical');
+  await expect(example(sepRoot, 'semantic').getByRole('separator', { name: '已启用与待配置分界' })).toBeVisible();
+  await page.goto('/#/document');
+  await expect(page.locator('.document-aside-surface .rd-separator')).toHaveCount(1);
+
+  // 5. Breadcrumb: nav/ol semantics, aria-current, interactive trail & real page adoption
+  const bcRoot = await openComponent(page, 'breadcrumb');
+  await expect(bcRoot.locator('.page-header-breadcrumb [aria-current="page"]')).toHaveText('Breadcrumb');
+  const bcInteractive = example(bcRoot, 'interactive');
+  await bcInteractive.getByRole('button', { name: '资源库' }).click();
+  await expect(bcInteractive.locator('[aria-current="page"]')).toHaveText('资源库');
+  await bcInteractive.getByRole('button', { name: '恢复完整路径' }).click();
+  await expect(bcInteractive.locator('[aria-current="page"]')).toHaveText('2026-12 评审');
+
+  // 6. Reduced motion silences Popover & Toaster animations
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const rmPopRoot = await openComponent(page, 'popover');
+  await example(rmPopRoot, 'basic').getByRole('button', { name: '查看状态' }).click();
+  expect(await page.locator('.rd-popover').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  await page.keyboard.press('Escape');
+});
+
+test('M3-B 组件补全：Combobox、Slider、Progress 与 Command / ⌘K 面板', async ({ page }) => {
+  // 1. Combobox: search filter, keyboard select & focus return
+  const comboRoot = await openComponent(page, 'combobox');
+  const comboBasic = example(comboRoot, 'basic');
+  const comboTrigger = comboBasic.locator('.rd-combobox__trigger');
+  await comboTrigger.click();
+  const comboSearch = page.locator('.rd-combobox__content .rd-command__input');
+  await expect(comboSearch).toBeFocused();
+  await comboSearch.fill('hangzhou');
+  await page.keyboard.press('Enter');
+  await expect(comboBasic).toContainText('当前值：cn-hangzhou');
+  await expect(comboTrigger).toBeFocused();
+
+  // 2. Slider: single step via ArrowRight + range slider two thumbs + Foundations real adoption
+  const sliderRoot = await openComponent(page, 'slider');
+  const sliderBasic = example(sliderRoot, 'basic');
+  const thumb = sliderBasic.getByRole('slider');
+  await expect(thumb).toHaveAttribute('aria-valuenow', '65');
+  await thumb.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(thumb).toHaveAttribute('aria-valuenow', '70');
+  await expect(example(sliderRoot, 'range').getByRole('slider')).toHaveCount(2);
+
+  await page.goto('/#/foundations');
+  const bodySlider = page.getByRole('slider', { name: '调节正文预览字号' });
+  await bodySlider.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.foundation-type-px')).toHaveText('17 px');
+
+  // 3. Progress: determinate updates, indeterminate omits aria-valuenow + ArticlePage adoption
+  const progRoot = await openComponent(page, 'progress');
+  const progBasic = example(progRoot, 'basic');
+  const bar = progBasic.getByRole('progressbar', { name: '同步进度' });
+  await expect(bar).toHaveAttribute('aria-valuenow', '64');
+  await progBasic.getByRole('button', { name: '+15%' }).click();
+  await expect(bar).toHaveAttribute('aria-valuenow', '79');
+  const indetBar = example(progRoot, 'indeterminate').getByRole('progressbar', { name: '正在校验资源索引' });
+  await expect(indetBar).not.toHaveAttribute('aria-valuenow', /.+/);
+  await page.goto('/#/document');
+  await expect(page.getByRole('progressbar', { name: '文档阅读进度' })).toBeVisible();
+
+  // 4. Command inline + Global CommandDialog via Control+K
+  const cmdRoot = await openComponent(page, 'command');
+  const cmdInline = example(cmdRoot, 'inline');
+  const inlineInput = cmdInline.locator('.rd-command__input');
+  await inlineInput.fill('复制');
+  await page.keyboard.press('Enter');
+  await expect(cmdInline).toContainText('最近执行：复制当前链接');
+
+  // Global Cmd+K / Ctrl+K command palette opens, searches, and navigates to Popover
+  await page.keyboard.press('Control+k');
+  const palette = page.locator('.rd-command-dialog');
+  await expect(palette).toBeVisible();
+  const paletteInput = palette.locator('.rd-command__input');
+  await expect(paletteInput).toBeFocused();
+  await paletteInput.fill('Popover');
+  await page.keyboard.press('Enter');
+  await expect(palette).toBeHidden();
+  await expect(page).toHaveURL(/#\/components\/popover$/);
+
+  // 5. Reduced motion silences indeterminate Progress animation
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const rmProgRoot = await openComponent(page, 'progress');
+  const rmIndet = example(rmProgRoot, 'indeterminate').locator('.rd-progress__indicator');
+  expect(await rmIndet.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+});
+
+test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Table 排序多选与 Card 复合插槽', async ({ page }) => {
+  // 1. Input prefix/suffix/clearable + CatalogPage search clearable adoption
+  const inputRoot = await openComponent(page, 'input');
+  const affixes = example(inputRoot, 'affixes');
+  const keywordInput = affixes.getByLabel('站内关键词');
+  await expect(keywordInput).toHaveValue('RadishUI');
+  await affixes.getByRole('button', { name: '清除关键词' }).click();
+  await expect(keywordInput).toHaveValue('');
+  await expect(keywordInput).toBeFocused();
+
+  await page.goto('/#/catalog');
+  const catalogInput = page.getByLabel('搜索组件');
+  await catalogInput.fill('Slider');
+  await expect(page.locator('.catalog-count')).toHaveText('1 个组件');
+  await page.getByRole('button', { name: '清空输入' }).click();
+  await expect(catalogInput).toHaveValue('');
+  await expect(catalogInput).toBeFocused();
+  await expect(page.locator('.catalog-count')).toHaveText('70 个组件');
+
+  // 2. Select groups & leading icons
+  const selectRoot = await openComponent(page, 'select');
+  const groupEx = example(selectRoot, 'groups-icons');
+  const selectTrigger = groupEx.locator('.doc-preview [role="combobox"]');
+  await expect(selectTrigger.locator('.rd-select-option__icon svg')).toHaveCount(1);
+  await selectTrigger.click();
+  await expect(page.locator('.rd-select-group-label')).toHaveCount(2);
+  await page.getByRole('option', { name: '页面范例' }).click();
+  await expect(selectTrigger).toContainText('页面范例');
+
+  // 3. Table sort button, indeterminate select-all checkbox & component-level density
+  const tableRoot = await openComponent(page, 'table');
+  const sortEx = example(tableRoot, 'sort-select');
+  const selectAll = sortEx.getByRole('checkbox', { name: '全选行' });
+  await expect(selectAll).toHaveAttribute('aria-checked', 'mixed');
+  await selectAll.check();
+  await expect(sortEx).toContainText('已选 3 / 3 项');
+  const sortBtn = sortEx.getByRole('button', { name: '条目数' });
+  await sortBtn.click();
+  await expect(sortBtn).toHaveAttribute('data-direction', 'asc');
+  await expect(sortEx.locator('tbody tr').first()).toContainText('跨端复验记录');
+  await sortBtn.click();
+  await expect(sortBtn).toHaveAttribute('data-direction', 'desc');
+  await expect(sortEx.locator('tbody tr').first()).toContainText('交互回归套件');
+  await expect(sortEx.locator('.rd-table')).toHaveAttribute('data-density', 'compact');
+
+  // 4. Card compound slots (CardHeader / CardBody / CardFooter)
+  const cardRoot = await openComponent(page, 'card');
+  const slotsEx = example(cardRoot, 'slots');
+  await expect(slotsEx.locator('.rd-card__header')).toBeVisible();
+  await expect(slotsEx.locator('.rd-card__body')).toBeVisible();
+  await expect(slotsEx.locator('.rd-card__footer')).toBeVisible();
 });

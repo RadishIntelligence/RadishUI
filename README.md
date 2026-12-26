@@ -2,9 +2,11 @@
 
 Radish 家族共享设计系统：集中维护视觉基础、通用组件与可运行的界面范例，让设计改进通过版本升级服务多个产品。
 
-Workbench 是 Web 范例的单一入口，包含概览、站点搜索、视觉基础、组件目录、图标参考、变更记录、组件用法、平台与接入，以及资源库、设置和文档三页演示。范例使用合成数据、亮暗语义 token、31 个共享 React 组件与 4 个页面原语。三代表页的第二版运行基线已登记，后续顺位见[当前规划](docs/planning/current.md)。组件包尚未发布，Flutter 暂为预留目录。
+RadishUI 展示站是设计系统与演示工作台的统一 Web 入口，包含 Bento 实景首页、全站浮动 Theme Studio、站点搜索、视觉基础、70 条目可视缩略图组件目录、交互式 Props Playground、企业级综合演练场、模式目录、图标参考、变更记录、平台与接入，以及资源库、文档与偏好设置三页 Workbench 演示工作台。本地 `dev` 现已覆盖 **70 个目录条目**（56 个组件与 14 个页面/全局原语；按站内真实页面采用诚实分为 49 内部稳定 / 21 预览），后续顺位见[当前规划](docs/planning/current.md)。Flutter 暂为预留目录。
 
-组件站 1.0（P0–P5）已于 2026-11-25 完成内部收口，记录见[组件站 1.0](docs/features/component-site-1.md#closeout-2026-11-25)；收口后追加 P4-⑥ Upload（文件附件字段，资源新建 / 详情采用）。P4-B 已加入库构建、类型与 tarball 消费验证，正式发行仍待受限 registry 认证与发布门禁。外部采用、Flutter、发行与部署仍待另行确认。
+React 组件和语义 token 的首版 `26.12.1` 已通过受限 GitHub Packages 发布。认证、安装与支持范围见 [RadishUI 26.12.1 发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)。
+
+组件站 1.0（P0–P5）已于 2026-11-25 内部收口；2026-12-19 至 2026-12-26 期间，本地 `dev` 在零新增运行依赖前提下（内置 29 个基础 UI SVG 图标与纯原生 `Intl` 日期引擎）陆续完成 [F-04 框架级演进（M1–M3）](docs/features/v2-framework-evolution.md)、[F-05 Antd 级高标准组件库建设（Phase 1–6）](docs/features/antd-parity-roadmap.md)、8 项高频组件采用深化（49 内部稳定 / 21 预览）、活跃源码体量超标清零、模式库（6 项）与 Props Playground（32 项）扩展、Node 24 纯逻辑单测门禁（`test:react` 15/15）与 21 项预览组件无障碍/键盘打磨，并完成 Chrome（59/59）、Firefox 159.0.1 与 Safari 27.3 跨端验证及真实 200% 整页缩放实测。目标下一版受限发行已定为 `26.12.2`（`v26.12.2-release`），实际发版、外部采用、Flutter 与部署仍按任务另行确认。
 
 ## 项目结构
 
@@ -32,14 +34,14 @@ npm run dev
 npm run build
 ```
 
-构建包含仓库与治理自测、工作面模型测试、token / 第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建；发布前用 `npm run pack:verify` 检查两份 tarball 内容，并用 `npm run release:check` 校验包契约（dry-run，不发布）。修改 token 后执行 `npm run tokens:generate`；调整运行时依赖后执行 `npm run notices:generate`，分别保留来源与生成产物。
+构建包含仓库与治理自测、复合组件纯逻辑单测（`test:react`）、工作面模型测试、目录契约测试、token 与第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建。`npm run pack:verify` 检查两份 tarball。发行批次在干净工作区用 `npm run release:check -- --publish --expect-version <version>` 校验包契约。修改 token 后执行 `npm run tokens:generate`，调整运行时依赖后执行 `npm run notices:generate`。
 
 ## 协作与接入
 
 - `dev` 为开发集成分支，`master` 为稳定主线；其他组织成员从最新远端 `dev` 建个人主题分支，通过 PR 合回 `dev`。所有者本人或明确授权的串行维护 AI 可直接在 `dev` 推进；日常开发提交默认保留在本地 `dev`，推送、PR Checks 与合并按所有者要求执行。
 - 稳定晋级只在发版或所有者主动要求时通过 PR 进行，不做日常或频繁合并；优先 merge commit，主线合并后先回流 `dev`。PR 检查和 `master` Ruleset 已实际启用，验收事实与后续状态以当前规划和开发记录为准。
 - 展示站直接消费本仓库的组件与 token，不另外实现演示组件。
-- workspace 包名为工程内部名称，全部设置 `private: true`；不代表公开包名或兼容范围已经冻结。
+- 根 workspace 与展示站包保留 `private: true`。React 与 tokens 包使用 `@radishintelligence/radish-ui-*`，通过受限 GitHub Packages 发行。
 - 现阶段 React 工程使用 React 19；Ink 的 React 18 兼容留待专门验证。
 - 产品业务、权限、接口、路由和领域状态由各产品维护。
 - 原创组件、token、范例和文档采用 [RadishUI Source-Available License 1.0](LICENSE)。可研究和内部评估，产品接入与组件发行按单独授权执行。

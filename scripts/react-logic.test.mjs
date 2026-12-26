@@ -1,0 +1,673 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  addDays,
+  addMonths,
+  buildMonthGrid,
+  buildTimeStepList,
+  daysInMonth,
+  formatMonthYearHeader,
+  formatTimeString,
+  getMonthLabels,
+  getRangeCellState,
+  getWeekdayLabels,
+  isDateDisabled,
+  nearestStepValue,
+  orderDateRange,
+  pad2,
+  parseIsoDate,
+  parseTimeString,
+  resolveRangeBounds,
+  stepCalendarGridDate,
+  toIsoDate,
+  todayIsoDate,
+} from '../packages/react/src/dateUtils.ts';
+import {
+  computeCascadeChecks,
+  filterTreeNodes,
+  flattenTreeLabels,
+  flattenVisibleTreeRows,
+  indexTree,
+  removeTreeSelectKey,
+  toggleTreeCheck,
+  toTreeKeyArray,
+} from '../packages/react/src/treeLogic.ts';
+import {
+  DEFAULT_COLOR_HEX,
+  clampNumber,
+  hexToHsv,
+  hsvToHex,
+  normalizeHex,
+  stepHue,
+  stepSaturationValue,
+  syncHsvPreservingHue,
+} from '../packages/react/src/colorLogic.ts';
+import {
+  collectAllDataTableRows,
+  computeDataTableSelection,
+  defaultCompare,
+  flattenDataTableRows,
+  getFieldValue,
+  getRecordKey,
+  hasTreeRows,
+  nextSortState,
+  processDataTableRows,
+  toggleDataTableSelectAll,
+  toggleDataTableSelectRow,
+} from '../packages/react/src/dataTableLogic.ts';
+import {
+  buildCascaderColumns,
+  resolveInitialCascaderState,
+  resolveOptionChain,
+  stepCascaderKeyboard,
+} from '../packages/react/src/cascaderLogic.ts';
+import {
+  addFormListItem,
+  moveFormListItem,
+  removeFormListItem,
+  resolvePostRemoveFocusIndex,
+} from '../packages/react/src/formListLogic.ts';
+import {
+  computeTransferPaneSelection,
+  filterTransferItems,
+  filterValidTransferKeys,
+  moveTransferLeft,
+  moveTransferRight,
+  partitionTransferItems,
+  toggleTransferPaneAll,
+  toggleTransferPaneItem,
+} from '../packages/react/src/transferLogic.ts';
+
+// ---------------------------------------------------------------------------
+// 1. Date & Time engine (dateUtils.ts)
+// ---------------------------------------------------------------------------
+
+test('dateUtils parses ISO dates with leap-year and century boundaries', () => {
+  assert.equal(pad2(4), '04');
+  assert.equal(pad2(12), '12');
+  assert.equal(daysInMonth(2024, 2), 29);
+  assert.equal(daysInMonth(2025, 2), 28);
+  assert.equal(daysInMonth(2000, 2), 29);
+  assert.equal(daysInMonth(1900, 2), 28);
+  assert.equal(daysInMonth(2026, 4), 30);
+  assert.equal(daysInMonth(2026, 12), 31);
+
+  assert.deepEqual(parseIsoDate('2024-02-29'), { year: 2024, month: 2, day: 29 });
+  assert.deepEqual(parseIsoDate(' 2026-12-26 '), { year: 2026, month: 12, day: 26 });
+  assert.deepEqual(parseIsoDate('0050-02-28'), { year: 50, month: 2, day: 28 });
+
+  for (const invalid of [null, undefined, '', '2025-02-29', '1900-02-29', '2026-00-10', '2026-13-01', '2026-04-31', '0000-01-01', '2026-1-5']) {
+    assert.equal(parseIsoDate(invalid), null, `expected invalid: ${String(invalid)}`);
+  }
+  assert.equal(toIsoDate(50, 2, 5), '0050-02-05');
+});
+
+test('dateUtils steps days and months across leap and year boundaries', () => {
+  assert.equal(addDays('2024-02-28', 1), '2024-02-29');
+  assert.equal(addDays('2024-02-29', 1), '2024-03-01');
+  assert.equal(addDays('2025-02-28', 1), '2025-03-01');
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(addDays('2027-01-01', -1), '2026-12-31');
+  assert.equal(addDays('0050-02-28', 1), '0050-03-01');
+  assert.equal(addDays('not-a-date', 1), todayIsoDate());
+
+  assert.deepEqual(addMonths(2026, 12, 1), { year: 2027, month: 1 });
+  assert.deepEqual(addMonths(2026, 1, -1), { year: 2025, month: 12 });
+  assert.deepEqual(addMonths(2026, 3, -15), { year: 2024, month: 12 });
+  assert.deepEqual(addMonths(2026, 6, 18), { year: 2027, month: 12 });
+});
+
+test('dateUtils builds 42-cell month grids for Sunday and Monday week starts', () => {
+  // 2026-12-01 is Tuesday
+  const mondayStart = buildMonthGrid(2026, 12, 1);
+  assert.equal(mondayStart.length, 42);
+  assert.equal(mondayStart[0].iso, '2026-11-30');
+  assert.equal(mondayStart[0].outside, true);
+  assert.equal(mondayStart[1].iso, '2026-12-01');
+  assert.equal(mondayStart[1].outside, false);
+  assert.equal(mondayStart.filter(cell => !cell.outside).length, 31);
+  assert.equal(mondayStart[32].iso, '2027-01-01');
+  assert.equal(mondayStart[32].outside, true);
+
+  const sundayStart = buildMonthGrid(2026, 12, 0);
+  assert.equal(sundayStart.length, 42);
+  assert.equal(sundayStart[0].iso, '2026-11-29');
+  assert.equal(sundayStart[2].iso, '2026-12-01');
+
+  // Leap February 2024: 29 inside cells
+  const feb2024 = buildMonthGrid(2024, 2, 1);
+  assert.equal(feb2024.length, 42);
+  assert.equal(feb2024.filter(cell => !cell.outside).length, 29);
+
+  // Intl labels stay non-empty and rotate with weekStartsOn
+  const zhMon = getWeekdayLabels('zh-CN', 1);
+  const zhSun = getWeekdayLabels('zh-CN', 0);
+  assert.equal(zhMon.length, 7);
+  assert.equal(zhSun[0], zhMon[6]);
+  assert.equal(getMonthLabels('en-US').length, 12);
+  assert.ok(formatMonthYearHeader(2026, 12, 'zh-CN').includes('2026'));
+});
+
+test('dateUtils handles disabled bounds, range ordering, and cross-month outside cells', () => {
+  assert.equal(isDateDisabled('2026-12-09', '2026-12-10', '2026-12-20'), true);
+  assert.equal(isDateDisabled('2026-12-10', '2026-12-10', '2026-12-20'), false);
+  assert.equal(isDateDisabled('2026-12-20', '2026-12-10', '2026-12-20'), false);
+  assert.equal(isDateDisabled('2026-12-21', '2026-12-10', '2026-12-20'), true);
+  assert.equal(isDateDisabled('2026-12-15', undefined, undefined, iso => iso.endsWith('-15')), true);
+
+  assert.deepEqual(orderDateRange('2026-12-20', '2026-12-12'), ['2026-12-12', '2026-12-20']);
+  assert.deepEqual(orderDateRange('2026-12-12', '2026-12-20'), ['2026-12-12', '2026-12-20']);
+  assert.deepEqual(resolveRangeBounds('2026-12-20', '2026-12-12'), { start: '2026-12-12', end: '2026-12-20' });
+  assert.deepEqual(resolveRangeBounds('2026-12-12', null), { start: '2026-12-12', end: null });
+
+  // Inside cells report start/in-range/end accurately; outside trailing/leading cells never duplicate range endpoints
+  assert.deepEqual(getRangeCellState('2026-12-28', false, '2026-12-28', '2027-01-03'), {
+    isRangeStart: true, isRangeEnd: false, isInRange: false,
+  });
+  assert.deepEqual(getRangeCellState('2026-12-30', false, '2026-12-28', '2027-01-03'), {
+    isRangeStart: false, isRangeEnd: false, isInRange: true,
+  });
+  assert.deepEqual(getRangeCellState('2027-01-03', false, '2026-12-28', '2027-01-03'), {
+    isRangeStart: false, isRangeEnd: true, isInRange: false,
+  });
+  assert.deepEqual(getRangeCellState('2027-01-03', true, '2026-12-28', '2027-01-03'), {
+    isRangeStart: false, isRangeEnd: false, isInRange: false,
+  });
+});
+
+test('dateUtils parses/formats times and builds safe step lists', () => {
+  assert.deepEqual(parseTimeString('00:00'), { hour: 0, minute: 0, second: 0 });
+  assert.deepEqual(parseTimeString('23:59:59'), { hour: 23, minute: 59, second: 59 });
+  assert.deepEqual(parseTimeString(' 09:30 '), { hour: 9, minute: 30, second: 0 });
+  for (const invalid of [null, undefined, '', '24:00', '12:60', '12:00:60', '9:30', 'ab:cd']) {
+    assert.equal(parseTimeString(invalid), null, `expected invalid time: ${String(invalid)}`);
+  }
+  assert.equal(formatTimeString(9, 5, 3, false), '09:05');
+  assert.equal(formatTimeString(9, 5, 3, true), '09:05:03');
+
+  assert.deepEqual(buildTimeStepList(24, 6), [0, 6, 12, 18]);
+  assert.deepEqual(buildTimeStepList(60, 15), [0, 15, 30, 45]);
+  assert.deepEqual(buildTimeStepList(4, 0), [0, 1, 2, 3]);
+  assert.deepEqual(buildTimeStepList(4, -3), [0, 1, 2, 3]);
+  assert.deepEqual(buildTimeStepList(4, Number.NaN), [0, 1, 2, 3]);
+  assert.deepEqual(buildTimeStepList(4, Number.POSITIVE_INFINITY), [0, 1, 2, 3]);
+  assert.deepEqual(buildTimeStepList(0, 1), []);
+
+  assert.equal(nearestStepValue([0, 15, 30, 45], 22), 15);
+  assert.equal(nearestStepValue([0, 15, 30, 45], 23), 30);
+  assert.equal(nearestStepValue([0, 15, 30, 45], 59), 45);
+  assert.equal(nearestStepValue([], 12), 0);
+});
+
+test('dateUtils steps calendar grid keyboard navigation across months, leap years, and week starts', () => {
+  // 2026-12-26 is Saturday
+  assert.equal(stepCalendarGridDate('2026-12-26', 'ArrowLeft', false, 1), '2026-12-25');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'ArrowRight', false, 1), '2026-12-27');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'ArrowUp', false, 1), '2026-12-19');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'ArrowDown', false, 1), '2027-01-02');
+  // Monday week start: Sat 2026-12-26 -> Home Mon 2026-12-21, End Sun 2026-12-27
+  assert.equal(stepCalendarGridDate('2026-12-26', 'Home', false, 1), '2026-12-21');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'End', false, 1), '2026-12-27');
+  // Sunday week start: Sat 2026-12-26 -> Home Sun 2026-12-20, End Sat 2026-12-26
+  assert.equal(stepCalendarGridDate('2026-12-26', 'Home', false, 0), '2026-12-20');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'End', false, 0), '2026-12-26');
+  // Month-end clamping on PageDown & leap year clamping on Shift+PageDown
+  assert.equal(stepCalendarGridDate('2025-01-31', 'PageDown', false, 1), '2025-02-28');
+  assert.equal(stepCalendarGridDate('2024-01-31', 'PageDown', false, 1), '2024-02-29');
+  assert.equal(stepCalendarGridDate('2024-02-29', 'PageDown', true, 1), '2025-02-28');
+  assert.equal(stepCalendarGridDate('2024-03-31', 'PageUp', false, 1), '2024-02-29');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'Tab', false, 1), null);
+  assert.equal(stepCalendarGridDate('invalid', 'ArrowRight', false, 1), null);
+});
+
+// ---------------------------------------------------------------------------
+// 2. Tree & TreeSelect engine (treeLogic.ts)
+// ---------------------------------------------------------------------------
+
+const sampleTree = [
+  {
+    key: 'root',
+    label: 'RadishUI',
+    children: [
+      {
+        key: 'react',
+        label: 'packages/react',
+        children: [
+          { key: 'tree', label: 'Tree.tsx' },
+          { key: 'table', label: 'DataTable.tsx' },
+          { key: 'locked', label: 'Locked.tsx', disabled: true },
+        ],
+      },
+      {
+        key: 'docs',
+        label: 'apps/docs',
+        children: [
+          { key: 'roadmap', label: 'roadmap.md' },
+        ],
+      },
+      {
+        key: 'frozen-dir',
+        label: 'archive',
+        children: [
+          { key: 'frozen-leaf', label: 'old.md', disabled: true },
+        ],
+      },
+    ],
+  },
+];
+
+test('treeLogic indexes tree metadata and computes cascade / half-checked / strictly checks', () => {
+  const { map, allParentKeys } = indexTree(sampleTree);
+  assert.deepEqual(allParentKeys, ['root', 'react', 'docs', 'frozen-dir']);
+  assert.equal(map.get('tree')?.level, 3);
+  assert.equal(map.get('tree')?.parentKey, 'react');
+  // Disabled leaf `locked` is omitted from cascade targets
+  assert.deepEqual(map.get('react')?.descendantKeys, ['tree', 'table']);
+
+  // Partial check produces half-checked ancestors
+  const partial = computeCascadeChecks(sampleTree, ['tree'], false);
+  assert.deepEqual([...partial.checkedSet], ['tree']);
+  assert.deepEqual([...partial.halfCheckedSet].sort(), ['react', 'root']);
+
+  // Checking all enabled children of `react` checks `react` even when disabled sibling `locked` is unchecked
+  const reactFull = computeCascadeChecks(sampleTree, ['tree', 'table'], false);
+  assert.equal(reactFull.checkedSet.has('react'), true);
+  assert.equal(reactFull.halfCheckedSet.has('react'), false);
+  assert.equal(reactFull.halfCheckedSet.has('root'), true);
+
+  // Disabled pre-checked leaf keeps parent half-checked when enabled siblings are unchecked
+  const disabledChecked = computeCascadeChecks(sampleTree, ['locked'], false);
+  assert.equal(disabledChecked.checkedSet.has('locked'), true);
+  assert.equal(disabledChecked.checkedSet.has('react'), false);
+  assert.equal(disabledChecked.halfCheckedSet.has('react'), true);
+  assert.equal(disabledChecked.halfCheckedSet.has('root'), true);
+
+  // Parent whose children are all disabled cannot become fully checked
+  const frozenAttempt = computeCascadeChecks(sampleTree, ['frozen-dir'], false);
+  assert.equal(frozenAttempt.checkedSet.has('frozen-dir'), false);
+
+  // checkStrictly disables all cascading and leaves halfCheckedSet empty
+  const strict = computeCascadeChecks(sampleTree, ['react'], true);
+  assert.deepEqual([...strict.checkedSet], ['react']);
+  assert.equal(strict.halfCheckedSet.size, 0);
+});
+
+test('treeLogic toggles checks, preserves disabled nodes, and cascades TreeSelect chip removal', () => {
+  // Check parent -> cascades down to enabled descendants, skips disabled `locked`
+  const checkedReact = toggleTreeCheck(sampleTree, [], 'react', true, false);
+  assert.deepEqual(checkedReact.checkedKeys.sort(), ['react', 'table', 'tree']);
+  assert.deepEqual(checkedReact.halfCheckedKeys, ['root']);
+
+  // Uncheck parent when disabled leaf `locked` was pre-checked -> preserves `locked`, makes `react` half-checked
+  const uncheckedWithLocked = toggleTreeCheck(sampleTree, ['react', 'tree', 'table', 'locked'], 'react', false, false);
+  assert.deepEqual(uncheckedWithLocked.checkedKeys, ['locked']);
+  assert.deepEqual(uncheckedWithLocked.halfCheckedKeys.sort(), ['react', 'root']);
+
+  // Unchecking sole enabled child `roadmap` also removes parent `docs`
+  const uncheckedSoleChild = toggleTreeCheck(sampleTree, ['docs', 'roadmap'], 'roadmap', false, false);
+  assert.deepEqual(uncheckedSoleChild.checkedKeys, []);
+  assert.deepEqual(uncheckedSoleChild.halfCheckedKeys, []);
+
+  // Toggling a disabled node is a no-op
+  const toggleDisabled = toggleTreeCheck(sampleTree, ['tree'], 'locked', true, false);
+  assert.deepEqual(toggleDisabled.checkedKeys, ['tree']);
+
+  // TreeSelect multiple chip removal: removing fully checked parent unchecks its subtree instead of reverting
+  const afterParentChipRemove = removeTreeSelectKey(sampleTree, ['react', 'tree', 'table', 'docs', 'roadmap'], 'react');
+  assert.deepEqual(afterParentChipRemove.sort(), ['docs', 'roadmap']);
+  // Removing one child also clears its fully checked parent from selected keys
+  const afterChildChipRemove = removeTreeSelectKey(sampleTree, ['react', 'tree', 'table'], 'tree');
+  assert.deepEqual(afterChildChipRemove, ['table']);
+  // Stale unknown key is removed safely
+  assert.deepEqual(removeTreeSelectKey(sampleTree, ['tree', 'stale-key'], 'stale-key'), ['tree']);
+});
+
+test('treeLogic filters nodes with ancestor preservation, flattens visible rows, and normalizes keys', () => {
+  const matchedLeaf = filterTreeNodes(sampleTree, 'datatable');
+  assert.deepEqual([...matchedLeaf.autoExpand].sort(), ['react', 'root']);
+  assert.equal(matchedLeaf.filtered.length, 1);
+  assert.equal(matchedLeaf.filtered[0].children?.length, 1);
+  assert.equal(matchedLeaf.filtered[0].children?.[0].children?.length, 1);
+  assert.equal(matchedLeaf.filtered[0].children?.[0].children?.[0].key, 'table');
+
+  // Matching parent preserves its full child list
+  const matchedParent = filterTreeNodes(sampleTree, 'packages/react');
+  assert.equal(matchedParent.filtered[0].children?.[0].children?.length, 3);
+
+  const visible = flattenVisibleTreeRows(sampleTree, new Set(['root', 'docs']));
+  assert.deepEqual(visible.map(row => `${row.node.key}@${row.level}`), [
+    'root@1', 'react@2', 'docs@2', 'roadmap@3', 'frozen-dir@2',
+  ]);
+
+  const labels = flattenTreeLabels(sampleTree);
+  assert.equal(labels.get('table'), 'DataTable.tsx');
+  assert.deepEqual(toTreeKeyArray(null), []);
+  assert.deepEqual(toTreeKeyArray(''), []);
+  assert.deepEqual(toTreeKeyArray('tree'), ['tree']);
+  assert.deepEqual(toTreeKeyArray(['tree', 'table']), ['tree', 'table']);
+});
+
+// ---------------------------------------------------------------------------
+// 3. ColorPicker engine (colorLogic.ts)
+// ---------------------------------------------------------------------------
+
+test('colorLogic normalizes HEX and converts HSV <-> HEX across sectors and edge cases', () => {
+  assert.equal(clampNumber(120, 0, 100), 100);
+  assert.equal(clampNumber(-5, 0, 100), 0);
+  assert.equal(clampNumber(Number.NaN, 0, 100), 0);
+
+  assert.equal(normalizeHex('#f0c'), '#FF00CC');
+  assert.equal(normalizeHex(' 16a34a '), '#16A34A');
+  assert.equal(normalizeHex('abc'), '#AABBCC');
+  for (const invalid of ['', '#', '#12', '#12345', '#1234567', '#GGGGGG']) {
+    assert.equal(normalizeHex(invalid), null, `expected invalid hex: ${invalid}`);
+  }
+
+  // Primary / secondary / achromatic exact points
+  assert.deepEqual(hexToHsv('#FF0000'), { h: 0, s: 100, v: 100 });
+  assert.deepEqual(hexToHsv('#00FF00'), { h: 120, s: 100, v: 100 });
+  assert.deepEqual(hexToHsv('#0000FF'), { h: 240, s: 100, v: 100 });
+  assert.deepEqual(hexToHsv('#FFFF00'), { h: 60, s: 100, v: 100 });
+  assert.deepEqual(hexToHsv('#00FFFF'), { h: 180, s: 100, v: 100 });
+  assert.deepEqual(hexToHsv('#FF00FF'), { h: 300, s: 100, v: 100 });
+  assert.deepEqual(hexToHsv('#000000'), { h: 0, s: 0, v: 0 });
+  assert.deepEqual(hexToHsv('#FFFFFF'), { h: 0, s: 0, v: 100 });
+
+  // Regression: near-360° red must wrap to 0 rather than overflowing aria-valuemax=359
+  const nearRed = hexToHsv('#FF0001');
+  assert.ok(nearRed.h >= 0 && nearRed.h <= 359, `hue out of bounds: ${nearRed.h}`);
+  assert.equal(nearRed.h, 0);
+
+  assert.equal(normalizeHex('bad'), '#BBAADD');
+  // Invalid hex falls back to DEFAULT_COLOR_HEX
+  assert.deepEqual(hexToHsv('not-a-color'), hexToHsv(DEFAULT_COLOR_HEX));
+
+  // All 6 hue sectors + wraparound + non-finite guard
+  assert.equal(hsvToHex({ h: 0, s: 100, v: 100 }), '#FF0000');
+  assert.equal(hsvToHex({ h: 60, s: 100, v: 100 }), '#FFFF00');
+  assert.equal(hsvToHex({ h: 120, s: 100, v: 100 }), '#00FF00');
+  assert.equal(hsvToHex({ h: 180, s: 100, v: 100 }), '#00FFFF');
+  assert.equal(hsvToHex({ h: 240, s: 100, v: 100 }), '#0000FF');
+  assert.equal(hsvToHex({ h: 300, s: 100, v: 100 }), '#FF00FF');
+  assert.equal(hsvToHex({ h: -60, s: 100, v: 100 }), '#FF00FF');
+  assert.equal(hsvToHex({ h: 420, s: 100, v: 100 }), '#FFFF00');
+  assert.equal(hsvToHex({ h: Number.NaN, s: Number.NaN, v: Number.NaN }), '#000000');
+
+  // Preserving hue on black/white transitions
+  assert.deepEqual(syncHsvPreservingHue({ h: 210, s: 80, v: 90 }, '#FFFFFF'), { h: 210, s: 0, v: 100 });
+  assert.deepEqual(syncHsvPreservingHue({ h: 210, s: 80, v: 90 }, '#000000'), { h: 210, s: 0, v: 0 });
+  assert.equal(syncHsvPreservingHue({ h: 210, s: 80, v: 90 }, '#00FF00').h, 120);
+
+  // Keyboard stepping
+  assert.deepEqual(stepSaturationValue({ h: 140, s: 50, v: 50 }, 'ArrowRight', false), { h: 140, s: 55, v: 50 });
+  assert.deepEqual(stepSaturationValue({ h: 140, s: 99, v: 50 }, 'ArrowRight', true), { h: 140, s: 100, v: 50 });
+  assert.deepEqual(stepSaturationValue({ h: 140, s: 50, v: 2 }, 'ArrowDown', false), { h: 140, s: 50, v: 0 });
+  assert.equal(stepSaturationValue({ h: 140, s: 50, v: 50 }, 'Enter', false), null);
+
+  assert.deepEqual(stepHue({ h: 355, s: 100, v: 100 }, 'ArrowRight', false), { h: 5, s: 100, v: 100 });
+  assert.deepEqual(stepHue({ h: 3, s: 100, v: 100 }, 'ArrowLeft', false), { h: 353, s: 100, v: 100 });
+  assert.deepEqual(stepHue({ h: 120, s: 100, v: 100 }, 'Home', false), { h: 0, s: 100, v: 100 });
+  assert.deepEqual(stepHue({ h: 120, s: 100, v: 100 }, 'End', false), { h: 359, s: 100, v: 100 });
+});
+
+// ---------------------------------------------------------------------------
+// 4. DataTable engine (dataTableLogic.ts)
+// ---------------------------------------------------------------------------
+
+const sampleRows = [
+  {
+    id: 'core',
+    name: '核心控件',
+    tier: 'core',
+    count: 18,
+    children: [
+      { id: 'core-btn', name: 'Button', tier: 'core', count: 1 },
+      { id: 'core-input', name: 'Input', tier: 'core', count: 2 },
+    ],
+  },
+  { id: 'picker', name: '日期选择', tier: 'extra', count: 4 },
+  { id: 'table', name: '数据引擎', tier: 'core', count: 12, locked: true },
+];
+
+const sampleColumns = [
+  { key: 'name', dataIndex: 'name' },
+  { key: 'tier', dataIndex: 'tier' },
+  { key: 'count', dataIndex: 'count' },
+];
+
+test('dataTableLogic sorts, filters, and handles missing / NaN values without mutating source', () => {
+  assert.equal(getRecordKey(sampleRows[0], 'id'), 'core');
+  assert.equal(getRecordKey(sampleRows[0], row => `k:${row.id}`), 'k:core');
+  assert.equal(getFieldValue(sampleRows[0], 'count'), 18);
+  assert.equal(getFieldValue(sampleRows[0], undefined), undefined);
+  assert.equal(hasTreeRows(sampleRows, 'children'), true);
+  assert.equal(hasTreeRows(sampleRows, 'subRows'), false);
+
+  assert.equal(defaultCompare(null, 5), -1);
+  assert.equal(defaultCompare(5, undefined), 1);
+  assert.equal(defaultCompare(Number.NaN, 5), -1);
+  assert.equal(defaultCompare(Number.NaN, null), 0);
+  assert.ok(defaultCompare(4, 18) < 0);
+
+  let sort = { key: '', direction: 'none' };
+  sort = nextSortState(sort, 'count');
+  assert.deepEqual(sort, { key: 'count', direction: 'asc' });
+  sort = nextSortState(sort, 'count');
+  assert.deepEqual(sort, { key: 'count', direction: 'desc' });
+  sort = nextSortState(sort, 'count');
+  assert.deepEqual(sort, { key: '', direction: 'none' });
+  assert.deepEqual(nextSortState({ key: 'count', direction: 'desc' }, 'name'), { key: 'name', direction: 'asc' });
+
+  const filteredAndSorted = processDataTableRows(
+    sampleRows,
+    sampleColumns,
+    { tier: ['core'] },
+    { key: 'count', direction: 'asc' },
+  );
+  assert.deepEqual(filteredAndSorted.map(row => row.id), ['table', 'core']);
+  // Original order untouched
+  assert.deepEqual(sampleRows.map(row => row.id), ['core', 'picker', 'table']);
+
+  // Custom onFilter and custom sorter
+  const customCols = [
+    {
+      key: 'count',
+      dataIndex: 'count',
+      onFilter: (val, rec) => (val === 'large' ? rec.count >= 10 : rec.count < 10),
+      sorter: (a, b) => b.count - a.count,
+    },
+  ];
+  const customOut = processDataTableRows(sampleRows, customCols, { count: ['large'] }, { key: 'count', direction: 'asc' });
+  assert.deepEqual(customOut.map(row => row.id), ['core', 'table']);
+});
+
+test('dataTableLogic flattens tree rows and preserves disabled/hidden selections cleanly', () => {
+  const collapsed = flattenDataTableRows(sampleRows, 'id', 'children', []);
+  assert.deepEqual(collapsed.map(item => `${item.key}@${item.level}`), ['core@0', 'picker@0', 'table@0']);
+
+  const expanded = flattenDataTableRows(sampleRows, 'id', 'children', ['core']);
+  assert.deepEqual(expanded.map(item => `${item.key}@${item.level}`), [
+    'core@0', 'core-btn@1', 'core-input@1', 'picker@0', 'table@0',
+  ]);
+
+  const allRecords = collectAllDataTableRows(sampleRows, 'id', 'children');
+  assert.equal(allRecords.size, 5);
+
+  const isDisabled = row => Boolean(row.locked);
+
+  // Header checkbox state ignores disabled rows
+  assert.equal(computeDataTableSelection(collapsed, [], isDisabled).headerCheckState, false);
+  assert.equal(computeDataTableSelection(collapsed, ['core'], isDisabled).headerCheckState, 'indeterminate');
+  assert.equal(computeDataTableSelection(collapsed, ['core', 'picker'], isDisabled).headerCheckState, true);
+
+  // Regression: SelectAll in a filtered view preserves hidden & disabled selections and returns matching records
+  const coreOnly = flattenDataTableRows(
+    processDataTableRows(sampleRows, sampleColumns, { tier: ['core'] }, { key: '', direction: 'none' }),
+    'id',
+    'children',
+    [],
+  );
+  const afterSelectAll = toggleDataTableSelectAll(allRecords, coreOnly, ['picker', 'table'], true, isDisabled);
+  assert.deepEqual(afterSelectAll.keys.sort(), ['core', 'picker', 'table']);
+  assert.equal(afterSelectAll.rows.length, 3);
+
+  // DeselectAll in filtered view unchecks visible enabled `core`, keeps hidden `picker` and disabled `table`
+  const afterDeselectAll = toggleDataTableSelectAll(allRecords, coreOnly, afterSelectAll.keys, false, isDisabled);
+  assert.deepEqual(afterDeselectAll.keys.sort(), ['picker', 'table']);
+  assert.deepEqual(afterDeselectAll.rows.map(row => row.id).sort(), ['picker', 'table']);
+
+  // Single row toggle keeps hidden child records in `rows` synchronized with `keys`
+  const afterToggleOne = toggleDataTableSelectRow(allRecords, ['core-btn'], 'picker', true);
+  assert.deepEqual(afterToggleOne.keys, ['core-btn', 'picker']);
+  assert.deepEqual(afterToggleOne.rows.map(row => row.id), ['core-btn', 'picker']);
+  const duplicateAdd = toggleDataTableSelectRow(allRecords, ['picker'], 'picker', true);
+  assert.deepEqual(duplicateAdd.keys, ['picker']);
+});
+
+// ---------------------------------------------------------------------------
+// 5. Cascader engine (cascaderLogic.ts)
+// ---------------------------------------------------------------------------
+
+const sampleCascader = [
+  { value: 'disabled-region', label: '禁用大区', disabled: true },
+  {
+    value: 'east',
+    label: '华东',
+    children: [
+      { value: 'disabled-city', label: '维护中', disabled: true },
+      {
+        value: 'shanghai',
+        label: '上海',
+        children: [
+          { value: 'pudong', label: '浦东' },
+          { value: 'xuhui', label: '徐汇' },
+        ],
+      },
+    ],
+  },
+  {
+    value: 'north',
+    label: '华北',
+    children: [
+      { value: 'beijing', label: '北京', disabled: true },
+    ],
+  },
+];
+
+test('cascaderLogic resolves paths, clamps stale controlled paths, and steps keyboard navigation', () => {
+  assert.deepEqual(
+    resolveOptionChain(sampleCascader, ['east', 'shanghai', 'pudong']).map(o => o.label),
+    ['华东', '上海', '浦东'],
+  );
+  assert.deepEqual(
+    resolveOptionChain(sampleCascader, ['east', 'unknown', 'pudong']).map(o => o.value),
+    ['east'],
+  );
+
+  const cols = buildCascaderColumns(sampleCascader, ['east', 'shanghai']);
+  assert.equal(cols.length, 3);
+  assert.deepEqual(cols[2].map(o => o.value), ['pudong', 'xuhui']);
+
+  // Initial state skips leading disabled option
+  assert.deepEqual(resolveInitialCascaderState(sampleCascader, []), { activePath: ['east'], focusColumn: 0 });
+  // Regression: completely stale controlled path never puts focusColumn out of bounds
+  assert.deepEqual(resolveInitialCascaderState(sampleCascader, ['stale', 'x', 'y']), { activePath: ['east'], focusColumn: 0 });
+  // Partially valid controlled path trims to valid prefix and focuses last valid level
+  assert.deepEqual(resolveInitialCascaderState(sampleCascader, ['east', 'stale', 'z']), { activePath: ['east'], focusColumn: 0 });
+
+  // ArrowDown skips disabled root and wraps
+  const col1 = buildCascaderColumns(sampleCascader, ['east']);
+  assert.deepEqual(stepCascaderKeyboard(col1, ['east'], 0, 'ArrowDown'), { activePath: ['north'], focusColumn: 0 });
+  assert.deepEqual(stepCascaderKeyboard(col1, ['north'], 0, 'ArrowDown'), { activePath: ['east'], focusColumn: 0 });
+  // ArrowRight enters first non-disabled child (`shanghai`, skipping `disabled-city`)
+  assert.deepEqual(stepCascaderKeyboard(col1, ['east'], 0, 'ArrowRight'), { activePath: ['east', 'shanghai'], focusColumn: 1 });
+  // ArrowRight when all children are disabled returns null
+  const northCols = buildCascaderColumns(sampleCascader, ['north']);
+  assert.equal(stepCascaderKeyboard(northCols, ['north'], 0, 'ArrowRight'), null);
+  // ArrowLeft pops back to parent column, and returns null on column 0
+  assert.deepEqual(stepCascaderKeyboard(cols, ['east', 'shanghai'], 1, 'ArrowLeft'), { activePath: ['east'], focusColumn: 0 });
+  assert.equal(stepCascaderKeyboard(col1, ['east'], 0, 'ArrowLeft'), null);
+});
+
+// ---------------------------------------------------------------------------
+// 6. FormList engine (formListLogic.ts)
+// ---------------------------------------------------------------------------
+
+test('formListLogic enforces min/max bounds, index insertions, moves, and focus recovery', () => {
+  const base = ['a', 'b'];
+  assert.deepEqual(addFormListItem(base, 'c'), ['a', 'b', 'c']);
+  assert.deepEqual(addFormListItem(base, 'z', { index: 0 }), ['z', 'a', 'b']);
+  assert.deepEqual(addFormListItem(base, 'm', { index: 1 }), ['a', 'm', 'b']);
+  assert.deepEqual(addFormListItem(base, 'tail', { index: -1 }), ['a', 'b', 'tail']);
+  assert.equal(addFormListItem(base, 'blocked', { maxItems: 2 }), null);
+  assert.equal(addFormListItem([], 'blocked', { maxItems: 0 }), null);
+  assert.deepEqual(base, ['a', 'b']);
+
+  assert.deepEqual(removeFormListItem(base, 0), ['b']);
+  assert.equal(removeFormListItem(base, 0, { minItems: 2 }), null);
+  assert.equal(removeFormListItem(base, -1), null);
+  assert.equal(removeFormListItem(base, 2), null);
+
+  assert.deepEqual(moveFormListItem(['a', 'b', 'c'], 0, 2), ['b', 'c', 'a']);
+  assert.deepEqual(moveFormListItem(['a', 'b', 'c'], 2, 0), ['c', 'a', 'b']);
+  assert.equal(moveFormListItem(['a', 'b'], 1, 1), null);
+  assert.equal(moveFormListItem(['a', 'b'], -1, 0), null);
+  assert.equal(moveFormListItem(['a', 'b'], 0, 5), null);
+
+  assert.equal(resolvePostRemoveFocusIndex(1, 3), 1);
+  assert.equal(resolvePostRemoveFocusIndex(2, 2), 1);
+  assert.equal(resolvePostRemoveFocusIndex(0, 0), -1);
+});
+
+// ---------------------------------------------------------------------------
+// 7. Transfer engine (transferLogic.ts)
+// ---------------------------------------------------------------------------
+
+const sampleTransfer = [
+  { key: 'tokens', label: 'Design Tokens', description: 'Semantic palette' },
+  { key: 'forms', label: 'Form Controls', description: 'Inputs and selects' },
+  { key: 'dates', label: 'Date Pickers', description: 'Calendar engine' },
+  { key: 'legacy', label: 'Legacy Widget', disabled: true },
+];
+
+test('transferLogic partitions, filters, preserves hidden checks on toggleAll, and moves cleanly', () => {
+  const { sourceItems, targetItems } = partitionTransferItems(sampleTransfer, ['tokens']);
+  assert.deepEqual(sourceItems.map(i => i.key), ['forms', 'dates', 'legacy']);
+  assert.deepEqual(targetItems.map(i => i.key), ['tokens']);
+
+  assert.deepEqual(filterTransferItems(sourceItems, 'calendar').map(i => i.key), ['dates']);
+  assert.deepEqual(filterTransferItems(sourceItems, '').length, 3);
+
+  // Disabled & duplicate keys are stripped
+  assert.deepEqual(filterValidTransferKeys(sourceItems, ['forms', 'forms', 'legacy', 'tokens']), ['forms']);
+
+  // Filtered toggleAll only touches visible enabled items, keeping hidden selections intact
+  const filteredOnlyDates = filterTransferItems(sourceItems, 'calendar');
+  assert.deepEqual(toggleTransferPaneAll(filteredOnlyDates, ['forms'], true, false), ['forms', 'dates']);
+  assert.deepEqual(toggleTransferPaneAll(filteredOnlyDates, ['forms', 'dates'], false, false), ['forms']);
+  assert.deepEqual(toggleTransferPaneAll(sourceItems, [], true, true), []);
+
+  const paneSel = computeTransferPaneSelection(sourceItems, ['forms'], false);
+  assert.equal(paneSel.allChecked, false);
+  assert.equal(paneSel.indeterminate, true);
+  assert.equal(paneSel.checkedInEnabled, 1);
+
+  const paneAll = computeTransferPaneSelection(sourceItems, ['forms', 'dates'], false);
+  assert.equal(paneAll.allChecked, true);
+  assert.equal(paneAll.indeterminate, false);
+
+  // toggleTransferPaneItem never inserts duplicates
+  assert.deepEqual(toggleTransferPaneItem(['forms'], 'forms', true), ['forms']);
+  assert.deepEqual(toggleTransferPaneItem(['forms'], 'dates', true), ['forms', 'dates']);
+  assert.deepEqual(toggleTransferPaneItem(['forms', 'dates'], 'forms', false), ['dates']);
+
+  // Move right deduplicates and move left preserves order
+  assert.deepEqual(moveTransferRight(['tokens'], ['tokens', 'dates']), {
+    nextTargetKeys: ['tokens', 'dates'],
+    moveKeys: ['dates'],
+  });
+  assert.deepEqual(moveTransferLeft(['tokens', 'forms', 'dates'], ['forms']), {
+    nextTargetKeys: ['tokens', 'dates'],
+    moveKeys: ['forms'],
+  });
+});

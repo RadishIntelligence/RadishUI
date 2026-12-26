@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { componentCatalog, componentGroups } from '../apps/docs/src/component-catalog.ts';
+import { patternCatalog } from '../apps/docs/src/pattern-catalog.ts';
 import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
 import { behaviorSourceLabels, behaviorTopicLabels } from '../apps/docs/src/component-api-types.ts';
 
@@ -19,14 +20,21 @@ export function buildLlmsTextEn() {
 function header(locale) {
   const primitiveCount = componentCatalog.filter(entry => entry.group === 'primitives').length;
   const componentCount = componentCatalog.length - primitiveCount;
+  const releaseTag = `v${pkg.version}-release`;
+  const releaseUrl = `https://github.com/RadishIntelligence/RadishUI/releases/tag/${releaseTag}`;
   if (locale === 'en') {
     return [
       '# RadishUI',
       '',
-      '> RadishUI is the React design system and component documentation site from RadishIntelligence. The packages are prepared for a restricted-registry release batch and are not published yet; import paths are only valid inside this repository and for internal adoption.',
+      `> RadishUI is the React design system and component documentation site from RadishIntelligence. The React and tokens packages are published as ${pkg.version} (latest) on restricted GitHub Packages; configure the @radishintelligence registry and read credentials before importing.`,
       '',
-      `- Version: ${pkg.version}`,
+      `- Docs channel: Workspace latest / next (latest release: ${pkg.version}, ${releaseUrl})`,
+      `- Version boundary: This file reflects Workspace latest / next and may include components, page primitives, `
+        + `or props not yet shipped in the stable release package (${pkg.version}). Before calling newer primitives `
+        + `or props, verify the actual installed version of \`@radishintelligence/radish-ui-react\` and `
+        + `\`@radishintelligence/radish-ui-tokens\` in the target project's \`package.json\`.`,
       `- Entries: ${componentCatalog.length} (${componentCount} components + ${primitiveCount} page primitives)`,
+      `- Patterns: ${patternCatalog.length}`,
       '- Docs: https://ui.radishx.com',
       '- Chinese: https://ui.radishx.com/llms.txt',
       '',
@@ -37,10 +45,14 @@ function header(locale) {
   return [
     '# RadishUI',
     '',
-    '> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。包已按受限 registry 发行批次准备，但尚未发布；导入路径仅在本仓与内部接入中有效。',
+    `> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。React 与 tokens 包已通过受限 GitHub Packages 发布 ${pkg.version}（latest）；导入前需配置 @radishintelligence registry 与读取凭据。`,
     '',
-    `- 版本：${pkg.version}`,
+    `- 文档通道：工作区最新 / next（最近正式发行：${pkg.version}，${releaseUrl}）`,
+    `- 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 ${pkg.version}）的新组件、`
+      + `页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 \`package.json\` 中实际安装的 `
+      + `\`@radishintelligence/radish-ui-react\` 与 \`@radishintelligence/radish-ui-tokens\` 版本。`,
     `- 条目：${componentCatalog.length} 个（${componentCount} 个组件 + ${primitiveCount} 个页面原语）`,
+    `- 模式：${patternCatalog.length}`,
     '- 文档：https://ui.radishx.com',
     '- English: https://ui.radishx.com/llms-en.txt',
     '',
@@ -52,6 +64,25 @@ function header(locale) {
 function buildDocument(locale) {
   const en = locale === 'en';
   const lines = header(locale);
+  if (patternCatalog.length) {
+    lines.push(en ? '## Patterns' : '## 模式（Patterns）', '');
+    for (const pattern of patternCatalog) {
+      lines.push(`### ${en ? pattern.title.en : pattern.title.zh}`, '');
+      lines.push(en
+        ? `- Page: https://ui.radishx.com/#/patterns/${pattern.id}`
+        : `- 页面：https://ui.radishx.com/#/patterns/${pattern.id}`);
+      lines.push(en ? `- Summary: ${pattern.summary.en}` : `- 摘要：${pattern.summary.zh}`);
+      const components = pattern.components.map(id => componentCatalog.find(entry => entry.id === id)?.name).filter(Boolean);
+      lines.push(en ? `- Composition: ${components.join(', ')}` : `- 组合：${components.join('、')}`);
+      for (const adopted of pattern.adoptedIn) {
+        lines.push(en ? `- Adopted in: ${adopted.label.en} (${adopted.href})` : `- 采用：${adopted.label.zh}（${adopted.href}）`);
+      }
+      const related = pattern.related.map(id => patternCatalog.find(item => item.id === id)).filter(Boolean);
+      lines.push(en
+        ? `- Related patterns: ${related.map(item => item.title.en).join(', ')}`
+        : `- 相关模式：${related.map(item => item.title.zh).join('、')}`, '');
+    }
+  }
   for (const group of componentGroups) {
     const entries = componentCatalog.filter(entry => entry.group === group.id);
     if (entries.length === 0) continue;

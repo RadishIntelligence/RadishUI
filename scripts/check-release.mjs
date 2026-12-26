@@ -37,7 +37,7 @@ const packages = [
     sourceForbidden: false,
   },
 ];
-const allowedImports = new Set(['react', 'react/jsx-runtime', 'react-dom', 'radix-ui', 'lucide-react']);
+const allowedImports = new Set(['react', 'react/jsx-runtime', 'react-dom', 'radix-ui']);
 
 assert(expectVersion === undefined || /^\d{2}\.\d{1,2}\.\d+$/.test(expectVersion), '--expect-version 必须是 YY.M.RELEASE');
 for (const file of ['packages/react/package.json', 'packages/tokens/package.json', 'apps/docs/package.json']) {
@@ -52,6 +52,9 @@ if (publish) {
 run('npm', ['run', 'build', '--workspace', '@radishintelligence/radish-ui-react']);
 run('node', ['scripts/generate-tokens.mjs', '--check']);
 
+assert.equal(rootPackage.private, true, '根 workspace 必须保持 private');
+assert.equal(manifest('apps/docs/package.json').private, true, '展示站包必须保持 private');
+
 for (const entry of packages) {
   const pkg = manifest(`${entry.dir}/package.json`);
   assert.equal(pkg.name, entry.name);
@@ -59,8 +62,7 @@ for (const entry of packages) {
   assert.equal(pkg.license, 'SEE LICENSE IN LICENSE');
   assert.equal(pkg.publishConfig?.registry, 'https://npm.pkg.github.com');
   assert.equal(pkg.publishConfig?.access, 'restricted');
-  if (publish) assert.notEqual(pkg.private, true, `${entry.name} 发布前必须移除 private`);
-  else assert.equal(pkg.private, true, `${entry.name} 在发行前应保持 private`);
+  assert.notEqual(pkg.private, true, `${entry.name} 已纳入受限发行，不应标记 private`);
   assert(pkg.files.includes('README.md') && pkg.files.includes('LICENSE'));
   assert(Array.isArray(pkg.sideEffects) && pkg.sideEffects.includes('**/*.css'));
   const report = pack(entry.name);
@@ -83,7 +85,7 @@ const js = read('packages/react/dist/index.js');
 const imports = [...js.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((match) => match[1]);
 for (const specifier of new Set(imports)) assert(allowedImports.has(specifier), `产物包含未预期的依赖：${specifier}`);
 assert(!js.includes('@radishintelligence/radish-ui-tokens'), 'tokens 只应通过 CSS 接入');
-assert(js.length < 200000, 'JS 产物大于预期，可能误打包依赖');
+assert(js.length < 400000, `JS 产物大于预期（${js.length} B），可能误打包依赖`);
 const styles = read('packages/react/dist/styles.css');
 assert.equal(styles.split('\n').find((line) => line.trim()).trim(), "@import '@radishintelligence/radish-ui-tokens/tokens.css';");
 assert(read('packages/tokens/dist/tokens.css').includes('--rd-action-primary'));

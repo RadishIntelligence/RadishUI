@@ -1,6 +1,8 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ComponentPropsWithRef, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ComponentPropsWithRef, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { RadioGroup as RadioGroupPrimitive, Select as SelectPrimitive } from 'radix-ui';
-import { Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { useRadishConfig } from './ConfigProvider';
+import { addFormListItem, moveFormListItem, removeFormListItem, resolvePostRemoveFocusIndex } from './formListLogic';
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, EyeIcon, EyeOffIcon, PlusIcon, Trash2Icon, XIcon } from './Icons';
 
 interface FieldState { id: string; labelId: string; describedBy?: string; invalid: boolean; required?: boolean }
 export type FieldSurface = 'outline' | 'filled';
@@ -45,6 +47,7 @@ export function FormField({ id: suppliedId, label, hint, error, required, classN
 
 
 export type FormErrors = Record<string, ReactNode>;
+export type FormLayout = 'vertical' | 'horizontal' | 'inline';
 
 export interface FormProps extends Omit<ComponentPropsWithoutRef<'form'>, 'onSubmit' | 'onInvalid' | 'noValidate'> {
   /** 提交前校验；返回以字段 id 为键的错误，全部通过时返回空对象或 undefined。 */
@@ -53,6 +56,10 @@ export interface FormProps extends Omit<ComponentPropsWithoutRef<'form'>, 'onSub
   onValidSubmit?: (event: FormEvent<HTMLFormElement>) => void;
   /** 校验未通过时回调，便于调用方同步错误状态。 */
   onInvalid?: (errors: FormErrors) => void;
+  /** 表单布局模式：vertical 纵向堆叠、horizontal 标签左对齐、inline 单行筛选折行。 */
+  layout?: FormLayout;
+  /** horizontal 布局下的标签列宽（像素数字或 CSS 长度）；窄屏自动回退为纵向堆叠。 */
+  labelWidth?: number | string;
   /** 字段与操作区。 */
   children: ReactNode;
 }
@@ -62,7 +69,7 @@ export interface FormProps extends Omit<ComponentPropsWithoutRef<'form'>, 'onSub
  * text. Submitting asks `validate` for messages keyed by field id, then focuses the
  * first invalid field in DOM order (FormField still renders the error and alert).
  */
-export function Form({ validate, onValidSubmit, onInvalid, className = '', children, ...props }: FormProps) {
+export function Form({ validate, onValidSubmit, onInvalid, layout = 'vertical', labelWidth, className = '', style, children, ...props }: FormProps) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const errors = validate?.() ?? {};
@@ -76,7 +83,134 @@ export function Form({ validate, onValidSubmit, onInvalid, className = '', child
       .sort((first, second) => first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)[0];
     (target ?? form.querySelector<HTMLElement>('[aria-invalid="true"]'))?.focus();
   }
-  return <form {...props} noValidate className={`rd-form ${className}`.trim()} onSubmit={submit}>{children}</form>;
+  const resolvedStyle: CSSProperties | undefined = labelWidth !== undefined
+    ? { ...style, '--rd-form-label-width': typeof labelWidth === 'number' ? `${labelWidth}px` : labelWidth } as CSSProperties
+    : style;
+  return <form {...props} noValidate data-layout={layout} style={resolvedStyle} className={`rd-form ${className}`.trim()} onSubmit={submit}>{children}</form>;
+}
+
+export interface FormListOperations<T> {
+  /** 在末尾或指定位置追加一项。 */
+  add: (item?: T, index?: number) => void;
+  /** 移除指定索引的条目。 */
+  remove: (index: number) => void;
+  /** 将条目从 from 移动到 to。 */
+  move: (from: number, to: number) => void;
+}
+
+export interface FormListProps<T = Record<string, unknown>> {
+  /** 受控条目列表。 */
+  items: readonly T[];
+  /** 条目增删或排序后回调新数组。 */
+  onChange: (items: T[]) => void;
+  /** 点击添加按钮时生成默认新条目。 */
+  createItem: () => T;
+  /** 渲染单行字段内容；接收条目数据、索引与行操作方法。 */
+  renderItem: (item: T, index: number, operations: FormListOperations<T>) => ReactNode;
+  /** 提取每行稳定 key；未传时回退为索引。 */
+  getKey?: (item: T, index: number) => string | number;
+  /** 动态列表的可访问名称。 */
+  label?: string;
+  /** 最少保留条数；达到下限时禁用移除按钮。 */
+  minItems?: number;
+  /** 最多允许条数；达到上限时禁用添加按钮。 */
+  maxItems?: number;
+  /** 是否显示内置的行级上移 / 下移排序按钮。 */
+  reorderable?: boolean;
+  /** 是否渲染内置的每行移除按钮。 */
+  removable?: boolean;
+  /** 添加按钮文案；未传时读取 ConfigProvider 语言包。 */
+  addLabel?: ReactNode;
+  /** 列表为空时的占位文案。 */
+  emptyText?: ReactNode;
+  /** 附加类名。 */
+  className?: string;
+}
+
+export function FormList<T = Record<string, unknown>>({
+  items,
+  onChange,
+  createItem,
+  renderItem,
+  getKey,
+  label,
+  minItems = 0,
+  maxItems,
+  reorderable = false,
+  removable = true,
+  addLabel,
+  emptyText,
+  className = '',
+}: FormListProps<T>) {
+  const { locale } = useRadishConfig();
+  const listRef = useRef<HTMLDivElement>(null);
+  const addBtnRef = useRef<HTMLButtonElement>(null);
+  const canAdd = maxItems === undefined || items.length < maxItems;
+  const canRemove = items.length > minItems;
+
+  const operations: FormListOperations<T> = {
+    add(item, index) {
+      const value = item === undefined ? createItem() : item;
+      const next = addFormListItem(items, value, { index, maxItems });
+      if (next) onChange(next);
+    },
+    remove(index) {
+      const next = removeFormListItem(items, index, { minItems });
+      if (!next) return;
+      onChange(next);
+      queueMicrotask(() => {
+        const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>('.rd-form-list__remove:not(:disabled)');
+        const focusIdx = resolvePostRemoveFocusIndex(index, buttons?.length ?? 0);
+        if (buttons && focusIdx >= 0) {
+          buttons[focusIdx]?.focus();
+        } else {
+          addBtnRef.current?.focus();
+        }
+      });
+    },
+    move(from, to) {
+      const next = moveFormListItem(items, from, to);
+      if (next) onChange(next);
+    },
+  };
+
+  return <div ref={listRef} className={`rd-form-list ${className}`.trim()} role="group" aria-label={label}>
+    {items.length === 0 ? (
+      emptyText ? <div className="rd-form-list__empty">{emptyText}</div> : null
+    ) : (
+      <ol className="rd-form-list__items">
+        {items.map((item, index) => (
+          <li key={getKey ? getKey(item, index) : index} className="rd-form-list__item">
+            <div className="rd-form-list__content">{renderItem(item, index, operations)}</div>
+            {(reorderable || removable) && (
+              <div className="rd-form-list__actions">
+                {reorderable && <>
+                  <button type="button" className="rd-form-list__action" disabled={index === 0}
+                    aria-label={locale.formList.moveUp(index)} onClick={() => operations.move(index, index - 1)}>
+                    <ChevronUpIcon size={14} />
+                  </button>
+                  <button type="button" className="rd-form-list__action" disabled={index === items.length - 1}
+                    aria-label={locale.formList.moveDown(index)} onClick={() => operations.move(index, index + 1)}>
+                    <ChevronDownIcon size={14} />
+                  </button>
+                </>}
+                {removable && (
+                  <button type="button" className="rd-form-list__action rd-form-list__remove" disabled={!canRemove}
+                    aria-label={locale.formList.remove(index)} onClick={() => operations.remove(index)}>
+                    <Trash2Icon size={14} />
+                  </button>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    )}
+    <button ref={addBtnRef} type="button" className="rd-form-list__add" disabled={!canAdd} onClick={() => operations.add()}>
+      <PlusIcon size={15} />
+      <span>{addLabel ?? locale.formList.add}</span>
+    </button>
+  </div>;
 }
 
 export interface RadioOption { value: string; label: string; disabled?: boolean }
@@ -132,16 +266,208 @@ export function RadioGroup({ value, onValueChange, options, label, name, disable
   </RadioGroupPrimitive.Root>;
 }
 
-export interface InputProps extends ComponentPropsWithRef<'input'> {
+export interface ShowCountConfig {
+  /** 自定义字数统计展示格式。 */
+  formatter?: (info: { value: string; count: number; maxLength?: number }) => ReactNode;
+}
+export type ShowCount = boolean | ShowCountConfig;
+
+function renderCharacterCount(showCount: ShowCount | undefined, text: string, maxLength: number | undefined): ReactNode {
+  if (!showCount) return null;
+  const count = text.length;
+  if (typeof showCount === 'object' && showCount.formatter) {
+    return showCount.formatter({ value: text, count, maxLength });
+  }
+  return maxLength !== undefined ? `${count} / ${maxLength}` : String(count);
+}
+
+export interface InputProps extends Omit<ComponentPropsWithRef<'input'>, 'prefix'> {
   /** 输入表面；filled 用于强调或分组背景。 */
   surface?: FieldSurface;
+  /** 输入框前置图标或短文本。 */
+  prefix?: ReactNode;
+  /** 输入框后置图标或单位文本。 */
+  suffix?: ReactNode;
+  /** 启用一键清除按钮；有值且可编辑时显示。 */
+  clearable?: boolean;
+  /** 清除按钮的可访问名称；未传时读取 ConfigProvider 语言包。 */
+  clearLabel?: string;
+  /** 点击清除按钮回调；未传时也会触发原生输入清空。 */
+  onClear?: () => void;
+  /** 显示字数统计；传入 maxLength 时按「当前 / 上限」格式展示，支持自定义 formatter。 */
+  showCount?: ShowCount;
 }
-export function Input({ className = '', surface = 'outline', id, required, 'aria-describedby': description, 'aria-invalid': invalid, ...props }: InputProps) {
+
+interface InternalInputProps extends InputProps {
+  trailingAction?: ReactNode;
+}
+
+function InputInternal({
+  className = '',
+  surface = 'outline',
+  prefix,
+  suffix,
+  clearable = false,
+  clearLabel,
+  onClear,
+  showCount = false,
+  trailingAction,
+  id,
+  required,
+  disabled,
+  readOnly,
+  maxLength,
+  value,
+  defaultValue,
+  onChange,
+  ref,
+  'aria-describedby': description,
+  'aria-invalid': invalid,
+  ...props
+}: InternalInputProps) {
   const field = useContext(FieldContext);
-  return <input {...props} id={id ?? field?.id} required={required ?? field?.required}
-    aria-describedby={[description, field?.describedBy].filter(Boolean).join(' ') || undefined}
-    aria-invalid={invalid ?? (field?.invalid || undefined)} data-surface={surface} className={`rd-input ${className}`} />;
+  const { locale } = useRadishConfig();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isControlled = value !== undefined;
+  const [uncontrolledText, setUncontrolledText] = useState(() => (defaultValue !== undefined ? String(defaultValue) : ''));
+
+  const assignRef = (node: HTMLInputElement | null) => {
+    inputRef.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) (ref as { current: HTMLInputElement | null }).current = node;
+  };
+
+  const resolvedDescribedBy = [description, field?.describedBy].filter(Boolean).join(' ') || undefined;
+  const resolvedInvalid = invalid ?? (field?.invalid || undefined);
+  const resolvedId = id ?? field?.id;
+  const resolvedRequired = required ?? field?.required;
+
+  const enhanced = prefix !== undefined || suffix !== undefined || clearable || Boolean(showCount) || trailingAction !== undefined;
+  if (!enhanced) {
+    return <input {...props} ref={ref} id={resolvedId} required={resolvedRequired} disabled={disabled} readOnly={readOnly}
+      maxLength={maxLength} value={value} defaultValue={defaultValue} onChange={onChange}
+      aria-describedby={resolvedDescribedBy} aria-invalid={resolvedInvalid}
+      data-surface={surface} className={`rd-input ${className}`} />;
+  }
+
+  const currentText = isControlled ? String(value ?? '') : uncontrolledText;
+  const hasValue = currentText.length > 0;
+  const showClear = clearable && hasValue && !disabled && !readOnly;
+  const countNode = renderCharacterCount(showCount, currentText, maxLength);
+  const exceeded = maxLength !== undefined && currentText.length > maxLength;
+
+  function handleClear() {
+    const node = inputRef.current;
+    if (node) {
+      if (!isControlled) setUncontrolledText('');
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      setter?.call(node, '');
+      node.dispatchEvent(new Event('input', { bubbles: true }));
+      node.focus();
+    }
+    onClear?.();
+  }
+
+  return <span
+    className={`rd-input-group ${className}`.trim()}
+    data-surface={surface}
+    data-disabled={disabled || undefined}
+    data-readonly={readOnly || undefined}
+    data-invalid={resolvedInvalid ? '' : undefined}>
+    {prefix !== undefined && <span className="rd-input-group__affix rd-input-group__prefix" aria-hidden="true">{prefix}</span>}
+    <input
+      {...props}
+      ref={assignRef}
+      id={resolvedId}
+      required={resolvedRequired}
+      disabled={disabled}
+      readOnly={readOnly}
+      maxLength={maxLength}
+      value={value}
+      defaultValue={defaultValue}
+      onChange={event => {
+        if (!isControlled) setUncontrolledText(event.target.value);
+        onChange?.(event);
+      }}
+      aria-describedby={resolvedDescribedBy}
+      aria-invalid={resolvedInvalid}
+      className="rd-input-group__input"
+    />
+    {showClear && <button type="button" className="rd-input-group__clear" aria-label={clearLabel ?? locale.common.clear} onClick={handleClear}>
+      <XIcon size={14} />
+    </button>}
+    {countNode !== null && <span className="rd-input-group__count" data-exceeded={exceeded || undefined} aria-hidden="true">{countNode}</span>}
+    {trailingAction}
+    {suffix !== undefined && <span className="rd-input-group__affix rd-input-group__suffix" aria-hidden="true">{suffix}</span>}
+  </span>;
 }
+
+function InputBase({
+  surface = 'outline',
+  clearable = false,
+  showCount = false,
+  ...props
+}: InputProps) {
+  return <InputInternal surface={surface} clearable={clearable} showCount={showCount} {...props} />;
+}
+
+export interface PasswordInputProps extends Omit<InputProps, 'type'> {
+  /** 是否显示明文 / 密文切换按钮。 */
+  visibilityToggle?: boolean;
+  /** 受控密码可见状态；与 defaultVisible 二选一。 */
+  visible?: boolean;
+  /** 非受控初始可见状态。 */
+  defaultVisible?: boolean;
+  /** 切换可见状态时回调。 */
+  onVisibleChange?: (visible: boolean) => void;
+  /** 显示密码按钮的可访问名称；未传时读取 ConfigProvider 语言包。 */
+  showLabel?: string;
+  /** 隐藏密码按钮的可访问名称；未传时读取 ConfigProvider 语言包。 */
+  hideLabel?: string;
+}
+
+export function PasswordInput({
+  visibilityToggle = true,
+  visible,
+  defaultVisible = false,
+  onVisibleChange,
+  showLabel,
+  hideLabel,
+  disabled,
+  ...props
+}: PasswordInputProps) {
+  const { locale } = useRadishConfig();
+  const [uncontrolledVisible, setUncontrolledVisible] = useState(defaultVisible);
+  const isVisible = visible !== undefined ? visible : uncontrolledVisible;
+
+  function toggleVisibility() {
+    if (disabled) return;
+    const next = !isVisible;
+    if (visible === undefined) setUncontrolledVisible(next);
+    onVisibleChange?.(next);
+  }
+
+  const toggleButton = visibilityToggle ? (
+    <button
+      type="button"
+      className="rd-input-group__action"
+      disabled={disabled}
+      aria-pressed={isVisible}
+      aria-label={isVisible ? (hideLabel ?? locale.password.hide) : (showLabel ?? locale.password.show)}
+      onClick={toggleVisibility}>
+      {isVisible ? <EyeOffIcon size={15} /> : <EyeIcon size={15} />}
+    </button>
+  ) : undefined;
+
+  return <InputInternal
+    {...props}
+    disabled={disabled}
+    type={isVisible ? 'text' : 'password'}
+    trailingAction={toggleButton}
+  />;
+}
+
+export const Input = Object.assign(InputBase, { Password: PasswordInput });
 
 export interface InputNumberProps extends Omit<ComponentPropsWithRef<'input'>, 'type' | 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step'> {
   /** 受控数值；null 显示为空，失焦时回到最近一次有效值。 */
@@ -255,9 +581,9 @@ export function InputNumber({
       data-surface={surface} className="rd-input rd-input-number__input" />
     {controls && <span className="rd-input-number__controls">
       <button type="button" tabIndex={-1} aria-label={increaseLabel} disabled={disabled || readOnly || atMax}
-        onClick={() => stepBy(1)}><ChevronUp size={14} aria-hidden="true" /></button>
+        onClick={() => stepBy(1)}><ChevronUpIcon size={14} aria-hidden="true" /></button>
       <button type="button" tabIndex={-1} aria-label={decreaseLabel} disabled={disabled || readOnly || atMin}
-        onClick={() => stepBy(-1)}><ChevronDown size={14} aria-hidden="true" /></button>
+        onClick={() => stepBy(-1)}><ChevronDownIcon size={14} aria-hidden="true" /></button>
     </span>}
   </div>;
 }
@@ -265,22 +591,89 @@ export function InputNumber({
 export interface TextareaProps extends ComponentPropsWithRef<'textarea'> {
   /** 输入表面；与 Input 使用同一组语义。 */
   surface?: FieldSurface;
+  /** 显示字数统计；传入 maxLength 时按「当前 / 上限」格式展示，支持自定义 formatter。 */
+  showCount?: ShowCount;
 }
-export function Textarea({ className = '', surface = 'outline', id, required, 'aria-describedby': description, 'aria-invalid': invalid, ...props }: TextareaProps) {
+export function Textarea({
+  className = '',
+  surface = 'outline',
+  showCount = false,
+  id,
+  required,
+  maxLength,
+  value,
+  defaultValue,
+  onChange,
+  'aria-describedby': description,
+  'aria-invalid': invalid,
+  ...props
+}: TextareaProps) {
   const field = useContext(FieldContext);
-  return <textarea {...props} id={id ?? field?.id} required={required ?? field?.required}
-    aria-describedby={[description, field?.describedBy].filter(Boolean).join(' ') || undefined}
-    aria-invalid={invalid ?? (field?.invalid || undefined)} data-surface={surface} className={`rd-input rd-textarea ${className}`} />;
+  const isControlled = value !== undefined;
+  const [uncontrolledText, setUncontrolledText] = useState(() => (defaultValue !== undefined ? String(defaultValue) : ''));
+
+  const resolvedDescribedBy = [description, field?.describedBy].filter(Boolean).join(' ') || undefined;
+  const resolvedInvalid = invalid ?? (field?.invalid || undefined);
+  const resolvedId = id ?? field?.id;
+  const resolvedRequired = required ?? field?.required;
+
+  if (!showCount) {
+    return <textarea {...props} id={resolvedId} required={resolvedRequired} maxLength={maxLength}
+      value={value} defaultValue={defaultValue} onChange={onChange}
+      aria-describedby={resolvedDescribedBy} aria-invalid={resolvedInvalid}
+      data-surface={surface} className={`rd-input rd-textarea ${className}`} />;
+  }
+
+  const currentText = isControlled ? String(value ?? '') : uncontrolledText;
+  const countNode = renderCharacterCount(showCount, currentText, maxLength);
+  const exceeded = maxLength !== undefined && currentText.length > maxLength;
+
+  return <div className={`rd-textarea-wrap ${className}`.trim()}>
+    <textarea
+      {...props}
+      id={resolvedId}
+      required={resolvedRequired}
+      maxLength={maxLength}
+      value={value}
+      defaultValue={defaultValue}
+      onChange={event => {
+        if (!isControlled) setUncontrolledText(event.target.value);
+        onChange?.(event);
+      }}
+      aria-describedby={resolvedDescribedBy}
+      aria-invalid={resolvedInvalid}
+      data-surface={surface}
+      className="rd-input rd-textarea"
+    />
+    <span className="rd-textarea__count" data-exceeded={exceeded || undefined} aria-hidden="true">{countNode}</span>
+  </div>;
 }
 
-export interface SelectOption { value: string; label: string; disabled?: boolean }
+export interface SelectOption {
+  /** 选项值。 */
+  value: string;
+  /** 选项文案。 */
+  label: string;
+  /** 可选前置图标。 */
+  icon?: ReactNode;
+  /** 禁用该项并跳过键盘移动。 */
+  disabled?: boolean;
+}
+export interface SelectOptionGroup {
+  /** 分组标题。 */
+  label: string;
+  /** 分组内选项列表。 */
+  options: readonly SelectOption[];
+}
 export interface SelectProps {
   /** 受控当前值；空字符串表示未选择。 */
   value: string;
   /** 选择变化回调；由调用方保存状态。 */
   onValueChange(value: string): void;
-  /** 选项列表；禁用项会跳过键盘移动。 */
-  options: readonly SelectOption[];
+  /** 扁平选项列表；与 groups 二选一。 */
+  options?: readonly SelectOption[];
+  /** 分组选项列表；每组渲染分组标题与分隔线。 */
+  groups?: readonly SelectOptionGroup[];
   /** 触发器 id；在 FormField 内自动生成。 */
   id?: string;
   /** 表单提交用的隐藏字段名。 */
@@ -301,7 +694,18 @@ export interface SelectProps {
   size?: 'sm' | 'md';
 }
 
-export function Select({ value, onValueChange, options, id, name, label, placeholder, disabled, required, className = '', surface = 'outline', size = 'md' }: SelectProps) {
+function renderSelectItem(option: SelectOption) {
+  return <SelectPrimitive.Item className="rd-select-item" key={option.value} value={option.value} disabled={option.disabled}>
+    <SelectPrimitive.ItemText>
+      {option.icon
+        ? <span className="rd-select-option"><span className="rd-select-option__icon" aria-hidden="true">{option.icon}</span><span>{option.label}</span></span>
+        : option.label}
+    </SelectPrimitive.ItemText>
+    <SelectPrimitive.ItemIndicator><CheckIcon size={16} /></SelectPrimitive.ItemIndicator>
+  </SelectPrimitive.Item>;
+}
+
+export function Select({ value, onValueChange, options = [], groups, id, name, label, placeholder, disabled, required, className = '', surface = 'outline', size = 'md' }: SelectProps) {
   const field = useContext(FieldContext);
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -319,7 +723,7 @@ export function Select({ value, onValueChange, options, id, name, label, placeho
       }}
       aria-invalid={field?.invalid || undefined} data-surface={surface} data-size={size} className={`rd-select ${className}`}>
       <SelectPrimitive.Value placeholder={placeholder} />
-      <SelectPrimitive.Icon><ChevronDown size={16} /></SelectPrimitive.Icon>
+      <SelectPrimitive.Icon><ChevronDownIcon size={16} /></SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content className="rd-select-content" data-size={size} position="popper" sideOffset={6} collisionPadding={12}
@@ -330,14 +734,17 @@ export function Select({ value, onValueChange, options, id, name, label, placeho
             event.preventDefault();
           }
         }}>
-        <SelectPrimitive.ScrollUpButton className="rd-select-scroll"><ChevronUp size={16} /></SelectPrimitive.ScrollUpButton>
+        <SelectPrimitive.ScrollUpButton className="rd-select-scroll"><ChevronUpIcon size={16} /></SelectPrimitive.ScrollUpButton>
         <SelectPrimitive.Viewport className="rd-select-viewport">
-          {options.map(option => <SelectPrimitive.Item className="rd-select-item" key={option.value} value={option.value} disabled={option.disabled}>
-            <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-            <SelectPrimitive.ItemIndicator><Check size={16} /></SelectPrimitive.ItemIndicator>
-          </SelectPrimitive.Item>)}
+          {groups && groups.length > 0
+            ? groups.map((group, index) => <SelectPrimitive.Group key={group.label}>
+              {index > 0 && <SelectPrimitive.Separator className="rd-select-separator" />}
+              <SelectPrimitive.Label className="rd-select-group-label">{group.label}</SelectPrimitive.Label>
+              {group.options.map(renderSelectItem)}
+            </SelectPrimitive.Group>)
+            : options.map(renderSelectItem)}
         </SelectPrimitive.Viewport>
-        <SelectPrimitive.ScrollDownButton className="rd-select-scroll"><ChevronDown size={16} /></SelectPrimitive.ScrollDownButton>
+        <SelectPrimitive.ScrollDownButton className="rd-select-scroll"><ChevronDownIcon size={16} /></SelectPrimitive.ScrollDownButton>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   </SelectPrimitive.Root>;

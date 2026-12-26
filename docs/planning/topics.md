@@ -14,6 +14,9 @@
 | --- | --- | --- |
 | F-01 最小 token 来源与 CSS 管线 | [Token 基础](../features/token-foundation.md) | 组件消费、主题展示 |
 | F-02 视觉基准与资料归集方案 | [视觉、代表页与资料归集提案](../features/visual-baseline-proposal.md) | C 首批组件边界、E 代表页与试点、G 跨仓迁移流程 |
+| F-03 UI 质感与一致性精修 | [UI 质感与一致性精修（2026-12）](../features/ui-polish-2026-12.md) | C-02 共享组件视觉与微交互、E-03 展示站门面与示例舞台 |
+| F-04 框架级视觉与组件体系演进（M1–M4） | [框架级演进计划](../features/v2-framework-evolution.md) | F-01 Token 管线、C-02 共享组件体系、E-03 展示站门面 |
+| F-05 Antd 级高标准组件库长期建设（Phase 1–6） | [Antd 级高标准组件库长期建设计划](../features/antd-parity-roadmap.md) | C-02 共享组件生态、F-01 Token 底座、E-03 文档与 Playground |
 
 正式视觉基准在 P1 根据已确认场景细化，F-02 先维护现状研究、本仓资料与代表页候选；先确认满意的第一版设计，再单独评估产品采用与跨仓资料切换。当前正文、索引与原生候选见[设计资料入口](../design/README.md)。依据[设计系统契约](../development/design-system.md)和[架构](../architecture/overview.md)约束来源与状态。完成条件是选定版本的 token 角色、亮暗对应、生成一致性、视觉确认及迁移影响均可复核；探索取值不能冒充家族定稿。
 
@@ -44,11 +47,18 @@ Flutter 仍按[预留边界](../../packages/flutter/README.md)等待真实试点
 | --- | --- | --- |
 | E-01 独立展示站工程预览 | [展示与交互范例](../features/docs-preview.md) | F-01、C-01、G-02 |
 | E-02 Workbench 三代表页运行范例 | [页面、数据与验收](../features/workbench-preview.md) | F-01 / F-02、C-02 |
-| E-03 组件文档站 1.0 | [组件站 1.0](../features/component-site-1.md) | C-02、F-02、G-02 |
+| E-03 组件文档站 1.0（含模式层） | [组件站 1.0](../features/component-site-1.md) | C-02、F-02、G-02 |
 
 代表工作台 / 设置页的本仓实施已进入 E-02，真实产品采用仍待独立确认，不虚列接入产品。完成条件是选定代表场景可运行、内容与状态可信，并有明确版本的视觉批准或真实产品采用证据；线上可访问只代表展示部署。
 
-F-02 协调 R1–R3 的方案与来源；本仓代表页实现、组合与后续跨环境补验统一归 E-02。有限产品采用由本大专题归口，首个 About 试点的共享包输入与采用判断继续在 [F-02.6](../features/visual-baseline-proposal.md#finite-product-adoption)协调，产品实施与验收由 RadishX `docs/features/radishui-pilot.md` 维护；不另建平行专题或复制产品待办。本仓范例完成、临时消费和正式采用分别记录。 2026-11-12 起外部试点暂停：先完成本站组件与视觉，About 采用保留为已闭环记录。2026-11-17 起组件站 1.0 归 E-03，先做文档 / API / 用法深度，再按[家族组件需求盘点](../features/family-component-demand.md)扩展目录；外部采用与 Flutter 继续暂缓。2026-11-18 起 E-03 增补机器可读契约（API / 行为归属 / `llms.txt`）与交互行为测试评估，仍不引入外部行为层；2026-11-21 行为归属与 a11y 声明已入生成链路，示例深度覆盖六组（106 个示例）并支持每示例主题 / 密度；2026-11-22 代码高亮经构建期生成落地（`shiki` 仅开发依赖，不进入浏览器包），同日交互断言以 Playwright 入仓并进入 CI（仅用预装 Chrome），P3 收口；同日 P4 首项 Form 与字段校验完成（调用方校验 + 共享提交编排，资源新建 / 文档编辑已采用），并完成 Drawer 底部编排（方位扩展，不新增浮层）；2026-11-23 先做家族真实用量审计，按证据完成 P4-③ DescriptionList（描述列表，替换工作台 3 处页面级 property-list，视觉逐像素一致）；同日按所有者复审意见修订组件页布局（1184 内容宽、≥1100px 右侧目录、窄屏抽屉、章节深链），并完成该模板与 DescriptionList 采用位置的 Safari / Firefox 定向复验；随后 P5 起步，完成 `#/changelog` 变更记录与内部版本展示、`#/icons` 图标参考，P4 其余条目待逐项确认。2026-11-24 完成组件站 1.0 验收收口审计（32 页 × 1440 / 390 × 明暗共 128 次加载，无产品级差距），`test:interaction` 增至 24 项并固化全量结构、390 溢出与暗色代表页检查；同日完成 P5-③ 站点搜索（`#/search`，覆盖页面 / 组件 / 图标 / 变更记录，侧栏与窄屏页头入口）、P4-④ InputNumber（设置页每页条数接入资源库分页，偏好 v3）与 P4-⑤ Empty（目录 / 资源空态采用），当前 34 个条目 / 30 个组件、搜索索引 88 个条目、交互断言 29 项。Safari 27 / Firefox 159 对 P5 三页、InputNumber、Empty 与设置页 / 资源库完成 4 组定向复验（296 项 0 失败）。所有者视觉复审、P4 其余条目与 P5 剩余（组件状态 / 弃用、双语文档第二批）仍待确认。2026-11-25 完成 P5-④ 双语文档首批与第二批：34 个目录摘要、119 个示例标题 / 说明、282 行 API 说明与 158 条行为声明补齐英文，目录 / 组件页 / 站点搜索按语言切换（含复制按钮与行为主题 / 来源标签），搜索索引 88 个条目、交互断言 30 项；同日退役旧 `#/components` 单页参考（重定向到 `#/catalog`，主入口 459.68 → 426.26 kB）；并补 Safari 加载期日志（26 次加载 0 错误）、Firefox 9 页完整键盘遍历、Safari 8 页焦点环遍历与英文模式跨端复验（92 项 0 失败）。2026-11-25 按验收口径完成组件站 1.0 内部收口（只读复核 0 问题，check / build / interaction 基线通过，见 [E-03 收口](../features/component-site-1.md#closeout-2026-11-25)）；收口后追加 P4-⑥ Upload（文件选择 / 拖放 / 移除 / 调用方校验 / 进度插槽，工作台资源新建与详情采用，当前 35 个条目 / 31 个组件 / 122 个示例 / 89 个搜索条目）；`llms.txt` 与示例代码内容是否纳入、弃用、真实辅助技术 / Windows 高对比 / 实体设备 / 真实 200% 仍待后续确认。2026-11-29 完成 P5-⑤ 组件状态标注：按站内真实页面承载标注 32 个内部稳定 / 3 个预览（InputOTP / Accordion / Skeleton 仅有组件页示例），目录 / 组件页 / 变更记录同源展示，`test:catalog` 增源码扫描防漂移；同日完成组件状态与 Upload 的 Safari / Firefox 定向复验（各 318 项 0 失败）；弃用仍等真实数据。2026-12-02 完成 P5-⑥ `llms.txt` 双语：新增 `llms-en.txt` 与中文版互链，复用英文摘要 / API / 行为声明；示例代码与预览文案仍中文并登记为边界。
+F-02 协调 R1–R3 的方案与来源；本仓代表页实现、组合与后续跨环境补验统一归 E-02。有限产品采用由本大专题归口，首个 About 试点的共享包输入与采用判断继续在 [F-02.6](../features/visual-baseline-proposal.md#finite-product-adoption) 协调，产品实施与验收由 RadishX `docs/features/radishui-pilot.md` 维护；不另建平行专题或复制产品待办。本仓范例完成、临时消费和正式采用分别记录。
+
+E-03 组件站 1.0 关键演进摘要（详细验收见[组件站 1.0](../features/component-site-1.md)与对应周志）：
+
+- **2026-11-12 – 11-18**：外部试点暂停（About 采用保留为已闭环记录），启动 E-03 组件站 1.0，先做文档 / API / 用法深度，再按[家族组件需求盘点](../features/family-component-demand.md)扩展目录；增补机器可读契约（API / 行为归属 / `llms.txt`），仍不引入外部行为层。
+- **2026-11-21 – 11-23**：行为归属与 a11y 声明入生成链路（106 示例、每示例主题/密度）；构建期 Shiki 代码高亮与 Playwright 交互断言入仓并进 CI；完成 P4 首项 Form、Drawer 底部方位与 P4-③ DescriptionList，统一组件页 1184 宽与右侧目录/窄屏抽屉并经 Safari / Firefox 定向复验；启动 P5（`#/changelog`、`#/icons`）。
+- **2026-11-24 – 11-25**：完成组件站 1.0 验收审计、P5-③ 站点搜索（`#/search`）、P4-④ InputNumber、P4-⑤ Empty 与 P5-④ 全套双语文档；退役旧 `#/components` 单页参考并重定向到 `#/catalog`，完成 Safari / Firefox 键盘、焦点与英文复验，按口径完成组件站 1.0 内部收口（[E-03 收口](../features/component-site-1.md#closeout-2026-11-25)），随后追加 P4-⑥ Upload。
+- **2026-11-29 – 12-03**：完成 P5-⑤ 组件状态双轨标注（`test:catalog` 源码扫描防漂移）与 Safari / Firefox 定向复验；完成 P5-⑥ `llms-en.txt` 双语互链；完成 P5-⑧ 模式层（`#/patterns` + 4 个组合场景示例）与 P5-⑦ [版本化文档评估](../features/versioned-docs.md)（暂不实施完整版本化，待第二次正式发行或外部旧版需求触发时采用 `next` + `latest stable` 双通道与发布时快照）。
 
 <a id="engineering"></a>
 
@@ -62,4 +72,4 @@ F-02 协调 R1–R3 的方案与来源；本仓代表页实现、组合与后续
 | G-02 展示站托管 | [部署说明](../deployment/hosting.md) | E-01 / E-02；本地范例不自动部署，不承担组件包发布 |
 | G-03 初始工程集成验收 | [初始化范围与历史验收](../features/bootstrap.md) | F-01、C-01、E-01；保留已完成基线身份 |
 
-正式包发行在 P4 的前置决策成立后再形成子专题；2026-12-02 的[发行准备评估](../features/release-readiness.md)只提供渠道 / 包名 / 支持矩阵 / 门禁 / 回滚选项，不构成发行授权；同日所有者确认受限 registry（优先 GitHub Packages）、包名 `@radishintelligence/radish-ui-*`、首版 `26.12.1` 与保守支持矩阵；P4-B 已完成包名迁移 + ESM / 声明 / 样式构建 + tarball 消费者 smoke；P4-C 已交付 `release:check`、`release.yml` 与发布手册，registry 认证安装 / `next` 发布待所有者配置 `npm-release`、推送 / 合并工作流并授权。完成条件按当前交付载体判断：本地基线、真实 CI、远端规则和部署分别有结果，版本发布需另行满足许可、兼容与回滚要求。其他组织成员开始协作不代表服务端保护已自动开启。
+正式包发行在 P4 的前置决策成立后再形成子专题；2026-12-02 的[发行准备评估](../features/release-readiness.md)只提供渠道 / 包名 / 支持矩阵 / 门禁 / 回滚选项，不构成发行授权；同日所有者确认受限 registry（优先 GitHub Packages）、包名 `@radishintelligence/radish-ui-*`、首版 `26.12.1` 与保守支持矩阵；P4-B 已完成包名迁移 + ESM / 声明 / 样式构建 + tarball 消费者 smoke；P4-C 已交付 `release:check`、`release.yml` 与发布手册；2026-12-02 首版 `26.12.1` 已通过受限 GitHub Packages 发布，`next` / `latest` 与认证消费验收通过，`v26.12.1-release` tag 与 GitHub Release 已创建；后续发行仍需按任务授权。完成条件按当前交付载体判断：本地基线、真实 CI、远端规则和部署分别有结果，版本发布需另行满足许可、兼容与回滚要求。其他组织成员开始协作不代表服务端保护已自动开启。

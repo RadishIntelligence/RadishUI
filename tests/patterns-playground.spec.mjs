@@ -1,0 +1,207 @@
+import { test, expect } from '@playwright/test';
+
+test('新增模式：异步加载与异常恢复（Spin / Empty / Result）全状态切换与恢复', async ({ page }) => {
+  await page.goto('/#/patterns/async-state-recovery');
+  const root = page.locator('[data-pattern="async-state-recovery"]');
+  await expect(root).toBeVisible();
+
+  const sample = root.locator('[data-example="state-matrix"]');
+  await expect(sample.locator('.rd-spin')).toBeVisible();
+
+  await sample.getByRole('radio', { name: '空数据' }).click();
+  await expect(sample.getByRole('heading', { name: '还没有资源' })).toBeVisible();
+  await sample.getByRole('button', { name: '载入示例' }).click();
+  await expect(sample.getByText('已载入示例资源。')).toBeVisible();
+  await expect(sample.getByText('12 项共享资源')).toBeVisible();
+
+  await sample.getByRole('radio', { name: '读取失败' }).click();
+  await expect(sample.locator('.rd-result')).toContainText('资源未能载入');
+  await sample.getByRole('button', { name: '恢复演示数据' }).click();
+  await expect(sample.getByText('已恢复演示数据。')).toBeVisible();
+
+  await sample.getByRole('radio', { name: '404 缺失' }).click();
+  await expect(sample.locator('.rd-result__code')).toHaveText('404');
+  await sample.getByRole('button', { name: '返回列表' }).click();
+  await expect(sample.getByText('12 项共享资源')).toBeVisible();
+});
+
+test('新增模式：轻量确认与草稿保护（Badge / Popconfirm 原地确认与重置）', async ({ page }) => {
+  await page.goto('/#/patterns/inline-draft-safeguard');
+  const root = page.locator('[data-pattern="inline-draft-safeguard"]');
+  await expect(root).toBeVisible();
+
+  const sample = root.locator('[data-example="popconfirm-reset"]');
+  const statusBadge = sample.locator('.rd-badge-status');
+  await expect(statusBadge).toHaveText('所有更改已保存');
+  const saveBtn = sample.getByRole('button', { name: '保存更改' });
+  await expect(saveBtn).toBeDisabled();
+
+  const pageSize = sample.getByLabel('每页条数');
+  await pageSize.fill('10');
+  await page.keyboard.press('Tab');
+  await expect(statusBadge).toHaveText('有未保存草稿');
+  await expect(saveBtn).toBeEnabled();
+
+  const resetBtn = sample.getByRole('button', { name: '恢复默认' });
+  await resetBtn.click();
+  const pop = page.locator('.rd-popconfirm');
+  await expect(pop).toBeVisible();
+  await pop.getByRole('button', { name: '取消' }).click();
+  await expect(pop).toBeHidden();
+  await expect(pageSize).toHaveValue('10');
+
+  await resetBtn.click();
+  await expect(pop).toBeVisible();
+  await pop.getByRole('button', { name: '确认恢复' }).click();
+  await expect(pop).toBeHidden();
+  await expect(pageSize).toHaveValue('20');
+  await expect(statusBadge).toHaveText('所有更改已保存');
+});
+
+test('扩展 Props Playground：Popconfirm、Spin、Timeline 与 Drawer 实时属性与重置', async ({ page }) => {
+  // Popconfirm playground
+  await page.goto('/#/components/popconfirm');
+  const popPg = page.locator('[data-playground="popconfirm"]');
+  await expect(popPg).toBeVisible();
+  await popPg.locator('.doc-playground__stage').getByRole('button', { name: '触发气泡确认' }).click();
+  const pop = page.locator('.rd-popconfirm');
+  await expect(pop).toBeVisible();
+  await pop.getByRole('button', { name: '确认' }).click();
+  await expect(popPg.locator('.doc-playground__stage')).toContainText('已确认 1 次');
+
+  // Spin playground
+  await page.goto('/#/components/spin');
+  const spinPg = page.locator('[data-playground="spin"]');
+  await expect(spinPg).toBeVisible();
+  await expect(spinPg.locator('.rd-spin__overlay')).toBeVisible();
+  await spinPg.getByRole('switch', { name: '加载中' }).click();
+  await expect(spinPg.locator('.rd-spin__overlay')).toBeHidden();
+  await expect(spinPg.locator('.doc-playground__code')).toContainText('spinning={false}');
+  await spinPg.getByRole('button', { name: '重置参数' }).click();
+  await expect(spinPg.locator('.rd-spin__overlay')).toBeVisible();
+
+  // Timeline playground
+  await page.goto('/#/components/timeline');
+  const tlPg = page.locator('[data-playground="timeline"]');
+  await expect(tlPg).toBeVisible();
+  await expect(tlPg.locator('.rd-timeline__item--pending')).toBeVisible();
+  await tlPg.getByRole('switch', { name: '倒序排列' }).click();
+  await expect(tlPg.locator('.doc-playground__code')).toContainText('reverse');
+  await tlPg.getByRole('switch', { name: '进行中节点' }).click();
+  await expect(tlPg.locator('.rd-timeline__item--pending')).toBeHidden();
+
+  // Drawer playground
+  await page.goto('/#/components/drawer');
+  const drawerPg = page.locator('[data-playground="drawer"]');
+  await expect(drawerPg).toBeVisible();
+  await drawerPg.getByRole('button', { name: '打开演练抽屉' }).click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toContainText('节点详情抽屉');
+  await drawer.getByRole('button', { name: '完成并关闭' }).click();
+  await expect(drawer).toBeHidden();
+});
+
+test('扩展 Props Playground：DataTable、DatePicker、Tree 与 Tabs 交互联动', async ({ page }) => {
+  // DataTable playground
+  await page.goto('/#/components/data-table');
+  const tablePg = page.locator('[data-playground="data-table"]');
+  await expect(tablePg).toBeVisible();
+  await expect(tablePg.locator('.rd-table tbody tr')).toHaveCount(3);
+  await tablePg.getByRole('switch', { name: '空数据态' }).click();
+  await expect(tablePg.getByText('暂无匹配任务记录')).toBeVisible();
+  await expect(tablePg.locator('.doc-playground__code')).toContainText('data={[]}');
+  await tablePg.getByRole('button', { name: '重置参数' }).click();
+  await expect(tablePg.locator('.rd-table tbody tr')).toHaveCount(3);
+
+  // DatePicker playground
+  await page.goto('/#/components/date-picker');
+  const datePg = page.locator('[data-playground="date-picker"]');
+  await expect(datePg).toBeVisible();
+  await expect(datePg.locator('.doc-playground__code')).toContainText('2026-12-25');
+  await datePg.getByRole('switch', { name: '禁用' }).click();
+  await expect(datePg.locator('.doc-playground__code')).toContainText('disabled');
+
+  // Tree playground
+  await page.goto('/#/components/tree');
+  const treePg = page.locator('[data-playground="tree"]');
+  await expect(treePg).toBeVisible();
+  await expect(treePg.locator('.rd-tree__search')).toBeVisible();
+  await treePg.getByRole('switch', { name: '内置搜索' }).click();
+  await expect(treePg.locator('.rd-tree__search')).toBeHidden();
+
+  // Tabs playground
+  await page.goto('/#/components/tabs');
+  const tabsPg = page.locator('[data-playground="tabs"]');
+  await expect(tabsPg).toBeVisible();
+  await tabsPg.getByRole('switch', { name: '可增删标签' }).click();
+  await expect(tabsPg.locator('.rd-tab__add')).toBeVisible();
+  await tabsPg.locator('.rd-tab__add').click();
+  await expect(tabsPg.locator('.doc-playground__stage')).toContainText('当前面板：新视图 1');
+});
+
+test('扩展预览组件 Props Playground：MultiSelect、Cascader、ColorPicker、TimePicker 与 Image 失效恢复', async ({ page }) => {
+  await page.goto('/#/components/multi-select');
+  const msPg = page.locator('[data-playground="multi-select"]');
+  await expect(msPg).toBeVisible();
+  await expect(msPg.locator('.rd-multiselect__overflow')).toHaveText('+1');
+  await msPg.getByRole('switch', { name: '禁用' }).click();
+  await expect(msPg.locator('.doc-playground__code')).toContainText('disabled');
+
+  await page.goto('/#/components/cascader');
+  const casPg = page.locator('[data-playground="cascader"]');
+  await expect(casPg).toBeVisible();
+  await casPg.getByRole('switch', { name: '任意级可选' }).click();
+  await expect(casPg.locator('.doc-playground__code')).toContainText('changeOnSelect');
+
+  await page.goto('/#/components/color-picker');
+  const cpPg = page.locator('[data-playground="color-picker"]');
+  await expect(cpPg).toBeVisible();
+  await cpPg.getByRole('switch', { name: '显示预设' }).click();
+  await expect(cpPg.locator('.doc-playground__code')).toContainText('presets={[]}');
+
+  await page.goto('/#/components/time-picker');
+  const tpPg = page.locator('[data-playground="time-picker"]');
+  await expect(tpPg).toBeVisible();
+  await tpPg.getByRole('switch', { name: '显示秒列' }).click();
+  await expect(tpPg.locator('.doc-playground__code')).toContainText('showSeconds');
+
+  // Image playground exercises broken src fallback and clean recovery back to previewable image
+  await page.goto('/#/components/image');
+  const imgPg = page.locator('[data-playground="image"]');
+  await expect(imgPg).toBeVisible();
+  await imgPg.getByRole('switch', { name: '模拟失效地址' }).click();
+  await expect(imgPg.locator('.rd-image--fallback')).toBeVisible();
+  await imgPg.getByRole('switch', { name: '模拟失效地址' }).click();
+  await expect(imgPg.locator('.rd-image--previewable')).toBeVisible();
+});
+
+test('扩展预览组件 Props Playground：DateRangePicker、TreeSelect、Transfer、NavMenu 与 CheckboxGroup', async ({ page }) => {
+  await page.goto('/#/components/date-range-picker');
+  const drpPg = page.locator('[data-playground="date-range-picker"]');
+  await expect(drpPg).toBeVisible();
+  await expect(drpPg.locator('.doc-playground__code')).toContainText('presets={presets}');
+
+  await page.goto('/#/components/tree-select');
+  const tsPg = page.locator('[data-playground="tree-select"]');
+  await expect(tsPg).toBeVisible();
+  await tsPg.getByRole('switch', { name: '多选级联' }).click();
+  await expect(tsPg.locator('.doc-playground__code')).not.toContainText('multiple');
+
+  await page.goto('/#/components/transfer');
+  const trPg = page.locator('[data-playground="transfer"]');
+  await expect(trPg).toBeVisible();
+  await trPg.getByRole('switch', { name: '双栏搜索' }).click();
+  await expect(trPg.locator('.rd-transfer__search')).toHaveCount(0);
+
+  await page.goto('/#/components/nav-menu');
+  const nmPg = page.locator('[data-playground="nav-menu"]');
+  await expect(nmPg).toBeVisible();
+  await nmPg.getByRole('switch', { name: '收起图标轨' }).click();
+  await expect(nmPg.locator('.rd-nav-menu[data-collapsed]')).toBeVisible();
+
+  await page.goto('/#/components/checkbox-group');
+  const cgPg = page.locator('[data-playground="checkbox-group"]');
+  await expect(cgPg).toBeVisible();
+  await expect(cgPg.locator('.rd-checkbox-group--horizontal')).toBeVisible();
+});

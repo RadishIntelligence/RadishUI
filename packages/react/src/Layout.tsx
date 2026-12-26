@@ -1,5 +1,5 @@
 import { useId, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from 'react';
-import { Slot } from 'radix-ui';
+import { Separator as SeparatorPrimitive, Slot } from 'radix-ui';
 
 export type CardTone = 'surface' | 'muted' | 'app';
 export type CardPadding = 'none' | 'sm' | 'md';
@@ -11,11 +11,46 @@ export interface CardProps extends ComponentPropsWithoutRef<'div'> {
   padding?: CardPadding;
   /** 把表面挂到唯一子元素，例如链接卡片，保留原有语义。 */
   asChild?: boolean;
+  /** 启用交互态：统一悬停描边、轻抬升与焦点环，常配合 asChild 用于链接卡片。 */
+  interactive?: boolean;
 }
 
-export function Card({ tone = 'surface', padding = 'md', asChild = false, className = '', ...props }: CardProps) {
+export function Card({ tone = 'surface', padding = 'md', asChild = false, interactive = false, className = '', ...props }: CardProps) {
   const Component: ElementType = asChild ? Slot.Slot : 'div';
-  return <Component {...props} className={`rd-card rd-card--${tone} rd-card--pad-${padding} ${className}`.trim()} />;
+  return <Component {...props} className={`rd-card rd-card--${tone} rd-card--pad-${padding}${interactive ? ' rd-card--interactive' : ''} ${className}`.trim()} />;
+}
+
+export interface CardHeaderProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {
+  /** 可选卡片标题。 */
+  title?: ReactNode;
+  /** 可选简短副说明；产品页面按 DR-18 保持克制。 */
+  description?: ReactNode;
+  /** 可选右侧操作或状态徽标。 */
+  action?: ReactNode;
+}
+
+export function CardHeader({ title, description, action, className = '', children, ...props }: CardHeaderProps) {
+  return <div {...props} className={`rd-card__header ${className}`.trim()}>
+    {children ?? <>
+      <div className="rd-card__header-main">
+        {title && <div className="rd-card__title">{title}</div>}
+        {description && <div className="rd-card__description">{description}</div>}
+      </div>
+      {action && <div className="rd-card__action">{action}</div>}
+    </>}
+  </div>;
+}
+
+export interface CardBodyProps extends ComponentPropsWithoutRef<'div'> {}
+
+export function CardBody({ className = '', ...props }: CardBodyProps) {
+  return <div {...props} className={`rd-card__body ${className}`.trim()} />;
+}
+
+export interface CardFooterProps extends ComponentPropsWithoutRef<'div'> {}
+
+export function CardFooter({ className = '', ...props }: CardFooterProps) {
+  return <div {...props} className={`rd-card__footer ${className}`.trim()} />;
 }
 
 export interface DescriptionListItem {
@@ -60,4 +95,20 @@ export function Section({ title, eyebrow, description, size = 'md', className = 
     </header>
     {children}
   </section>;
+}
+
+export interface SeparatorProps extends ComponentPropsWithoutRef<'div'> {
+  /** 分隔线方向：水平或垂直。 */
+  orientation?: 'horizontal' | 'vertical';
+  /** 仅作视觉分隔时设为 true，不向辅助技术暴露 separator 角色。 */
+  decorative?: boolean;
+}
+
+export function Separator({ orientation = 'horizontal', decorative = true, className = '', ...props }: SeparatorProps) {
+  return <SeparatorPrimitive.Root
+    {...props}
+    orientation={orientation}
+    decorative={decorative}
+    className={`rd-separator ${className}`.trim()}
+  />;
 }

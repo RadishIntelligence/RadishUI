@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { changelog, changelogKindLabels } from '../apps/docs/src/changelog.ts';
 import { componentCatalog, componentGroups } from '../apps/docs/src/component-catalog.ts';
+import { patternCatalog, patternGroups } from '../apps/docs/src/pattern-catalog.ts';
 import { iconReference, iconReferenceGroupLabels } from '../apps/docs/src/icon-reference.ts';
 
 // The site search index is generated from the same sources as the pages it points at.
@@ -23,6 +24,18 @@ const pageEntries = [
     title: { zh: '组件目录', en: 'Component catalog' },
     description: { zh: `${componentCatalog.length} 个组件与页面原语的文档目录，支持名称、说明与分组搜索。`, en: `Documentation catalog for ${componentCatalog.length} components and page primitives, searchable by name, summary, or group.` },
     href: '#/catalog', keywords: ['组件', '目录', 'components', 'catalog', '文档'],
+  },
+  {
+    id: 'page:playground', kind: 'page', group: { zh: '演练', en: 'Showcase' },
+    title: { zh: '综合演练场', en: 'Enterprise playground' },
+    description: { zh: '企业级综合演练场，串联展示数据表格、树形选择、步骤条、导航菜单与灯箱。', en: 'Enterprise showcase combining DataTable, tree pickers, steps, navigation menus, and media lightbox.' },
+    href: '#/playground', keywords: ['演练场', '综合演示', 'playground', 'enterprise', 'showcase'],
+  },
+  {
+    id: 'page:patterns', kind: 'page', group: { zh: '文档', en: 'Docs' },
+    title: { zh: '模式', en: 'Patterns' },
+    description: { zh: `${patternCatalog.length} 个由共享组件组成的真实场景，含组成、状态、键盘与采用位置。`, en: `${patternCatalog.length} real scenarios composed from shared components, with composition, states, keyboard notes, and adoption links.` },
+    href: '#/patterns', keywords: ['模式', '组合', 'pattern', 'recipe', 'composition', '场景'],
   },
   {
     id: 'page:foundations', kind: 'page', group: { zh: '设计', en: 'Design' },
@@ -69,18 +82,85 @@ const pageEntries = [
 ];
 
 const componentGroupLabels = new Map(componentGroups.map(group => [group.id, { zh: group.label, en: group.labelEn }]));
+const patternGroupLabels = new Map(patternGroups.map(group => [group.id, { zh: group.label, en: group.labelEn }]));
+
+const patternAliases = {
+  'resource-browser': ['筛选', '列表', '详情', '空态', '抽屉', 'browse', 'filter', 'drawer'],
+  'settings-form': ['设置', '偏好', '未保存', '保存', '表单', 'dirty', 'save'],
+  'create-resource-dialog': ['新建', '创建', '对话框', '标签', '附件', '上传', 'dialog', 'create', 'upload'],
+  'destructive-confirmation': ['删除', '确认', '危险', '放弃', 'confirm', 'danger'],
+  'async-state-recovery': ['加载', '失败', '重试', '恢复', '404', 'spin', 'result', 'error', 'loading', 'recovery'],
+  'inline-draft-safeguard': ['气泡确认', '恢复默认', '草稿', 'popconfirm', 'badge', 'draft', 'reset'],
+};
 
 // Component summaries are behavior prose; add a small explicit set of common Chinese aliases
 // so searching「按钮」「表单」also finds the English-named components.
 const componentAliases = {
-  button: ['按钮'], 'icon-button': ['图标按钮'], form: ['表单', '校验'], 'form-field': ['表单字段', '字段'],
-  input: ['输入框', '文本输入'], textarea: ['文本域', '多行输入'], 'input-otp': ['验证码', '一次性密码'],
-  select: ['选择器', '下拉'], 'tag-input': ['标签输入'], 'radio-group': ['单选'], checkbox: ['复选框', '多选'],
-  switch: ['开关'], tabs: ['标签页'], 'toggle-group': ['分段', '切换组'], dialog: ['对话框', '模态'],
-  'confirm-dialog': ['确认对话框'], drawer: ['抽屉'], menu: ['菜单', '下拉菜单'], 'inline-alert': ['提示', '警告'],
-  skeleton: ['骨架屏'], toast: ['通知', '提示'], tooltip: ['工具提示'], pagination: ['分页'],
-  'table-of-contents': ['页面目录', '目录'], card: ['卡片'], section: ['区块', '分区'],
-  'description-list': ['描述列表', '属性列表'], table: ['表格'], avatar: ['头像'], tag: ['标签'],
+  button: ['按钮'],
+  'icon-button': ['图标按钮'],
+  form: ['表单', '校验', '水平表单', '动态表单', 'formlist'],
+  'form-field': ['表单字段', '字段'],
+  input: ['输入框', '文本输入', '密码框', 'password', '字数统计'],
+  textarea: ['文本域', '多行输入', '字数统计'],
+  'input-otp': ['验证码', '一次性密码'],
+  select: ['选择器', '下拉'],
+  combobox: ['可搜索选择', '组合框', '自动补全', '筛选选择'],
+  'multi-select': ['多选下拉', '多选标签', '多选选择'],
+  cascader: ['级联选择', '多级联动', '省市区', '分类选择'],
+  slider: ['滑块', '滑动条', '区间滑块'],
+  'color-picker': ['颜色选择', '取色器', '调色盘', 'hex'],
+  calendar: ['日历', '月历', '年历'],
+  'date-picker': ['日期选择', '日期', '日历选择'],
+  'date-range-picker': ['日期区间', '日期范围', '时间段'],
+  'time-picker': ['时间选择', '时分秒', '时刻'],
+  'tree-select': ['树选择', '树形下拉', '目录选择'],
+  'tag-input': ['标签输入'],
+  'radio-group': ['单选'],
+  checkbox: ['复选框', '多选', '半选'],
+  'checkbox-group': ['复选组', '多选组', '复选框组'],
+  rate: ['评分', '星级', '打分'],
+  transfer: ['穿梭框', '双栏选择'],
+  switch: ['开关'],
+  tabs: ['标签页'],
+  'toggle-group': ['分段', '切换组'],
+  dialog: ['对话框', '模态'],
+  'confirm-dialog': ['确认对话框'],
+  drawer: ['抽屉'],
+  menu: ['菜单', '下拉菜单'],
+  popover: ['浮层', '气泡面板', '弹出层'],
+  popconfirm: ['气泡确认', '确认浮层'],
+  'context-menu': ['右键菜单', '上下文菜单'],
+  'hover-card': ['悬停卡片', '预览卡'],
+  'inline-alert': ['提示', '警告'],
+  skeleton: ['骨架屏'],
+  progress: ['进度条', '加载进度'],
+  spin: ['加载中', '旋转加载', '遮罩加载', 'loading'],
+  toast: ['通知', '提示', 'toaster', '队列'],
+  tooltip: ['工具提示'],
+  pagination: ['分页'],
+  'table-of-contents': ['页面目录', '目录'],
+  breadcrumb: ['面包屑', '路径', '层级导航'],
+  command: ['快捷命令', '命令面板', 'cmd+k', 'ctrl+k'],
+  steps: ['步骤条', '流程步骤'],
+  'nav-menu': ['侧栏菜单', '导航菜单', '多级菜单'],
+  card: ['卡片'],
+  section: ['区块', '分区'],
+  'description-list': ['描述列表', '属性列表'],
+  table: ['表格'],
+  tree: ['树形控件', '目录树', '树'],
+  'data-table': ['数据表格', '高级表格', '固定列', '筛选表格'],
+  timeline: ['时间轴', '动态记录'],
+  statistic: ['统计数值', '指标卡', 'kpi'],
+  result: ['结果页', '状态页', '404', '500'],
+  image: ['图片', '灯箱', '图片预览'],
+  typography: ['排版', '标题', '正文', '复制文本'],
+  separator: ['分隔线', '分割线', 'divider'],
+  theme: ['主题', '外观', '预设', '圆角', '密度'],
+  'config-provider': ['全局配置', '国际化', '语言包', 'locale'],
+  'scroll-area': ['滚动区域', '滚动条'],
+  avatar: ['头像', '头像组'],
+  badge: ['角标', '徽章', '红点', '未读数'],
+  tag: ['标签'],
   'status-badge': ['状态', '徽标'],
 };
 
@@ -95,6 +175,18 @@ export function buildSearchEntries() {
       description: { zh: component.summary, en: component.summaryEn },
       href: component.detail ? `#/components/${component.id}` : '#/components',
       keywords: [component.id, group.zh, group.en, '组件', 'component', ...(componentAliases[component.id] ?? [])],
+    };
+  });
+  const patterns = patternCatalog.map(pattern => {
+    const group = patternGroupLabels.get(pattern.group) ?? { zh: pattern.group, en: pattern.group };
+    return {
+      id: `pattern:${pattern.id}`,
+      kind: 'pattern',
+      group,
+      title: pattern.title,
+      description: pattern.summary,
+      href: `#/patterns/${pattern.id}`,
+      keywords: [pattern.id, group.zh, group.en, '模式', 'pattern', 'recipe', ...(patternAliases[pattern.id] ?? [])],
     };
   });
   const icons = iconReference.map(icon => {
@@ -123,13 +215,13 @@ export function buildSearchEntries() {
       details,
     };
   });
-  return [...pageEntries, ...components, ...icons, ...changelogEntries];
+  return [...pageEntries, ...patterns, ...components, ...icons, ...changelogEntries];
 }
 
 export function buildGeneratedSearch() {
   const rows = buildSearchEntries().map(entry => `  ${JSON.stringify(entry)},`).join('\n');
-  return `// Generated by scripts/generate-search.mjs from component-catalog, icon-reference, changelog,
-// and the page list in the generator. Do not edit by hand; run npm run search:generate.
+  return `// Generated by scripts/generate-search.mjs from component-catalog, pattern-catalog, icon-reference,
+// changelog, and the page list in the generator. Do not edit by hand; run npm run search:generate.
 import type { SiteSearchEntry } from './site-search';
 
 export const siteSearchEntries: readonly SiteSearchEntry[] = [

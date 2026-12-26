@@ -6,7 +6,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `AGENTS.md` / `CLAUDE.md` | 全文一致的协作入口与任务路由 |
+| `AGENTS.md` / `CLAUDE.md` | 协作入口与任务路由（`AGENTS.md` 为唯一编辑源，`CLAUDE.md` 为 `@AGENTS.md` 指针） |
 | `CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md` | 贡献、行为、安全报告边界 |
 | `.editorconfig` / `.gitattributes` | UTF-8、LF、末尾换行；二进制与 Pencil 不做文本合并 |
 | `.gitignore` | 本地 IDE、凭据、缓存、构建与验证输出；保留 token CSS 产物例外 |
@@ -22,7 +22,7 @@
 
 ### 组织成员的分支流程
 
-取得仓库协作权限后，先检查本地工作区并获取最新共享基线。以下为供成员执行的示例，`feature/member-button` 替换为实际成员和任务名；AI 创建隔离分支使用 `codex/<成员或主题>`。本例不是执行远端动作的自动授权。
+取得仓库协作权限后，先检查本地工作区并获取最新共享基线。以下为供成员执行的示例，`feature/member-button` 替换为实际成员和任务名；AI 创建隔离分支使用 `agent/<成员或主题>`。本例不是执行远端动作的自动授权。
 
 ```bash
 git fetch origin

@@ -4,12 +4,83 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { checkCommit, checkHistory, checkReleaseWorkflow, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, markdownTargets, workflowJobs } from './check-repo.mjs';
+import { AGENTS_MAX_BYTES, AGENTS_MAX_LINES, CLAUDE_ENTRY_TEMPLATE, checkAgentEntries, checkCommit, checkDocFrontmatter, checkHistory, checkReleaseWorkflow, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, createErrorCollector, markdownTargets, workflowJobs } from './check-repo.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const workflow = read('.github/workflows/pr-check.yml');
 const releaseWorkflow = read('.github/workflows/release.yml');
 const ruleset = () => JSON.parse(read('.github/rulesets/master-protection.json'));
+
+test('根入口校验要求 CLAUDE.md 为 @AGENTS.md 指针模板且 AGENTS.md 满足防爆阀预算', () => {
+  checkAgentEntries(read('AGENTS.md'), read('CLAUDE.md'));
+  checkAgentEntries(`${Array(AGENTS_MAX_LINES).fill('line').join('\n')}\n`, CLAUDE_ENTRY_TEMPLATE);
+  checkAgentEntries(`${'a'.repeat(AGENTS_MAX_BYTES - 1)}\n`, CLAUDE_ENTRY_TEMPLATE);
+  assert.throws(() => checkAgentEntries('# AGENTS\n', '# AGENTS\n'), /指针模板/);
+  assert.throws(() => checkAgentEntries('# AGENTS\n', CLAUDE_ENTRY_TEMPLATE.trimEnd()), /指针模板/);
+  assert.throws(() => checkAgentEntries('# AGENTS\n', CLAUDE_ENTRY_TEMPLATE.replace(/\n/g, '\r\n')), /指针模板/);
+  assert.throws(() => checkAgentEntries('   \n', CLAUDE_ENTRY_TEMPLATE), /不能为空/);
+  assert.throws(() => checkAgentEntries(`${Array(AGENTS_MAX_LINES + 1).fill('line').join('\n')}\n`, CLAUDE_ENTRY_TEMPLATE), /300 行/);
+  assert.throws(() => checkAgentEntries(`${'a'.repeat(AGENTS_MAX_BYTES)}\n`, CLAUDE_ENTRY_TEMPLATE), /20480 字节/);
+  assert.throws(() => checkAgentEntries(`${'字'.repeat(Math.floor(AGENTS_MAX_BYTES / 3) + 1)}\n`, CLAUDE_ENTRY_TEMPLATE), /20480 字节/);
+});
+
+test('错误收集器一次性聚合多项失败而不是遇错即停', () => {
+  const collector = createErrorCollector();
+  collector.check(false, '错误 A');
+  collector.run(() => { throw new Error('错误 B'); });
+  collector.check(true, '不应记录');
+  collector.run(() => checkText('bad.mjs', 'trailing \n'));
+  assert.equal(collector.errors.length, 3);
+  assert.equal(collector.errors[0], '错误 A');
+  assert.equal(collector.errors[1], '错误 B');
+  assert.match(collector.errors[2], /尾随空白/);
+});
+
+test('文档 Frontmatter 校验放行存量与合法受控值，并通过错误收集器聚合多项违规', () => {
+  assert.deepEqual(checkDocFrontmatter('docs/STANDARDS.md', read('docs/STANDARDS.md')), []);
+  assert.deepEqual(checkDocFrontmatter('docs/legacy.md', '# 存量文档\n'), []);
+  assert.deepEqual(checkDocFrontmatter('docs/unclosed.md', '---\nmaintenance: invalid\n'), []);
+  for (const valid of [
+    '---\nmaintenance: frozen\n---\n# Title\n',
+    '---\nmaintenance: living\nstatus: open\n---\n',
+    '---\nmaintenance: normative\nstatus: done\nauthority: reference\n---\n',
+    '---\nmaintenance: living\nstatus: closed\n---\n',
+    '---\nmaintenance: living\nstatus: partial\nstatusNote: 等待上游确认\n---\n',
+    '---\nmaintenance: "living" # 注释\nstatus: \'blocked\'\nstatusNote: "等待依赖 #2"\nauthority: reference\ntitle: 其他字段\n---\n',
+    '---\nstatus: open\nstatusNote: 补充背景说明\n---\n',
+  ]) {
+    assert.deepEqual(checkDocFrontmatter('docs/valid.md', valid), [], valid);
+  }
+  for (const [invalid, pattern] of [
+    ['---\nmaintenance: active\n---\n', /maintenance/],
+    ['---\nmaintenance:\n---\n', /maintenance/],
+    ['---\nstatus: wip\n---\n', /status 值无效/],
+    ['---\nstatus: partial\n---\n', /statusNote/],
+    ['---\nstatus: partial\nstatusNote:   \n---\n', /statusNote/],
+    ['---\nstatus: blocked\nstatusNote: ""\n---\n', /statusNote/],
+    ['---\nstatus: blocked\nstatusNote: null\n---\n', /statusNote/],
+    ['---\nstatusNote: 孤立说明\n---\n', /同时声明 status/],
+    ['---\nstatus: open\nstatusNote:\n---\n', /statusNote 不能为空/],
+    ['---\nauthority: official\n---\n', /authority/],
+  ]) {
+    const errors = checkDocFrontmatter('docs/invalid.md', invalid);
+    assert.ok(errors.length > 0, `expected error for:\n${invalid}`);
+    assert.match(errors.join('\n'), pattern);
+  }
+  const collector = createErrorCollector();
+  checkDocFrontmatter(
+    'docs/multi-invalid.md',
+    '---\nmaintenance: wrong\nstatus: unknown\nstatusNote:\nauthority: custom\n---\n',
+    collector,
+  );
+  checkDocFrontmatter('docs/partial-invalid.md', '---\nstatus: partial\n---\n', collector);
+  assert.equal(collector.errors.length, 5);
+  assert.match(collector.errors.join('\n'), /maintenance/);
+  assert.match(collector.errors.join('\n'), /status 值无效/);
+  assert.match(collector.errors.join('\n'), /statusNote 不能为空/);
+  assert.match(collector.errors.join('\n'), /authority/);
+  assert.match(collector.errors.join('\n'), /partial/);
+});
 
 test('文本拒绝 BOM、CRLF、缺少换行、空白、冲突和损坏 JSON', () => {
   checkText('valid.json', '{"ok":true}\n');
@@ -74,6 +145,7 @@ test('工作流合同拒绝组件遗漏、条件跳过、触发漂移和未固�
     workflow.replace('needs: [repo-hygiene, web-build]', 'needs: [repo-hygiene]'),
     workflow.replace('    if: always()', '    if: success()'),
     workflow.replace('    name: Web Build', '    if: false\n    name: Web Build'),
+    workflow.replace('      - run: npm run test:react\n', ''),
     workflow.replace('      - run: npm run type-check\n', ''),
     workflow.replace('      - run: npm run test:interaction\n', ''),
     workflow.replace('  workflow_dispatch:', '  push:\n  workflow_dispatch:'),

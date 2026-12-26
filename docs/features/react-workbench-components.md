@@ -415,3 +415,12 @@ Safari 的指针激活不一定自动聚焦按钮；Button 在执行 onClick 前
 - 组件站：Upload 进入 fields 分组（35 个条目 / 31 个组件），3 个示例覆盖选择与移除、类型 / 大小 / 数量校验、进度与禁用；API 11 行、行为 4 条；API / `llms.txt` / 代码高亮 / 站点搜索索引同批生成，中英文同源。
 - 验证：`npm run test:catalog`（13 项）、`npm run test:workbench`（18 项）、`npm run test:interaction`（30 项，新增文件选择 / 校验 / 移除断言）、`npm run check`、`npm run build` 通过；Chrome 1440 / 390 × 中英 × 明暗 4 组探针 0 问题；证据在忽略目录 `output/upload-2026-11-25/`。长套件在本机内存压力下出现环境层渲染进程回收，`playwright.config.mjs` 禁用 GPU 进程后连续两轮 30 项通过。
 - 边界：不内置上传请求 / 分片 / 图片裁切 / 服务端错误处理；附件只保存在当前浏览器元数据中；Safari / Firefox 与真实辅助技术未复验；实现、测试与文档为本地提交，未推送、未部署。
+
+## 2026-12-19 实战反哺与 F-04 M1 / M2 合同补充
+
+经 RadishX 全站采用重构反哺与 [F-04 框架级演进](v2-framework-evolution.md) M1 / M2 落地，共享 React 包新增以下向后兼容能力与行为合同（均已入 `dev` 并经 `build` / `pack:verify` / 41 项 Playwright 回归验收）：
+
+- **零图标库运行时强依赖（`2c9ef86`）**：内置 11 个基础 UI SVG 图标（`packages/react/src/Icons.tsx`），从 `packages/react/package.json` 移除 `lucide-react` 强依赖，仅保留 `radix-ui` 与 `@radishintelligence/radish-ui-tokens`。
+- **`Button` / `IconButton`（`da7d505`、`2c9ef86`、`d3ee009`）**：新增 `asChild`（复用 `radix-ui` `Slot.Slot`，保持链接语义并拦截禁用/加载态激活）、`size="lg"`（`38px`）与 7 档 `variant`（`'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'`，`ghost` 改为静息透明）；按钮圆角改为跟随 `--rd-radius-button`。
+- **`Card` / `ToggleGroup` / `Toast` / `StatusBadge`（`da7d505`、`2c9ef86`、`d3ee009`）**：`Card` 新增 `interactive`；`ToggleGroup` 新增 `iconOnly`、`shape="rounded"` 与 `ToggleGroupItem` 的 `ariaLabel` / `title`；`Toast` 新增 `offsetTop` 与 `triggerKey` 并升级为卡片式抬升面；`StatusBadge` 新增 `tone="accent"`，并将 `info` 徽标与 `InlineAlert` 默认信息态独立至 `--rd-state-info`。
+- **M2 动效引擎与滑块合同（`9eb3c66`）**：`TabsList` 与单选 `ToggleGroup` 接入内部 `useSlidingIndicator.ts` 物理滑动指示器（多选与窄屏折行自动回退单项药丸）；`Dialog` / `Drawer` / `Select` / `Menu` / `Tooltip` 补齐 `[data-state="closed"]` 对称退场动画，且 `Dialog` / `Drawer` 的 `onCloseAutoFocus` 统一采用 `focus({ preventScroll: true })` 防止退场回焦干扰锚点滚动；`Checkbox` 升级为左向右 SVG 路径勾绘、`Select` 展开箭头旋转 `180deg`，全部受 `prefers-reduced-motion` 与 `forced-colors` 保护（详见 [05 动效](../design/foundations/05-motion.md#2026-12-19-m2-动效引擎与触感微交互)）。

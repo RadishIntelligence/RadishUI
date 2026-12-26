@@ -1,6 +1,6 @@
 {
   "name": "@radishintelligence/radish-ui-react",
-  "version": "26.12.1",
+  "version": "26.12.2",
   "type": "module",
   "description": "RadishUI React components and styles.",
   "license": "SEE LICENSE IN LICENSE",
@@ -40,8 +40,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
-    "@radishintelligence/radish-ui-tokens": "26.12.1",
-    "lucide-react": "1.68.0",
+    "@radishintelligence/radish-ui-tokens": "26.12.2",
     "radix-ui": "1.8.1"
   },
   "publishConfig": {
