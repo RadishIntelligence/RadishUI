@@ -78,6 +78,8 @@ test('site search matches names, roles, aliases and changelog details', () => {
   assert.deepEqual(searchSite(siteSearchEntries, 'arrow').filter(entry => entry.kind === 'icon').map(entry => entry.id).sort(), ['icon:ArrowLeft', 'icon:ArrowRight', 'icon:ArrowUpRight']);
   assert.ok(searchSite(siteSearchEntries, '表单').some(entry => entry.id === 'component:form'));
   assert.ok(searchSite(siteSearchEntries, '按钮').some(entry => entry.id === 'component:button'));
+  assert.equal(searchSite(siteSearchEntries, '品牌色板')[0]?.href, '#/foundations');
+  assert.equal(searchSite(siteSearchEntries, 'brand palette', 'en')[0]?.href, '#/foundations');
   assert.ok(searchSite(siteSearchEntries, '表单 校验').some(entry => entry.id === 'component:form'));
   assert.ok(searchSite(siteSearchEntries, '破坏性').some(entry => entry.id === 'pattern:destructive-confirmation'));
   assert.equal(searchSite(siteSearchEntries, 'button').some(entry => entry.kind === 'pattern'), false);

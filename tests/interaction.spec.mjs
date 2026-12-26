@@ -890,6 +890,28 @@ test('示例一体化舞台使用共享 Select 切换嵌套明暗与密度', asy
   await expect(preview).toHaveAttribute('data-rd-density', 'compact');
 });
 
+test('组织标识候选色在本页切换底色并复制 HEX，保留全局预设', async ({ page }) => {
+  await page.goto('/#/foundations');
+  await page.getByRole('button', { name: '品牌色板', exact: true }).click();
+  const study = page.locator('#brand-palette');
+  const light = study.locator('[data-rd-theme="light"] .brand-print');
+  const dark = study.locator('[data-rd-theme="dark"] .brand-print');
+  await expect(study.getByRole('radio', { name: '候选底色' })).toBeFocused();
+  await expect(light).toHaveCSS('background-color', 'rgb(255, 250, 241)');
+  await expect(dark).toHaveCSS('background-color', 'rgb(32, 41, 57)');
+  await page.keyboard.press('ArrowRight');
+  await expect(study.getByRole('radio', { name: '界面底色' })).toBeChecked();
+  await expect(light).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(dark).toHaveCSS('background-color', 'rgb(20, 26, 24)');
+  await expect(page.locator('html')).toHaveAttribute('data-rd-theme', 'light');
+  await expect(page.locator('html')).not.toHaveAttribute('data-rd-accent', /.+/);
+  await study.getByRole('button', { name: /复制柔和胡萝卜橙/ }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('#F28B48');
+  await study.getByRole('button', { name: /复制全部/ }).click();
+  const colors = ['#F3EBDD', '#29483E', '#83AD68', '#527F69', '#F28B48', '#FFFAF1', '#202939'];
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(colors.join('\n'));
+});
+
 test('目录分组筛选、多角色代码高亮与色块点击复制', async ({ page }) => {
   await page.goto('/#/catalog');
   const filterGroup = page.getByRole('radiogroup', { name: '按分组筛选组件' });

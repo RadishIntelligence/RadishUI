@@ -194,7 +194,7 @@ export function App() {
       { id: 'action:theme', group: actionGroup, label: t('切换明暗外观', 'Toggle light / dark theme'), keywords: ['theme', 'dark', 'light', '主题', '暗色', '浅色'], onSelect: toggleTheme },
       { id: 'action:search', group: actionGroup, label: t('前往完整站点搜索', 'Open full site search'), keywords: ['search', '搜索'], onSelect: navigate('#/search') },
       { id: 'page:overview', group: pageGroup, label: t('概览', 'Overview'), keywords: ['home', '首页'], onSelect: navigate('#/overview') },
-      { id: 'page:foundations', group: pageGroup, label: t('视觉基础', 'Foundations'), keywords: ['tokens', 'color', '颜色'], onSelect: navigate('#/foundations') },
+      { id: 'page:foundations', group: pageGroup, label: t('视觉基础', 'Foundations'), keywords: ['tokens', 'color', '颜色', '组织标识', '品牌色板', 'brand palette'], onSelect: navigate('#/foundations') },
       { id: 'page:catalog', group: pageGroup, label: t('组件目录', 'Component catalog'), keywords: ['components', '目录'], onSelect: navigate('#/catalog') },
       { id: 'page:playground', group: pageGroup, label: t('综合演练场', 'Enterprise playground'), keywords: ['playground', 'demo', '演练场', '企业级'], onSelect: navigate('#/playground') },
       { id: 'page:patterns', group: pageGroup, label: t('模式', 'Patterns'), keywords: ['recipes', '组合'], onSelect: navigate('#/patterns') },

@@ -1,3 +1,7 @@
+---
+maintenance: living
+---
+
 # 当前规划
 
 2026-12-26 更新：本日完成 **核心复合组件纯逻辑单测门禁与边界修复**（`68c54fb`）、**21 项预览组件打磨与 32 项 Props Playground**（`d44d002`）、**`26.12.2` 发版前置整理与三端增量复验**（`1a3d536`，Firefox 159.0.1 17/17 + Safari 27.3 17/17 + Chrome 59/59），并完成 **`26.12.2` 正式受限发行闭环**：[PR #10](https://github.com/RadishIntelligence/RadishUI/pull/10) 合入 `master`（`fbdc0e5`）、`master → dev` 快进回灌（远端 `0 0`）、[Vercel 生产部署](https://vercel.com/dabailuobo/radish-ui/HQ8AMUcsPjq4t2j6FbdFGytJbM52)成功、受限 GitHub Packages `next` / `latest` 与独立 `Registry Consumer` 认证消费验收全部通过，发布 [v26.12.2-release](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)；同步按所有者指示在 `AGENTS.md` 与协作文档中放开“针对具体 PR 获当次明确授权时允许 AI 代为合并”。
@@ -31,6 +35,7 @@
 
 ## 当前范围
 
+- Workbench 的「视觉基础 → 品牌色板」提供[组织标识候选色](../design/foundations/02-color.md#组织标识候选色)本地预览，保留第一轮七色与界面底色的对照。正式主题、组件包与发行计划保持不变。
 - [组件站 1.0](../features/component-site-1.md) 已内部收口。优先完善本站共享组件、文档和视觉，Workbench 是唯一承载页面。页面通过业务参数和 `size` 使用组件，不堆叠尺寸覆盖。保留 lucide-react、Inter Variable / JetBrains Mono Variable 与 CJK 回退策略。
 - [P4 用量复核](../features/family-component-demand.md#2026-11-23-复核p4-下一项的真实用量与承载)后，其余组件等实际承载场景，优先组合现有能力。不以组件数量判断完成度。
 - RadishX 全站采用重构已完成本地提交（`94438df` 与顶栏 `28px` 对齐 `cc4ceda`），并反哺本仓完成首轮 React 依赖减负与组件/Token 补强（`2c9ef86`）；本体 [F-04（M1–M3）](../features/v2-framework-evolution.md) 与 [F-05（Phase 1–6）](../features/antd-parity-roadmap.md) 已完成本地收口，当前继续暂停新增外部试点与 Flutter / Tauri。

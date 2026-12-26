@@ -87,3 +87,45 @@
 @media (forced-colors: active) {
   .foundation-swatch-color { forced-color-adjust: none; }
 }
+
+/* Organization artwork has its own display colors, separate from the host UI. */
+.brand-preview { grid-template-columns: minmax(0, 1fr) auto; }
+.brand-controls { align-self: center; }
+.brand-preview > .foundation-theme-grid, .brand-chips { grid-column: 1 / -1; }
+.brand-specimen { overflow: hidden; container-type: inline-size; }
+.brand-print { display: grid; gap: var(--rd-space-6); padding: var(--rd-space-5); }
+.brand-print-label, .brand-print-name { display: flex; align-items: center; gap: var(--rd-space-2); }
+.brand-print-label { font-size: var(--rd-font-size-xs); font-weight: 500; flex-wrap: wrap; }
+.brand-print-label code { font-family: var(--rd-font-mono); margin-left: auto; overflow-wrap: anywhere; }
+.brand-print-name { justify-content: space-between; }
+.brand-print-name strong { display: block; font-size: var(--rd-font-size-title); letter-spacing: .1em; line-height: 1.4; }
+.brand-print-name span { font-size: var(--rd-font-size-sm); font-weight: 600; letter-spacing: .02em; }
+.brand-print-chips { display: flex; flex-shrink: 0; padding-right: var(--rd-space-2); }
+.brand-print-chips span { width: clamp(24px, 10cqi, 56px); aspect-ratio: 1; border-radius: 50%; margin-left: -2cqi; }
+.brand-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--rd-space-2); }
+.brand-chip { display: flex; align-items: center; gap: var(--rd-space-3); min-width: 0; text-align: left; cursor: pointer; }
+.brand-chip > span[aria-hidden], .brand-chip > svg { width: var(--rd-space-8); flex-shrink: 0; }
+.brand-chip > span[aria-hidden] { aspect-ratio: 1; border-radius: var(--rd-radius-control); border: 1px solid var(--rd-border-default); }
+.brand-chip > svg { color: var(--rd-text-action); }
+.brand-chip > span { font-size: var(--rd-font-size-sm); font-weight: 500; overflow-wrap: anywhere; }
+.brand-chip code { display: block; font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); color: var(--rd-text-secondary); }
+@container (max-width: 26rem) {
+  .brand-print { gap: var(--rd-space-3); padding: var(--rd-space-4); }
+  .brand-print-name strong { font-size: var(--rd-font-size-2xl); }
+}
+@container (max-width: 16rem) {
+  .brand-print-name { flex-wrap: wrap; }
+  .brand-print-chips { padding-left: var(--rd-space-2); }
+}
+@media (max-width: 959px) {
+  .brand-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  :lang(en).brand-preview { grid-template-columns: minmax(0, 1fr); }
+  .brand-chip { gap: var(--rd-space-2); }
+  .brand-chip > span[aria-hidden], .brand-chip > svg { width: var(--rd-space-6); }
+  .brand-chip > span { font-size: var(--rd-font-size-xs); }
+}
+@media (forced-colors: active) {
+  .brand-print, .brand-chip > span[aria-hidden] { forced-color-adjust: none; }
+}

@@ -40,8 +40,8 @@ const pageEntries = [
   {
     id: 'page:foundations', kind: 'page', group: { zh: '设计', en: 'Design' },
     title: { zh: '视觉基础', en: 'Foundations' },
-    description: { zh: '语义 token、颜色、排版、间距与动效基础。', en: 'Semantic tokens, color, typography, spacing, and motion.' },
-    href: '#/foundations', keywords: ['token', '颜色', '排版', '间距', '动效', 'color', 'typography', 'spacing', 'motion'],
+    description: { zh: '语义颜色、组织标识候选色、排版、间距与动效。', en: 'Semantic colors, proposed brand palette, typography, spacing, and motion.' },
+    href: '#/foundations', keywords: ['token', 'tokens', '颜色', '品牌色板', '组织标识', '候选色', 'brand palette', '排版', '间距', '动效', 'color', 'typography', 'spacing', 'motion'],
   },
   {
     id: 'page:icons', kind: 'page', group: { zh: '参考', en: 'Reference' },
