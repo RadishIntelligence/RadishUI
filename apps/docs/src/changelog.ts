@@ -32,8 +32,8 @@ export const changelog: readonly ChangelogEntry[] = [
     date: '2026-12-26',
     kind: 'engineering',
     title: {
-      zh: '核心引擎纯逻辑单测门禁、预览组件无障碍打磨与演练场扩展至 32 项',
-      en: 'Pure-logic unit test gate, preview a11y polish & 32 playgrounds',
+      zh: '26.12.2 发行批次：纯逻辑单测门禁、预览组件打磨与 32 项演练场',
+      en: '26.12.2 release batch: pure-logic tests, preview polish & 32 playgrounds',
     },
     items: [
       {
@@ -42,14 +42,19 @@ export const changelog: readonly ChangelogEntry[] = [
         href: '#/components/data-table',
       },
       {
-        zh: '完成全部 21 项预览组件交互与无障碍审计打磨：补齐 DateRangePicker 双月键盘导航、Image 灯箱重置视图/快捷键与失效地址恢复、NavMenu 收起浮层自动关闭、Steps 禁用态及粗指针/高对比适配。',
-        en: 'Polished all 21 preview components with dual-month DateRangePicker keyboard navigation, Image lightbox reset/shortcuts and src recovery, NavMenu collapsed popover auto-close, Steps disabled cues, and coarse-pointer/forced-colors parity.',
+        zh: '完成全部 21 项预览组件交互与无障碍审计打磨：补齐 DateRangePicker 双月键盘导航、Image 灯箱重置视图/快捷键与矮视口底栏加固及失效地址恢复、NavMenu 收起浮层自动关闭、Steps 禁用态及粗指针/高对比适配。',
+        en: 'Polished all 21 preview components with dual-month DateRangePicker keyboard navigation, Image lightbox reset/shortcuts, short-viewport toolbar clamping and src recovery, NavMenu collapsed popover auto-close, Steps disabled cues, and coarse-pointer/forced-colors parity.',
         href: '#/components/date-range-picker',
       },
       {
         zh: '交互式 Props Playground 扩展至 32 个组件（新增 MultiSelect、Cascader、ColorPicker、DateRangePicker、TimePicker、TreeSelect、Transfer、NavMenu、Image 与 CheckboxGroup），严格维持 49 内部稳定 / 21 预览诚实双轨。',
         en: 'Expanded interactive Props Playgrounds to 32 components (adding MultiSelect, Cascader, ColorPicker, DateRangePicker, TimePicker, TreeSelect, Transfer, NavMenu, Image, and CheckboxGroup) while keeping the honest 49 stable / 21 preview split.',
         href: '#/components/image',
+      },
+      {
+        zh: '根、React、tokens 与展示站四个 workspace 及 package-lock.json 统一提升至 26.12.2，并通过 Chrome（59/59）、Firefox 159.0.1（17/17）与 Safari 27.3（17/17）定向增量复验及 release:check 发布门禁。',
+        en: 'Bumped root, React, tokens, docs workspaces and package-lock.json to 26.12.2, verified incrementally across Chrome (59/59), Firefox 159.0.1 (17/17), and Safari 27.3 (17/17), and passed release:check.',
+        href: '#/platforms',
       },
     ],
   },

@@ -56,12 +56,12 @@ export function ChangelogPage({ t }: { t: Translate }) {
       </div>
       <p>
         {t(
-          `展示站直接渲染当前工作区源码（包含 ${siteVersion} 发行后的视觉升级、企业级组件矩阵、模式层与综合演练场）；`
+          '展示站直接渲染当前工作区源码（工作区最新 / next，可能领先于最近稳定包）；'
           + `目录 ${componentCatalog.length} 个条目（${componentCount} 个组件与 ${primitiveCount} 个页面原语）：`
           + `${stableCount} 个内部稳定，${previewCount} 个预览（仅有组件页示例）。`
           + `React 19 组件包与 tokens 已通过受限 GitHub Packages 发布 ${siteVersion}（latest），稳定发行说明见 `,
-          `This showcase renders the current workspace source (including post-${siteVersion} visual upgrades, `
-          + `enterprise components, patterns, and the playground). The catalog has ${componentCatalog.length} entries `
+          'This showcase renders the current workspace source (Workspace latest / next, which may be ahead of '
+          + `the latest stable package). The catalog has ${componentCatalog.length} entries `
           + `(${componentCount} components and ${primitiveCount} page primitives): ${stableCount} internally stable `
           + `and ${previewCount} preview (component-page examples only). The React 19 and tokens packages are `
           + `published as ${siteVersion} (latest) on restricted GitHub Packages; see `,

@@ -1,6 +1,6 @@
 # @radishintelligence/radish-ui-react
 
-RadishUI 的共享 React 组件与样式。通过受限 GitHub Packages 发行（首版 `26.12.1` 已发布，目标下一版 `26.12.2`），不发布到公共 npm。
+RadishUI 的共享 React 组件与样式。通过受限 GitHub Packages 发行（版本 `26.12.2`），不发布到公共 npm。
 
 ## 安装
 

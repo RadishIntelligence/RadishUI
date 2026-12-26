@@ -1,6 +1,6 @@
 {
   "name": "@radishintelligence/radish-ui-tokens",
-  "version": "26.12.1",
+  "version": "26.12.2",
   "type": "module",
   "description": "RadishUI semantic tokens: JSON source and generated CSS.",
   "license": "SEE LICENSE IN LICENSE",
