@@ -4,9 +4,12 @@
 .changelog-version-head > span { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
 .changelog-version-head strong { font-size: var(--rd-font-size-base); font-weight: 600; }
 .changelog-version > p { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); line-height: 1.7; }
+.changelog-timeline-wrap { scroll-margin-top: var(--rd-space-4); }
 .changelog-timeline { margin: 0; }
 .changelog-timeline .rd-timeline__body { padding-bottom: var(--rd-space-4); }
 .changelog-timeline .rd-timeline__desc { margin-top: var(--rd-space-2); }
+.changelog-pagination { margin-top: var(--rd-space-2); }
+.changelog-pagination .rd-pagination { border-top: 0; }
 .changelog-entry { display: grid; gap: var(--rd-space-2); }
 .changelog-entry-head {
   display: flex; align-items: center; justify-content: space-between;

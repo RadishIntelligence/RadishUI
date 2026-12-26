@@ -1,5 +1,6 @@
+import { useRef, useState } from 'react';
 import {
-  Card, StatusBadge, Tag, Timeline, TypographyParagraph,
+  Card, Pagination, StatusBadge, Tag, Timeline, TypographyParagraph,
   type BadgeTone, type TimelineItem,
 } from '@radishintelligence/radish-ui-react';
 import type { Translate } from './model';
@@ -16,13 +17,45 @@ const kindTone: Record<ChangelogKind, BadgeTone> = {
   verification: 'warning',
 };
 
+const PAGE_SIZE_OPTIONS = [5, 10, 20] as const;
+
 export function ChangelogPage({ t }: { t: Translate }) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(5);
+  const timelineAnchorRef = useRef<HTMLDivElement>(null);
+
   const primitiveCount = componentCatalog.filter(entry => entry.group === 'primitives').length;
   const componentCount = componentCatalog.length - primitiveCount;
   const previewCount = componentCatalog.filter(entry => entry.status === 'preview').length;
   const stableCount = componentCatalog.length - previewCount;
 
-  const timelineItems: TimelineItem[] = changelog.map(entry => ({
+  const totalPages = Math.max(1, Math.ceil(changelog.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const start = (currentPage - 1) * pageSize;
+  const visibleEntries = changelog.slice(start, start + pageSize);
+
+  const scrollTimelineIntoView = () => {
+    const anchor = timelineAnchorRef.current;
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    if (rect.top < 0) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      anchor.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    }
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    scrollTimelineIntoView();
+  };
+
+  const handlePageSizeChange = (nextSize: number) => {
+    setPageSize(nextSize);
+    setPage(1);
+    scrollTimelineIntoView();
+  };
+
+  const timelineItems: TimelineItem[] = visibleEntries.map(entry => ({
     tone: kindTone[entry.kind],
     time: <div className="changelog-entry-head">
       <time dateTime={entry.date}>{entry.date}</time>
@@ -70,11 +103,38 @@ export function ChangelogPage({ t }: { t: Translate }) {
         {t('。', '.')}
       </p>
     </Card>
-    <Timeline
-      className="changelog-timeline"
-      label={t('变更时间轴', 'Changelog timeline')}
-      items={timelineItems}
-    />
+    <div className="changelog-timeline-wrap" ref={timelineAnchorRef}>
+      <Timeline
+        className="changelog-timeline"
+        label={t('变更时间轴', 'Changelog timeline')}
+        items={timelineItems}
+      />
+    </div>
+    <Card padding="none" className="changelog-pagination">
+      <Pagination
+        page={currentPage}
+        pageCount={totalPages}
+        pageSize={pageSize}
+        totalItems={changelog.length}
+        pageSizeOptions={PAGE_SIZE_OPTIONS}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        labels={{
+          nav: t('变更记录分页', 'Changelog pagination'),
+          summary: total => t(`共 ${total} 条记录`, `${total} entries`),
+          pageSize: t('每页条数', 'Entries per page'),
+          pageSizeOption: value => t(`${value} 条/页`, `${value} / page`),
+          previous: t('上一页', 'Previous page'),
+          next: t('下一页', 'Next page'),
+          page: value => t(`第 ${value} 页`, `Page ${value}`),
+          position: (value, total) => t(`第 ${value} 页，共 ${total} 页`, `Page ${value} of ${total}`),
+          jump: t('前往', 'Go to'),
+          jumpUnit: t('页', ''),
+          jumpAction: t('跳转', 'Go'),
+          jumpError: total => t(`请输入 1–${total} 之间的整数。`, `Enter a whole number from 1 to ${total}.`),
+        }}
+      />
+    </Card>
     <TypographyParagraph tone="secondary" className="changelog-note">
       {t(
         `版本格式遵循家族日历版本 vYY.M.RELEASE。当前展示站对应工作区最新（next）；`

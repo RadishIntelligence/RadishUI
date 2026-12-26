@@ -18,8 +18,27 @@ test('模式目录、详情深链与窄屏目录', async ({ page }) => {
   await page.goto('/#/patterns');
   await expect(page.getByRole('heading', { level: 1, name: '模式' })).toBeVisible();
   await expect(page.locator('a.catalog-card[href^="#/patterns/"]')).toHaveCount(6);
+  await expect(page.locator('.pattern-card__thumb')).toHaveCount(6);
   await expect(page.locator('.catalog-group')).toHaveCount(3);
   await expect(page.locator('a.catalog-card[href="#/patterns/resource-browser"]')).toBeVisible();
+  const cardLayout = await page.evaluate(() => {
+    const body = document.querySelector('.pattern-card .catalog-card__body');
+    const style = body ? getComputedStyle(body) : null;
+    const formsCards = [...document.querySelectorAll('.catalog-group:nth-of-type(2) .pattern-card')].map(el => el.getBoundingClientRect());
+    return {
+      paddingLeft: style ? parseFloat(style.paddingLeft) : 0,
+      paddingTop: style ? parseFloat(style.paddingTop) : 0,
+      chipCount: document.querySelectorAll('.pattern-card__chip').length,
+      formsCount: formsCards.length,
+      formsSameRow: formsCards.length === 3 && Math.max(...formsCards.map(r => r.top)) - Math.min(...formsCards.map(r => r.top)) < 2,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    };
+  });
+  expect(cardLayout.paddingLeft, '模式卡片正文缺少左内边距').toBeGreaterThanOrEqual(12);
+  expect(cardLayout.paddingTop, '模式卡片正文缺少上内边距').toBeGreaterThanOrEqual(10);
+  expect(cardLayout.chipCount, '模式卡片缺少组成组件芯片').toBeGreaterThan(10);
+  expect(cardLayout.formsSameRow, '表单与设置 3 张模式卡应在 1440 桌面排满 3 列').toBe(true);
+  expect(cardLayout.overflow, '模式页在 1440 下横向溢出').toBe(false);
   await page.goto('/#/patterns/resource-browser');
   const root = page.locator('[data-pattern="resource-browser"]');
   await expect(root).toBeVisible();
@@ -428,19 +447,33 @@ test('变更记录页展示当前版本并链接到组件页', async ({ page }) 
   await releaseLink.focus();
   await expect(releaseLink).toBeFocused();
   const entries = page.locator('.changelog-entry');
-  await expect(entries).toHaveCount(16);
+  await expect(entries).toHaveCount(5);
   await expect(entries.first()).toContainText('2026-12-26');
-  const componentLink = page.locator('.changelog-entry a[href="#/components/description-list"]').first();
+  const pagination = page.locator('.changelog-pagination .rd-pagination');
+  await expect(pagination).toBeVisible();
+  await expect(pagination.locator('.rd-pagination__summary')).toHaveText('共 16 条记录');
+  await pagination.getByRole('button', { name: '第 2 页' }).click();
+  await expect(entries).toHaveCount(5);
+  await expect(entries.first()).toContainText('2026-12-17');
+  await pagination.getByRole('button', { name: '第 4 页' }).click();
+  await expect(entries).toHaveCount(1);
+  await expect(entries.first()).toContainText('2026-11-17');
+  await pagination.getByRole('combobox', { name: '每页条数' }).click();
+  await page.getByRole('option', { name: '10 条/页' }).click();
+  await expect(entries).toHaveCount(10);
+  await expect(entries.first()).toContainText('2026-12-26');
+  const componentLink = page.locator('.changelog-entry a[href="#/components/data-table"]').first();
   await expect(componentLink).toBeVisible();
   await componentLink.click();
-  await expect(page).toHaveURL(/#\/components\/description-list$/);
-  await expect(page.locator('[data-component="description-list"]')).toBeVisible();
+  await expect(page).toHaveURL(/#\/components\/data-table$/);
+  await expect(page.locator('[data-component="data-table"]')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/changelog');
   await expect(page.locator('.changelog-page')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   expect(overflow, '变更记录页在 390 下横向溢出').toBe(false);
-  await expect(page.locator('.changelog-entry')).toHaveCount(16);
+  await expect(page.locator('.changelog-entry')).toHaveCount(5);
+  await expect(page.locator('.changelog-pagination .rd-pagination')).toBeVisible();
 });
 
 test('图标参考页可搜索、点击复制多种格式且窄屏无溢出', async ({ page }) => {
