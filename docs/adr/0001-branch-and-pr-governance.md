@@ -1,6 +1,6 @@
 # ADR 0001：分支、PR 与仓库治理
 
-日期：2026-11-03；2026-11-06 修订为所有者集成与 dev/master 分层保护；2026-11-25 补充合并节奏约束（只在发版或所有者主动要求时晋级）。状态：接受；远端强制状态以[当前规划](../planning/current.md)和[执行记录](../devlogs/2026-W45.md)为准。
+日期：2026-11-03；2026-11-06 修订为所有者集成与 dev/master 分层保护；2026-11-25 补充合并节奏约束（只在发版或所有者主动要求时晋级）；2026-12-26 补充所有者当次明确授权时允许 AI 代为执行 PR 合并。状态：接受；远端强制状态以[当前规划](../planning/current.md)和[执行记录](../devlogs/2026-W45.md)为准。
 
 ## 背景与取舍
 
@@ -13,7 +13,7 @@ RadishUI 已有 `master` / `dev`、真实构建和 Vercel 展示站，需要让�
 - 萝卜SAMA本人或明确授权执行同一串行维护任务的 AI 可直接在 `dev` 推进；该例外不适用于其他组织成员，串行任务只有并行、风险隔离或明确评审需求才另建主题分支或 worktree。`hotfix/*` 只用于稳定主线的紧急修复。
 - 阶段性晋级采用 `dev → master → dev`，只在发版或所有者主动要求时发起，不做日常或频繁合并。优先 merge commit，允许 rebase merge，禁用 squash merge，以保留可审计提交及稳定主线回流关系；不要求线性历史。
 - 任意 `master` PR 合并后，在下一轮 `dev` 开发前完成回流并核对远端祖先关系。能快进则快进，否则普通 merge；禁止 rebase、reset 或 force push 改写共享 `dev`。
-- `dev/master` 的 PR 只由萝卜SAMA审阅并合并；其他成员仅获本仓库 `Write`，不能自行合并或管理规则。只含所有者的维护者团队承载更新例外，不以管理员角色、普通写角色或 App 批量放行。审批数为 `0`，避免所有者创建晋级 PR 后无法自审；dev 的审阅、CI 与会话解决由所有者合并前确认，master 的 PR / CI / 会话门禁独立强制。
+- `dev/master` 的 PR 默认由萝卜SAMA审阅并合并（仅当萝卜SAMA针对具体 PR 给出当次明确合并授权、且最新候选已通过对应检查并核对完整 head SHA 时，AI 可使用所有者账号代为执行合并，见[仓库治理](../development/repository-governance.md#稳定主线晋级与回流)）；其他成员仅获本仓库 `Write`，不能自行合并或管理规则。只含所有者的维护者团队承载更新例外，不以管理员角色、普通写角色或 App 批量放行。审批数为 `0`，避免所有者创建晋级 PR 后无法自审；dev 的审阅、CI 与会话解决由所有者合并前确认，master 的 PR / CI / 会话门禁独立强制。
 - 四份 Ruleset 分离历史保护、dev 更新权限、master 更新权限和 master 质量门禁。dev 更新只允许所有者团队 `always` 绕过；master 更新只允许该团队 `pull_request` 绕过。禁止删除 / 强推对两条分支独立生效，无绕过者。master 必须 PR，required context 为 strict/up-to-date 的 `Candidate Quality`，不保留管理员绕过质量检查的例外。
 - `dev` 所有者直推承担本地验证责任，不增加 required checks，以免当前仅在 PR 触发的 CI 阻断正常直推。成员贡献仍必须 PR，由所有者检查最新候选后合并；这项 CI 要求属于协作政策，不冒充 dev 的服务端门禁。
 - PR 目标为 `dev` / `master` 时运行 `PR Checks`，并保留手动触发；普通 push / tag 不触发该 Actions 工作流。Vercel 的 Git 集成独立运行，`dev` push 仍可能产生预览，`master` 合并会触发生产部署。

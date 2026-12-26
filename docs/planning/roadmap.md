@@ -18,11 +18,11 @@ React 与 Flutter 分别实现，共享设计语义与关键状态；egui、自�
 | P1 视觉基准 | 从真实需求确认代表页面、通用状态与设计来源；萝卜SAMA确认后才成为正式视觉基准 | [视觉基础](topics.md#foundations)、[范例与接入](topics.md#examples) |
 | P2 React 有限复用 | RadishX About 的 Button / Dialog 已用 `26.11.1` 完成有限试点；组件站 1.0 于 2026-11-25 内部收口；2026-12-19 RadishX 全站路线 1 重构完成本地提交与三端验收（`94438df`、`cc4ceda`）并反哺本仓解除 `lucide-react` 强依赖（`2c9ef86`）。随后集中完成 F-04 与 F-05 全阶段本体升级与三端全量复验 | [跨平台组件](topics.md#components)、[范例与接入](topics.md#examples)、[RadishX 重构](../features/radishx-refactor-plan.md) |
 | P3 Flutter 验证 | 2026-11-17 起暂缓；2026-12-19 经所有者再次确认暂不启动 Flutter / Tauri，待 React Web 底座成熟后再评估试点和产物格式 | [跨平台组件](topics.md#components) |
-| P4 正式发行 | 先取得相应发行授权，并确认包名、构建与导出、支持矩阵、回滚及发布门禁；版本策略已定，见[版本策略](../development/versioning.md)；2026-12-02 首版 `26.12.1` 已通过受限 GitHub Packages 发布（tag `v26.12.1-release`），后续版本与版本化文档另行评估 | [工程与交付](topics.md#engineering)、[设计系统契约](../development/design-system.md#版本产品采用与回滚) |
+| P4 正式发行 | 先取得相应发行授权，并确认包名、构建与导出、支持矩阵、回滚及发布门禁；版本策略已定，见[版本策略](../development/versioning.md)；2026-12-02 首版 `26.12.1`（`v26.12.1-release`）与 2026-12-26 第二版 `26.12.2`（`v26.12.2-release`）均已通过受限 GitHub Packages 发布并通过 `Registry Consumer` 验收，版本化文档按决议继续顺延 | [工程与交付](topics.md#engineering)、[设计系统契约](../development/design-system.md#版本产品采用与回滚) |
 | F-04 本体框架升级（M1–M3） | 2026-12-19 立项：从工程 Demo 迈向成熟 UI 框架。**M1（`d3ee009`）、M2（`9eb3c66`）、M3-A（`94bfcb5`）、M3-B（`bd015ce`）与 M3-C（`bbf8bbf`）全部完成本地提交**；原 M4 展示站重构并入 F-05 Phase 6 | [F-04 演进计划](../features/v2-framework-evolution.md) |
 | F-05 Antd 级组件库长期建设（Phase 1–6） | 2026-12-22 立项，2026-12-23 完成本地收口：对标 Ant Design 能力广度与工程深度 × 融合现代参考系视觉与动效，零新增运行依赖交付 70 个目录条目（41 稳定 / 29 预览）、旗舰展示站、Theme Studio、Props Playground 与企业级综合演练场，并通过 Chrome（51/51）/ Firefox 159.0.1（165/165）/ Safari 27.3（165/165）三端全量复验（`35396cd`） | [F-05 长期建设计划](../features/antd-parity-roadmap.md) |
 | 采用深化、体量治理与模式/演练场扩展 | 2026-12-25 完成：8 项高频组件真实页面采用（`9972217`，目录更新为 49 内部稳定 / 21 预览）、React 样式与文档源码模块化使全仓活跃源码/测试体量超标清零（`db14dd7`、`b115ce3`）、模式库扩充至 6 项与 Props Playground 扩展至 22 个组件（`e0370c9`），并通过 Chrome / Firefox 159.0.1 / Safari 27.3 增量跨端复验与真实 200% 整页缩放实测（`a095af5`） | [当前规划](current.md)、[2026-W52 周志](../devlogs/2026-W52.md) |
-| 核心引擎单测、预览打磨与 `26.12.2` 发版前置 | 2026-12-26 完成本地验证：7 个复合组件纯逻辑模块接入 `test:react`（15/15）与 CI 契约（`68c54fb`），完成 21 项预览组件无障碍/键盘打磨与 32 项 Props Playground（`d44d002`），完成 `26.12.2` 发版门禁与文档校准及 Firefox 159.0.1（17/17）/ Safari 27.3（17/17）定向增量复验 | [当前规划](current.md)、[2026-W52 周志](../devlogs/2026-W52.md) |
+| 核心引擎单测、预览打磨与 `26.12.2` 正式发行 | 2026-12-26 完成闭环：7 个复合组件纯逻辑模块接入 `test:react`（15/15）与 CI 契约（`68c54fb`），21 项预览组件无障碍/键盘打磨与 32 项 Props Playground（`d44d002`），Firefox 159.0.1（17/17）/ Safari 27.3（17/17）增量复验（`1a3d536`）；PR #10 合入 `master`（`fbdc0e5`）、`master → dev` 快进回灌（`0 0`）、Vercel 生产部署与受限 GitHub Packages `26.12.2`（`v26.12.2-release`）全部成功 | [当前规划](current.md)、[2026-W52 周志](../devlogs/2026-W52.md) |
 
 ## 当前演进进度图（2026-12-26）
 
@@ -33,8 +33,8 @@ flowchart LR
   P4R --> F04["F-04 M1–M3\n已完成 bbf8bbf"]
   F04 --> F05["F-05 Phase 1–6 + 三端复验\n已完成 35396cd"]
   F05 --> ADOPT["采用深化 + 体量清零 + 模式/缩放复验\n9972217 → a095af5"]
-  ADOPT --> LOGIC["纯逻辑单测 + 预览打磨 + 26.12.2 准备\n68c54fb / d44d002 + 三端增量复验"]
-  LOGIC -. 按授权启动 .-> NEXT["26.12.2 受限发行批次\n→ 兄弟产品升级 / P3 Flutter（暂缓）"]
+  ADOPT --> REL2["纯逻辑单测 + 预览打磨 + 26.12.2 正式发行\nPR #10 / v26.12.2-release / Vercel + 回灌 0 0"]
+  REL2 -. 下一顺位 .-> NEXT["家族产品升级采用 26.12.2\n→ P3 Flutter（暂缓）"]
 ```
 
 ## 全局验收
