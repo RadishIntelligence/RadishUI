@@ -189,8 +189,8 @@
 }
 .rd-image--previewable:hover .rd-image__mask, .rd-image--previewable:focus-visible .rd-image__mask { opacity: 1; }
 .rd-image--fallback { align-items: center; justify-content: center; min-height: 96px; padding: var(--rd-space-3); border: 1px dashed var(--rd-border-control); color: var(--rd-text-tertiary); font-size: var(--rd-font-size-xs); }
-.rd-image-lightbox { position: fixed; inset: 0; z-index: 72; display: grid; grid-template-rows: 1fr auto; outline: none; }
-.rd-image-lightbox__stage { display: grid; place-items: center; overflow: hidden; padding: var(--rd-space-5); }
+.rd-image-lightbox { position: fixed; inset: 0; z-index: 72; display: grid; grid-template-rows: minmax(0, 1fr) auto; outline: none; }
+.rd-image-lightbox__stage { display: grid; place-items: center; min-height: 0; overflow: hidden; padding: var(--rd-space-5); }
 .rd-image-lightbox__img { max-width: 88vw; max-height: 78vh; border-radius: var(--rd-radius-control); box-shadow: var(--rd-shadow-popup); transition: transform var(--rd-motion-base) var(--rd-ease-enter); }
 .rd-image-lightbox__toolbar {
   justify-self: center; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px;

@@ -6,7 +6,7 @@ RadishUI 展示站是设计系统与演示工作台的统一 Web 入口，包含
 
 React 组件和语义 token 的首版 `26.12.1` 已通过受限 GitHub Packages 发布。认证、安装与支持范围见 [RadishUI 26.12.1 发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)。
 
-组件站 1.0（P0–P5）已于 2026-11-25 内部收口；2026-12-19 至 2026-12-23 期间，本地 `dev` 在零新增运行依赖前提下（内置 29 个基础 UI SVG 图标与纯原生 `Intl` 日期引擎）陆续完成 [F-04 框架级演进（M1–M3）](docs/features/v2-framework-evolution.md) 与 [F-05 Antd 级高标准组件库建设（Phase 1–6）](docs/features/antd-parity-roadmap.md)，涵盖青玉主轴 + 4 套主题色 + 5 档圆角、物理微交互、国际化 `ConfigProvider`、复合表单选择器、日期时间体系、树形与 `DataTable` 数据引擎、导航/多媒体/展示组件、旗舰展示站与企业级综合演练场，并通过 Chrome（51/51）、Firefox 159.0.1（165/165）与 Safari 27.3（165/165）三端全量复验。外部采用、Flutter、后续发行与部署按任务另行确认。
+组件站 1.0（P0–P5）已于 2026-11-25 内部收口；2026-12-19 至 2026-12-26 期间，本地 `dev` 在零新增运行依赖前提下（内置 29 个基础 UI SVG 图标与纯原生 `Intl` 日期引擎）陆续完成 [F-04 框架级演进（M1–M3）](docs/features/v2-framework-evolution.md)、[F-05 Antd 级高标准组件库建设（Phase 1–6）](docs/features/antd-parity-roadmap.md)、8 项高频组件采用深化（49 内部稳定 / 21 预览）、活跃源码体量超标清零、模式库（6 项）与 Props Playground（32 项）扩展、Node 24 纯逻辑单测门禁（`test:react` 15/15）与 21 项预览组件无障碍/键盘打磨，并完成 Chrome（59/59）、Firefox 159.0.1 与 Safari 27.3 跨端验证及真实 200% 整页缩放实测。目标下一版受限发行已定为 `26.12.2`（`v26.12.2-release`），实际发版、外部采用、Flutter 与部署仍按任务另行确认。
 
 ## 项目结构
 
@@ -34,7 +34,7 @@ npm run dev
 npm run build
 ```
 
-构建包含仓库与治理自测、工作面模型测试、token 与第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建。`npm run pack:verify` 检查两份 tarball。发行批次在干净工作区用 `npm run release:check -- --publish --expect-version <version>` 校验包契约。修改 token 后执行 `npm run tokens:generate`，调整运行时依赖后执行 `npm run notices:generate`。
+构建包含仓库与治理自测、复合组件纯逻辑单测（`test:react`）、工作面模型测试、目录契约测试、token 与第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建。`npm run pack:verify` 检查两份 tarball。发行批次在干净工作区用 `npm run release:check -- --publish --expect-version <version>` 校验包契约。修改 token 后执行 `npm run tokens:generate`，调整运行时依赖后执行 `npm run notices:generate`。
 
 ## 协作与接入
 

@@ -24,7 +24,7 @@ test('真实页面采用深化：Badge、ScrollArea、Statistic、Typography、T
   // 4. Changelog uses shared Timeline and TypographyParagraph without internal codes
   await page.goto('/#/changelog');
   await expect(page.locator('.changelog-timeline.rd-timeline')).toBeVisible();
-  await expect(page.locator('.changelog-timeline .rd-timeline__item')).toHaveCount(15);
+  await expect(page.locator('.changelog-timeline .rd-timeline__item')).toHaveCount(16);
   await expect(page.locator('.changelog-note.rd-typography-paragraph')).toBeVisible();
   const changelogText = await page.locator('.changelog-timeline').innerText();
   expect(changelogText).not.toMatch(/F-04|F-05|P5-⑧|DR-18/);

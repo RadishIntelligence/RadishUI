@@ -29,6 +29,31 @@ export interface ChangelogEntry {
  */
 export const changelog: readonly ChangelogEntry[] = [
   {
+    date: '2026-12-26',
+    kind: 'engineering',
+    title: {
+      zh: '核心引擎纯逻辑单测门禁、预览组件无障碍打磨与演练场扩展至 32 项',
+      en: 'Pure-logic unit test gate, preview a11y polish & 32 playgrounds',
+    },
+    items: [
+      {
+        zh: '抽离日期/时间、树形、取色器、数据表、级联、动态列表与穿梭框 7 个无 React 依赖纯逻辑模块，接入 Node 24 原生 test:react 单测门禁（15/15）并修复 7 处边界缺陷。',
+        en: 'Extracted 7 framework-free logic engines (date/time, tree, color, DataTable, cascader, FormList, Transfer), wired Node 24 native test:react (15/15), and fixed 7 edge-case bugs.',
+        href: '#/components/data-table',
+      },
+      {
+        zh: '完成全部 21 项预览组件交互与无障碍审计打磨：补齐 DateRangePicker 双月键盘导航、Image 灯箱重置视图/快捷键与失效地址恢复、NavMenu 收起浮层自动关闭、Steps 禁用态及粗指针/高对比适配。',
+        en: 'Polished all 21 preview components with dual-month DateRangePicker keyboard navigation, Image lightbox reset/shortcuts and src recovery, NavMenu collapsed popover auto-close, Steps disabled cues, and coarse-pointer/forced-colors parity.',
+        href: '#/components/date-range-picker',
+      },
+      {
+        zh: '交互式 Props Playground 扩展至 32 个组件（新增 MultiSelect、Cascader、ColorPicker、DateRangePicker、TimePicker、TreeSelect、Transfer、NavMenu、Image 与 CheckboxGroup），严格维持 49 内部稳定 / 21 预览诚实双轨。',
+        en: 'Expanded interactive Props Playgrounds to 32 components (adding MultiSelect, Cascader, ColorPicker, DateRangePicker, TimePicker, TreeSelect, Transfer, NavMenu, Image, and CheckboxGroup) while keeping the honest 49 stable / 21 preview split.',
+        href: '#/components/image',
+      },
+    ],
+  },
+  {
     date: '2026-12-25',
     kind: 'components',
     title: {

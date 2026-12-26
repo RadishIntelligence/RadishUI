@@ -1,8 +1,8 @@
 # @radishintelligence/radish-ui-react
 
-RadishUI 的共享 React 组件与样式。当前是 private workspace 内部预览，只计划发布到受限 registry（优先 GitHub Packages），尚未发布到公共 npm。
+RadishUI 的共享 React 组件与样式。通过受限 GitHub Packages 发行（首版 `26.12.1` 已发布，目标下一版 `26.12.2`），不发布到公共 npm。
 
-## 安装（正式发行后）
+## 安装
 
 ```bash
 npm config set @radishintelligence:registry https://npm.pkg.github.com
@@ -28,7 +28,7 @@ import '@radishintelligence/radish-ui-tokens/tokens.css';
 
 - React 19.x（peer `^19.0.0`），ESM + 现代 bundler；不承诺 CJS。
 - 客户端组件；未验证 SSR / RSC。
-- 当前稳定 Chrome / Safari / Firefox（已完成 Chrome 51/51、Firefox 159.0.1 165/165、Safari 27.3 165/165 跨端复验）；旧版浏览器、实体设备与真实屏幕阅读器未覆盖。
+- 当前稳定 Chrome / Safari / Firefox（覆盖 70 个目录条目：49 内部稳定 / 21 预览，已完成 Chrome 59/59、Firefox 159.0.1 与 Safari 27.3 跨端复验、真实 200% 整页缩放实测与 Node 24 纯逻辑单测 `test:react` 15/15）；旧版浏览器、实体设备、Windows 真实高对比与真实屏幕阅读器未覆盖。
 - 字体由消费者提供 Inter / JetBrains 或回退；组件包不打包字体。
 - 组件内置 29 个轻量 UI 图标（SVG）与纯原生 `Intl` 日期时间引擎，不将 `lucide-react` 或外部日期库作为运行时强依赖；业务图标由消费方按需选用。
 - 提供 `<ConfigProvider locale={zhCN | enUS}>` 全局中英国际化与默认配置，以及声明式 `<Theme>` 局部主题壳。

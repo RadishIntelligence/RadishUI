@@ -379,7 +379,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 140 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 141 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('4 个结果');
@@ -428,8 +428,8 @@ test('变更记录页展示当前版本并链接到组件页', async ({ page }) 
   await releaseLink.focus();
   await expect(releaseLink).toBeFocused();
   const entries = page.locator('.changelog-entry');
-  await expect(entries).toHaveCount(15);
-  await expect(entries.first()).toContainText('2026-12-25');
+  await expect(entries).toHaveCount(16);
+  await expect(entries.first()).toContainText('2026-12-26');
   const componentLink = page.locator('.changelog-entry a[href="#/components/description-list"]').first();
   await expect(componentLink).toBeVisible();
   await componentLink.click();
@@ -440,7 +440,7 @@ test('变更记录页展示当前版本并链接到组件页', async ({ page }) 
   await expect(page.locator('.changelog-page')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   expect(overflow, '变更记录页在 390 下横向溢出').toBe(false);
-  await expect(page.locator('.changelog-entry')).toHaveCount(15);
+  await expect(page.locator('.changelog-entry')).toHaveCount(16);
 });
 
 test('图标参考页可搜索、点击复制多种格式且窄屏无溢出', async ({ page }) => {
@@ -788,7 +788,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('140 entries');
+  await expect(page.locator('.search-count')).toHaveText('141 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(6);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
