@@ -14,8 +14,11 @@
   .rd-button--lg::after { inset: calc((var(--rd-touch-height) - var(--rd-control-height-lg) + 2px) / -2) 0; }
   .rd-icon-button { position: relative; }
   .rd-icon-button::after { content: ''; position: absolute; inset: calc((var(--rd-touch-height) - var(--rd-control-height) + 2px) / -2); }
-  .rd-select-item, .rd-menu-item, .rd-command__item { min-height: var(--rd-touch-height); }
-  .rd-select-content, .rd-select-item, .rd-menu-item, .rd-command__input, .rd-input, .rd-input-group__input, .rd-select { font-size: var(--rd-font-size-body); }
+  .rd-select-item, .rd-menu-item, .rd-command__item,
+  .rd-cascader__option, .rd-tree__item, .rd-nav-menu__item,
+  .rd-range-picker__preset, .rd-time-picker__cell { min-height: var(--rd-touch-height); }
+  .rd-select-content, .rd-select-item, .rd-menu-item, .rd-command__input, .rd-input, .rd-input-group__input, .rd-select,
+  .rd-tree__search-input, .rd-color-picker__hex { font-size: var(--rd-font-size-body); }
   .rd-slider__thumb::after { content: ''; position: absolute; inset: -13px; }
   .rd-switch { width: 44px; height: 28px; }
   .rd-switch-thumb { width: 22px; height: 22px; }
@@ -34,7 +37,7 @@
   .rd-calendar__cell, .rd-calendar__panel-cell, .rd-calendar__today-btn, .rd-range-picker__preset,
   .rd-time-picker__cell, .rd-tree__item, .rd-tree__switcher, .rd-tree__switcher svg,
   .rd-datatable__filter-btn, .rd-transfer__item, .rd-progress-ring__bar, .rd-tab__close,
-  .rd-tab__add, .rd-nav-menu__item, .rd-image__mask, .rd-image-lightbox__img,
+  .rd-tab__add, .rd-nav-menu__item, .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__scale,
   .rd-typography__copy, .rd-select, .rd-select > span:last-child svg, .rd-otp__input,
   .rd-checkbox-box, .rd-checkbox-box svg, .rd-checkbox-box path, .rd-radio__item,
   .rd-switch, .rd-switch-thumb,
@@ -113,7 +116,9 @@
   .rd-rate__fg { color: Highlight; }
   .rd-color-picker__swatch, .rd-color-picker__preset { forced-color-adjust: none; border-color: CanvasText; }
   .rd-calendar__cell[data-selected], .rd-calendar__panel-cell[data-selected], .rd-time-picker__cell[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .rd-calendar__cell[data-today]:not([data-selected]) { border: 1px solid Highlight; }
   .rd-calendar__cell[data-in-range] { border-block: 1px solid Highlight; }
+  .rd-image-lightbox__toolbar { border: 1px solid CanvasText; }
   .rd-tree__item[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
   .rd-datatable__scroll, .rd-transfer__pane { border-color: CanvasText; }
   .rd-datatable__filter-btn[data-active] { outline: 2px solid Highlight; }

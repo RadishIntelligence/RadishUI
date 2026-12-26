@@ -54,6 +54,7 @@
 }
 .rd-steps__trigger { cursor: pointer; border-radius: var(--rd-radius-small); }
 .rd-steps__trigger:focus-visible { outline: 2px solid var(--rd-focus-ring); outline-offset: 3px; }
+.rd-steps__item[data-disabled] .rd-steps__static { opacity: .48; cursor: not-allowed; }
 .rd-steps__icon {
   display: inline-grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px;
   border: 1.5px solid var(--rd-border-control); border-radius: 50%;
@@ -192,8 +193,8 @@
 .rd-image-lightbox__stage { display: grid; place-items: center; overflow: hidden; padding: var(--rd-space-5); }
 .rd-image-lightbox__img { max-width: 88vw; max-height: 78vh; border-radius: var(--rd-radius-control); box-shadow: var(--rd-shadow-popup); transition: transform var(--rd-motion-base) var(--rd-ease-enter); }
 .rd-image-lightbox__toolbar {
-  justify-self: center; display: inline-flex; align-items: center; gap: 4px;
-  margin-bottom: var(--rd-space-5); padding: 6px 10px;
+  justify-self: center; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px;
+  max-width: calc(100vw - 24px); margin-bottom: var(--rd-space-5); padding: 6px 10px;
   border-radius: var(--rd-radius-pill); background: rgba(15, 23, 42, .82); color: #fff;
   backdrop-filter: blur(8px);
 }
@@ -205,7 +206,15 @@
 .rd-image-lightbox__btn:hover:not(:disabled) { background: rgba(255, 255, 255, .16); }
 .rd-image-lightbox__btn:disabled { opacity: .4; cursor: not-allowed; }
 .rd-image-lightbox__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.rd-image-lightbox__scale { min-width: 44px; text-align: center; font-size: var(--rd-font-size-xs); font-variant-numeric: tabular-nums; }
+.rd-image-lightbox__scale {
+  min-width: 48px; height: 28px; padding: 0 6px; border: 0; border-radius: var(--rd-radius-pill);
+  background: transparent; color: #fff; font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs);
+  font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: background-color var(--rd-motion-fast) var(--rd-ease-enter);
+}
+.rd-image-lightbox__scale:hover:not(:disabled) { background: rgba(255, 255, 255, .16); }
+.rd-image-lightbox__scale:disabled { opacity: .75; cursor: default; }
+.rd-image-lightbox__scale:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Typography */
 .rd-typography-title { margin: 0; color: var(--rd-text-primary); font-weight: 650; letter-spacing: -0.02em; line-height: 1.3; }

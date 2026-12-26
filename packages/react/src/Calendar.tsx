@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useRadishConfig } from './ConfigProvider';
 import {
-  addDays,
   addMonths,
   buildMonthGrid,
   formatMonthYearHeader,
@@ -10,6 +9,7 @@ import {
   getWeekdayLabels,
   isDateDisabled,
   parseIsoDate,
+  stepCalendarGridDate,
   todayIsoDate,
   type CalendarCell,
 } from './dateUtils';
@@ -191,39 +191,10 @@ export function Calendar({
   }
 
   function handleGridKeyDown(event: KeyboardEvent<HTMLButtonElement>, cell: CalendarCell) {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      moveFocusTo(addDays(cell.iso, -1));
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      moveFocusTo(addDays(cell.iso, 1));
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      moveFocusTo(addDays(cell.iso, -7));
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      moveFocusTo(addDays(cell.iso, 7));
-    } else if (event.key === 'PageUp') {
-      event.preventDefault();
-      const target = addMonths(cell.year, cell.month, event.shiftKey ? -12 : -1);
-      const maxDay = new Date(target.year, target.month, 0).getDate();
-      moveFocusTo(`${String(target.year).padStart(4, '0')}-${String(target.month).padStart(2, '0')}-${String(Math.min(cell.day, maxDay)).padStart(2, '0')}`);
-    } else if (event.key === 'PageDown') {
-      event.preventDefault();
-      const target = addMonths(cell.year, cell.month, event.shiftKey ? 12 : 1);
-      const maxDay = new Date(target.year, target.month, 0).getDate();
-      moveFocusTo(`${String(target.year).padStart(4, '0')}-${String(target.month).padStart(2, '0')}-${String(Math.min(cell.day, maxDay)).padStart(2, '0')}`);
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      const dow = new Date(cell.year, cell.month - 1, cell.day).getDay();
-      const offset = (dow - weekStartsOn + 7) % 7;
-      moveFocusTo(addDays(cell.iso, -offset));
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      const dow = new Date(cell.year, cell.month - 1, cell.day).getDay();
-      const offset = 6 - ((dow - weekStartsOn + 7) % 7);
-      moveFocusTo(addDays(cell.iso, offset));
-    }
+    const nextIso = stepCalendarGridDate(cell.iso, event.key, event.shiftKey, weekStartsOn);
+    if (!nextIso) return;
+    event.preventDefault();
+    moveFocusTo(nextIso);
   }
 
   function stepMonth(delta: number) {
@@ -314,6 +285,8 @@ export function Calendar({
           return <button
             key={m}
             type="button"
+            role="gridcell"
+            aria-selected={isCurrent}
             data-selected={isCurrent ? '' : undefined}
             className="rd-calendar__panel-cell"
             onClick={() => {
@@ -335,6 +308,8 @@ export function Calendar({
           return <button
             key={y}
             type="button"
+            role="gridcell"
+            aria-selected={isCurrent}
             data-outside={outside ? '' : undefined}
             data-selected={isCurrent ? '' : undefined}
             className="rd-calendar__panel-cell"

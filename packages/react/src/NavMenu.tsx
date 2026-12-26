@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Popover as PopoverPrimitive } from 'radix-ui';
 import { ChevronDownIcon, ChevronRightIcon } from './Icons';
 
@@ -61,14 +61,17 @@ export function NavMenu({
 }: NavMenuProps) {
   const [internalSelected, setInternalSelected] = useState(defaultSelectedKey);
   const [internalOpen, setInternalOpen] = useState<string[]>(() => [...defaultOpenKeys]);
+  const [openPopoverKey, setOpenPopoverKey] = useState<string | null>(null);
+  const groupTriggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const currentSelected = selectedKey !== undefined ? selectedKey : internalSelected;
   const currentOpen = openKeys !== undefined ? openKeys : internalOpen;
 
-  function selectItem(item: NavMenuItem) {
+  function selectItem(item: NavMenuItem, closePopover = false) {
     if (item.disabled) return;
     if (selectedKey === undefined) setInternalSelected(item.key);
     onSelect?.(item.key, item);
+    if (closePopover) setOpenPopoverKey(null);
   }
 
   function toggleSubmenu(key: string) {
@@ -97,7 +100,7 @@ export function NavMenu({
         aria-current={isSelected ? 'page' : undefined}
         title={collapsed && !inPopover ? item.label : undefined}
         aria-label={collapsed && !inPopover ? item.label : undefined}
-        onClick={() => selectItem(item)}>
+        onClick={() => selectItem(item, inPopover)}>
         {inner}
       </a>;
     }
@@ -111,7 +114,7 @@ export function NavMenu({
       aria-current={isSelected ? 'page' : undefined}
       title={collapsed && !inPopover ? item.label : undefined}
       aria-label={collapsed && !inPopover ? item.label : undefined}
-      onClick={() => selectItem(item)}>
+      onClick={() => selectItem(item, inPopover)}>
       {inner}
     </button>;
   }
@@ -123,10 +126,14 @@ export function NavMenu({
     const childSelected = containsKey(item.children, currentSelected);
 
     if (collapsed && level === 0) {
+      const popoverOpen = openPopoverKey === item.key;
       return <li key={item.key}>
-        <PopoverPrimitive.Root>
+        <PopoverPrimitive.Root
+          open={item.disabled ? false : popoverOpen}
+          onOpenChange={next => setOpenPopoverKey(next ? item.key : null)}>
           <PopoverPrimitive.Trigger asChild>
             <button
+              ref={el => { groupTriggerRefs.current[item.key] = el; }}
               type="button"
               disabled={item.disabled}
               className={`rd-nav-menu__item ${childSelected ? 'is-branch-active' : ''}`.trim()}
@@ -136,7 +143,19 @@ export function NavMenu({
             </button>
           </PopoverPrimitive.Trigger>
           <PopoverPrimitive.Portal>
-            <PopoverPrimitive.Content className="rd-popover rd-nav-menu__popover" side="right" align="start" sideOffset={8} collisionPadding={12}>
+            <PopoverPrimitive.Content
+              className="rd-popover rd-nav-menu__popover"
+              side="right"
+              align="start"
+              sideOffset={8}
+              collisionPadding={12}
+              onCloseAutoFocus={event => {
+                const trigger = groupTriggerRefs.current[item.key];
+                if (trigger?.isConnected) {
+                  event.preventDefault();
+                  trigger.focus({ preventScroll: true });
+                }
+              }}>
               <div className="rd-nav-menu__popover-title">{item.label}</div>
               <ul className="rd-nav-menu__sublist">
                 {item.children!.map(child => <li key={child.key}>{renderLeaf(child, 0, true)}</li>)}

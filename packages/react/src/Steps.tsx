@@ -77,6 +77,8 @@ export function Steps({
         key={index}
         className="rd-steps__item"
         data-status={resolvedStatus}
+        data-disabled={item.disabled ? '' : undefined}
+        aria-disabled={item.disabled || undefined}
         aria-current={index === current ? 'step' : undefined}>
         {clickable ? (
           <button type="button" className="rd-steps__trigger" onClick={() => onStepClick?.(index)}>

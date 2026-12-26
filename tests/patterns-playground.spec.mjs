@@ -139,3 +139,69 @@ test('扩展 Props Playground：DataTable、DatePicker、Tree 与 Tabs 交互联
   await tabsPg.locator('.rd-tab__add').click();
   await expect(tabsPg.locator('.doc-playground__stage')).toContainText('当前面板：新视图 1');
 });
+
+test('扩展预览组件 Props Playground：MultiSelect、Cascader、ColorPicker、TimePicker 与 Image 失效恢复', async ({ page }) => {
+  await page.goto('/#/components/multi-select');
+  const msPg = page.locator('[data-playground="multi-select"]');
+  await expect(msPg).toBeVisible();
+  await expect(msPg.locator('.rd-multiselect__overflow')).toHaveText('+1');
+  await msPg.getByRole('switch', { name: '禁用' }).click();
+  await expect(msPg.locator('.doc-playground__code')).toContainText('disabled');
+
+  await page.goto('/#/components/cascader');
+  const casPg = page.locator('[data-playground="cascader"]');
+  await expect(casPg).toBeVisible();
+  await casPg.getByRole('switch', { name: '任意级可选' }).click();
+  await expect(casPg.locator('.doc-playground__code')).toContainText('changeOnSelect');
+
+  await page.goto('/#/components/color-picker');
+  const cpPg = page.locator('[data-playground="color-picker"]');
+  await expect(cpPg).toBeVisible();
+  await cpPg.getByRole('switch', { name: '显示预设' }).click();
+  await expect(cpPg.locator('.doc-playground__code')).toContainText('presets={[]}');
+
+  await page.goto('/#/components/time-picker');
+  const tpPg = page.locator('[data-playground="time-picker"]');
+  await expect(tpPg).toBeVisible();
+  await tpPg.getByRole('switch', { name: '显示秒列' }).click();
+  await expect(tpPg.locator('.doc-playground__code')).toContainText('showSeconds');
+
+  // Image playground exercises broken src fallback and clean recovery back to previewable image
+  await page.goto('/#/components/image');
+  const imgPg = page.locator('[data-playground="image"]');
+  await expect(imgPg).toBeVisible();
+  await imgPg.getByRole('switch', { name: '模拟失效地址' }).click();
+  await expect(imgPg.locator('.rd-image--fallback')).toBeVisible();
+  await imgPg.getByRole('switch', { name: '模拟失效地址' }).click();
+  await expect(imgPg.locator('.rd-image--previewable')).toBeVisible();
+});
+
+test('扩展预览组件 Props Playground：DateRangePicker、TreeSelect、Transfer、NavMenu 与 CheckboxGroup', async ({ page }) => {
+  await page.goto('/#/components/date-range-picker');
+  const drpPg = page.locator('[data-playground="date-range-picker"]');
+  await expect(drpPg).toBeVisible();
+  await expect(drpPg.locator('.doc-playground__code')).toContainText('presets={presets}');
+
+  await page.goto('/#/components/tree-select');
+  const tsPg = page.locator('[data-playground="tree-select"]');
+  await expect(tsPg).toBeVisible();
+  await tsPg.getByRole('switch', { name: '多选级联' }).click();
+  await expect(tsPg.locator('.doc-playground__code')).not.toContainText('multiple');
+
+  await page.goto('/#/components/transfer');
+  const trPg = page.locator('[data-playground="transfer"]');
+  await expect(trPg).toBeVisible();
+  await trPg.getByRole('switch', { name: '双栏搜索' }).click();
+  await expect(trPg.locator('.rd-transfer__search')).toHaveCount(0);
+
+  await page.goto('/#/components/nav-menu');
+  const nmPg = page.locator('[data-playground="nav-menu"]');
+  await expect(nmPg).toBeVisible();
+  await nmPg.getByRole('switch', { name: '收起图标轨' }).click();
+  await expect(nmPg.locator('.rd-nav-menu[data-collapsed]')).toBeVisible();
+
+  await page.goto('/#/components/checkbox-group');
+  const cgPg = page.locator('[data-playground="checkbox-group"]');
+  await expect(cgPg).toBeVisible();
+  await expect(cgPg.locator('.rd-checkbox-group--horizontal')).toBeVisible();
+});

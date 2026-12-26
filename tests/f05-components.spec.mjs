@@ -244,6 +244,11 @@ test('F-05 Phase 3：Calendar、DatePicker、DateRangePicker 与 TimePicker', as
   await drpBasic.locator('.rd-picker__trigger').click();
   await expect(drpOpen.locator('[data-range-start]')).toHaveCount(1);
   await expect(drpOpen.locator('[data-range-end]')).toHaveCount(1);
+  // Keyboard grid navigation inside dual-month DateRangePicker
+  const dec28 = drpOpen.locator('[data-date="2026-12-28"]:not([data-outside])');
+  await dec28.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(drpOpen.locator('[data-date="2026-12-29"]:not([data-outside])')).toBeFocused();
   await page.keyboard.press('Escape');
 
   // 4. TimePicker column selection, seconds, & clear
@@ -336,14 +341,14 @@ test('F-05 Phase 5：Steps、NavMenu、Timeline、Statistic、Result、Image、T
   await stepsBasic.getByRole('button', { name: /回归验收/ }).click();
   await expect(stepsBasic.locator('li[aria-current="step"]')).toContainText('回归验收');
 
-  // 2. NavMenu collapsed popover submenu selection
+  // 2. NavMenu collapsed popover submenu selection auto-closes popover
   const navRoot = await openComponent(page, 'nav-menu');
   const navCollapsed = example(navRoot, 'collapsed');
   await navCollapsed.locator('.rd-nav-menu[data-collapsed]').getByRole('button', { name: '组件体系' }).click();
   const navPop = page.locator('.rd-nav-menu__popover');
   await expect(navPop).toBeVisible();
   await navPop.getByRole('button', { name: '多媒体与展示' }).click();
-  await page.keyboard.press('Escape');
+  await expect(navPop).toBeHidden();
 
   // 3. Timeline reverse toggle & pending node
   const tlRoot = await openComponent(page, 'timeline');
@@ -358,7 +363,7 @@ test('F-05 Phase 5：Steps、NavMenu、Timeline、Statistic、Result、Image、T
   const resRoot = await openComponent(page, 'result');
   await expect(example(resRoot, 'http').locator('.rd-result__code')).toHaveText('404');
 
-  // 5. Image lightbox open, zoom, and Escape close
+  // 5. Image lightbox open, zoom, reset view, keyboard shortcut, and Escape close
   const imgRoot = await openComponent(page, 'image');
   const imgBasic = example(imgRoot, 'basic');
   await imgBasic.getByRole('button', { name: /预览大图/ }).click();
@@ -366,6 +371,12 @@ test('F-05 Phase 5：Steps、NavMenu、Timeline、Statistic、Result、Image、T
   await expect(lightbox).toBeVisible();
   await lightbox.getByRole('button', { name: '放大' }).click();
   await expect(lightbox.locator('.rd-image-lightbox__scale')).toHaveText('125%');
+  await lightbox.getByRole('button', { name: '重置视图' }).click();
+  await expect(lightbox.locator('.rd-image-lightbox__scale')).toHaveText('100%');
+  await page.keyboard.press('+');
+  await expect(lightbox.locator('.rd-image-lightbox__scale')).toHaveText('125%');
+  await page.keyboard.press('0');
+  await expect(lightbox.locator('.rd-image-lightbox__scale')).toHaveText('100%');
   await page.keyboard.press('Escape');
   await expect(lightbox).toBeHidden();
 

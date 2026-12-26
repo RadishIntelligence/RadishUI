@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { useRadishConfig } from './ConfigProvider';
 import { EyeIcon, RotateCcwIcon, RotateCwIcon, XIcon, ZoomInIcon, ZoomOutIcon } from './Icons';
@@ -39,7 +39,9 @@ export function Image({
   className = '',
 }: ImageProps) {
   const { locale } = useRadishConfig();
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string>();
+  if (failedSrc !== undefined && failedSrc !== src) setFailedSrc(undefined);
+  const failed = failedSrc === src;
   const [open, setOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [rotate, setRotate] = useState(0);
@@ -50,11 +52,43 @@ export function Image({
     height: height !== undefined ? (typeof height === 'number' ? `${height}px` : height) : undefined,
   };
 
-  function openPreview() {
-    if (!preview || failed) return;
+  function zoomIn() {
+    setScale(s => Math.min(3, Number((s + 0.25).toFixed(2))));
+  }
+
+  function zoomOut() {
+    setScale(s => Math.max(0.5, Number((s - 0.25).toFixed(2))));
+  }
+
+  function resetView() {
     setScale(1);
     setRotate(0);
+  }
+
+  function openPreview() {
+    if (!preview || failed) return;
+    resetView();
     setOpen(true);
+  }
+
+  function handleLightboxKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === '+' || event.key === '=') {
+      event.preventDefault();
+      zoomIn();
+    } else if (event.key === '-') {
+      event.preventDefault();
+      zoomOut();
+    } else if (event.key === '0') {
+      event.preventDefault();
+      resetView();
+    } else if (event.key === 'r') {
+      event.preventDefault();
+      setRotate(r => r + 90);
+    } else if (event.key === 'R') {
+      event.preventDefault();
+      setRotate(r => r - 90);
+    }
   }
 
   if (failed) {
@@ -72,7 +106,7 @@ export function Image({
     alt={alt}
     className="rd-image__img"
     style={{ objectFit: fit }}
-    onError={() => setFailed(true)}
+    onError={() => setFailedSrc(src)}
   />;
 
   if (!preview) {
@@ -101,6 +135,7 @@ export function Image({
         <DialogPrimitive.Content
           className="rd-image-lightbox"
           aria-describedby={undefined}
+          onKeyDown={handleLightboxKeyDown}
           onCloseAutoFocus={event => {
             if (triggerRef.current?.isConnected) {
               event.preventDefault();
@@ -119,12 +154,20 @@ export function Image({
           </div>
           <div className="rd-image-lightbox__toolbar" role="toolbar" aria-label={locale.image.preview}>
             <button type="button" className="rd-image-lightbox__btn" aria-label={locale.image.zoomOut} disabled={scale <= 0.5}
-              onClick={() => setScale(s => Math.max(0.5, Number((s - 0.25).toFixed(2))))}>
+              onClick={zoomOut}>
               <ZoomOutIcon size={16} />
             </button>
-            <span className="rd-image-lightbox__scale">{Math.round(scale * 100)}%</span>
+            <button
+              type="button"
+              className="rd-image-lightbox__scale"
+              aria-label={locale.image.reset}
+              title={locale.image.reset}
+              disabled={scale === 1 && rotate === 0}
+              onClick={resetView}>
+              {Math.round(scale * 100)}%
+            </button>
             <button type="button" className="rd-image-lightbox__btn" aria-label={locale.image.zoomIn} disabled={scale >= 3}
-              onClick={() => setScale(s => Math.min(3, Number((s + 0.25).toFixed(2))))}>
+              onClick={zoomIn}>
               <ZoomInIcon size={16} />
             </button>
             <button type="button" className="rd-image-lightbox__btn" aria-label={locale.image.rotateLeft}

@@ -18,6 +18,7 @@ import {
   parseIsoDate,
   parseTimeString,
   resolveRangeBounds,
+  stepCalendarGridDate,
   toIsoDate,
   todayIsoDate,
 } from '../packages/react/src/dateUtils.ts';
@@ -196,6 +197,27 @@ test('dateUtils parses/formats times and builds safe step lists', () => {
   assert.equal(nearestStepValue([0, 15, 30, 45], 23), 30);
   assert.equal(nearestStepValue([0, 15, 30, 45], 59), 45);
   assert.equal(nearestStepValue([], 12), 0);
+});
+
+test('dateUtils steps calendar grid keyboard navigation across months, leap years, and week starts', () => {
+  // 2026-12-26 is Saturday
+  assert.equal(stepCalendarGridDate('2026-12-26', 'ArrowLeft', false, 1), '2026-12-25');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'ArrowRight', false, 1), '2026-12-27');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'ArrowUp', false, 1), '2026-12-19');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'ArrowDown', false, 1), '2027-01-02');
+  // Monday week start: Sat 2026-12-26 -> Home Mon 2026-12-21, End Sun 2026-12-27
+  assert.equal(stepCalendarGridDate('2026-12-26', 'Home', false, 1), '2026-12-21');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'End', false, 1), '2026-12-27');
+  // Sunday week start: Sat 2026-12-26 -> Home Sun 2026-12-20, End Sat 2026-12-26
+  assert.equal(stepCalendarGridDate('2026-12-26', 'Home', false, 0), '2026-12-20');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'End', false, 0), '2026-12-26');
+  // Month-end clamping on PageDown & leap year clamping on Shift+PageDown
+  assert.equal(stepCalendarGridDate('2025-01-31', 'PageDown', false, 1), '2025-02-28');
+  assert.equal(stepCalendarGridDate('2024-01-31', 'PageDown', false, 1), '2024-02-29');
+  assert.equal(stepCalendarGridDate('2024-02-29', 'PageDown', true, 1), '2025-02-28');
+  assert.equal(stepCalendarGridDate('2024-03-31', 'PageUp', false, 1), '2024-02-29');
+  assert.equal(stepCalendarGridDate('2026-12-26', 'Tab', false, 1), null);
+  assert.equal(stepCalendarGridDate('invalid', 'ArrowRight', false, 1), null);
 });
 
 // ---------------------------------------------------------------------------

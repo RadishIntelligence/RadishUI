@@ -69,6 +69,37 @@ export function addMonths(year: number, month: number, delta: number): { year: n
   return { year: nextYear, month: nextMonth };
 }
 
+export function stepCalendarGridDate(
+  iso: string,
+  key: string,
+  shiftKey: boolean,
+  weekStartsOn: 0 | 1,
+): string | null {
+  const parsed = parseIsoDate(iso);
+  if (!parsed) return null;
+  if (key === 'ArrowLeft') return addDays(iso, -1);
+  if (key === 'ArrowRight') return addDays(iso, 1);
+  if (key === 'ArrowUp') return addDays(iso, -7);
+  if (key === 'ArrowDown') return addDays(iso, 7);
+  if (key === 'PageUp' || key === 'PageDown') {
+    const delta = (key === 'PageUp' ? -1 : 1) * (shiftKey ? 12 : 1);
+    const target = addMonths(parsed.year, parsed.month, delta);
+    const maxDay = daysInMonth(target.year, target.month);
+    return toIsoDate(target.year, target.month, Math.min(parsed.day, maxDay));
+  }
+  if (key === 'Home') {
+    const dow = createLocalDate(parsed.year, parsed.month - 1, parsed.day).getDay();
+    const offset = (dow - weekStartsOn + 7) % 7;
+    return addDays(iso, -offset);
+  }
+  if (key === 'End') {
+    const dow = createLocalDate(parsed.year, parsed.month - 1, parsed.day).getDay();
+    const offset = 6 - ((dow - weekStartsOn + 7) % 7);
+    return addDays(iso, offset);
+  }
+  return null;
+}
+
 export function buildMonthGrid(year: number, month: number, weekStartsOn: 0 | 1): CalendarCell[] {
   const firstDow = createLocalDate(year, month - 1, 1).getDay();
   const leadDays = (firstDow - weekStartsOn + 7) % 7;

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Popover as PopoverPrimitive } from 'radix-ui';
 import { CalendarMonthGrid } from './Calendar';
 import { useRadishConfig } from './ConfigProvider';
-import { addMonths, formatMonthYearHeader, orderDateRange, parseIsoDate, todayIsoDate } from './dateUtils';
+import { addMonths, formatMonthYearHeader, orderDateRange, parseIsoDate, stepCalendarGridDate, todayIsoDate, type CalendarCell } from './dateUtils';
 import { useFieldContext, type FieldSurface } from './Fields';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon, XIcon } from './Icons';
 
@@ -75,6 +75,8 @@ export function DateRangePicker({
   const [draftStart, setDraftStart] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
+  const panelsRef = useRef<HTMLDivElement>(null);
+  const pendingFocusRef = useRef<string | null>(null);
 
   const isControlled = value !== undefined;
   const currentRange = isControlled ? value : uncontrolled;
@@ -82,6 +84,7 @@ export function DateRangePicker({
   const anchor = parseIsoDate(currentRange?.[0]) ?? parseIsoDate(today)!;
   const [leftYear, setLeftYear] = useState(anchor.year);
   const [leftMonth, setLeftMonth] = useState(anchor.month);
+  const [focusedDate, setFocusedDate] = useState<string>(currentRange?.[0] ?? today);
   const right = useMemo(() => addMonths(leftYear, leftMonth, 1), [leftYear, leftMonth]);
 
   useEffect(() => {
@@ -94,8 +97,20 @@ export function DateRangePicker({
     if (parsed) {
       setLeftYear(parsed.year);
       setLeftMonth(parsed.month);
+      setFocusedDate(currentRange![0]);
+    } else {
+      setFocusedDate(today);
     }
-  }, [open, currentRange]);
+  }, [open, currentRange, today]);
+
+  useEffect(() => {
+    if (!open || !pendingFocusRef.current) return;
+    const target = pendingFocusRef.current;
+    pendingFocusRef.current = null;
+    const cell = panelsRef.current?.querySelector<HTMLButtonElement>(`[data-date="${target}"]:not([data-outside])`)
+      ?? panelsRef.current?.querySelector<HTMLButtonElement>(`[data-date="${target}"]`);
+    cell?.focus();
+  }, [open, leftYear, leftMonth, focusedDate]);
 
   function commitRange(next: DateRange | null) {
     if (!isControlled) setUncontrolled(next);
@@ -119,6 +134,28 @@ export function DateRangePicker({
     const next = addMonths(leftYear, leftMonth, delta);
     setLeftYear(next.year);
     setLeftMonth(next.month);
+  }
+
+  function handleGridKeyDown(event: KeyboardEvent<HTMLButtonElement>, cell: CalendarCell) {
+    const nextIso = stepCalendarGridDate(cell.iso, event.key, event.shiftKey, weekStartsOn);
+    if (!nextIso) return;
+    const parsed = parseIsoDate(nextIso);
+    if (!parsed) return;
+    event.preventDefault();
+    const targetYm = parsed.year * 12 + parsed.month;
+    const leftYm = leftYear * 12 + leftMonth;
+    const rightYm = right.year * 12 + right.month;
+    if (targetYm < leftYm) {
+      setLeftYear(parsed.year);
+      setLeftMonth(parsed.month);
+    } else if (targetYm > rightYm) {
+      const shifted = addMonths(parsed.year, parsed.month, -1);
+      setLeftYear(shifted.year);
+      setLeftMonth(shifted.month);
+    }
+    setFocusedDate(nextIso);
+    if (draftStart) setHoverDate(nextIso);
+    pendingFocusRef.current = nextIso;
   }
 
   function handleTriggerKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -210,7 +247,7 @@ export function DateRangePicker({
               })}
             </div>
           )}
-          <div className="rd-range-picker__panels">
+          <div ref={panelsRef} className="rd-range-picker__panels">
             <div className="rd-range-picker__pane">
               <div className="rd-calendar__header">
                 <div className="rd-calendar__nav">
@@ -238,11 +275,14 @@ export function DateRangePicker({
                 localeCode={locale.code}
                 rangeStart={activeStart}
                 rangeEnd={activeEnd}
+                focusedDate={focusedDate}
                 minDate={minDate}
                 maxDate={maxDate}
                 disabledDate={disabledDate}
                 onSelectDate={handleSelectDate}
                 onHoverDate={iso => { if (draftStart) setHoverDate(iso); }}
+                onFocusDate={setFocusedDate}
+                onGridKeyDown={handleGridKeyDown}
               />
             </div>
 
@@ -266,11 +306,14 @@ export function DateRangePicker({
                 localeCode={locale.code}
                 rangeStart={activeStart}
                 rangeEnd={activeEnd}
+                focusedDate={focusedDate}
                 minDate={minDate}
                 maxDate={maxDate}
                 disabledDate={disabledDate}
                 onSelectDate={handleSelectDate}
                 onHoverDate={iso => { if (draftStart) setHoverDate(iso); }}
+                onFocusDate={setFocusedDate}
+                onGridKeyDown={handleGridKeyDown}
               />
             </div>
           </div>

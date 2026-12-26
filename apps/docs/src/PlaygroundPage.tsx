@@ -263,7 +263,11 @@ export function PlaygroundPage({ t, locale }: { t: Translate; locale: Locale }) 
     <div className={`pg-shell${navCollapsed ? ' is-nav-collapsed' : ''}`}>
       <aside className="pg-nav-col">
         <div className="pg-nav-toggle">
-          <Button size="sm" variant="ghost" onClick={() => setNavCollapsed(prev => !prev)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-label={navCollapsed ? t('展开导航', 'Expand navigation') : undefined}
+            onClick={() => setNavCollapsed(prev => !prev)}>
             {navCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
             {!navCollapsed && <span>{t('收起导航', 'Collapse')}</span>}
           </Button>
