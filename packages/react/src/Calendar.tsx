@@ -6,6 +6,7 @@ import {
   buildMonthGrid,
   formatMonthYearHeader,
   getMonthLabels,
+  getRangeCellState,
   getWeekdayLabels,
   isDateDisabled,
   parseIsoDate,
@@ -78,9 +79,6 @@ export function CalendarMonthGrid({
   const weekdays = useMemo(() => getWeekdayLabels(localeCode, weekStartsOn), [localeCode, weekStartsOn]);
   const cells = useMemo(() => buildMonthGrid(year, month, weekStartsOn), [year, month, weekStartsOn]);
 
-  const orderedStart = rangeStart && rangeEnd && rangeStart > rangeEnd ? rangeEnd : rangeStart;
-  const orderedEnd = rangeStart && rangeEnd && rangeStart > rangeEnd ? rangeStart : rangeEnd;
-
   return <div className="rd-calendar__grid" role="grid" onMouseLeave={() => onHoverDate?.(null)}>
     <div className="rd-calendar__weekdays" role="row">
       {weekdays.map((dayLabel, idx) => (
@@ -92,10 +90,11 @@ export function CalendarMonthGrid({
         const disabled = isDateDisabled(cell.iso, minDate, maxDate, disabledDate);
         const isToday = cell.iso === today;
         const isSelected = Boolean(selectedDate && cell.iso === selectedDate);
-        const isRangeStart = Boolean(orderedStart && cell.iso === orderedStart);
-        const isRangeEnd = Boolean(orderedEnd && cell.iso === orderedEnd);
-        const isInRange = Boolean(
-          orderedStart && orderedEnd && cell.iso > orderedStart && cell.iso < orderedEnd && !cell.outside,
+        const { isRangeStart, isRangeEnd, isInRange } = getRangeCellState(
+          cell.iso,
+          cell.outside,
+          rangeStart,
+          rangeEnd,
         );
         const isFocusable = focusedDate ? cell.iso === focusedDate : (!cell.outside && cell.day === 1);
         return <button

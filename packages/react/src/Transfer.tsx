@@ -3,6 +3,16 @@ import { Button } from './Button';
 import { useRadishConfig } from './ConfigProvider';
 import { Checkbox } from './Controls';
 import { ChevronLeftIcon, ChevronRightIcon, SearchIcon, XIcon } from './Icons';
+import {
+  computeTransferPaneSelection,
+  filterTransferItems,
+  filterValidTransferKeys,
+  moveTransferLeft,
+  moveTransferRight,
+  partitionTransferItems,
+  toggleTransferPaneAll,
+  toggleTransferPaneItem,
+} from './transferLogic';
 
 export interface TransferItem {
   /** 条目唯一键。 */
@@ -62,34 +72,19 @@ function TransferPane({
   const { locale } = useRadishConfig();
   const [query, setQuery] = useState('');
 
-  const filtered = useMemo(() => {
-    const trimmed = query.trim().toLocaleLowerCase();
-    if (!trimmed) return items;
-    return items.filter(item =>
-      item.label.toLocaleLowerCase().includes(trimmed) ||
-      (item.description?.toLocaleLowerCase().includes(trimmed) ?? false),
-    );
-  }, [items, query]);
-
-  const enabledFiltered = useMemo(() => filtered.filter(item => !item.disabled && !disabled), [filtered, disabled]);
+  const filtered = useMemo(() => filterTransferItems(items, query), [items, query]);
+  const { enabledFiltered, checkedInEnabled, allChecked, indeterminate } = useMemo(
+    () => computeTransferPaneSelection(filtered, checkedKeys, disabled),
+    [filtered, checkedKeys, disabled],
+  );
   const checkedSet = useMemo(() => new Set(checkedKeys), [checkedKeys]);
-  const checkedInEnabled = enabledFiltered.filter(item => checkedSet.has(item.key)).length;
-  const allChecked = enabledFiltered.length > 0 && checkedInEnabled === enabledFiltered.length;
-  const indeterminate = checkedInEnabled > 0 && !allChecked;
 
   function toggleAll(checked: boolean) {
-    const filteredKeys = new Set(enabledFiltered.map(item => item.key));
-    if (checked) {
-      const next = new Set(checkedKeys);
-      for (const key of filteredKeys) next.add(key);
-      onCheckedChange([...next]);
-    } else {
-      onCheckedChange(checkedKeys.filter(key => !filteredKeys.has(key)));
-    }
+    onCheckedChange(toggleTransferPaneAll(filtered, checkedKeys, checked, disabled));
   }
 
   function toggleOne(key: string, checked: boolean) {
-    onCheckedChange(checked ? [...checkedKeys, key] : checkedKeys.filter(existing => existing !== key));
+    onCheckedChange(toggleTransferPaneItem(checkedKeys, key, checked));
   }
 
   return <section className="rd-transfer__pane">
@@ -162,36 +157,36 @@ export function Transfer({
 
   const isControlled = targetKeys !== undefined;
   const currentTargets = isControlled ? targetKeys : uncontrolledTargets;
-  const targetSet = useMemo(() => new Set(currentTargets), [currentTargets]);
 
-  const sourceItems = useMemo(() => dataSource.filter(item => !targetSet.has(item.key)), [dataSource, targetSet]);
-  const targetItems = useMemo(() => dataSource.filter(item => targetSet.has(item.key)), [dataSource, targetSet]);
+  const { sourceItems, targetItems } = useMemo(
+    () => partitionTransferItems(dataSource, currentTargets),
+    [dataSource, currentTargets],
+  );
 
-  const validSourceChecked = useMemo(() => {
-    const allowed = new Set(sourceItems.filter(i => !i.disabled).map(i => i.key));
-    return sourceChecked.filter(k => allowed.has(k));
-  }, [sourceItems, sourceChecked]);
+  const validSourceChecked = useMemo(
+    () => filterValidTransferKeys(sourceItems, sourceChecked),
+    [sourceItems, sourceChecked],
+  );
 
-  const validTargetChecked = useMemo(() => {
-    const allowed = new Set(targetItems.filter(i => !i.disabled).map(i => i.key));
-    return targetChecked.filter(k => allowed.has(k));
-  }, [targetItems, targetChecked]);
+  const validTargetChecked = useMemo(
+    () => filterValidTransferKeys(targetItems, targetChecked),
+    [targetItems, targetChecked],
+  );
 
   function moveRight() {
     if (disabled || validSourceChecked.length === 0) return;
-    const next = [...currentTargets, ...validSourceChecked];
-    if (!isControlled) setUncontrolledTargets(next);
+    const { nextTargetKeys, moveKeys } = moveTransferRight(currentTargets, validSourceChecked);
+    if (!isControlled) setUncontrolledTargets(nextTargetKeys);
     setSourceChecked([]);
-    onChange?.(next, 'right', validSourceChecked);
+    onChange?.(nextTargetKeys, 'right', moveKeys);
   }
 
   function moveLeft() {
     if (disabled || validTargetChecked.length === 0) return;
-    const movingSet = new Set(validTargetChecked);
-    const next = currentTargets.filter(key => !movingSet.has(key));
-    if (!isControlled) setUncontrolledTargets(next);
+    const { nextTargetKeys, moveKeys } = moveTransferLeft(currentTargets, validTargetChecked);
+    if (!isControlled) setUncontrolledTargets(nextTargetKeys);
     setTargetChecked([]);
-    onChange?.(next, 'left', validTargetChecked);
+    onChange?.(nextTargetKeys, 'left', moveKeys);
   }
 
   const resolvedSearchPlaceholder = searchPlaceholder ?? locale.transfer.searchPlaceholder;

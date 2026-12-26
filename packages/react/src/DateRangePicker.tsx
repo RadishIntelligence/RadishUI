@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Popover as PopoverPrimitive } from 'radix-ui';
 import { CalendarMonthGrid } from './Calendar';
 import { useRadishConfig } from './ConfigProvider';
-import { addMonths, formatMonthYearHeader, parseIsoDate, todayIsoDate } from './dateUtils';
+import { addMonths, formatMonthYearHeader, orderDateRange, parseIsoDate, todayIsoDate } from './dateUtils';
 import { useFieldContext, type FieldSurface } from './Fields';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon, XIcon } from './Icons';
 
@@ -108,7 +108,7 @@ export function DateRangePicker({
       setHoverDate(iso);
       return;
     }
-    const ordered: DateRange = iso < draftStart ? [iso, draftStart] : [draftStart, iso];
+    const ordered: DateRange = orderDateRange(draftStart, iso);
     commitRange(ordered);
     setDraftStart(null);
     setHoverDate(null);
@@ -202,7 +202,7 @@ export function DateRangePicker({
                   data-selected={isActive ? '' : undefined}
                   className="rd-range-picker__preset"
                   onClick={() => {
-                    commitRange(preset.value);
+                    commitRange(orderDateRange(preset.value[0], preset.value[1]));
                     setOpen(false);
                   }}>
                   {preset.label}

@@ -2,6 +2,15 @@ import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'r
 import { useRadishConfig } from './ConfigProvider';
 import { Checkbox } from './Controls';
 import { ChevronRightIcon, SearchIcon, XIcon } from './Icons';
+import {
+  computeCascadeChecks,
+  filterTreeNodes,
+  flattenVisibleTreeRows,
+  indexTree,
+  toggleTreeCheck,
+} from './treeLogic';
+
+export { computeCascadeChecks };
 
 export interface TreeNode {
   /** 节点唯一键。 */
@@ -57,107 +66,6 @@ export interface TreeProps {
   label?: string;
   /** 附加类名。 */
   className?: string;
-}
-
-interface FlatMeta {
-  node: TreeNode;
-  parentKey: string | null;
-  level: number;
-  descendantKeys: string[];
-}
-
-function indexTree(nodes: readonly TreeNode[]) {
-  const map = new Map<string, FlatMeta>();
-  const allParentKeys: string[] = [];
-
-  function walk(list: readonly TreeNode[], parentKey: string | null, level: number): string[] {
-    const collected: string[] = [];
-    for (const node of list) {
-      const children = node.children ?? [];
-      const hasChildren = children.length > 0;
-      if (hasChildren) allParentKeys.push(node.key);
-      const desc = hasChildren ? walk(children, node.key, level + 1) : [];
-      map.set(node.key, { node, parentKey, level, descendantKeys: desc });
-      if (!node.disabled) collected.push(node.key);
-      collected.push(...desc);
-    }
-    return collected;
-  }
-
-  walk(nodes, null, 1);
-  return { map, allParentKeys };
-}
-
-export function computeCascadeChecks(
-  nodes: readonly TreeNode[],
-  rawChecked: readonly string[],
-  strictly: boolean,
-): { checkedSet: Set<string>; halfCheckedSet: Set<string> } {
-  const checkedSet = new Set(rawChecked);
-  const halfCheckedSet = new Set<string>();
-  if (strictly) return { checkedSet, halfCheckedSet };
-
-  function walk(list: readonly TreeNode[]): { allChecked: boolean; anyChecked: boolean } {
-    let enabledCount = 0;
-    let checkedCount = 0;
-    let any = false;
-    for (const node of list) {
-      const children = node.children ?? [];
-      if (children.length > 0) {
-        const childState = walk(children);
-        const selfChecked = checkedSet.has(node.key);
-        if (childState.allChecked) {
-          checkedSet.add(node.key);
-          halfCheckedSet.delete(node.key);
-          if (!node.disabled) { enabledCount += 1; checkedCount += 1; }
-          any = true;
-        } else if (childState.anyChecked) {
-          checkedSet.delete(node.key);
-          halfCheckedSet.add(node.key);
-          if (!node.disabled) enabledCount += 1;
-          any = true;
-        } else {
-          if (selfChecked) checkedSet.delete(node.key);
-          if (!node.disabled) enabledCount += 1;
-        }
-      } else {
-        if (!node.disabled) {
-          enabledCount += 1;
-          if (checkedSet.has(node.key)) {
-            checkedCount += 1;
-            any = true;
-          }
-        } else if (checkedSet.has(node.key)) {
-          any = true;
-        }
-      }
-    }
-    return { allChecked: enabledCount > 0 && checkedCount === enabledCount, anyChecked: any };
-  }
-
-  walk(nodes);
-  return { checkedSet, halfCheckedSet };
-}
-
-function filterTreeNodes(nodes: readonly TreeNode[], query: string): { filtered: TreeNode[]; autoExpand: Set<string> } {
-  const trimmed = query.trim().toLocaleLowerCase();
-  const autoExpand = new Set<string>();
-  if (!trimmed) return { filtered: [...nodes], autoExpand };
-
-  function visit(list: readonly TreeNode[]): TreeNode[] {
-    const out: TreeNode[] = [];
-    for (const node of list) {
-      const matchedSelf = node.label.toLocaleLowerCase().includes(trimmed);
-      const matchedChildren = node.children ? visit(node.children) : [];
-      if (matchedSelf || matchedChildren.length > 0) {
-        if (matchedChildren.length > 0) autoExpand.add(node.key);
-        out.push(matchedChildren.length > 0 ? { ...node, children: matchedChildren } : { ...node, children: matchedSelf ? node.children : undefined });
-      }
-    }
-    return out;
-  }
-
-  return { filtered: visit(nodes), autoExpand };
 }
 
 function highlightLabel(label: string, query: string): ReactNode {
@@ -227,20 +135,10 @@ export function Tree({
     [nodes, rawChecked, checkStrictly],
   );
 
-  const visibleRows = useMemo(() => {
-    const rows: { node: TreeNode; level: number; parentKey: string | null; hasChildren: boolean }[] = [];
-    function collect(list: readonly TreeNode[], level: number, parentKey: string | null) {
-      for (const node of list) {
-        const hasChildren = Boolean(node.children && node.children.length > 0);
-        rows.push({ node, level, parentKey, hasChildren });
-        if (hasChildren && expandedSet.has(node.key)) {
-          collect(node.children!, level + 1, node.key);
-        }
-      }
-    }
-    collect(filtered, 1, null);
-    return rows;
-  }, [filtered, expandedSet]);
+  const visibleRows = useMemo(
+    () => flattenVisibleTreeRows(filtered, expandedSet),
+    [filtered, expandedSet],
+  );
 
   const activeFocusedKey = visibleRows.some(row => row.node.key === focusedKey)
     ? focusedKey
@@ -268,21 +166,14 @@ export function Tree({
 
   function toggleCheck(node: TreeNode, nextChecked: boolean) {
     if (node.disabled) return;
-    const nextSet = new Set(checkedSet);
-    if (checkStrictly) {
-      if (nextChecked) nextSet.add(node.key);
-      else nextSet.delete(node.key);
-    } else {
-      const meta = metaMap.get(node.key);
-      const targets = [node.key, ...(meta?.descendantKeys ?? [])];
-      for (const key of targets) {
-        if (nextChecked) nextSet.add(key);
-        else nextSet.delete(key);
-      }
-    }
-    const recomputed = computeCascadeChecks(nodes, [...nextSet], checkStrictly);
-    const nextCheckedArr = [...recomputed.checkedSet];
-    const nextHalfArr = [...recomputed.halfCheckedSet];
+    const { checkedKeys: nextCheckedArr, halfCheckedKeys: nextHalfArr } = toggleTreeCheck(
+      nodes,
+      rawChecked,
+      node.key,
+      nextChecked,
+      checkStrictly,
+      metaMap,
+    );
     if (checkedKeys === undefined) setInternalChecked(nextCheckedArr);
     onCheckedKeysChange?.(nextCheckedArr, nextHalfArr);
   }

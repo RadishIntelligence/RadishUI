@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Popover as PopoverPrimitive } from 'radix-ui';
+import {
+  buildCascaderColumns,
+  resolveInitialCascaderState,
+  resolveOptionChain,
+  stepCascaderKeyboard,
+} from './cascaderLogic';
 import { useRadishConfig } from './ConfigProvider';
 import { useFieldContext, type FieldSurface } from './Fields';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, XIcon } from './Icons';
@@ -50,30 +56,6 @@ export interface CascaderProps {
   className?: string;
 }
 
-function resolveOptionChain(options: readonly CascaderOption[], path: readonly string[]): CascaderOption[] {
-  const chain: CascaderOption[] = [];
-  let level = options;
-  for (const segment of path) {
-    const found = level.find(option => option.value === segment);
-    if (!found) break;
-    chain.push(found);
-    level = found.children ?? [];
-  }
-  return chain;
-}
-
-function buildColumns(options: readonly CascaderOption[], activePath: readonly string[]): readonly (readonly CascaderOption[])[] {
-  const columns: (readonly CascaderOption[])[] = [options];
-  let level = options;
-  for (const segment of activePath) {
-    const found = level.find(option => option.value === segment);
-    if (!found?.children || found.children.length === 0) break;
-    columns.push(found.children);
-    level = found.children;
-  }
-  return columns;
-}
-
 export function Cascader({
   value,
   defaultValue = [],
@@ -104,21 +86,16 @@ export function Cascader({
   const isControlled = value !== undefined;
   const selectedPath = isControlled ? value : uncontrolled;
   const selectedChain = useMemo(() => resolveOptionChain(options, selectedPath), [options, selectedPath]);
-  const columns = useMemo(() => buildColumns(options, activePath), [options, activePath]);
+  const columns = useMemo(() => buildCascaderColumns(options, activePath), [options, activePath]);
 
   const resolvedPlaceholder = placeholder ?? locale.cascader.placeholder;
   const resolvedEmpty = emptyText ?? locale.cascader.empty;
 
   useEffect(() => {
     if (!open) return;
-    if (selectedPath.length > 0) {
-      setActivePath([...selectedPath]);
-      setFocusColumn(Math.max(0, selectedPath.length - 1));
-    } else {
-      const firstEnabled = options.find(item => !item.disabled);
-      setActivePath(firstEnabled ? [firstEnabled.value] : []);
-      setFocusColumn(0);
-    }
+    const initial = resolveInitialCascaderState(options, selectedPath);
+    setActivePath(initial.activePath);
+    setFocusColumn(initial.focusColumn);
   }, [open, selectedPath, options]);
 
   function commitPath(nextPath: string[], closeAfter: boolean) {
@@ -143,40 +120,20 @@ export function Cascader({
   }
 
   function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const col = columns[focusColumn];
-    if (!col || col.length === 0) return;
-    const enabled = col.filter(item => !item.disabled);
-    if (enabled.length === 0) return;
-    const currentVal = activePath[focusColumn];
-    const currentIndex = enabled.findIndex(item => item.value === currentVal);
-
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      const delta = event.key === 'ArrowDown' ? 1 : -1;
-      const nextIdx = currentIndex === -1
-        ? (delta > 0 ? 0 : enabled.length - 1)
-        : (currentIndex + delta + enabled.length) % enabled.length;
-      const target = enabled[nextIdx];
-      setActivePath([...activePath.slice(0, focusColumn), target.value]);
-    } else if (event.key === 'ArrowRight') {
-      const activeOpt = col.find(item => item.value === currentVal && !item.disabled);
-      const firstChild = activeOpt?.children?.find(child => !child.disabled);
-      if (firstChild) {
-        event.preventDefault();
-        setActivePath([...activePath.slice(0, focusColumn + 1), firstChild.value]);
-        setFocusColumn(focusColumn + 1);
-      }
-    } else if (event.key === 'ArrowLeft' && focusColumn > 0) {
-      event.preventDefault();
-      setActivePath(activePath.slice(0, focusColumn));
-      setFocusColumn(focusColumn - 1);
-    } else if (event.key === 'Enter' || event.key === ' ') {
-      const activeOpt = col.find(item => item.value === currentVal && !item.disabled);
+    if (event.key === 'Enter' || event.key === ' ') {
+      const col = columns[focusColumn];
+      const activeOpt = col?.find(item => item.value === activePath[focusColumn] && !item.disabled);
       if (activeOpt) {
         event.preventDefault();
         handleOptionActivate(focusColumn, activeOpt, false);
       }
+      return;
     }
+    const next = stepCascaderKeyboard(columns, activePath, focusColumn, event.key);
+    if (!next) return;
+    event.preventDefault();
+    setActivePath(next.activePath);
+    setFocusColumn(next.focusColumn);
   }
 
   function handleTriggerKeyDown(event: KeyboardEvent<HTMLDivElement>) {

@@ -4,6 +4,7 @@ import { useRadishConfig } from './ConfigProvider';
 import { useFieldContext, type FieldSurface } from './Fields';
 import { ChevronDownIcon, XIcon } from './Icons';
 import { Tree, type TreeNode } from './Tree';
+import { flattenTreeLabels, removeTreeSelectKey, toTreeKeyArray } from './treeLogic';
 
 export interface TreeSelectProps {
   /** 树形节点选项列表。 */
@@ -38,19 +39,6 @@ export interface TreeSelectProps {
   className?: string;
 }
 
-function flattenLabels(nodes: readonly TreeNode[], map = new Map<string, string>()): Map<string, string> {
-  for (const node of nodes) {
-    map.set(node.key, node.label);
-    if (node.children) flattenLabels(node.children, map);
-  }
-  return map;
-}
-
-function toKeyArray(value: string | readonly string[] | null | undefined): string[] {
-  if (value === null || value === undefined || value === '') return [];
-  return Array.isArray(value) ? [...value] : [value as string];
-}
-
 export function TreeSelect({
   nodes,
   value,
@@ -71,12 +59,12 @@ export function TreeSelect({
   const field = useFieldContext();
   const { locale } = useRadishConfig();
   const [open, setOpen] = useState(false);
-  const [uncontrolled, setUncontrolled] = useState<string[]>(() => toKeyArray(defaultValue));
+  const [uncontrolled, setUncontrolled] = useState<string[]>(() => toTreeKeyArray(defaultValue));
   const triggerRef = useRef<HTMLDivElement>(null);
 
   const isControlled = value !== undefined;
-  const selectedKeys = isControlled ? toKeyArray(value) : uncontrolled;
-  const labelMap = useMemo(() => flattenLabels(nodes), [nodes]);
+  const selectedKeys = isControlled ? toTreeKeyArray(value) : uncontrolled;
+  const labelMap = useMemo(() => flattenTreeLabels(nodes), [nodes]);
 
   const resolvedPlaceholder = placeholder ?? (multiple ? locale.multiSelect.placeholder : locale.combobox.placeholder);
 
@@ -139,7 +127,7 @@ export function TreeSelect({
                       onPointerDown={event => event.stopPropagation()}
                       onClick={event => {
                         event.stopPropagation();
-                        commitKeys(selectedKeys.filter(item => item !== key));
+                        commitKeys(removeTreeSelectKey(nodes, selectedKeys, key));
                       }}>
                       <XIcon size={12} />
                     </button>

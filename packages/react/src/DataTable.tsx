@@ -7,6 +7,17 @@ import { Empty } from './Empty';
 import { ChevronRightIcon, FilterIcon } from './Icons';
 import { Spin } from './Spin';
 import { Table, TableSelectCheckbox, TableSortButton, type TableDensity, type TableSortDirection } from './Table';
+import {
+  collectAllDataTableRows,
+  computeDataTableSelection,
+  flattenDataTableRows,
+  getFieldValue,
+  hasTreeRows,
+  nextSortState,
+  processDataTableRows,
+  toggleDataTableSelectAll,
+  toggleDataTableSelectRow,
+} from './dataTableLogic';
 
 export interface DataTableFilterOption {
   /** 筛选项展示文案。 */
@@ -85,24 +96,6 @@ export interface DataTableProps<T = Record<string, unknown>> {
   scrollX?: number | string;
   /** 附加类名。 */
   className?: string;
-}
-
-function getRecordKey<T>(record: T, rowKey: DataTableProps<T>['rowKey']): string {
-  if (typeof rowKey === 'function') return rowKey(record);
-  return String((record as Record<string, unknown>)[rowKey]);
-}
-
-function getFieldValue<T>(record: T, dataIndex?: string): unknown {
-  if (!dataIndex) return undefined;
-  return (record as Record<string, unknown>)[dataIndex];
-}
-
-function defaultCompare(a: unknown, b: unknown): number {
-  if (a === b) return 0;
-  if (a === null || a === undefined) return -1;
-  if (b === null || b === undefined) return 1;
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b), 'zh-CN');
 }
 
 function ColumnFilterPopover({
@@ -193,69 +186,32 @@ export function DataTable<T = Record<string, unknown>>({
   );
 
   const hasTreeData = useMemo(
-    () => data.some(record => Array.isArray((record as Record<string, unknown>)[childrenColumnName]) && ((record as Record<string, unknown>)[childrenColumnName] as unknown[]).length > 0),
+    () => hasTreeRows(data, childrenColumnName),
     [data, childrenColumnName],
   );
 
-  const processedData = useMemo(() => {
-    let rows = [...data];
-    // Apply active column filters
-    for (const col of columns) {
-      const activeValues = filterMap[col.key];
-      if (!activeValues || activeValues.length === 0) continue;
-      rows = rows.filter(record => activeValues.some(val =>
-        col.onFilter ? col.onFilter(val, record) : String(getFieldValue(record, col.dataIndex)) === val,
-      ));
-    }
-    // Apply active sort
-    if (sortState.direction !== 'none' && sortState.key) {
-      const col = columns.find(item => item.key === sortState.key);
-      if (col) {
-        const sign = sortState.direction === 'asc' ? 1 : -1;
-        rows.sort((a, b) => {
-          const base = col.sorter
-            ? col.sorter(a, b)
-            : defaultCompare(getFieldValue(a, col.dataIndex), getFieldValue(b, col.dataIndex));
-          return base * sign;
-        });
-      }
-    }
-    return rows;
-  }, [data, columns, filterMap, sortState]);
+  const allRecordsMap = useMemo(
+    () => collectAllDataTableRows(data, rowKey, childrenColumnName),
+    [data, rowKey, childrenColumnName],
+  );
 
-  const flattenedRows = useMemo(() => {
-    const out: { record: T; key: string; level: number; hasChildren: boolean }[] = [];
-    function collect(list: readonly T[], level: number) {
-      for (const record of list) {
-        const key = getRecordKey(record, rowKey);
-        const childList = (record as Record<string, unknown>)[childrenColumnName];
-        const hasChildren = Array.isArray(childList) && childList.length > 0;
-        out.push({ record, key, level, hasChildren });
-        if (hasChildren && treeExpandedKeys.includes(key)) {
-          collect(childList as T[], level + 1);
-        }
-      }
-    }
-    collect(processedData, 0);
-    return out;
-  }, [processedData, rowKey, childrenColumnName, treeExpandedKeys]);
+  const processedData = useMemo(
+    () => processDataTableRows(data, columns, filterMap, sortState),
+    [data, columns, filterMap, sortState],
+  );
 
-  const selectableRows = useMemo(
-    () => flattenedRows.filter(item => !rowSelection?.getCheckboxDisabled?.(item.record)),
+  const flattenedRows = useMemo(
+    () => flattenDataTableRows(processedData, rowKey, childrenColumnName, treeExpandedKeys),
+    [processedData, rowKey, childrenColumnName, treeExpandedKeys],
+  );
+
+  const { selectableRows, selectedKeySet, headerCheckState } = useMemo(
+    () => computeDataTableSelection(flattenedRows, rowSelection?.selectedRowKeys ?? [], rowSelection?.getCheckboxDisabled),
     [flattenedRows, rowSelection],
   );
 
-  const selectedKeySet = useMemo(() => new Set(rowSelection?.selectedRowKeys ?? []), [rowSelection]);
-  const selectedInViewCount = selectableRows.filter(item => selectedKeySet.has(item.key)).length;
-  const allSelected = selectableRows.length > 0 && selectedInViewCount === selectableRows.length;
-  const headerCheckState: boolean | 'indeterminate' = allSelected ? true : (selectedInViewCount > 0 ? 'indeterminate' : false);
-
   function toggleSort(colKey: string) {
-    setSortState(prev => {
-      if (prev.key !== colKey) return { key: colKey, direction: 'asc' };
-      if (prev.direction === 'asc') return { key: colKey, direction: 'desc' };
-      return { key: '', direction: 'none' };
-    });
+    setSortState(prev => nextSortState(prev, colKey));
   }
 
   function toggleRowExpand(key: string) {
@@ -268,19 +224,25 @@ export function DataTable<T = Record<string, unknown>>({
 
   function handleSelectAll(checked: boolean) {
     if (!rowSelection) return;
-    const nextKeys = checked ? selectableRows.map(item => item.key) : [];
-    const nextRows = checked ? selectableRows.map(item => item.record) : [];
-    rowSelection.onChange(nextKeys, nextRows);
+    const { keys, rows } = toggleDataTableSelectAll(
+      allRecordsMap,
+      flattenedRows,
+      rowSelection.selectedRowKeys,
+      checked,
+      rowSelection.getCheckboxDisabled,
+    );
+    rowSelection.onChange(keys, rows);
   }
 
-  function handleSelectOne(record: T, key: string, checked: boolean) {
+  function handleSelectOne(_record: T, key: string, checked: boolean) {
     if (!rowSelection) return;
-    const nextKeys = checked
-      ? (selectedKeySet.has(key) ? [...rowSelection.selectedRowKeys] : [...rowSelection.selectedRowKeys, key])
-      : rowSelection.selectedRowKeys.filter(existing => existing !== key);
-    const keySet = new Set(nextKeys);
-    const nextRows = flattenedRows.filter(item => keySet.has(item.key)).map(item => item.record);
-    rowSelection.onChange(nextKeys, nextRows);
+    const { keys, rows } = toggleDataTableSelectRow(
+      allRecordsMap,
+      rowSelection.selectedRowKeys,
+      key,
+      checked,
+    );
+    rowSelection.onChange(keys, rows);
   }
 
   const totalColSpan = columns.length + (rowSelection ? 1 : 0) + (expandable ? 1 : 0);

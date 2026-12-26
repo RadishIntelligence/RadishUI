@@ -12,12 +12,25 @@ export interface CalendarCell {
   outside: boolean;
 }
 
+export interface RangeCellState {
+  isRangeStart: boolean;
+  isRangeEnd: boolean;
+  isInRange: boolean;
+}
+
+function createLocalDate(year: number, monthIndex: number, day: number): Date {
+  const date = new Date(0);
+  date.setFullYear(year, monthIndex, day);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
 export function pad2(num: number): string {
   return String(num).padStart(2, '0');
 }
 
 export function daysInMonth(year: number, month: number): number {
-  return new Date(year, month, 0).getDate();
+  return createLocalDate(year, month, 0).getDate();
 }
 
 export function toIsoDate(year: number, month: number, day: number): string {
@@ -31,7 +44,7 @@ export function parseIsoDate(value: string | null | undefined): ParsedDate | nul
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  if (month < 1 || month > 12) return null;
+  if (year < 1 || month < 1 || month > 12) return null;
   const maxDay = daysInMonth(year, month);
   if (day < 1 || day > maxDay) return null;
   return { year, month, day };
@@ -45,7 +58,7 @@ export function todayIsoDate(): string {
 export function addDays(iso: string, delta: number): string {
   const parsed = parseIsoDate(iso);
   if (!parsed) return todayIsoDate();
-  const date = new Date(parsed.year, parsed.month - 1, parsed.day + delta);
+  const date = createLocalDate(parsed.year, parsed.month - 1, parsed.day + delta);
   return toIsoDate(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
@@ -57,7 +70,7 @@ export function addMonths(year: number, month: number, delta: number): { year: n
 }
 
 export function buildMonthGrid(year: number, month: number, weekStartsOn: 0 | 1): CalendarCell[] {
-  const firstDow = new Date(year, month - 1, 1).getDay();
+  const firstDow = createLocalDate(year, month - 1, 1).getDay();
   const leadDays = (firstDow - weekStartsOn + 7) % 7;
   const currentTotal = daysInMonth(year, month);
   const prev = addMonths(year, month, -1);
@@ -86,19 +99,19 @@ export function getWeekdayLabels(localeCode: string, weekStartsOn: 0 | 1): strin
   const labels: string[] = [];
   for (let i = 0; i < 7; i += 1) {
     const dayOffset = (weekStartsOn + i) % 7;
-    labels.push(formatter.format(new Date(2024, 0, 7 + dayOffset)));
+    labels.push(formatter.format(createLocalDate(2024, 0, 7 + dayOffset)));
   }
   return labels;
 }
 
 export function getMonthLabels(localeCode: string): string[] {
   const formatter = new Intl.DateTimeFormat(localeCode, { month: 'short' });
-  return Array.from({ length: 12 }, (_, idx) => formatter.format(new Date(2024, idx, 1)));
+  return Array.from({ length: 12 }, (_, idx) => formatter.format(createLocalDate(2024, idx, 1)));
 }
 
 export function formatMonthYearHeader(year: number, month: number, localeCode: string): string {
   const formatter = new Intl.DateTimeFormat(localeCode, { year: 'numeric', month: 'long' });
-  return formatter.format(new Date(year, month - 1, 1));
+  return formatter.format(createLocalDate(year, month - 1, 1));
 }
 
 export function isDateDisabled(
@@ -111,6 +124,35 @@ export function isDateDisabled(
   if (maxDate && iso > maxDate) return true;
   if (disabledDate?.(iso)) return true;
   return false;
+}
+
+export function orderDateRange(first: string, second: string): readonly [string, string] {
+  return second < first ? [second, first] : [first, second];
+}
+
+export function resolveRangeBounds(
+  rangeStart?: string | null,
+  rangeEnd?: string | null,
+): { start: string | null; end: string | null } {
+  const start = rangeStart ?? null;
+  const end = rangeEnd ?? null;
+  if (start && end && start > end) return { start: end, end: start };
+  return { start, end };
+}
+
+export function getRangeCellState(
+  iso: string,
+  outside: boolean,
+  rangeStart?: string | null,
+  rangeEnd?: string | null,
+): RangeCellState {
+  if (outside) return { isRangeStart: false, isRangeEnd: false, isInRange: false };
+  const { start, end } = resolveRangeBounds(rangeStart, rangeEnd);
+  return {
+    isRangeStart: Boolean(start && iso === start),
+    isRangeEnd: Boolean(end && iso === end),
+    isInRange: Boolean(start && end && iso > start && iso < end),
+  };
 }
 
 export interface ParsedTime {
@@ -132,4 +174,20 @@ export function parseTimeString(value: string | null | undefined): ParsedTime | 
 
 export function formatTimeString(hour: number, minute: number, second: number, showSeconds: boolean): string {
   return showSeconds ? `${pad2(hour)}:${pad2(minute)}:${pad2(second)}` : `${pad2(hour)}:${pad2(minute)}`;
+}
+
+export function buildTimeStepList(max: number, step: number): number[] {
+  if (!Number.isFinite(max) || max <= 0) return [];
+  const safeStep = Number.isFinite(step) ? Math.max(1, Math.floor(step)) : 1;
+  const result: number[] = [];
+  for (let i = 0; i < max; i += safeStep) result.push(i);
+  return result;
+}
+
+export function nearestStepValue(list: readonly number[], target: number): number {
+  if (list.length === 0) return 0;
+  return list.reduce(
+    (best, cur) => (Math.abs(cur - target) < Math.abs(best - target) ? cur : best),
+    list[0],
+  );
 }

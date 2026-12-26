@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ComponentPropsWithRef, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { RadioGroup as RadioGroupPrimitive, Select as SelectPrimitive } from 'radix-ui';
 import { useRadishConfig } from './ConfigProvider';
+import { addFormListItem, moveFormListItem, removeFormListItem, resolvePostRemoveFocusIndex } from './formListLogic';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, EyeIcon, EyeOffIcon, PlusIcon, Trash2Icon, XIcon } from './Icons';
 
 interface FieldState { id: string; labelId: string; describedBy?: string; invalid: boolean; required?: boolean }
@@ -149,32 +150,27 @@ export function FormList<T = Record<string, unknown>>({
 
   const operations: FormListOperations<T> = {
     add(item, index) {
-      if (maxItems !== undefined && items.length >= maxItems) return;
-      const next = [...items];
       const value = item === undefined ? createItem() : item;
-      if (index === undefined || index < 0 || index > next.length) next.push(value);
-      else next.splice(index, 0, value);
-      onChange(next);
+      const next = addFormListItem(items, value, { index, maxItems });
+      if (next) onChange(next);
     },
     remove(index) {
-      if (items.length <= minItems || index < 0 || index >= items.length) return;
-      const next = items.filter((_, current) => current !== index);
+      const next = removeFormListItem(items, index, { minItems });
+      if (!next) return;
       onChange(next);
       queueMicrotask(() => {
         const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>('.rd-form-list__remove:not(:disabled)');
-        if (buttons && buttons.length > 0) {
-          buttons[Math.min(index, buttons.length - 1)]?.focus();
+        const focusIdx = resolvePostRemoveFocusIndex(index, buttons?.length ?? 0);
+        if (buttons && focusIdx >= 0) {
+          buttons[focusIdx]?.focus();
         } else {
           addBtnRef.current?.focus();
         }
       });
     },
     move(from, to) {
-      if (from === to || from < 0 || to < 0 || from >= items.length || to >= items.length) return;
-      const next = [...items];
-      const [moved] = next.splice(from, 1);
-      next.splice(to, 0, moved);
-      onChange(next);
+      const next = moveFormListItem(items, from, to);
+      if (next) onChange(next);
     },
   };
 

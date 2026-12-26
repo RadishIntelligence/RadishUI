@@ -235,6 +235,16 @@ test('F-05 Phase 3：Calendar、DatePicker、DateRangePicker 与 TimePicker', as
   await page.locator('.rd-range-picker__popover[data-state="open"] [data-date="2026-12-20"]').first().click();
   await page.locator('.rd-range-picker__popover[data-state="open"] [data-date="2026-12-12"]').first().click();
   await expect(drpBasic).toContainText('2026-12-12 至 2026-12-20');
+  // Cross-month range should highlight start/end once across dual panels (never on outside cells)
+  await drpBasic.locator('.rd-picker__trigger').click();
+  const drpOpen = page.locator('.rd-range-picker__popover[data-state="open"]');
+  await drpOpen.locator('[data-date="2026-12-28"]:not([data-outside])').click();
+  await drpOpen.locator('[data-date="2027-01-03"]:not([data-outside])').click();
+  await expect(drpBasic).toContainText('2026-12-28 至 2027-01-03');
+  await drpBasic.locator('.rd-picker__trigger').click();
+  await expect(drpOpen.locator('[data-range-start]')).toHaveCount(1);
+  await expect(drpOpen.locator('[data-range-end]')).toHaveCount(1);
+  await page.keyboard.press('Escape');
 
   // 4. TimePicker column selection, seconds, & clear
   const tpRoot = await openComponent(page, 'time-picker');
@@ -264,21 +274,46 @@ test('F-05 Phase 4：Tree、TreeSelect、DataTable 与 Transfer', async ({ page 
   await treeSearch.getByPlaceholder('搜索节点…').fill('DataTable');
   await expect(treeSearch.locator('.rd-tree__mark')).toHaveText('DataTable');
 
-  // 2. TreeSelect single pick & multiple +N overflow
+  // 2. TreeSelect single pick, multiple +N overflow, and cascaded chip removal
   const tsRoot = await openComponent(page, 'tree-select');
   const tsBasic = example(tsRoot, 'basic');
   await tsBasic.locator('.rd-multiselect__trigger').click();
   await page.locator('.rd-tree-select__popover [data-tree-key="roadmap"]').click();
   await expect(tsBasic).toContainText('当前值：roadmap');
-  await expect(example(tsRoot, 'multiple').locator('.rd-multiselect__overflow')).toHaveText('+1');
+  await expect(page.locator('.rd-tree-select__popover')).toBeHidden();
+  const tsMulti = example(tsRoot, 'multiple');
+  await expect(tsMulti.locator('.rd-multiselect__overflow')).toHaveText('+1');
+  await tsMulti.locator('.rd-multiselect__trigger').click();
+  const tsPop = page.locator('.rd-tree-select__popover[data-state="open"]');
+  await expect(tsPop).toBeVisible();
+  await tsPop.locator('[data-tree-key="react"] input[type="checkbox"]').check();
+  await expect(tsPop.locator('[data-tree-key="react"]')).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.rd-tree-select__popover')).toBeHidden();
+  await tsMulti.getByRole('button', { name: '移除 Tree.tsx' }).click();
+  await tsMulti.locator('.rd-multiselect__trigger').click();
+  await expect(tsPop.locator('[data-tree-key="react"]')).toHaveAttribute('aria-checked', 'mixed');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.rd-tree-select__popover')).toBeHidden();
 
-  // 3. DataTable sorting, header filtering, selection, and expandable tree rows
+  // 3. DataTable sorting, header filtering, filtered select-all preservation, and expandable tree rows
   const dtRoot = await openComponent(page, 'data-table');
   const dtEngine = example(dtRoot, 'engine');
   await dtEngine.getByRole('button', { name: '组件数' }).click();
   await expect(dtEngine.locator('tbody tr').first()).toContainText('Calendar / Picker');
+  // Filter to 日期 (hiding pre-selected r1), toggle Select All, and verify hidden r1 is preserved
   await dtEngine.getByRole('button', { name: '筛选此列：层级' }).click();
   const filterPop = page.locator('.rd-datatable__filter-popover');
+  await filterPop.getByRole('checkbox', { name: '日期' }).check();
+  await filterPop.getByRole('button', { name: '确定' }).click();
+  await expect(dtEngine.locator('tbody tr')).toHaveCount(1);
+  await dtEngine.getByRole('checkbox', { name: '全选当前行' }).check();
+  await expect(dtEngine).toContainText('已选 2 / 4 行');
+  await dtEngine.getByRole('checkbox', { name: '全选当前行' }).uncheck();
+  await expect(dtEngine).toContainText('已选 1 / 4 行');
+  await dtEngine.getByRole('button', { name: '筛选此列：层级' }).click();
+  await filterPop.getByRole('button', { name: '重置' }).click();
+  await dtEngine.getByRole('button', { name: '筛选此列：层级' }).click();
   await filterPop.getByRole('checkbox', { name: '核心' }).check();
   await filterPop.getByRole('button', { name: '确定' }).click();
   await expect(dtEngine.locator('tbody tr')).toHaveCount(2);

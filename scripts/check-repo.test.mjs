@@ -145,6 +145,7 @@ test('工作流合同拒绝组件遗漏、条件跳过、触发漂移和未固�
     workflow.replace('needs: [repo-hygiene, web-build]', 'needs: [repo-hygiene]'),
     workflow.replace('    if: always()', '    if: success()'),
     workflow.replace('    name: Web Build', '    if: false\n    name: Web Build'),
+    workflow.replace('      - run: npm run test:react\n', ''),
     workflow.replace('      - run: npm run type-check\n', ''),
     workflow.replace('      - run: npm run test:interaction\n', ''),
     workflow.replace('  workflow_dispatch:', '  push:\n  workflow_dispatch:'),

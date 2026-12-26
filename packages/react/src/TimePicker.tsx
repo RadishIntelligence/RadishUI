@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Popover as PopoverPrimitive } from 'radix-ui';
 import { Button } from './Button';
 import { useRadishConfig } from './ConfigProvider';
-import { formatTimeString, pad2, parseTimeString } from './dateUtils';
+import { buildTimeStepList, formatTimeString, nearestStepValue, pad2, parseTimeString } from './dateUtils';
 import { useFieldContext, type FieldSurface } from './Fields';
 import { ClockIcon, XIcon } from './Icons';
 
@@ -39,13 +39,6 @@ export interface TimePickerProps {
   className?: string;
 }
 
-function buildStepList(max: number, step: number): number[] {
-  const safeStep = Math.max(1, Math.floor(step));
-  const result: number[] = [];
-  for (let i = 0; i < max; i += safeStep) result.push(i);
-  return result;
-}
-
 export function TimePicker({
   value,
   defaultValue = null,
@@ -74,9 +67,9 @@ export function TimePicker({
   const currentValue = isControlled ? value : uncontrolled;
   const parsed = useMemo(() => parseTimeString(currentValue), [currentValue]);
 
-  const hours = useMemo(() => buildStepList(24, hourStep), [hourStep]);
-  const minutes = useMemo(() => buildStepList(60, minuteStep), [minuteStep]);
-  const seconds = useMemo(() => buildStepList(60, secondStep), [secondStep]);
+  const hours = useMemo(() => buildTimeStepList(24, hourStep), [hourStep]);
+  const minutes = useMemo(() => buildTimeStepList(60, minuteStep), [minuteStep]);
+  const seconds = useMemo(() => buildTimeStepList(60, secondStep), [secondStep]);
 
   const selectedHour = parsed?.hour ?? hours[0] ?? 0;
   const selectedMinute = parsed?.minute ?? minutes[0] ?? 0;
@@ -105,11 +98,10 @@ export function TimePicker({
 
   function handleNow() {
     const now = new Date();
-    const nearest = (list: number[], target: number) => list.reduce((best, cur) => (Math.abs(cur - target) < Math.abs(best - target) ? cur : best), list[0] ?? 0);
     commit(formatTimeString(
-      nearest(hours, now.getHours()),
-      nearest(minutes, now.getMinutes()),
-      nearest(seconds, now.getSeconds()),
+      nearestStepValue(hours, now.getHours()),
+      nearestStepValue(minutes, now.getMinutes()),
+      nearestStepValue(seconds, now.getSeconds()),
       showSeconds,
     ));
     setOpen(false);

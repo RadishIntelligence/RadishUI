@@ -1,12 +1,12 @@
 # 当前规划
 
-2026-12-25 更新：本日依次完成 **8 项高频组件真实页面采用**（`9972217`，目录 **49 内部稳定 / 21 预览**）、**体量治理 Batch 1 & 2**（`db14dd7`、`b115ce3`，**全仓活跃源码与测试体量超标彻底清零**，存量 `34 → 6`）、**模式层与 Props Playground 深化**（`e0370c9`，`#/patterns` 扩充至 **6** 项、`ComponentPlayground` 模块化扩展至 **22** 个组件、搜索索引 **140** 条），以及 **三端增量复验与真实 200% 整页缩放实测**（Firefox 159.0.1 `27/27`、Safari 27.3 `27/27`、Firefox 原生 `devPixelsPerPx=2.0` + Chrome `DPR=2` 200% 缩放 `44/44`，同步补齐 200% 矮视口顶栏滚出与 40px 单行底栏适配）。
+2026-12-26 更新：完成 **核心复合组件纯逻辑抽离、`node --test` 单测门禁与边界缺陷修复**（零新增依赖，将日期/时间、树形/树选、取色器、数据表、级联、动态表单列表与穿梭框 7 个复合引擎抽离为无 React 依赖的内部 `.ts` 模块，新增 `scripts/react-logic.test.mjs` 14 组细粒度单测并挂载至 `npm run test:react`、`npm run check` 与 `pr-check.yml`，同步修复 7 处真实边界缺陷并补充 3 项 Playwright DOM 回归断言，全量 `build`、`pack:verify` 与 57/57 Playwright 交互回归通过）。前期 2026-12-25 已完成 8 项高频组件采用深化（目录 **49 内部稳定 / 21 预览**）、体量清零、模式库（6 项）与 Props Playground（22 项）扩展及三端与 200% 缩放复验。
 
-**当前目标**　本轮采用深化、体量治理、模式/演练场扩展与三端及 200% 缩放复验已全部收口；下一轮可按下方顺位切入核心复合组件纯逻辑单测与打磨、下一次受限发行评估或兄弟产品升级评估，具体方向由萝卜SAMA 拍板。
+**当前目标**　核心复合组件纯逻辑单测门禁与边界打磨已落地收口；下一轮可按下方顺位切入剩余 21 项预览组件体验打磨、下一次受限发行与版本化文档评估或兄弟产品升级评估，具体方向由萝卜SAMA 拍板。
 
 **接下来的事项（接手清单与下一步建议）**
-1. **核心复合组件纯逻辑单测与体验打磨（建议下一轮优先）**：零新增依赖，通过 `node --test` 为 `packages/react` 复杂引擎补齐细粒度纯逻辑单测并挂载至 `npm run check`（覆盖 `dateUtils.ts` 日期解析/闰年/月网格/时间步进、`Tree.tsx` 的 `computeCascadeChecks` 级联半选与 `checkStrictly`、`ColorPicker.tsx` HSV/HEX 双向换算、`DataTable` 排序/筛选/树形与详情行展开边界、`Cascader` 路径匹配与 `FormList` 边界）；同时按真实场景评估剩余 21 项预览组件体验打磨，不凑数量、保持 49 稳定 / 21 预览诚实双轨。
-2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05、本轮采用深化、体量治理、模式/演练场扩展与三端增量复验已交付 70 个目录条目（49 内部稳定 / 21 预览）与 6 项组合模式，可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
+1. **剩余 21 项预览组件体验审计与 Props Playground 扩展（建议下一轮优先）**：在严守 **49 内部稳定 / 21 预览** 诚实双轨、不为凑数向工作台硬塞无关控件的前提下，系统审计剩余 21 项预览组件（`DateRangePicker`、`TreeSelect`、`DataTable`、`Cascader`、`Transfer`、`NavMenu`、`Steps`、`Image` 等）的键盘交互、无障碍属性、窄屏适配与 DR-18 文案细节，并按需扩展 `ComponentPlayground`（当前 22/70）与复杂交互断言。
+2. **下一次受限发行与版本化文档评估（需单独授权）**：F-04 + F-05、采用深化、体量治理、模式/演练场扩展、三端及 200% 缩放复验与核心逻辑单测门禁已交付 70 个目录条目（49 内部稳定 / 21 预览）与 6 项组合模式，可评估规划下一版受限 GitHub Packages 发行窗口，并按[版本化文档评估](../features/versioned-docs.md)确认是否启用 `next` + `latest stable` 双通道快照。
 3. **兄弟产品升级采用评估（需跨仓授权）**：在组件包新版本就绪后，评估 RadishX 等家族产品按需升级消费新组件（`ConfigProvider`、`Theme`、`Toaster`、`DataTable`、`DateRangePicker`、`Image` 灯箱等），由真实产品使用反哺共享 API 演进。
 4. **辅助技术与实机基线补齐（长期基线）**：真实屏幕阅读器（VoiceOver / NVDA）、Windows 真实高对比与实体移动设备证据仍待按需补齐；React 18 / SSR 与 Flutter 试点继续等待真实需求触发后再启。
 
@@ -24,6 +24,7 @@
 | [F-03 UI 质感与一致性精修](../features/ui-polish-2026-12.md#2026-12-19-跨端复验与正式签收) | 2026-12-19 已签收；R1–R7 与平台页重构通过 `build`、`pack:verify`、Chrome Playwright 37/37 及 Firefox 212/212 + Safari 212/212 跨端复验（含 320px 窄屏与 14 张实图核对） |
 | [F-05 Antd 级组件库建设（Phase 1–6）](../features/antd-parity-roadmap.md#2026-12-23-f-05-全量里程碑三端复验chrome--safari--firefox) | 2026-12-23 已完成本地实现与三端全量复验；70 个目录条目（41 内部稳定 / 29 预览）、零新增运行依赖，通过 `build`、`pack:verify`、Chrome Playwright 51/51 及 Firefox 159.0.1（165/165）+ Safari 27.3（165/165）全量复验（含 70/70 组件页遍历与 16 张双端实图核对） |
 | [采用深化、体量清零与模式/演练场增量三端及 200% 缩放复验](../devlogs/2026-W52.md#2026-12-25-增量跨端复验与真实-200-整页缩放实测) | 2026-12-25 已完成本地验证；目录 49 内部稳定 / 21 预览、6 项模式、22 个 Props Playground、活跃源码 0 体量超标，通过 Chrome Playwright 57/57、Firefox 159.0.1（27/27）、Safari 27.3（27/27）及真实 200% 整页缩放（44/44）与双端/缩放实图核对 |
+| [核心复合组件纯逻辑单测门禁与边界修复](../devlogs/2026-W52.md#核心复合组件纯逻辑抽离单测门禁与边界缺陷修复) | 2026-12-26 已完成本地验证；7 个内部纯逻辑 `.ts` 模块、14 组 `test:react` 单测接入 `npm run check` 与 `pr-check.yml`，通过 `build`、`pack:verify`、57/57 Playwright 回归（含 3 项新增 DOM 边界断言）与活跃源码 0 体量超标 |
 
 仅整理文档运行 `npm run check:repo`。若后续产生实现修订，按 [package.json](../../package.json) 选择 `npm run test:catalog`、`npm run test:workbench` 或相应交互检查。视觉变化复核 1440 / 390 / 320 与 200% 缩放、明暗、键盘和焦点。真实屏幕阅读器 VoiceOver / NVDA、Windows 高对比与实体设备证据仍待补，不能据此扩大支持声明。
 

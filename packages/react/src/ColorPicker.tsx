@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Popover as PopoverPrimitive } from 'radix-ui';
+import {
+  DEFAULT_COLOR_HEX,
+  clampNumber,
+  hexToHsv,
+  hsvToHex,
+  normalizeHex,
+  stepHue,
+  stepSaturationValue,
+  syncHsvPreservingHue,
+  type HsvColor,
+} from './colorLogic';
 import { useRadishConfig } from './ConfigProvider';
 import { useFieldContext, type FieldSurface } from './Fields';
 import { ChevronDownIcon } from './Icons';
@@ -27,63 +38,8 @@ export interface ColorPickerProps {
   className?: string;
 }
 
-interface HsvColor { h: number; s: number; v: number }
-
-function clamp(num: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, num));
-}
-
-function normalizeHex(raw: string): string | null {
-  const cleaned = raw.trim().replace(/^#/, '');
-  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
-    return `#${cleaned.split('').map(ch => ch + ch).join('').toUpperCase()}`;
-  }
-  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
-    return `#${cleaned.toUpperCase()}`;
-  }
-  return null;
-}
-
-function hexToHsv(hex: string): HsvColor {
-  const normalized = normalizeHex(hex) ?? '#16A34A';
-  const r = parseInt(normalized.slice(1, 3), 16) / 255;
-  const g = parseInt(normalized.slice(3, 5), 16) / 255;
-  const b = parseInt(normalized.slice(5, 7), 16) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  let h = 0;
-  if (delta !== 0) {
-    if (max === r) h = 60 * (((g - b) / delta) % 6);
-    else if (max === g) h = 60 * ((b - r) / delta + 2);
-    else h = 60 * ((r - g) / delta + 4);
-  }
-  if (h < 0) h += 360;
-  const s = max === 0 ? 0 : (delta / max) * 100;
-  const v = max * 100;
-  return { h: Math.round(h), s: Math.round(s), v: Math.round(v) };
-}
-
-function hsvToHex({ h, s, v }: HsvColor): string {
-  const sat = clamp(s, 0, 100) / 100;
-  const val = clamp(v, 0, 100) / 100;
-  const hue = ((h % 360) + 360) % 360;
-  const c = val * sat;
-  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
-  const m = val - c;
-  let r = 0, g = 0, b = 0;
-  if (hue < 60) [r, g, b] = [c, x, 0];
-  else if (hue < 120) [r, g, b] = [x, c, 0];
-  else if (hue < 180) [r, g, b] = [0, c, x];
-  else if (hue < 240) [r, g, b] = [0, x, c];
-  else if (hue < 300) [r, g, b] = [x, 0, c];
-  else [r, g, b] = [c, 0, x];
-  const toHex = (channel: number) => Math.round((channel + m) * 255).toString(16).padStart(2, '0').toUpperCase();
-  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-}
-
 const defaultPresets = [
-  '#16A34A', '#2563EB', '#7C3AED', '#DC2626',
+  DEFAULT_COLOR_HEX, '#2563EB', '#7C3AED', '#DC2626',
   '#EA580C', '#CA8A04', '#0D9488', '#334155',
 ];
 
@@ -103,8 +59,8 @@ export function ColorPicker({
   const field = useFieldContext();
   const { locale } = useRadishConfig();
   const [open, setOpen] = useState(false);
-  const [uncontrolled, setUncontrolled] = useState(() => normalizeHex(defaultValue) ?? '#16A34A');
-  const currentHex = normalizeHex(value ?? uncontrolled) ?? '#16A34A';
+  const [uncontrolled, setUncontrolled] = useState(() => normalizeHex(defaultValue) ?? DEFAULT_COLOR_HEX);
+  const currentHex = normalizeHex(value ?? uncontrolled) ?? DEFAULT_COLOR_HEX;
   const [hsv, setHsv] = useState<HsvColor>(() => hexToHsv(currentHex));
   const [draft, setDraft] = useState(currentHex);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -113,12 +69,7 @@ export function ColorPicker({
 
   useEffect(() => {
     setDraft(currentHex);
-    const parsed = hexToHsv(currentHex);
-    setHsv(prev => {
-      // Preserve hue when saturation or value hits 0 so dragging to black/white stays stable.
-      const keepHue = parsed.s === 0 || parsed.v === 0;
-      return keepHue ? { h: prev.h, s: parsed.s, v: parsed.v } : parsed;
-    });
+    setHsv(prev => syncHsvPreservingHue(prev, currentHex));
   }, [currentHex]);
 
   function commitHex(nextHex: string, nextHsv?: HsvColor) {
@@ -132,8 +83,8 @@ export function ColorPicker({
   function updateFromSaturation(clientX: number, clientY: number) {
     const rect = satRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
-    const s = Math.round(clamp((clientX - rect.left) / rect.width, 0, 1) * 100);
-    const v = Math.round((1 - clamp((clientY - rect.top) / rect.height, 0, 1)) * 100);
+    const s = Math.round(clampNumber((clientX - rect.left) / rect.width, 0, 1) * 100);
+    const v = Math.round((1 - clampNumber((clientY - rect.top) / rect.height, 0, 1)) * 100);
     const nextHsv = { ...hsv, s, v };
     commitHex(hsvToHex(nextHsv), nextHsv);
   }
@@ -141,7 +92,7 @@ export function ColorPicker({
   function updateFromHue(clientX: number) {
     const rect = hueRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return;
-    const h = Math.round(clamp((clientX - rect.left) / rect.width, 0, 1) * 360) % 360;
+    const h = Math.round(clampNumber((clientX - rect.left) / rect.width, 0, 1) * 360) % 360;
     const nextHsv = { ...hsv, h };
     commitHex(hsvToHex(nextHsv), nextHsv);
   }
@@ -169,29 +120,16 @@ export function ColorPicker({
   }
 
   function handleSatKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const delta = event.shiftKey ? 1 : 5;
-    let nextS = hsv.s;
-    let nextV = hsv.v;
-    if (event.key === 'ArrowRight') nextS = clamp(hsv.s + delta, 0, 100);
-    else if (event.key === 'ArrowLeft') nextS = clamp(hsv.s - delta, 0, 100);
-    else if (event.key === 'ArrowUp') nextV = clamp(hsv.v + delta, 0, 100);
-    else if (event.key === 'ArrowDown') nextV = clamp(hsv.v - delta, 0, 100);
-    else return;
+    const nextHsv = stepSaturationValue(hsv, event.key, event.shiftKey);
+    if (!nextHsv) return;
     event.preventDefault();
-    const nextHsv = { ...hsv, s: nextS, v: nextV };
     commitHex(hsvToHex(nextHsv), nextHsv);
   }
 
   function handleHueKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const delta = event.shiftKey ? 1 : 10;
-    let nextH = hsv.h;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') nextH = (hsv.h + delta) % 360;
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') nextH = (hsv.h - delta + 360) % 360;
-    else if (event.key === 'Home') nextH = 0;
-    else if (event.key === 'End') nextH = 359;
-    else return;
+    const nextHsv = stepHue(hsv, event.key, event.shiftKey);
+    if (!nextHsv) return;
     event.preventDefault();
-    const nextHsv = { ...hsv, h: nextH };
     commitHex(hsvToHex(nextHsv), nextHsv);
   }
 
