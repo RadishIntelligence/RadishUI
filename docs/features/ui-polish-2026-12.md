@@ -1,4 +1,11 @@
+---
+maintenance: frozen
+status: done
+---
+
 # F-03：UI 质感与一致性精修（2026-12）
+
+> 历史记录。F-03 仅覆盖 R1–R7 及所列补验。现行尺度和交互以[设计条例](../design/design-rules.md)与 [C-03](component-quality.md) 为准。本文中的版本、数量和后续事项均按当时范围理解。
 
 状态：已完成并签收（2026-12-19，R1–R7 实现、现场复审重构与 Chrome / Safari / Firefox 跨端复验全部通过）。
 主要归属：[F：视觉基础](../planning/topics.md#foundations)，协同 [C-02 共享组件](react-workbench-components.md)与 [E-03 组件站 1.0](component-site-1.md)。

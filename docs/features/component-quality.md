@@ -4,7 +4,7 @@ maintenance: living
 
 # C-03 组件质量与生命周期
 
-归属 [C 通用组件](../planning/topics.md#components)。本页维护站内采用的判定方式，以及交互、可访问性和失败恢复的验收方法。[C-02](react-workbench-components.md)维护 React 接口与行为合同，[E-03](component-site-1.md)负责示例、展示和生成链路。产品按固定版本采用与升级归 [E-04](../planning/topics.md#examples)。
+归属 [C 通用组件](../planning/topics.md#components)。本页维护站内采用的判定方式，以及交互、可访问性和失败恢复的验收方法。[C-02](react-workbench-components.md)维护 React 接口与行为合同，[E-03](component-site-1.md)负责示例、展示和生成链路。产品按固定版本采用与升级归 [E-04](product-adoption.md)。
 
 ## 目录状态如何判定
 

@@ -1,4 +1,11 @@
+---
+maintenance: frozen
+status: done
+---
+
 # C-01：React Button 工程预览
+
+> 历史记录。C-01 记录首个 Button 的工程预览。当前组件能力见 [C-02](react-workbench-components.md)，接入方式见 [React 包说明](../../packages/react/README.md)。本文中的版本、数量和后续事项均按当时范围理解。
 
 主要归属：[跨平台通用组件](../planning/topics.md#components)。协同 F-01、E-01；阶段为 P0 工程基线。设计和验收遵循[设计系统契约](../development/design-system.md)。
 

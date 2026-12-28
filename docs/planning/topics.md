@@ -62,8 +62,8 @@ maintenance: living
 
 | 资料 | 主责编号 | 用途 |
 | --- | --- | --- |
-| [家族组件需求盘点](../features/family-component-demand.md) | C-02 | 需求抽样 |
-| [家族 UI 归集](../features/family-ui-consolidation.md) | C-02 | 共性与产品边界 |
+| [家族组件需求盘点](../features/family-component-demand.md) | C-02 | 历史需求抽样 |
+| [家族 UI 归集](../features/family-ui-consolidation.md) | C-02 | 已关闭的归集计划与共性边界 |
 | [版本化文档](../features/versioned-docs.md) | E-03 | 快照触发条件 |
 | [RadishX 全站采用记录](../features/radishx-refactor-plan.md) | E-04 | 路线 1 的受控产物与验收 |
 | [首版发行准备](../features/release-readiness.md) | G-04 | 首版决策与迁移 |

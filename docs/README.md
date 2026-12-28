@@ -4,7 +4,7 @@
 
 - [当前顺位与停止线](planning/current.md) · [整体规划](planning/roadmap.md) · [专题地图](planning/topics.md)
 - [视觉基础](planning/topics.md#foundations) · [跨平台组件](planning/topics.md#components) · [展示与采用](planning/topics.md#examples) · [工程交付](planning/topics.md#engineering)
-- [三级规划与职责](development/collaboration.md#三级规划与唯一进度来源) · [周志](devlogs/) · [规划历史](planning/2026-12-12-history.md)
+- [三级规划与职责](development/collaboration.md#三级规划与唯一进度来源) · [周志](devlogs/) · [专题归档](archive/) · [规划历史](planning/2026-12-12-history.md)
 
 ## 设计与开发
 
