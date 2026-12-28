@@ -2,66 +2,30 @@
 maintenance: living
 ---
 
-# C-02：Workbench 首批 React 组件
+# C-02 React 共享组件
 
-本页维护 React 组件合同与首批验收记录。当前 API 见[公开导出](../../packages/react/src/index.ts)与[目录](../../apps/docs/src/component-catalog.ts)。组件站见 [E-03](component-site-1.md)。
-主要归属：[C：跨平台通用组件](../planning/topics.md#components)，协同 F-01 / F-02 与 [E-02 三代表页](workbench-preview.md)。2026-11-04 萝卜SAMA明确授权在本仓 Web 展示站实施；当前现代圆角版作为首轮实现起点，后续视觉仍可调整，不代表产品采用或正式包发行。
+归属 [C 跨平台通用组件](../planning/topics.md#components)。从首批 Workbench 控件扩展到通用组件，当前接口以 [React 导出](../../packages/react/src/index.ts)和对应 Props 类型为准。目录按[组件质量与生命周期](component-quality.md)标明采用范围，历史验收仅适用于原批次。
 
 ## 范围与依赖
 
-共享包面向 React 19 客户端，提供 ESM、类型与样式。展示站直接消费共享组件。
-
-- `radix-ui` 提供行为原语。组件包内置 SVG，展示站单独使用 Lucide。依赖范围见[第三方依赖](../development/third-party-dependencies.md)。
+- 面向 React 19 客户端和 ESM。安装、peer 要求与样式导入见[消费说明](../../packages/react/README.md)。[样式入口](../../packages/react/src/styles.css)引入 tokens CSS，使用 [F-01](token-foundation.md) 语义变量。消费者选择字体和业务图标。
+- 组件使用原生行为、Radix 或本仓逻辑。内置 SVG 与展示站 Lucide 的分工见[依赖说明](../development/third-party-dependencies.md)。`ConfigProvider` 提供区域配置，`Theme` 控制局部主题，页面选择组件参数，业务访问、权限与路由留在产品。
 
 ## 组件合同
 
-样式通过 tokens 包消费语义变量，业务模型、权限与路由由产品负责。下表为首批行为摘要。
-
-| 组件 | 输入 / 输出与行为 |
-| --- | --- |
-| Button / IconButton | 七种变体，sm / md / lg 三档尺寸。默认 type=button。loading 保留焦点并拦截重复激活。仅 Button 支持 asChild。IconButton 的 label 必填，加载时用 spinner 替换图标 |
-| FormField / Input / Textarea | FormField 提供 label、hint / error、required 与稳定 id；Input / Textarea 读取字段上下文关联 aria-describedby / aria-invalid，也可独立传入原生属性；可选 surface: outline（默认）或 filled。Switch 等其他控件由调用方显式关联 id / 标签及所需说明。失败不清空输入 |
-| Form | 调用方校验的表单编排：包装原生 form 并接管提交（noValidate），提交时调用 `validate()` 取以字段 id 为键的错误，全部通过才调用 `onValidSubmit`，未通过回调 `onInvalid` 并把焦点移到 DOM 顺序中第一个错误字段；不计算规则、不渲染错误文案，错误状态与 FormField error 仍由调用方维护；资源新建与文档编辑表单已采用 |
-| Select | 受控 value / onValueChange、options、placeholder、disabled / required；可选 surface: outline（默认）/ filled、size: sm（chrome 13px）/ md（表单，桌面 13 / 触屏 16）；触发值和箭头分离，浮层不透明，支持当前值、键盘、滚动与碰撞避让；已展开时再次点按触发器收起，触控关闭以同一次点按开始时的展开状态为准；outline 触发器 hover 时边界加深，filled 沿用背景变化；选项的键盘焦点由 `data-highlighted` 高亮承担，不叠加 1px 环；强制颜色下背景高亮会被系统色覆盖，改用 2px 系统色描边 |
-| Checkbox / Switch | Checkbox 保留原生表单与键盘行为，Switch 使用受控 checked / onCheckedChange；标签、禁用、焦点与选择状态分别表达。未选中 hover 加深边界 / 轨道，选中 hover 使用 action-hover；禁用不响应 hover |
-| InputOTP | 受控 value / onValueChange、label、length（默认 6）、hint / error、required、disabled、autoFocus、name、onEnterPress；数字输入、自动前进、退格 / 方向键 / Home / End、粘贴；每格为标准正方格并可访问，`name` 提交隐藏的完整值；有 `onEnterPress` 时 Enter 只触发回调并阻止表单提交，无回调时保留浏览器表单提交；错误用 `role="alert"` 并通过 `aria-describedby` 关联到每格；`required` 以 group `aria-required` 表达，原生表单校验由调用方基于受控值处理 |
-| RadioGroup | 受控 value / onValueChange，options: { value, label, disabled? }[]；orientation: vertical（默认）/ horizontal；name、required、disabled；FormField 内自动关联标签、说明与错误；方向键移动即选中，单项 label 使用字符串保证可访问名称 |
-| ToggleGroup | 单选使用 radiogroup / radio 语义，方向键移动即选中；多选使用 toolbar / button + aria-pressed，方向键只移动焦点。受控 value / onValueChange，items: { value, label, disabled? }[]，label、disabled |
-| Accordion | type: single（默认）/ multiple；items: { value, label, content, disabled? }[]；value / defaultValue / onValueChange；single 可 collapsible；标题按钮与内容区域由 Radix 维护，键盘可展开 / 收起 |
-| Tabs | 受控或非受控 Root，配合 TabsList / TabsContent，保持 tab / tabpanel 关联、方向键、选择与焦点；列表在极窄 + 大字号下可换行，避免入口被裁切；辅助导出不另算组件数量 |
-| StatusBadge | neutral / info / success / warning / danger 表达展示语义，文字与图标由调用方提供，不伪装为交互按钮 |
-| Avatar | name 提供可访问名称与首字回退；src、fallback、shape: circle（默认）/ square、size: sm / md / lg、decorative；图片加载失败回退，图片源变化后重试；纯展示不进入 Tab 顺序 |
-| Tag | 中性标签文本；纯展示，不进入 Tab 顺序；状态用 StatusBadge，不用 Tag 伪装状态 |
-| TagInput | 受控标签与草稿。Enter 或添加按钮调用 `onAdd`，空输入的 Backspace 移除末项，每个标签可单独删除；粗指针下标签行随控件高度撑高，删除按钮视觉随控件、命中经外扩到至少 44。添加规则与表单提交由调用方负责，使用 FormField 关联帮助和错误 |
-| Skeleton | width / height（CSS 长度或数字）、className / style；纯展示占位并 aria-hidden；外层用 aria-busy / status 说明加载中，加载完成移除；减少动效时保持静态 |
-| Dialog / Drawer | 受控 open / onOpenChange，标题、可选说明、正文与 footer；role: dialog（默认）/ alertdialog；支持 Escape、焦点约束、可指定初始焦点并恢复入口；菜单项打开时关闭后回到菜单触发器；`closeDisabled` 可在 loading 时禁用头部关闭按钮。关闭按钮 32px 可视、44px 命中由共享组件提供。Drawer 是同一弹层合同：`side="right"`（默认）从侧边滑入，`side="bottom"` 为底部抽屉，方位只改编排、不改变 Escape、焦点约束与回焦 |
-| Menu | trigger 与具名 items，支持禁用、危险项、分隔与链接 / 动作；键盘、关闭与焦点由行为基础维护；焦点项以 `data-highlighted` 高亮表达，不叠加 1px 环；强制颜色下改用 2px 系统色描边 |
-| ConfirmDialog | 基于 Dialog 的确认组合：open / onOpenChange、title、description、children、confirmLabel / cancelLabel、tone: default 或 danger、loading、onConfirm；初始焦点在取消，loading 时拦截关闭并禁用头部关闭按钮，确认按钮保留焦点并带 aria-disabled / aria-busy，role=alertdialog |
-| InlineAlert | info / success / warning / danger，错误以 alert 播报，其余状态使用 status；必要说明不只放在 Tooltip |
-| Toast / Tooltip | Toast 以顶部胶囊提供可关闭的短时反馈，关闭按钮显示剩余时间，悬停 / 聚焦暂停，超时自动关闭；区域名随 `label` 本地化并带 F8 提示，F8 / Tab 进入提示后关闭会先回到打开它的控件、其次回到进入提示前的位置，viewport 与胶囊在键盘焦点下显示 1px token 环；Tooltip 补充已有可访问名称；不替代持久错误、字段帮助或必要操作入口 |
-
-本表记录已确认的组件行为。组件站 P3 已于 2026-11-21 把逐组件行为来源声明落在 `apps/docs/src/component-behavior.ts`，并经生成器输出到组件页与 `llms.txt`；组合行为按来源拆条，完整清单以生成物为准。页面、合同与实际行为不一致时，按[设计系统契约](../development/design-system.md)核对并修正过期的说明或发生回归的实现。登记范围见 [E-03 契约与行为](component-site-1.md#contract-and-behavior-2026-11-18)。
-
-站内使用状态见目录。Table 和 DataTable 均由共享包导出，AppShell 和业务数据留在页面层。
+1. 以真实场景定义值、事件、受控边界、默认值和可访问名称。先核对现有原语及组合，避免为单页派生公开 API。涉及共享契约变化先确认。
+2. 同步源码和类型导出、语义样式、[目录](../../apps/docs/src/component-catalog.ts)与[行为来源](../../apps/docs/src/component-behavior.ts)。双语说明、可运行组合、代码及生成核对由 [E-03](component-site-1.md) 承接。
+3. 由调用方负责异步结果。保存失败保留输入并显示原因。区分加载、禁用、只读与错误。组合检验 Dialog 内浮层、Tab 顺序、Escape 与回焦，核对长文本、明暗、窄屏、粗指针与减少动效。
 
 ## 视觉与失败路径
 
-现代圆角和紧凑留白按[设计条例](../design/design-rules.md)，具体 token 映射按 [F-01](token-foundation.md)。桌面组件控件密度可调（紧凑 / 标准 / 宽松，默认标准），粗指针 / 无指针设备保持至少 44px 的主要控件范围，窄桌面窗口沿用所选桌面密度；焦点与选中不同，浮层可在 Dialog 内正常使用。
-
-组件只输出事件，不替调用方宣称保存成功。IO 失败由页面明确反馈，表单保留输入；只读、禁用、loading 与错误分别判断。Dialog / Menu 的焦点恢复、Select 的键盘、长中文 / English、窄屏与明暗必须在组合页面检查，不能只凭引用 Radix 推断验收通过。
+按[设计条例](../design/design-rules.md)区分焦点与选中、控件尺度与触控命中。依次复现组件用例、[工作台](workbench-preview.md)组合和实际消费的差异。定位到共享逻辑后补回归。消费方遇不兼容按 [E-04](product-adoption.md) 回到原有固定版本。
 
 ## 实施与验收
 
-| 工作项 | 状态 | 依据与限制 |
-| --- | --- | --- |
-| C-02.1 A 批控件与语义样式 | 已完成（本地 React 19 范例） | 十个基础组件由三页直接消费；类型、真实表单与明暗 / 窄屏检查通过 |
-| C-02.2 B 批浮层与反馈 | 已完成（本地 React 19 范例） | 六个反馈 / 浮层组件由 E-02 消费；Select 键盘、不透明菜单、Dialog / Drawer 焦点约束与恢复、失败反馈通过 |
-| C-02.3 状态与兼容验证 | 已完成（本轮限定范围） | 模型测试、浏览器流程和组合检查通过；具体证据与其他平台 / 辅助技术等未覆盖面归开发记录 |
-| C-02.4 组件用法与状态展示 | 已完成（本地 React 19 用例；旧单页参考已于 2026-11-25 退役并重定向到 `#/catalog`） | `#/components` 曾提供 27 个共享组件的实际用例、关键 props / 事件、代码与键盘说明（P4 新增 Form、Drawer 底部编排与 DescriptionList 只在独立组件页，旧单页参考保持 27 个）；适用的禁用 / 加载 / 错误 / 只读和长内容可操作；11 月 7 日同步顶部通知与倒计时说明，明暗 / 窄屏验证见开发记录 |
+定向执行 `npm run test:react`、`npm run test:catalog` 和 `npm run type-check`。公开交付前按[质量要求](component-quality.md)复核交互和环境，按[发行手册](release.md)验证产物。站内示例、其他产品和其他平台分别验收。
 
-前三项完成指本轮真实页面的有限组合验收，C-02.4 已补齐独立用法页；这仍不等于每个组件的所有组合或所有消费环境均已验收。之后按页面需求决定新增组件，不以复制组件实现或静态截图替代运行用例。
-
-定向检查为 `npm run type-check`、`npm run test:workbench`、`npm run check:tokens`、`npm run check:notices`；完整基线使用 `npm run build`。浏览器验收由 E-02 的矩阵驱动，日期化证据见[本周记录](../devlogs/2026-W45.md)。不推断 Flutter、其他 React 主版本或产品接入可用。
+首批行为与验收按 2026 年 11 月的范围追溯。下文为历次实现记录。
 
 ## 组件用法页与本轮收敛
 

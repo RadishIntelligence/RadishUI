@@ -1,12 +1,13 @@
 ---
-maintenance: living
+maintenance: frozen
 status: done
 ---
 
 # P4 首版发行准备评估与门禁
 
-首版 `26.12.1` 的渠道决策、迁移前盘点、候选方案和[首次执行记录](../devlogs/2026-W49.md#26121-发行执行)保留在此。第 0–7 节均按 2026-12-02 当时的输入理解。旧包名、待决事项与一次性迁移步骤仅供追溯。
-归属 [G 工程协作与交付](../planning/topics.md#engineering)。复用流程见[发布门禁与操作手册](#p4c-release-gates-2026-12-02)。最近一次受限发行 `26.12.2` 见[W52](../devlogs/2026-W52.md#26122-正式发行pr-10-合并master-回灌-dev-与显式授权合并条款同步)。
+本页保留首版 `26.12.1` 的渠道决策、迁移前盘点与候选方案。第 0–7 节按 2026-12-02 当时的输入理解，包括旧包名、待决事项与一次性迁移步骤。首版已完成受限发行，结果见[首次执行记录](../devlogs/2026-W49.md#26121-发行执行)。
+
+本页归属 [G 工程协作与交付](../planning/topics.md#engineering)。后续发行按 [G-04 受限组件包发行手册](release.md)执行。
 
 ## 0. 已确认决策（2026-12-02）
 
@@ -155,21 +156,7 @@ P4-B 已采用以下方案（不新增构建依赖）：
 
 ## 8. P4-C 发布门禁与操作手册
 
-- 版本占位符 `<version>` 代表已确认的日历版本，如 `26.12.2`。先核对本次授权、目标提交和回滚基线。手册本身不授予发行、远端或部署权限。
-- 发行环境仅允许 `master` 上的运行，由所有者 `laugh0608` 审批。仓库允许 Actions，发布和消费者检查分别使用仓库 `GITHUB_TOKEN` 的 `packages: write` 与 `packages: read`。
-- 本地门禁：
-  - `npm run release:check` 构建并检查双包内容、导出、类型、样式和依赖。根 workspace 与展示站必须保持 `private: true`，两个受限发行包均不得设为 `private: true`。
-  - `npm run release:check -- --publish --expect-version <version>` 额外要求干净工作区与指定版本匹配。两种检查模式均不发布。
-  - 本地另核对 `npm run check`、`npm run test:interaction` 与 `npm run pack:verify`，具体范围见[仓库治理](../development/repository-governance.md#验证入口与-ci)。
-- 发布工作流：`.github/workflows/release.yml`，仅 `workflow_dispatch`；`npm-release` Environment 由所有者审批；输入 `version` / `dist_tag`（`next` / `latest`）/ `dry_run`（默认 `true`）。使用 `GITHUB_TOKEN`（`packages: write`）先发布 tokens，再发布 React。`latest` 入口要求双包的 `next` 已指向目标版本，并用 `npm dist-tag add` 提升原版本。正式运行后，独立的 `packages: read` job 在临时目录认证安装对应 dist-tag，校验包版本、类型、CSS、构建与消费者回滚。Git tag 和 GitHub Release 另行创建。`check-repo` 校验两项任务的合同。
-- 发布顺序（发行批次）：
-  1. 同步根与各包版本、lockfile、包说明、变更记录与生成物。核对发行声明和实际发布状态。首版包名迁移与移除私有标记无需重复。
-  2. 在已提交的干净候选上执行上述检查，核对目标版本、许可与回滚方案。
-  3. 推送 / 合并到 `master`（按停止线单独授权；工作流需在默认分支可见），在 Actions 手动 dispatch，先 `dry_run: true` 验证，再 `dry_run: false`、`dist_tag: next`。
-  4. 等待 `next` 运行中的 `Registry Consumer` 成功。流水线使用仓库的 `GITHUB_TOKEN`；外部获授权的消费者配置 `@radishintelligence:registry=https://npm.pkg.github.com`，通过持有 `read:packages` 的 classic PAT 安装 `@radishintelligence/radish-ui-react@next`，并保留变更前的锁文件。
-  5. 用相同版本、`dist_tag: latest` 和 `dry_run: false` 调度提升双包的 dist-tag。`Registry Consumer` 通过后，在发版提交上创建 `v<version>-release` tag 和 GitHub Release。
-- 回滚：`npm deprecate` 问题版本 + 发布补丁；已有上一稳定版时，`npm dist-tag` 指回上一稳定版。首次采用前没有包版本可降级，消费者还原接入提交及锁文件并执行 `npm ci`。删除已发布版本须另行取得所有者授权，并核对 GitHub Packages 当时的删除条件。版本号不重用。
-- 后续发行的推送、合并、Environment 配置、调度、tag 与 Release 均须按本次任务的具体授权执行。
+现行门禁、操作顺序、消费验收与失败恢复已迁至 [G-04 受限组件包发行手册](release.md)。首版执行过程见 [P4-C 发布门禁](../devlogs/2026-W49.md#p4-c-发布门禁)和 [26.12.1 发行执行](../devlogs/2026-W49.md#26121-发行执行)。
 
 ## 9. 证据与引用
 

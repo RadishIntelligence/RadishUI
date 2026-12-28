@@ -38,4 +38,4 @@ maintenance: normative
 - [站点变更记录](../../apps/docs/src/changelog.ts)按日期登记组件与展示站的变化。版本同步、构建和站点上线均不能单独证明包已发行。
 - 不为普通开发提交创建 tag；tag / Release 只在发行任务中创建，并另行授权。
 - `dev` → `master` 的晋级只在发版或所有者主动要求时执行；日常开发不频繁合并主线，发版任务中再确认推送、PR 检查与部署的范围。
-- 正式发行须按[根 LICENSE](../../LICENSE)取得相应授权，并完成构建与类型导出、支持矩阵、回滚和发布门禁。首版 `26.12.1` 于 2026-12-02 发布（`v26.12.1-release`），当前版本 `26.12.2` 于 2026-12-26 发布（`v26.12.2-release`）。发布工作流 `.github/workflows/release.yml` 由手动触发，`npm-release` Environment 由所有者审批，发布使用 `GITHUB_TOKEN` 的 `packages: write`。后续调度、包发布、tag 和 Release 仍需所有者授权。[发行手册](../features/release-readiness.md#p4c-release-gates-2026-12-02) · [26.12.2 发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)
+- 正式发行须按[根 LICENSE](../../LICENSE)取得相应授权，并完成构建与类型导出、支持矩阵、回滚和发布门禁。首版 `26.12.1` 于 2026-12-02 发布（`v26.12.1-release`），当前版本 `26.12.2` 于 2026-12-26 发布（`v26.12.2-release`）。发布工作流 `.github/workflows/release.yml` 由手动触发，`npm-release` Environment 由所有者审批，发布使用 `GITHUB_TOKEN` 的 `packages: write`。后续调度、包发布、tag 和 Release 仍需所有者授权。[发行手册](../features/release.md) · [26.12.2 发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)

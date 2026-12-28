@@ -30,6 +30,7 @@ maintenance: living
 | --- | --- | --- |
 | C-01 首个 React 组件 | [Button 工程预览](../features/react-button.md) | 历史基线，E-01 |
 | C-02 React 共享组件 | [组件合同与验收](../features/react-workbench-components.md) | F-01、F-02、E-02、E-03 |
+| C-03 组件质量与生命周期 | [采用状态与质量验收](../features/component-quality.md) | C-02、E-03、E-04 |
 
 <a id="examples"></a>
 
@@ -42,7 +43,7 @@ maintenance: living
 | E-01 展示站工程预览 | [首次运行](../features/docs-preview.md) | 历史基线，C-01、G-02 |
 | E-02 工作台代表页 | [页面、数据与验收](../features/workbench-preview.md) | F-02、C-02 |
 | E-03 组件站与模式 | [目录、用法和生成链路](../features/component-site-1.md) | C-02、G-02 |
-| E-04 产品采用与升级 | [RadishX 全站采用记录](../features/radishx-refactor-plan.md) | F-02 试点、C-02、G-04 |
+| E-04 产品采用与升级 | [采用、升级与回滚](../features/product-adoption.md) | F-02 试点、C-02、G-04 |
 
 <a id="engineering"></a>
 
@@ -55,7 +56,7 @@ maintenance: living
 | G-01 仓库与协作治理 | [实施与验收](../development/repository-governance.md#实施与验收) | 全部专题 |
 | G-02 展示站托管 | [部署说明](../deployment/hosting.md) | E-02、E-03 |
 | G-03 初始工程集成 | [初始化验收](../features/bootstrap.md) | 历史基线，F-01、C-01、E-01 |
-| G-04 受限组件包发行 | [发行门禁](../features/release-readiness.md#p4c-release-gates-2026-12-02) | F-01、C-02、E-04 |
+| G-04 受限组件包发行 | [发行门禁](../features/release.md) | F-01、C-02、E-04 |
 
 ## 配套资料
 
@@ -64,3 +65,5 @@ maintenance: living
 | [家族组件需求盘点](../features/family-component-demand.md) | C-02 | 需求抽样 |
 | [家族 UI 归集](../features/family-ui-consolidation.md) | C-02 | 共性与产品边界 |
 | [版本化文档](../features/versioned-docs.md) | E-03 | 快照触发条件 |
+| [RadishX 全站采用记录](../features/radishx-refactor-plan.md) | E-04 | 路线 1 的受控产物与验收 |
+| [首版发行准备](../features/release-readiness.md) | G-04 | 首版决策与迁移 |

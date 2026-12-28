@@ -1,25 +1,29 @@
 ---
 maintenance: living
-status: done
 ---
 
-# 组件站 1.0
+# E-03 组件站、示例与机器说明
 
-状态：2026-11-17 所有者确认作为下一阶段；2026-11-19 完成 P0 三页用法复审并进入 P1，P1 同日完成：30 个条目（27 个组件与 Card / Section / Table 页面原语）均有独立页；2026-11-21 完成 P2 的源码类型、JSDoc 与默认值生成，手写契约只保留回退字段；同日 P3 起步：逐组件行为归属与 a11y 声明进入同一契约来源，示例深度覆盖六组（106 个示例），每示例支持主题 / 密度预览；2026-11-22 代码高亮经构建期生成落地，交互断言以 Playwright 入仓并进入 CI（新增开发依赖经所有者确认），P3 收口；同日按所有者确认的「调用方校验 + 共享 Form 编排」完成 P4 首项 Form 与字段校验，并在资源新建与文档编辑表单采用；同日完成 Drawer 底部编排（同组件方位扩展，不新增浮层）。2026-11-23 先做家族真实用量审计，按证据把 P4 下一项定为 DescriptionList（描述列表）并落地共享原语，替换工作台 3 处页面级 property-list；同日按所有者复审意见修订组件页布局（1184 内容宽、≥1100px 右侧目录、窄屏抽屉、章节深链），并完成 Safari / Firefox 定向复验；随后进入 P5，完成 `#/changelog` 变更记录页与 `#/icons` 图标参考页。2026-11-24 完成组件站 1.0 验收收口审计（32 页 × 1440 / 390 × 明暗共 128 次加载，无产品级差距），`test:interaction` 扩至 24 项并固化全量结构、390 溢出与暗色代表页检查；同日推进 P5-③ 站点搜索（`#/search`，侧栏与窄屏页头入口），交互断言增至 25 项；随后完成 P4-④ InputNumber（33 个条目 / 29 个组件，设置页每页条数接入资源库分页，偏好存储 v3），交互断言 28 项；同日再完成 P4-⑤ Empty（34 个条目 / 30 个组件，目录与资源空态采用），交互断言 29 项；Safari 27 / Firefox 159 对 P5 三页、InputNumber、Empty 与设置页 / 资源库完成 4 组组合定向复验（296 项 0 失败）。P2 外部采用与 P3 Flutter 暂缓。2026-11-18 按所有者确认增补机器可读契约、行为归属与交互行为测试评估，见[契约与行为](#contract-and-behavior-2026-11-18)。2026-11-25 完成 P5-④ 双语文档两批、旧单页参考退役与跨端证据后，按验收口径完成内部收口（[记录](#closeout-2026-11-25)）：P0–P5 已完成，组件状态标注于 2026-11-29 启用（32 内部稳定 / 3 预览），弃用仍未启用（等真实数据），Slider 等剩余候选转后续扩展；收口后追加 P4-⑥ Upload（当前 35 个条目 / 31 个组件 / 122 个示例 / 89 个搜索条目），并完成 P5-⑤ 组件状态标注（[记录](#p5-status-2026-11-29)）。同日完成组件状态与 Upload 的 Safari / Firefox 定向复验（各 6 组 318 项，0 失败，[记录](#cross-browser-status-upload-2026-11-29)）。2026-12-02 完成 P5-⑥ `llms.txt` 双语：新增英文版 `llms-en.txt` 并与中文版互链，示例代码与预览演示文案保持中文并登记为明确边界（[记录](#p5-llms-bilingual-2026-12-02)）。2026-12-03 完成 P5-⑧ 模式层：新增 `#/patterns` 与 4 个模式页，把共享组件组合成真实场景，并接入搜索、`llms` 与生成式代码高亮（[记录](#p5-patterns-2026-12-03)）。
-主要归属：E：展示与页面范例（组件文档站）/ C：跨平台通用组件；协同 F：视觉基础、G：工程与交付。
-需求输入：[家族组件需求盘点](family-component-demand.md)；既有组件合同见 [C-02](react-workbench-components.md)，页面范例见 [E-02](workbench-preview.md)。
+归属 [E 展示与采用](../planning/topics.md#examples)。[1.0 内部验收](#closeout-2026-11-25)已完成。持续维护范围包含目录、用法深链、模式、演练场、双语说明、搜索与变更记录。站点展示工作区最新内容，历史查询按[版本化文档决议](versioned-docs.md)。
 
 ## 目标
 
-把当前的单页组件展示升级为可用的组件文档站，每个组件有独立页面、可查的 TypeScript API、可复制的用法示例、可搜索的目录，以及键盘 / 可访问性说明。先做深现有 27 个组件（P1 同时纳入 Card / Section / Table 页面原语），再按家族真实需求扩目录（P4 已加入 Form、DescriptionList、InputNumber、Empty 与 Upload，当前 35 个条目：31 个组件与 4 个页面原语），不以组件数量衡量完成度。P2 从同一来源生成组件页 API 表与 `llms.txt` 并检查漂移，P3 将逐组件行为归属与可访问性声明纳入该流程。
+从 [C-02](react-workbench-components.md) 的真实导出到可运行示例，读者能核对适用范围、API、行为来源与采用状态。页面和文本生成共享来源，目录状态由 [C-03](component-quality.md) 解释。
+
+| 变更入口 | 同步办法 | 验收 |
+| --- | --- | --- |
+| [目录](../../apps/docs/src/component-catalog.ts)、[模式](../../apps/docs/src/pattern-catalog.ts)与[路由](../../apps/docs/src/model.ts) | 登记中英名称、摘要、分组、相关条目和章节。旧 `#/components` 归一到 `#/catalog`，保留 `#/components/<id>`、`#/patterns/<id>` 及章节深链 | 目录、详情、前进后退与无效地址回退 |
+| Props、JSDoc、[中文](../../apps/docs/src/component-api.ts)及[英文](../../apps/docs/src/component-api-en.ts)补充 | `npm run api:generate`。复核类型、默认值、必填与多部件归属 | 与实际导出和[行为说明](../../apps/docs/src/component-behavior.ts)一致 |
+| [组件示例](../../apps/docs/src/examples/)、[组合示例](../../apps/docs/src/pattern-examples.tsx)、[演练场](../../apps/docs/src/ComponentPlayground.tsx) | `npm run code:generate`。用真实组件覆盖基础、状态与组合，检查预览和复制的代码 | 明暗、密度、键盘、焦点与窄屏，演练场按条目确认 |
+| 检索和机器说明 | `npm run search:generate`、`npm run llms:generate`。同步中英文说明、关联链接与实际版本范围 | `npm run check:search` 和 `npm run test:catalog` |
+
+生成物漂移时从对应源码、声明、翻译或示例修复，并按依赖顺序重跑受影响的生成器。核对生成差异后运行 `npm run build`。交互修改补 `npm run test:interaction`，视觉或跨环境结论需另有对应证据。代表页组合见 [E-02](workbench-preview.md)。
 
 ## 非目标
 
-- 不发布 npm 包、不提供 CLI / registry、不做公开采用的安装承诺；这些属于 P4 发行范围，需单独授权。
-- 不启动 Flutter、不恢复 P2 外部产品试点；两者等组件站 1.0 达标后另行决定。
-- 不复制 shadcn/ui、Ant Design、Lucide 的内容、素材或实现；只参考信息架构与 API 表达方式。
-- 不为没有页面 / 示例 / 测试的组件提前加壳；不引入第二套图标或字体策略。
-- 不引入跨框架行为层或 Agent 运行时桥接（`@ui-sdk/*`、Agent Bridge / WebMCP）。重评条件见[契约与行为](#contract-and-behavior-2026-11-18)。
+不建平行演示实现，不复制第三方内容，不为尚无用例的组件预置空页。暂不引入跨框架行为层或 Agent 运行时桥接，见[契约与行为](#contract-and-behavior-2026-11-18)。
+
+下文为组件站 1.0 的历史设计与分批验收，P0–P5 仅在该专题内有效。
 
 ## 信息架构
 

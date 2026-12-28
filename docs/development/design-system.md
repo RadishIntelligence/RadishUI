@@ -77,6 +77,6 @@ React 与 Flutter 分别实现，保持颜色角色、层级、状态含义及�
 
 根工作区与展示站保持 `private`。[React](../../packages/react/README.md) 与 [tokens](../../packages/tokens/README.md) 通过受限 GitHub Packages 发行。React 客户端支持范围为 React 19，React 18、SSR / RSC 未验证。Flutter 仅预留目录，未发行 pub 包。
 
-npm 使用家族日历版本 `YY.M.RELEASE`，发行记录见[版本策略](versioning.md)。后续发行须按[根 LICENSE](../../LICENSE)取得相应授权，核对包名、构建、类型导出、支持矩阵和[发行门禁](../features/release-readiness.md#p4c-release-gates-2026-12-02)。
+npm 使用家族日历版本 `YY.M.RELEASE`，发行记录见[版本策略](versioning.md)。后续发行须按[根 LICENSE](../../LICENSE)取得相应授权，核对包名、构建、类型导出、支持矩阵和[发行门禁](../features/release.md)。
 
 产品以明确版本或固定提交采用，记录采用组件、平台、主题 / 变体、例外、验证和回滚目标。共享库变更通过产品升级生效，不自动改写所有产品，也不以浮动最新依赖绕过审阅。API、token 语义和默认视觉可能分别产生迁移成本，不能仅凭 TypeScript 编译成功判断无破坏。
