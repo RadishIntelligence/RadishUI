@@ -13,7 +13,7 @@ maintenance: normative
 ```yaml
 ---
 maintenance: living
-status: open
+status: blocked
 statusNote: 等待上游契约确认（仅 partial / blocked 时必填）
 ---
 ```
@@ -43,13 +43,16 @@ statusNote: 等待上游契约确认（仅 partial / blocked 时必填）
 
 | 分级 | 触发条件 | 必需同步动作 |
 | --- | --- | --- |
-| **A 级** | 改变架构分层、公开契约、安全/隐私边界、数据格式或他人按文档做事的方式 | 同批更新对应专题正文与 `docs/planning/current.md` |
-| **B 级** | 推进既有计划进度、完成阶段验收或切换活跃阻塞 | 仅更新 `docs/planning/current.md`（必要时补周志或记录） |
-| **C 级** | 纯内部实现微调、局部修缺陷、不影响既有文档口径 | 仅写清晰的 Conventional Commit，不制造冗余文档改动 |
+| **A 级** | 改变架构、公开契约、安全或隐私边界、数据格式、用户操作方式 | 同批修订权威规范或子专题及受影响的接入说明，记录验证与限制 |
+| **B 级** | 推进已有计划、完成阶段验收或切换阻塞 | 同批更新主责子专题状态与周志中的实际证据 |
+| **C 级** | 内部微调或局部修复，现有文档仍准确 | 以清晰的 Conventional Commit 记录，重要验证结果归周志 |
+
+A、B 级均核对[当前规划](planning/current.md)。仅在范围、顺位、阻塞、完成条件或停止线变化时改写该页。归属、依赖或主责入口变更同步[专题地图](planning/topics.md)。阶段目标、出口或全局依赖改变再修订[整体规划](planning/roadmap.md)。具体分工见[协作规范](development/collaboration.md#三级规划与唯一进度来源)。
 
 ## 4. 纯导航索引、`deprecated/` 留档与方案写法
 
 - **纯导航 `README.md`**：`docs/README.md` 及各子目录 `README.md` 仅承担导航职责（链接 + 简短标题），不在索引内堆叠长摘要、历史流水或易漂移的文档篇数；子目录已有独立 `README.md` 时，上级索引收敛为一行指针。
+- 已完成的专题用 `maintenance: frozen` 和 `status: done` 定格，正文指向后续维护入口。长篇历史过程按需移至 `docs/archive/`，保留原路径的章节跳转和证据来源。
 - **`deprecated/` 留档区**：已评估并明确决定不再实施、但保留了有价值实测数据或排错证据的方案，归入 `docs/deprecated/`（若尚未建立则按需新建）并标注 `status: closed` 与 `maintenance: frozen`，避免留在活跃规划目录误导后续会话。
 - **方案与 ADR 写法**：
   - 待执行的实施计划直接给出唯一最优方案（不并列多方案推给执行者），写清**契约、边界、数据流与可验证验收标准**，不写死易过期的源码行号与整段改前改后代码；
