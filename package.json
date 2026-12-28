@@ -17,7 +17,7 @@
     "preview": "npm run preview --workspace @radishintelligence/radish-ui-docs",
     "check": "npm run check:repo && npm run test:repo && npm run test:react && npm run test:workbench && npm run test:catalog && npm run check:tokens && npm run check:search && npm run check:notices && npm run type-check",
     "check:repo": "node scripts/check-repo.mjs",
-    "test:repo": "node --test scripts/check-repo.test.mjs",
+    "test:repo": "node --test scripts/check-repo.test.mjs scripts/run-interaction.test.mjs",
     "test:react": "node --test scripts/react-logic.test.mjs",
     "test:workbench": "node --test scripts/workbench.test.mjs",
     "test:catalog": "node --test scripts/component-catalog.test.mjs",
@@ -31,7 +31,7 @@
     "type-check": "tsc --noEmit",
     "code:generate": "node scripts/generate-code.mjs",
     "search:generate": "node scripts/generate-search.mjs",
-    "test:interaction": "npm run build --workspace @radishintelligence/radish-ui-docs && playwright test --config playwright.config.mjs",
+    "test:interaction": "node scripts/run-interaction.mjs && npm run build --workspace @radishintelligence/radish-ui-docs && playwright test --config playwright.config.mjs",
     "build:packages": "npm run build --workspace @radishintelligence/radish-ui-react",
     "pack:verify": "npm run build:packages && npm pack --dry-run --workspace @radishintelligence/radish-ui-react && npm pack --dry-run --workspace @radishintelligence/radish-ui-tokens",
     "release:check": "node scripts/check-release.mjs"
