@@ -15,7 +15,7 @@ export default defineConfig({
   fullyParallel: false,
   ...policy,
   globalSetup: process.platform === 'darwin' ? './scripts/interaction-policy.mjs' : undefined,
-  forbidOnly: Boolean(process.env.CI),
+  forbidOnly: Boolean(process.env.CI || process.env.RADISHUI_INTERACTION_REPORT),
   timeout: 45_000,
   expect: { timeout: 5_000 },
   reporter: process.env.CI ? 'line' : 'list',

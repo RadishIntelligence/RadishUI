@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { interactionPlan, runInteraction } from './run-interaction.mjs';
+import InteractionReporter from './interaction-reporter.mjs';
+import { auditBatch, interactionPlan, runInteraction } from './run-interaction.mjs';
 import verifyRunPolicy, { interactionPolicy } from './interaction-policy.mjs';
 
 test('seatbelt 在构建和加载 Playwright 配置前拒绝，CI 标记不覆盖沙盒', () => {
@@ -49,38 +50,85 @@ test('用假的 worker 级 browser 验证首次启动失败即停止，不能轮
   assert.equal(readFileSync(join(cwd, 'attempts.txt'), 'utf8'), 'attempt\n');
 });
 
-test('沙盒在发起任何子进程之前停止，macOS 全量只构建一次并顺序执行四组', async () => {
+function temporaryOutput(t) {
+  const output = mkdtempSync(join(tmpdir(), 'radishui-coverage-'));
+  t.after(() => rmSync(output, { recursive: true, force: true }));
+  return output;
+}
+
+function simulateReport(flags, env, ids = ['a', 'b', 'c', 'd']) {
+  if (!env.RADISHUI_INTERACTION_REPORT) return;
+  const reporter = new InteractionReporter(env.RADISHUI_INTERACTION_REPORT);
+  const shard = flags.find(flag => flag.startsWith('--shard='));
+  const selected = shard ? [ids[Number(shard.split('=')[1].split('/')[0]) - 1]] : ids;
+  const tests = selected.map(id => ({ id, location: { file: 'example.spec.mjs', line: 1, column: 1 } }));
+  reporter.onBegin({}, { allTests: () => tests });
+  if (shard) for (const item of tests) reporter.onTestEnd(item, { status: 'passed', retry: 0, duration: 10 });
+  reporter.onEnd({ status: 'passed', duration: 12 });
+}
+
+test('沙盒阻断所有子进程，macOS 全量仅构建一次，清点后按顺序执行四组', async t => {
+  const output = temporaryOutput(t);
   const calls = [];
   let active = false;
-  const run = async (_, flags) => {
+  const run = async (_, flags, env) => {
     assert.equal(active, false);
     active = true;
     await Promise.resolve();
     calls.push(flags);
+    simulateReport(flags, env);
     active = false;
   };
-  const opts = { platform: 'darwin', args: [], run };
+  const opts = { platform: 'darwin', args: [], run, output };
   await assert.rejects(runInteraction({ ...opts, env: { CODEX_SANDBOX: 'seatbelt' } }), /启动前停止/);
   assert.equal(calls.length, 0);
   await runInteraction({ ...opts, env: {} });
-  assert.equal(calls.length, 5);
+  assert.equal(calls.length, 6);
   assert.equal(calls[0][1], 'build');
-  for (const [i, flags] of calls.slice(1).entries()) {
+  assert.ok(calls[1].includes('--list'));
+  for (const [i, flags] of calls.slice(2).entries()) {
     assert.ok(flags.includes('--fully-parallel'));
     assert.ok(flags.includes('--workers=1'));
     assert.ok(flags.includes('--shard=' + (i + 1) + '/4'));
   }
+  const dir = join(output, readdirSync(output)[0]);
+  const summary = JSON.parse(readFileSync(join(dir, 'summary.json')));
+  assert.equal(summary.status, 'passed');
+  assert.equal(summary.completed, 4);
+  assert.equal(summary.groups.length, 4);
 });
 
-test('macOS 第一个异常中止后续分片，Linux 和显式选择只执行一次', async () => {
+test('macOS 第一个异常中止后续分片，Linux 和显式选择只执行一次', async t => {
   let count = 0;
+  const output = temporaryOutput(t);
   await assert.rejects(runInteraction({
-    platform: 'darwin', env: {}, args: [],
-    run: async () => { if (++count === 3) throw new Error('failed batch 2'); },
+    platform: 'darwin', env: {}, args: [], output,
+    run: async (_, flags, env) => {
+      if (++count === 4) throw new Error('failed batch 2');
+      simulateReport(flags, env);
+    },
   }), /failed batch 2/);
-  assert.equal(count, 3);
+  assert.equal(count, 4);
+  const summary = JSON.parse(readFileSync(join(output, readdirSync(output)[0], 'summary.json')));
+  assert.equal(summary.status, 'failed');
+  assert.equal(summary.completed, 1);
   assert.deepEqual(interactionPlan('linux', []), [[]]);
   for (const args of [['--list'], ['--grep', '搜索'], ['tests/interaction.spec.mjs:397'], ['--shard=1/2']]) {
     assert.deepEqual(interactionPlan('darwin', args), [args]);
   }
+});
+
+test('清单校验拒绝分片漏跑、重复、未登记、意外重试、跳过和失败', async t => {
+  const passed = { id: 'a', status: 'passed', retry: 0 };
+  const audit = (results, seen = []) => auditBatch(new Set(['a']), new Set(seen), { status: 'passed', tests: [{ id: 'a' }], results });
+  assert.throws(() => audit([]), /未执行/);
+  assert.throws(() => audit([passed, passed]), /重复/);
+  assert.throws(() => audit([passed], ['a']), /重复/);
+  for (const invalid of [{ id: 'b' }, { retry: 1 }, { status: 'skipped' }, { status: 'failed' }]) {
+    assert.throws(() => audit([{ ...passed, ...invalid }]), /清单外|跳过/);
+  }
+  await assert.rejects(runInteraction({
+    platform: 'darwin', env: {}, args: [], output: temporaryOutput(t),
+    run: async (_, flags, env) => simulateReport(flags, env, ['a', 'b', 'c', 'd', 'missing']),
+  }), /未覆盖完整/);
 });
