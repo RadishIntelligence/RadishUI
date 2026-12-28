@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { AGENTS_MAX_BYTES, AGENTS_MAX_LINES, CLAUDE_ENTRY_TEMPLATE, checkAgentEntries, checkCommit, checkDocFrontmatter, checkHistory, checkReleaseWorkflow, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, createErrorCollector, markdownTargets, workflowJobs } from './check-repo.mjs';
+import { requiresMetadata } from './check-docs.mjs';
+import { AGENTS_MAX_BYTES, AGENTS_MAX_LINES, CLAUDE_ENTRY_TEMPLATE, checkAgentEntries, checkCommit, checkDocumentation, checkDocFrontmatter, checkHistory, checkReleaseWorkflow, checkRuleset, checkRulesets, checkText, checkVersions, checkWorkflow, createErrorCollector, markdownTargets, workflowJobs } from './check-repo.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const workflow = read('.github/workflows/pr-check.yml');
@@ -93,6 +94,88 @@ test('文本拒绝 BOM、CRLF、缺少换行、空白、冲突和损坏 JSON', (
 
 test('Markdown 检查普通链接与引用定义，忽略围栏代码', () => {
   assert.deepEqual(markdownTargets('[文档](../README.md#标题)\n![图片](<image file.png>)\n[ref]: path.md\n```md\n[示例](not-a-file.md)\n```\n'), ['../README.md#标题', 'image file.png', 'path.md']);
+});
+
+const mapFile = 'docs/planning/topics.md';
+const queueFile = 'docs/planning/current.md';
+const feature = 'docs/features/widget.md';
+const baseDoc = '---\nmaintenance: living\n---\n';
+const taskRow = '| 有需求 | [C-01](../features/widget.md) 演示 | 验收 |';
+const mapRow = '| C-01 组件 | [组件](../features/widget.md) | E |';
+const mapHeader = '## C：组件\n\n| 子专题 | 主责入口 | 协同 |\n| --- | --- | --- |\n';
+const queueHeader = '## 接下来的事项\n\n| 条件 | 交付 | 验收 |\n| --- | --- | --- |\n';
+
+function docsErrors(changes = {}) {
+  const sources = new Map(Object.entries({
+    [feature]: baseDoc + '# 示例\n',
+    [mapFile]: baseDoc + mapHeader + mapRow,
+    [queueFile]: baseDoc + queueHeader + taskRow,
+    ...changes,
+  }));
+  const collector = createErrorCollector();
+  checkDocumentation(sources, file => sources.has(file), collector);
+  return collector.errors.join('\n');
+}
+
+test('章节支持同页、跨页、重名标题、显式锚点、编码和引用定义，忽略代码示例', () => {
+  const page = baseDoc + [
+    '# 渐进 升级！', '## 渐进 升级！', '<a id="manual"></a>',
+    '[重复](#渐进-升级-1)', '[跨页](../planning/topics.md#c组件)', '[自定义](#manual)',
+    '[ref]: <widget.md?lang=en#%E6%B8%90%E8%BF%9B-升级>', '[外部](https://example.org/#other)',
+    '`[示例](#missing)`', '  ~~~md', '# 忽略', '[围栏](#missing)', '  ~~~~',
+  ].join('\n');
+  assert.equal(docsErrors({ [feature]: page }), '');
+  const errors = docsErrors({ [feature]: page + '\n[坏](#忽略) [编码](#%XX) [越界](../../../x.md) [缺](./lost.md)' });
+  for (const match of [/无效章节 #忽略/, /无效链接编码/, /链接超出仓库/, /无效相对链接/]) assert.match(errors, match);
+});
+
+test('表格检测表头、分隔行与数据行列数，支持转义竖线和省略两侧竖线', () => {
+  const page = baseDoc + '表头 | 说明\n:--- | ---:\n字段 | `x\\|y`\n\n```\n| A | B |\n| --- |\n```\n';
+  assert.equal(docsErrors({ [feature]: page }), '');
+  const errors = docsErrors({ [feature]: page + '| A | B |\n| --- |\n| 多 | 一 | 列 |\n' });
+  assert.match(errors, /表格应有 2 列，实际 1 列/);
+  assert.match(errors, /表格应有 2 列，实际 3 列/);
+});
+
+test('新增或修改文档需要维护模式，旧文仅按原路径及原文豁免，导航例外', () => {
+  const old = 'docs/devlogs/2026-W45.md';
+  assert.equal(requiresMetadata(old, read(old)), false);
+  assert.equal(docsErrors({ 'docs/README.md': '# 目录\n' }), '');
+  for (const source of ['# 新文\n', '---\nstatus: done\n---\n', '---\nmaintenance: living\n']) {
+    assert.match(docsErrors({ [feature]: source }), /缺少有效的 frontmatter maintenance/);
+  }
+  assert.equal(requiresMetadata(old, read(old) + '变更\n'), true);
+  assert.equal(requiresMetadata('docs/changed.md', read(old)), true);
+});
+
+test('专题必须唯一归属，配套资料只能指向已登记主责，编号与大专题一致', () => {
+  const extra = 'docs/features/details.md';
+  const support = '\n\n## 配套资料\n\n| 资料 | 主责编号 |\n| --- | --- |\n| [资料](../features/details.md) | C-01 |';
+  const withExtra = suffix => docsErrors({ [extra]: baseDoc, [mapFile]: baseDoc + mapHeader + mapRow + suffix });
+  assert.equal(withExtra(support), '');
+  assert.match(docsErrors({ [feature]: baseDoc + '# C-02 组件\n' }), /与主责文档标题/);
+  assert.match(withExtra(''), /缺少专题归属/);
+  assert.match(withExtra(support.replace('C-01', 'C-99')), /未登记主责编号/);
+  assert.match(withExtra('\n' + mapRow), /重复专题编号/);
+  assert.match(withExtra('\n' + mapRow.replace('C-01', 'C-02')), /重复归属/);
+  assert.match(withExtra('\n' + mapRow.replace('C-01', 'E-01')), /与所属大专题不符/);
+});
+
+test('调度拒绝冻结、仅供参考、错绑或未登记入口，允许在正文回溯历史', () => {
+  const frozen = '---\nmaintenance: frozen\nstatus: done\n---\n';
+  const reference = '---\nmaintenance: living\nauthority: reference\n---\n';
+  for (const source of [frozen, reference]) assert.match(docsErrors({ [feature]: source }), /冻结或参考资料/);
+  const queue = baseDoc + queueHeader + taskRow;
+  assert.match(docsErrors({ [queueFile]: queue.replace('C-01', 'C-99') }), /已登记的主责专题/);
+  assert.match(docsErrors({ [queueFile]: queue.replace('../features/widget.md', 'topics.md') }), /与 C-01 的主责入口不符/);
+  assert.match(docsErrors({ [queueFile]: baseDoc }), /调度表/);
+  const archived = '../archive/old.md';
+  assert.match(docsErrors({
+    [mapFile]: baseDoc + mapHeader + mapRow.replace('../features/widget.md', archived),
+    [queueFile]: queue.replace('../features/widget.md', archived),
+    'docs/archive/old.md': baseDoc,
+  }), /冻结或参考资料/);
+  assert.equal(docsErrors({ 'docs/archive/old.md': frozen, [queueFile]: queue + '\n\n## 证据\n[历史](../archive/old.md)' }), '');
 });
 
 test('Ruleset 拒绝直接绕过、弱化检查、错误分支与额外审批', () => {

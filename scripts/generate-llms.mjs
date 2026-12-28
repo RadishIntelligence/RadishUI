@@ -5,65 +5,70 @@ import { componentCatalog, componentGroups } from '../apps/docs/src/component-ca
 import { patternCatalog } from '../apps/docs/src/pattern-catalog.ts';
 import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
 import { behaviorSourceLabels, behaviorTopicLabels } from '../apps/docs/src/component-api-types.ts';
+import { latestReleaseUrl, siteVersion } from '../apps/docs/src/site-version.ts';
 
 const root = new URL('../', import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
 
-export function buildLlmsText() {
-  return buildDocument('zh');
+export function buildLlmsText(workspaceVersion = pkg.version) {
+  return buildDocument('zh', workspaceVersion);
 }
 
-export function buildLlmsTextEn() {
-  return buildDocument('en');
+export function buildLlmsTextEn(workspaceVersion = pkg.version) {
+  return buildDocument('en', workspaceVersion);
 }
 
-function header(locale) {
+function header(locale, workspaceVersion) {
   const primitiveCount = componentCatalog.filter(entry => entry.group === 'primitives').length;
   const componentCount = componentCatalog.length - primitiveCount;
-  const releaseTag = `v${pkg.version}-release`;
-  const releaseUrl = `https://github.com/RadishIntelligence/RadishUI/releases/tag/${releaseTag}`;
   if (locale === 'en') {
     return [
       '# RadishUI',
       '',
-      `> RadishUI is the React design system and component documentation site from RadishIntelligence. The React and tokens packages are published as ${pkg.version} (latest) on restricted GitHub Packages; configure the @radishintelligence registry and read credentials before importing.`,
+      `> RadishUI is the React design system and component documentation site from RadishIntelligence. The latest confirmed release of the React and tokens packages is ${siteVersion} on restricted GitHub Packages. Configure the @radishintelligence registry and read credentials before importing.`,
       '',
-      `- Docs channel: Workspace latest / next (latest release: ${pkg.version}, ${releaseUrl})`,
-      `- Version boundary: This file reflects Workspace latest / next and may include components, page primitives, `
-        + `or props not yet shipped in the stable release package (${pkg.version}). Before calling newer primitives `
-        + `or props, verify the actual installed version of \`@radishintelligence/radish-ui-react\` and `
-        + `\`@radishintelligence/radish-ui-tokens\` in the target project's \`package.json\`.`,
+      '- Docs channel: Workspace latest / next',
+      `- Workspace package version: ${workspaceVersion}`,
+      `- Latest confirmed release: ${siteVersion} (${latestReleaseUrl})`,
+      '- Version boundary: This workspace may include components, page primitives, or props that have yet to ship. '
+        + 'Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.',
+      '- Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.',
       `- Entries: ${componentCatalog.length} (${componentCount} components + ${primitiveCount} page primitives)`,
       `- Patterns: ${patternCatalog.length}`,
       '- Docs: https://ui.radishx.com',
       '- Chinese: https://ui.radishx.com/llms.txt',
       '',
-      'This file is generated from `apps/docs/src/component-catalog.ts`, the props types / JSDoc / destructured defaults in `packages/react/src`, the API fallbacks in `component-api.ts`, and the behavior declarations in `component-behavior.ts`; run `npm run llms:generate` to update it, and `npm run test:catalog` checks drift.',
+      'Releases come from `site-version.ts` and the workspace version from the root `package.json`. '
+        + 'Entries use `component-catalog.ts`, React props, JSDoc and defaults in `packages/react/src`, API fallbacks in `component-api.ts`, and behavior in `component-behavior.ts`. '
+        + 'Run `npm run llms:generate` to update and `npm run test:catalog` to check for drift.',
       '',
     ];
   }
   return [
     '# RadishUI',
     '',
-    `> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。React 与 tokens 包已通过受限 GitHub Packages 发布 ${pkg.version}（latest）；导入前需配置 @radishintelligence registry 与读取凭据。`,
+    `> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。React 与 tokens 包最近确认的受限 GitHub Packages 发行版本为 ${siteVersion}。导入前需配置 @radishintelligence registry 与读取凭据。`,
     '',
-    `- 文档通道：工作区最新 / next（最近正式发行：${pkg.version}，${releaseUrl}）`,
-    `- 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 ${pkg.version}）的新组件、`
-      + `页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 \`package.json\` 中实际安装的 `
-      + `\`@radishintelligence/radish-ui-react\` 与 \`@radishintelligence/radish-ui-tokens\` 版本。`,
+    '- 文档通道：工作区最新 / next',
+    `- 工作区包版本：${workspaceVersion}`,
+    `- 最近确认发行：${siteVersion}（${latestReleaseUrl}）`,
+    '- 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。',
+    '- 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。',
     `- 条目：${componentCatalog.length} 个（${componentCount} 个组件 + ${primitiveCount} 个页面原语）`,
     `- 模式：${patternCatalog.length}`,
     '- 文档：https://ui.radishx.com',
     '- English: https://ui.radishx.com/llms-en.txt',
     '',
-    '本文件由 `apps/docs/src/component-catalog.ts`、`packages/react/src` 的 props 类型 / JSDoc / 解构默认值、`component-api.ts` 的 API 回退与 `component-behavior.ts` 的行为声明生成；运行 `npm run llms:generate` 更新，`npm run test:catalog` 检查漂移。',
+    '确认发行取自 `site-version.ts`，工作区版本取自根 `package.json`。'
+      + '组件条目由 `component-catalog.ts`、`packages/react/src` 的 props 类型、JSDoc、解构默认值、`component-api.ts` 的 API 回退与 `component-behavior.ts` 的行为声明生成。'
+      + '运行 `npm run llms:generate` 更新，`npm run test:catalog` 检查漂移。',
     '',
   ];
 }
 
-function buildDocument(locale) {
+function buildDocument(locale, workspaceVersion) {
   const en = locale === 'en';
-  const lines = header(locale);
+  const lines = header(locale, workspaceVersion);
   if (patternCatalog.length) {
     lines.push(en ? '## Patterns' : '## 模式（Patterns）', '');
     for (const pattern of patternCatalog) {
@@ -94,6 +99,7 @@ function buildDocument(locale) {
       lines.push(en
         ? `- Page: https://ui.radishx.com/#/components/${entry.id}`
         : `- 页面：https://ui.radishx.com/#/components/${entry.id}`);
+      lines.push(en ? `- Site status: ${entry.status}` : `- 站内状态：${entry.status}`);
       lines.push(en ? `- Summary: ${entry.summaryEn}` : `- 摘要：${entry.summary}`);
       lines.push(en ? '- Import:' : '- 导入：', '', '```ts', ...doc.importCode.split('\n'), '```', '');
       lines.push(en ? 'Props:' : '属性：', '');

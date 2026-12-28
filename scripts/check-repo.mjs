@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, lstatSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname, relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { checkDocuments } from './check-docs.mjs';
+export { markdownTargets } from './check-docs.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const CLAUDE_ENTRY_TEMPLATE = '# Claude Code Entry\n\nSee @AGENTS.md\n';
@@ -98,9 +101,8 @@ function extractFrontmatter(source) {
   return fields;
 }
 
-export function checkDocFrontmatter(file, source, collector) {
+export function checkDocFrontmatter(file, source, collector, fields = extractFrontmatter(source)) {
   const target = collector ?? createErrorCollector();
-  const fields = extractFrontmatter(source);
   if (!fields) return target.errors;
   if (Object.hasOwn(fields, 'maintenance')) {
     target.check(
@@ -138,13 +140,14 @@ export function checkDocFrontmatter(file, source, collector) {
   return target.errors;
 }
 
-export function markdownTargets(source) {
-  // 检查文档内普通内联链接和引用定义；跳过围栏代码，不解析外部 URL 或标题锚点。
-  const prose = source.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, '');
-  return [
-    ...prose.matchAll(/!?\[[^\]\n]*\]\((<[^>]+>|[^\s)]+)(?:\s+["'][^\n]*?["'])?\)/g),
-    ...prose.matchAll(/^ {0,3}\[[^\]\n]+\]:\s*(<[^>]+>|\S+)/gm),
-  ].map((match) => match[1].replace(/^<|>$/g, ''));
+export function checkDocumentation(sources, exists, collector) {
+  const documents = new Map();
+  for (const [file, source] of sources) {
+    const fields = extractFrontmatter(source);
+    if (file.startsWith('docs/')) checkDocFrontmatter(file, source, collector, fields);
+    documents.set(file, { source, fields });
+  }
+  checkDocuments(documents, exists, collector);
 }
 
 export function checkRuleset(ruleset) {
@@ -318,6 +321,7 @@ function main() {
     collector.run(() => checkAgentEntries(read('AGENTS.md'), read('CLAUDE.md')));
   }
   const files = new Set(git(['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter(Boolean));
+  const markdown = new Map();
   for (const file of files) {
     if (!has(file)) continue; // 已删除的非必需文件不再读取。
     if (lstatSync(resolve(root, file)).isSymbolicLink()) {
@@ -332,22 +336,9 @@ function main() {
       continue;
     }
     collector.run(() => checkText(file, source));
-    if (file.startsWith('docs/') && file.endsWith('.md')) {
-      checkDocFrontmatter(file, source, collector);
-    }
-    if (file.endsWith('.md')) for (const target of markdownTargets(source)) {
-      if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(target)) continue;
-      const path = decodeURIComponent(target.split(/[?#]/)[0]);
-      if (!path) continue;
-      const destination = resolve(root, dirname(file), path);
-      const inside = relative(root, destination);
-      if (inside.startsWith('..') || inside.startsWith('/')) {
-        collector.errors.push(`${file}：链接超出仓库 ${target}`);
-        continue;
-      }
-      collector.check(existsSync(destination), `${file}：无效相对链接 ${target}`);
-    }
+    if (file.endsWith('.md')) markdown.set(file, source);
   }
+  checkDocumentation(markdown, has, collector);
   const rulesetFiles = [
     '.github/rulesets/master-protection.json',
     '.github/rulesets/shared-branch-protection.json',

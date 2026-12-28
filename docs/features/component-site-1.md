@@ -16,15 +16,15 @@ maintenance: living
 | --- | --- | --- |
 | [目录](../../apps/docs/src/component-catalog.ts)、[模式](../../apps/docs/src/pattern-catalog.ts)与[路由](../../apps/docs/src/model.ts) | 登记中英名称、摘要、分组、相关条目和章节。旧 `#/components` 归一到 `#/catalog`，保留 `#/components/<id>`、`#/patterns/<id>` 及章节深链 | 目录、详情、前进后退与无效地址回退 |
 | Props、JSDoc、[中文](../../apps/docs/src/component-api.ts)及[英文](../../apps/docs/src/component-api-en.ts)补充 | `npm run api:generate`。复核类型、默认值、必填与多部件归属 | 与实际导出和[行为说明](../../apps/docs/src/component-behavior.ts)一致 |
-| [组件示例](../../apps/docs/src/examples/)、[组合示例](../../apps/docs/src/pattern-examples.tsx)、[演练场](../../apps/docs/src/ComponentPlayground.tsx) | `npm run code:generate`。用真实组件覆盖基础、状态与组合，检查预览和复制的代码 | 明暗、密度、键盘、焦点与窄屏，演练场按条目确认 |
-| 检索和机器说明 | `npm run search:generate`、`npm run llms:generate`。同步中英文说明、关联链接与实际版本范围 | `npm run check:search` 和 `npm run test:catalog` |
+| [组件示例](../../apps/docs/src/examples/)、[组合示例](../../apps/docs/src/pattern-examples.tsx) | `npm run code:generate` 生成组件、模式、图标与主题代码高亮。用真实组件覆盖基础、状态与组合 | 核对预览与复制内容、明暗、密度、键盘、焦点和窄屏 |
+| [Props Playground](../../apps/docs/src/ComponentPlayground.tsx) | 在[配置目录](../../apps/docs/src/playground/)按组登记参数与示例，运行时使用 `formatCode` | 按条目检查参数联动、复制、恢复和缺省值 |
+| 检索和机器说明 | `npm run search:generate`、`npm run llms:generate`。逐项对照目录状态，核实中英说明的工作区版本、已确认发行和关联链接 | `npm run check:search` 和 `npm run test:catalog` |
 
 生成物漂移时从对应源码、声明、翻译或示例修复，并按依赖顺序重跑受影响的生成器。核对生成差异后运行 `npm run build`。交互修改补 `npm run test:interaction`，视觉或跨环境结论需另有对应证据。代表页组合见 [E-02](workbench-preview.md)。
 
 ## 非目标
 
 不建平行演示实现，不复制第三方内容，不为尚无用例的组件预置空页。暂不引入跨框架行为层或 Agent 运行时桥接，见[契约与行为](#contract-and-behavior-2026-11-18)。
-
 
 <a id="contract-and-behavior-2026-11-18"></a>
 

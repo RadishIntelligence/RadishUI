@@ -2,11 +2,11 @@
 
 Radish 家族共享设计系统：集中维护视觉基础、通用组件与可运行的界面范例，让设计改进通过版本升级服务多个产品。
 
-RadishUI 展示站是设计系统与演示工作台的统一 Web 入口，包含 Bento 实景首页、全站浮动 Theme Studio、站点搜索、视觉基础、70 条目可视缩略图组件目录、交互式 Props Playground、企业级综合演练场、模式目录、图标参考、变更记录、平台与接入，以及资源库、文档与偏好设置三页 Workbench 演示工作台。本地 `dev` 现已覆盖 **70 个目录条目**（56 个组件与 14 个页面/全局原语；按站内真实页面采用诚实分为 49 内部稳定 / 21 预览），后续顺位见[当前规划](docs/planning/current.md)。Flutter 暂为预留目录。
+展示站将设计系统与 Workbench 放在一个 Web 入口。可从组件目录查阅双语 API，在 Theme Studio 和 Props Playground 试用主题与参数，通过模式页和综合演练场查看组合，再到资源库、文档和偏好页验证实际用法。Flutter 暂为预留目录。
 
-React 组件和语义 token 已通过受限 GitHub Packages 发布至 **`26.12.2`**（`latest` 与 `next` 均指向该版本）。认证、安装与支持范围见 [RadishUI 26.12.2 发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)。
+React 组件和语义 token 通过受限 GitHub Packages 发行。最近确认的版本为 [`26.12.2`](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)。工作区文档反映最新代码，使用前核对消费方锁文件和对应发行说明。
 
-组件状态由[目录](apps/docs/src/component-catalog.ts)与[站内页面导入检查](scripts/component-catalog.test.mjs)共同约束。内部稳定表示本站真实页面采用。产品升级按具体版本、页面和回滚路径独立验证。浏览器全量与增量验证、等效视口重排测试的证据范围见[架构说明](docs/architecture/overview.md#平台边界)。
+[中文](apps/docs/public/llms.txt)与[英文](apps/docs/public/llms-en.txt)机器说明列出工作区版本、最近确认发行和各条目状态。[内部稳定](docs/features/component-quality.md)表示本站真实页面采用。[产品升级](docs/features/product-adoption.md)按具体版本、页面和回滚路径独立验证。另见[平台与验收边界](docs/architecture/overview.md#平台边界)和[当前规划](docs/planning/current.md)。
 
 ## 项目结构
 

@@ -10,7 +10,7 @@ export interface ComponentEntry {
   /** 英文摘要，与 `summary` 同源维护；英文切换下由目录、组件页与搜索展示。 */
   summaryEn: string;
   /**
-   * 生命周期来源：`stable` 已被工作台或站内真实页面采用；`preview` 只有组件页示例。
+   * `stable` 已被工作台或站内真实页面采用。`preview` 尚无真实页面采用，示例和演练场不计入。
    * `test:catalog` 扫描站内真实页面的导入，保持状态与实际承载一致。
    */
   status: ComponentStatus;

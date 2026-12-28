@@ -34,7 +34,7 @@ maintenance: normative
 
 - 修改版本时同步根 `package.json`、各包 `package.json` 与 `package-lock.json`。
 - `npm run check:repo` 校验版本符合日历格式、各包一致、lockfile 同步；任一不一致即失败。
-- 展示站和双语机器说明反映工作区最新内容。稳定版入口指向 GitHub Release。文档历史快照的启动条件与评估结果统一见[版本化文档决议](../features/versioned-docs.md)。
+- 展示站和双语机器说明反映工作区最新内容。双语说明将根清单的工作区版本与[最近确认发行](../../apps/docs/src/site-version.ts)分列。候选提版时保留上一次确认的版本、tag 与 Release 链接。双包和 GitHub Release 验收后按[发行手册](../features/release.md#消费验收与发行记录)更新并复验。文档历史快照的启动条件与评估结果统一见[版本化文档决议](../features/versioned-docs.md)。
 - [站点变更记录](../../apps/docs/src/changelog.ts)按日期登记组件与展示站的变化。版本同步、构建和站点上线均不能单独证明包已发行。
 - 不为普通开发提交创建 tag；tag / Release 只在发行任务中创建，并另行授权。
 - `dev` → `master` 的晋级只在发版或所有者主动要求时执行；日常开发不频繁合并主线，发版任务中再确认推送、PR 检查与部署的范围。

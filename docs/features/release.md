@@ -26,7 +26,7 @@ maintenance: living
 ## 本地候选与验证
 
 1. 按[版本策略](../development/versioning.md)确认 `<version>`，格式为 `YY.M.RELEASE`，不含 `v`。同步根、展示站、React 和 tokens 的 `package.json`、React 对 tokens 的精确依赖及根 `package-lock.json`。核对两包 README、LICENSE、导出与兼容说明。首版的改名和移除私有标记无需重复。
-2. 对照[站点版本](../../apps/docs/src/site-version.ts)、[变更记录](../../apps/docs/src/changelog.ts)与[双语说明生成器](../../scripts/generate-llms.mjs)。当前 `test:workbench` 要求 `siteVersion` 与根版本一致，双语说明也从根版本推导发行链接。提版会提前改变展示内容，须单独核对发行措辞与实际状态。按需用 `npm run llms:generate` 和 `npm run search:generate` 重建产物。
+2. 候选提版时更新[变更记录](../../apps/docs/src/changelog.ts)及受影响的产物，运行 `npm run llms:generate` 和 `npm run search:generate`。[双语说明](../../scripts/generate-llms.mjs)的工作区版本来自根清单，正式发行仍使用[最近确认版本](../../apps/docs/src/site-version.ts)。候选阶段保留原发行链接。
 3. 使用仓库指定的 Node 24 和已就绪的依赖，在根目录执行下列本地验证。按本批影响补充[视觉、交互与兼容验证](../development/design-system.md#验收与证据)，记录失败及未覆盖项。
 
 ```bash
@@ -61,6 +61,8 @@ npm run release:check
 该检查覆盖临时项目的安装与撤销。tokens 通过精确依赖解析，其 dist-tag 仍需单独核对。真实产品按固定版本、真实页面和原有锁文件另验升级与回滚。外部获授权的消费者需配置 `@radishintelligence:registry=https://npm.pkg.github.com` 和有效读取权限，见 [React 接入说明](../../packages/react/README.md)。不得将凭据写入仓库、示例或日志。
 
 双包及两次消费验收通过后，在相应授权范围内为实际发行提交创建 `v<version>-release` Git tag 和 GitHub Release。工作流不创建这两项。核对 tag 指向与发行说明，复核站点中英发行入口、包说明与[文档通道](versioned-docs.md#现行决议)。文档 `next` 表示工作区内容，registry 的 `next` 表示包分发标签。
+
+确认双包、消费、Git tag 与 GitHub Release 后，再更新 `siteVersion` 及[中英交互测试](../../tests/interaction.spec.mjs)的发行断言。同步版本策略与发行记录，重新运行 `npm run llms:generate`、`npm run build`、`npm run test:interaction`。核对展示站和机器说明的稳定链接，记录本地修订与生产实际生效时间。此步不自动触发新一轮部署。
 
 周志分别登记 PR 与合并提交、预演和两次正式运行、两包版本与标签、消费及回滚结果、Git tag、Release、生产部署和未完成项。可追溯示例见[首版发行](../devlogs/2026-W49.md#26121-发行执行)与[第二版发行](../devlogs/2026-W52.md#26122-正式发行pr-10-合并master-回灌-dev-与显式授权合并条款同步)。
 

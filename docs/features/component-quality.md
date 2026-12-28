@@ -15,7 +15,7 @@ maintenance: living
 | `preview` 预览 | 尚无真实页面采用。独立文档、组件示例、Props Playground 和综合演练场可以演示该能力 | [综合演练场](../../apps/docs/src/PlaygroundPage.tsx)的 Image 可打开灯箱，仍是预览 |
 | `stable` 内部稳定 | 工作台、文档编辑、应用外壳等真实页面已使用组件完成任务 | [设置页](../../apps/docs/src/SettingsPage.tsx)使用 Popconfirm 确认恢复默认，取消时保留草稿并回焦 |
 
-两类条目都维护双语契约、示例与适用的交互检查。目录状态不承诺接口冻结、视觉批准、全平台支持、产品采用或包发行。当前目录没有弃用状态。
+两类条目都维护双语契约、示例与适用的交互检查。目录状态不承诺接口冻结、视觉批准、全平台支持、产品采用或包发行。当前目录没有弃用状态。[中文](../../apps/docs/public/llms.txt)和[英文](../../apps/docs/public/llms-en.txt)机器说明逐项列出目录状态。调整采用范围后运行 `npm run llms:generate` 与 `npm run test:catalog`。
 
 [目录检查](../../scripts/component-catalog.test.mjs)对照预览 ID 列表，扫描 `apps/docs/src/` 顶层 TSX 的共享包具名导入，排除组件示例、详情模板、演练场和模式相关文件。匹配名包含目录名称及生成 API 行标出的关联组件名。模式目录和模式示例另有检查，只组合内部稳定的条目。
 

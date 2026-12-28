@@ -71,16 +71,16 @@ git rev-list --left-right --count origin/master...origin/dev
 
 ## 验证入口与 CI
 
-仅改文档时，提交前至少运行 `npm run check:repo` 和 `npm run test:repo`。检查器核对本地相对链接的目标路径，章节锚点和内容时效需另行核对。涉及生成物、实现或视觉时按影响增加相应验证。
+仅改文档时，提交前至少运行 `npm run check:repo` 和 `npm run test:repo`。检查器按[文档编写标准](../STANDARDS.md)核对本地链接和结构。仍需人工复核内容时效、证据资格与判断依据。涉及生成物、实现或视觉时按影响增加相应验证。
 
 | 入口 | 覆盖 |
 | --- | --- |
-| `npm run check:repo` | 必需文件、根入口、文本和 JSON、已有文档元数据的受控值、相对路径、版本和治理配置契约、工作区与暂存区 diff 空白 |
+| `npm run check:repo` | 必需文件、根入口、文本和 JSON、文档元数据、路径与章节、表格列数、专题归属与调度入口、版本和治理配置契约、工作区与暂存区 diff 空白 |
 | `npm run check:repo -- --base-ref <base-sha> --head-ref <head-sha>` | 在仓库检查上追加 PR 差异与真实提交信息检查，base 无效则失败 |
 | `npm run test:repo` | 治理检查器的正常与拒绝用例 |
 | `npm run test:react` | Node 24 运行日期时间、树、颜色、数据表、级联、动态列表和穿梭框的纯逻辑测试，浏览器交互另验 |
 | `npm run test:workbench` | 本地数据校验、资源筛选、分页边界、文档标题解析、路由与站点搜索索引覆盖 / 匹配 |
-| `npm run test:catalog` | 组件目录、站内页面导入与组件状态、模式组合、双语 API 和行为、示例、高亮及双语 llms 生成物漂移 |
+| `npm run test:catalog` | 组件目录、站内页面导入与组件状态、模式组合、双语 API 和行为、示例、高亮及双语 llms 逐项状态、工作区提版与确认发行分离、生成物漂移 |
 | `npm run check:tokens` | JSON 与生成 CSS 一致性 |
 | `npm run check:search` | 站点搜索生成物与组件目录、模式、图标参考、变更记录及页面清单一致 |
 | `npm run check:notices` | lockfile、安装包许可文本与展示站第三方声明一致性 |

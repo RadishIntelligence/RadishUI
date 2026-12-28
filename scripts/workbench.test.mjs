@@ -95,11 +95,13 @@ test('site search matches names, roles, aliases and changelog details', () => {
   assert.equal(searchSite(siteSearchEntries, '   ').length, siteSearchEntries.length);
 });
 
+test('site links use the confirmed calendar release and its tag', () => {
+  assert.match(siteVersion, /^\d{2}\.(?:[1-9]|1[0-2])\.[1-9]\d*$/, '正式发行版本必须符合 YY.M.RELEASE');
+  assert.equal(latestReleaseTag, `v${siteVersion}-release`);
+  assert.equal(latestReleaseUrl, `https://github.com/RadishIntelligence/RadishUI/releases/tag/${latestReleaseTag}`);
+});
+
 test('changelog records stay sorted and link to existing pages', () => {
-  const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
-  assert.equal(siteVersion, version, '展示站版本需与 package.json 一致');
-  assert.equal(latestReleaseTag, `v${version}-release`, '最近发行 tag 需与展示站版本一致');
-  assert.equal(latestReleaseUrl, `https://github.com/RadishIntelligence/RadishUI/releases/tag/v${version}-release`, '最近发行说明链接需指向对应 tag');
   const dates = changelog.map(entry => entry.date);
   assert.deepEqual(dates, [...dates].sort().reverse(), '变更记录按日期倒序');
   assert.equal(new Set(dates).size, dates.length, '变更记录日期不重复');

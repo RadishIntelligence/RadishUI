@@ -1,15 +1,18 @@
 # RadishUI
 
-> RadishUI is the React design system and component documentation site from RadishIntelligence. The React and tokens packages are published as 26.12.2 (latest) on restricted GitHub Packages; configure the @radishintelligence registry and read credentials before importing.
+> RadishUI is the React design system and component documentation site from RadishIntelligence. The latest confirmed release of the React and tokens packages is 26.12.2 on restricted GitHub Packages. Configure the @radishintelligence registry and read credentials before importing.
 
-- Docs channel: Workspace latest / next (latest release: 26.12.2, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)
-- Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.2). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
+- Docs channel: Workspace latest / next
+- Workspace package version: 26.12.2
+- Latest confirmed release: 26.12.2 (https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)
+- Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
+- Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
 - Entries: 70 (56 components + 14 page primitives)
 - Patterns: 6
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
 
-This file is generated from `apps/docs/src/component-catalog.ts`, the props types / JSDoc / destructured defaults in `packages/react/src`, the API fallbacks in `component-api.ts`, and the behavior declarations in `component-behavior.ts`; run `npm run llms:generate` to update it, and `npm run test:catalog` checks drift.
+Releases come from `site-version.ts` and the workspace version from the root `package.json`. Entries use `component-catalog.ts`, React props, JSDoc and defaults in `packages/react/src`, API fallbacks in `component-api.ts`, and behavior in `component-behavior.ts`. Run `npm run llms:generate` to update and `npm run test:catalog` to check for drift.
 
 ## Patterns
 
@@ -68,6 +71,7 @@ This file is generated from `apps/docs/src/component-catalog.ts`, the props type
 ### Button
 
 - Page: https://ui.radishx.com/#/components/button
+- Site status: stable
 - Summary: Seven action variants (including soft / outline / danger-soft) and sm / md / lg sizes; loading keeps focus and blocks repeated activation.
 - Import:
 
@@ -102,6 +106,7 @@ Related: IconButton, Dialog
 ### IconButton
 
 - Page: https://ui.radishx.com/#/components/icon-button
+- Site status: stable
 - Summary: Icon-only button with a required label; ghost by default, inheriting Button's sizes, loading, and focus behavior.
 - Import:
 
@@ -137,6 +142,7 @@ Related: Button, Tooltip
 ### FormField
 
 - Page: https://ui.radishx.com/#/components/form-field
+- Site status: stable
 - Summary: Associates field labels, hints, and errors; Input / Textarea / Select read the field context automatically.
 - Import:
 
@@ -167,6 +173,7 @@ Related: Input, Textarea, Select
 ### Form
 
 - Page: https://ui.radishx.com/#/components/form
+- Site status: stable
 - Summary: Native form semantics and submission gate supporting vertical / horizontal / inline layouts, dynamic FormList rows, and first-error focus without rendering error copy.
 - Import:
 
@@ -210,6 +217,7 @@ Related: FormField, Input, CheckboxGroup
 ### Input
 
 - Page: https://ui.radishx.com/#/components/input
+- Site status: stable
 - Summary: Single-line text input with outline / filled surfaces, affixes, one-click clear, showCount character counter, and Input.Password visibility toggle.
 - Import:
 
@@ -265,6 +273,7 @@ Related: FormField, Textarea, InputOTP
 ### InputNumber
 
 - Page: https://ui.radishx.com/#/components/input-number
+- Site status: stable
 - Summary: Controlled numeric input and stepping: min / max / step, arrow keys, and clamping on blur; the up and down buttons stay out of the Tab order.
 - Import:
 
@@ -306,6 +315,7 @@ Related: FormField, Input, Pagination
 ### Textarea
 
 - Page: https://ui.radishx.com/#/components/textarea
+- Site status: stable
 - Summary: Multiline text input supporting showCount character counts, read-only, disabled, and field errors while preserving vertical resize.
 - Import:
 
@@ -341,6 +351,7 @@ Related: FormField, Input
 ### InputOTP
 
 - Page: https://ui.radishx.com/#/components/input-otp
+- Site status: preview
 - Summary: Six-digit verification code input with automatic advance, paste handling, and per-cell error association; an Enter callback can take over submission.
 - Import:
 
@@ -379,6 +390,7 @@ Related: Input, FormField
 ### Select
 
 - Page: https://ui.radishx.com/#/components/select
+- Site status: stable
 - Summary: Controlled select supporting option groups, leading icons, keyboard highlighting, and field association; sm for chrome, md for forms.
 - Import:
 
@@ -416,6 +428,7 @@ Related: FormField, RadioGroup
 ### Combobox
 
 - Page: https://ui.radishx.com/#/components/combobox
+- Site status: stable
 - Summary: Searchable single-select combobox supporting groups, keyword filtering, keyboard navigation, and FormField context.
 - Import:
 
@@ -458,6 +471,7 @@ Related: Select, Command, FormField
 ### MultiSelect
 
 - Page: https://ui.radishx.com/#/components/multi-select
+- Site status: preview
 - Summary: Searchable multi-select tag dropdown with grouped filtering, +N overflow folding, Backspace removal, one-click clear, and FormField context.
 - Import:
 
@@ -502,6 +516,7 @@ Related: Combobox, Select, TagInput
 ### Cascader
 
 - Page: https://ui.radishx.com/#/components/cascader
+- Site status: preview
 - Summary: Multi-level hierarchical cascader supporting click or hover expansion, change-on-select, cross-column keyboard navigation, and custom path display.
 - Import:
 
@@ -544,6 +559,7 @@ Related: Select, MultiSelect, FormField
 ### Slider
 
 - Page: https://ui.radishx.com/#/components/slider
+- Site status: stable
 - Summary: Single-value and range slider supporting stepping, arrow-key nudging, coarse-pointer hit targets, and FormField validation.
 - Import:
 
@@ -579,6 +595,7 @@ Related: InputNumber, Progress, FormField
 ### ColorPicker
 
 - Page: https://ui.radishx.com/#/components/color-picker
+- Site status: preview
 - Summary: Zero-dependency native color picker with a 2D HSV saturation/value board, hue bar, validated HEX input, and preset swatches.
 - Import:
 
@@ -611,6 +628,7 @@ Related: Theme, Input, Popover
 ### Calendar
 
 - Page: https://ui.radishx.com/#/components/calendar
+- Site status: preview
 - Summary: Zero-dependency native Intl calendar supporting day, month, and decade views, disabled rules, and grid keyboard navigation.
 - Import:
 
@@ -643,6 +661,7 @@ Related: DatePicker, DateRangePicker, ConfigProvider
 ### DatePicker
 
 - Page: https://ui.radishx.com/#/components/date-picker
+- Site status: preview
 - Summary: Single-date picker built on Calendar with ISO local date values, disabled bounds, custom formatting, and one-click clear.
 - Import:
 
@@ -681,6 +700,7 @@ Related: Calendar, DateRangePicker, TimePicker
 ### DateRangePicker
 
 - Page: https://ui.radishx.com/#/components/date-range-picker
+- Site status: preview
 - Summary: Dual-month date range picker with hover preview highlighting, preset shortcuts, automatic endpoint ordering, and narrow-screen fallback.
 - Import:
 
@@ -721,6 +741,7 @@ Related: DatePicker, Calendar, TimePicker
 ### TimePicker
 
 - Page: https://ui.radishx.com/#/components/time-picker
+- Site status: preview
 - Summary: Native multi-column time picker supporting hour, minute, and second step lists, quick now fill, arrow-key navigation, and one-click clear.
 - Import:
 
@@ -758,6 +779,7 @@ Related: DatePicker, DateRangePicker, FormField
 ### TreeSelect
 
 - Page: https://ui.radishx.com/#/components/tree-select
+- Site status: preview
 - Summary: Hierarchical tree dropdown supporting single or cascaded multi-select, live search highlighting, +N tag folding, and FormField context.
 - Import:
 
@@ -795,6 +817,7 @@ Related: Tree, MultiSelect, Cascader
 ### TagInput
 
 - Page: https://ui.radishx.com/#/components/tag-input
+- Site status: stable
 - Summary: Tag drafts with deduplication and removal; Enter or the add button commits a draft, and Backspace on an empty input removes the last tag.
 - Import:
 
@@ -828,6 +851,7 @@ Related: Tag, FormField, Input
 ### Upload
 
 - Page: https://ui.radishx.com/#/components/upload
+- Site status: stable
 - Summary: File attachment field: select or drop files, list names / sizes with removal; the caller owns type, size, count validation and progress.
 - Import:
 
@@ -864,6 +888,7 @@ Related: FormField, Button
 ### RadioGroup
 
 - Page: https://ui.radishx.com/#/components/radio-group
+- Site status: stable
 - Summary: Single choice among a few options; arrow keys move and select, and FormField associates the label and error automatically.
 - Import:
 
@@ -898,6 +923,7 @@ Related: FormField, Checkbox, Select
 ### Avatar
 
 - Page: https://ui.radishx.com/#/components/avatar
+- Site status: stable
 - Summary: Initial- or image-based avatar and AvatarGroup stacking (with max and +N overflow pill), three sizes; purely presentational and stays out of the Tab order.
 - Import:
 
@@ -934,6 +960,7 @@ Related: Badge, Tag, Skeleton
 ### Badge
 
 - Page: https://ui.radishx.com/#/components/badge
+- Site status: stable
 - Summary: Numeric badge, 99+ overflow cap, status dot, and inline status indicator across six semantic tones, distinct from StatusBadge.
 - Import:
 
@@ -965,6 +992,7 @@ Related: StatusBadge, Avatar, Tag
 ### Tag
 
 - Page: https://ui.radishx.com/#/components/tag
+- Site status: stable
 - Summary: Neutral tag text; purely presentational, so use StatusBadge rather than Tag for status semantics.
 - Import:
 
@@ -991,6 +1019,7 @@ Related: StatusBadge, TagInput
 ### ToggleGroup
 
 - Page: https://ui.radishx.com/#/components/toggle-group
+- Site status: stable
 - Summary: Segmented single- or multi-select toggle; in single mode, arrow keys select, and multi-select expresses state with aria-pressed.
 - Import:
 
@@ -1028,6 +1057,7 @@ Related: Tabs, RadioGroup
 ### Checkbox
 
 - Page: https://ui.radishx.com/#/components/checkbox
+- Site status: stable
 - Summary: Native checkbox and keyboard behavior supporting indeterminate state and CheckboxGroup context integration.
 - Import:
 
@@ -1062,6 +1092,7 @@ Related: CheckboxGroup, RadioGroup, Switch, FormField
 ### CheckboxGroup
 
 - Page: https://ui.radishx.com/#/components/checkbox-group
+- Site status: preview
 - Summary: Controlled or uncontrolled checkbox group supporting declarative options, composed Checkbox children, vertical/horizontal layout, and FormField semantics.
 - Import:
 
@@ -1098,6 +1129,7 @@ Related: Checkbox, RadioGroup, FormField
 ### Rate
 
 - Page: https://ui.radishx.com/#/components/rate
+- Site status: preview
 - Summary: Star or custom-character rating supporting half steps, clear-on-repeat, read-only display, semantic tooltips, and keyboard stepping.
 - Import:
 
@@ -1135,6 +1167,7 @@ Related: Slider, RadioGroup, FormField
 ### Transfer
 
 - Page: https://ui.radishx.com/#/components/transfer
+- Site status: preview
 - Summary: Dual-pane transfer list with select-all indeterminate checkboxes, per-pane search, disabled items, and vertical stacking on narrow screens.
 - Import:
 
@@ -1172,6 +1205,7 @@ Related: CheckboxGroup, MultiSelect, Tree
 ### Switch
 
 - Page: https://ui.radishx.com/#/components/switch
+- Site status: stable
 - Summary: Boolean switch that applies immediately; Space / Enter toggles, and the caller associates the label explicitly.
 - Import:
 
@@ -1206,6 +1240,7 @@ Related: Checkbox, RadioGroup
 ### Tabs
 
 - Page: https://ui.radishx.com/#/components/tabs
+- Site status: stable
 - Summary: tab / tabpanel association, arrow keys, vertical orientation, and editable add/remove tabs; the list wraps on narrow screens.
 - Import:
 
@@ -1247,6 +1282,7 @@ Related: ToggleGroup, Accordion
 ### StatusBadge
 
 - Page: https://ui.radishx.com/#/components/status-badge
+- Site status: stable
 - Summary: neutral / info / success / warning / danger status labels; the caller provides the text and icon.
 - Import:
 
@@ -1275,6 +1311,7 @@ Related: Tag, InlineAlert
 ### Dialog
 
 - Page: https://ui.radishx.com/#/components/dialog
+- Site status: stable
 - Summary: Controlled dialog with Escape, focus containment, initial focus, and focus return on close.
 - Import:
 
@@ -1311,6 +1348,7 @@ Related: ConfirmDialog, Drawer
 ### ConfirmDialog
 
 - Page: https://ui.radishx.com/#/components/confirm-dialog
+- Site status: stable
 - Summary: Confirmation built on Dialog; initial focus is on cancel, and loading blocks dismissal.
 - Import:
 
@@ -1346,6 +1384,7 @@ Related: Dialog, Button
 ### Accordion
 
 - Page: https://ui.radishx.com/#/components/accordion
+- Site status: preview
 - Summary: Single- or multiple-open accordion; Radix maintains the trigger buttons and content regions.
 - Import:
 
@@ -1378,6 +1417,7 @@ Related: Tabs, Menu
 ### Drawer
 
 - Page: https://ui.radishx.com/#/components/drawer
+- Site status: stable
 - Summary: Four-sided (right, left, top, bottom) drawer with sm / md / lg sizes sharing the Dialog contract.
 - Import:
 
@@ -1416,6 +1456,7 @@ Related: Dialog, ConfirmDialog
 ### Menu
 
 - Page: https://ui.radishx.com/#/components/menu
+- Site status: stable
 - Summary: Named menu on a trigger, supporting disabled items, danger items, links, and separators; focus is maintained by the behavior foundation.
 - Import:
 
@@ -1453,6 +1494,7 @@ Related: Dialog, Tooltip
 ### Popover
 
 - Page: https://ui.radishx.com/#/components/popover
+- Site status: stable
 - Summary: Lightweight interactive overlay supporting side, alignment, arrow, collision avoidance, and symmetric motion; Escape or outside click closes and returns focus.
 - Import:
 
@@ -1488,6 +1530,7 @@ Related: Menu, Tooltip, Dialog
 ### Popconfirm
 
 - Page: https://ui.radishx.com/#/components/popconfirm
+- Site status: stable
 - Summary: Inline popover confirmation supporting warning, danger, and info tones plus automatic async Promise loading states.
 - Import:
 
@@ -1522,6 +1565,7 @@ Related: ConfirmDialog, Popover, Button
 ### ContextMenu
 
 - Page: https://ui.radishx.com/#/components/context-menu
+- Site status: preview
 - Summary: Right-click context menu sharing the MenuItem contract (icons, links, disabled, danger, separators) and symmetric overlay motion.
 - Import:
 
@@ -1549,6 +1593,7 @@ Related: Menu, Popover
 ### HoverCard
 
 - Page: https://ui.radishx.com/#/components/hover-card
+- Site status: preview
 - Summary: Rich preview card shown on hover or focus with configurable open/close delays, placement, and symmetric motion.
 - Import:
 
@@ -1580,6 +1625,7 @@ Related: Popover, Tooltip, Avatar
 ### InlineAlert
 
 - Page: https://ui.radishx.com/#/components/inline-alert
+- Site status: stable
 - Summary: Persistent contextual alert; danger is announced with alert, and the other tones with status.
 - Import:
 
@@ -1606,6 +1652,7 @@ Related: Toast, Tooltip, Input
 ### Empty
 
 - Page: https://ui.radishx.com/#/components/empty
+- Site status: stable
 - Summary: Empty-result or first-use state: icon, title, description, and action; start or center alignment, and it can fill the list area.
 - Import:
 
@@ -1637,6 +1684,7 @@ Related: InlineAlert, Skeleton
 ### Result
 
 - Page: https://ui.radishx.com/#/components/result
+- Site status: stable
 - Summary: Outcome status view with built-in icons for success, info, warning, error, 404, 403, and 500 plus actions and detail content.
 - Import:
 
@@ -1666,6 +1714,7 @@ Related: Empty, InlineAlert, Button
 ### Skeleton
 
 - Page: https://ui.radishx.com/#/components/skeleton
+- Site status: preview
 - Summary: Static placeholder with aria-hidden; the surrounding aria-busy / status communicates loading.
 - Import:
 
@@ -1696,6 +1745,7 @@ Related: Avatar, InlineAlert
 ### Progress
 
 - Page: https://ui.radishx.com/#/components/progress
+- Site status: stable
 - Summary: Linear, circular, and dashboard progress indicators supporting determinate/indeterminate modes, five semantic tones, and custom formatting.
 - Import:
 
@@ -1730,6 +1780,7 @@ Related: Skeleton, StatusBadge, Slider
 ### Spin
 
 - Page: https://ui.radishx.com/#/components/spin
+- Site status: stable
 - Summary: Standalone spinner and container loading overlay with anti-flicker delay, tip copy, aria-busy, and reduced-motion fallback.
 - Import:
 
@@ -1760,6 +1811,7 @@ Related: Progress, Skeleton
 ### Toast
 
 - Page: https://ui.radishx.com/#/components/toast
+- Site status: stable
 - Summary: Provides the stacked Toaster queue and imperative toast() API (with semantic tones and action buttons) alongside the controlled Toast; F8 enters, closing returns focus, and items dismiss automatically.
 - Import:
 
@@ -1805,6 +1857,7 @@ Related: InlineAlert, Button
 ### Tooltip
 
 - Page: https://ui.radishx.com/#/components/tooltip
+- Site status: stable
 - Summary: Short text hint that supplements an accessible name; it does not replace a label, field help, or a required action entry point.
 - Import:
 
@@ -1832,6 +1885,7 @@ Related: Menu, InlineAlert
 ### Pagination
 
 - Page: https://ui.radishx.com/#/components/pagination
+- Site status: stable
 - Summary: Page numbers, page size, and jump; desktop / mobile sizing follows density, and single-page states use progressive disclosure.
 - Import:
 
@@ -1865,6 +1919,7 @@ Related: TableOfContents, Select
 ### TableOfContents
 
 - Page: https://ui.radishx.com/#/components/table-of-contents
+- Site status: stable
 - Summary: Document outline with aria-current on the current section; hrefFor and onNavigate leave navigation to the page.
 - Import:
 
@@ -1894,6 +1949,7 @@ Related: Pagination, Tabs
 ### Breadcrumb
 
 - Page: https://ui.radishx.com/#/components/breadcrumb
+- Site status: stable
 - Summary: Hierarchical path navigation with native nav / ol semantics; marks the active item with aria-current="page" and supports links, button callbacks, and custom separators.
 - Import:
 
@@ -1924,6 +1980,7 @@ Related: TableOfContents, Pagination
 ### Command
 
 - Page: https://ui.radishx.com/#/components/command
+- Site status: stable
 - Summary: Inline command list and ⌘K CommandDialog palette with grouping, shortcut hints, keyboard navigation, and scroll-safe focus return.
 - Import:
 
@@ -1978,6 +2035,7 @@ Related: Combobox, Dialog, Menu
 ### Steps
 
 - Page: https://ui.radishx.com/#/components/steps
+- Site status: preview
 - Summary: Multi-step progress indicator supporting horizontal, vertical, and dot variants, error/finish states, step click navigation, and mobile stacking.
 - Import:
 
@@ -2013,6 +2071,7 @@ Related: Timeline, Progress, Tabs
 ### NavMenu
 
 - Page: https://ui.radishx.com/#/components/nav-menu
+- Site status: preview
 - Summary: Collapsible multi-level sidebar navigation menu supporting nested submenus, badges, links, and collapsed popover submenus.
 - Import:
 
@@ -2054,6 +2113,7 @@ Related: Breadcrumb, Menu, Tree
 ### Card
 
 - Page: https://ui.radishx.com/#/components/card
+- Site status: stable
 - Summary: Content surface with default, muted, and app roles, supporting interactive elevation, asChild, and CardHeader / CardBody / CardFooter slots.
 - Import:
 
@@ -2093,6 +2153,7 @@ Related: Section, Table
 ### Section
 
 - Page: https://ui.radishx.com/#/components/section
+- Site status: stable
 - Summary: Page section: title, eyebrow, description, and sm / md sizes.
 - Import:
 
@@ -2123,6 +2184,7 @@ Related: Card, Table
 ### DescriptionList
 
 - Page: https://ui.radishx.com/#/components/description-list
+- Site status: stable
 - Summary: Metadata description list: native dl semantics with label / value pairs; narrow-column layout for secondary information, where values can be a status or a tag.
 - Import:
 
@@ -2150,6 +2212,7 @@ Related: Card, Section, Table
 ### Table
 
 - Page: https://ui.radishx.com/#/components/table
+- Site status: stable
 - Summary: Native table with an accessible name, optional sticky header, component density, and composable sort / row-selection primitives.
 - Import:
 
@@ -2187,6 +2250,7 @@ Related: TableOfContents, Card
 ### Tree
 
 - Page: https://ui.radishx.com/#/components/tree
+- Site status: preview
 - Summary: Hierarchical tree view with expand motion, cascaded check/indeterminate state, search highlighting, and full tree keyboard navigation.
 - Import:
 
@@ -2234,6 +2298,7 @@ Related: TreeSelect, Cascader, DataTable
 ### DataTable
 
 - Page: https://ui.radishx.com/#/components/data-table
+- Site status: preview
 - Summary: Declarative data table engine with sorting, column filters, left/right fixed columns, row selection, expandable rows, tree rows, and built-in loading/empty states.
 - Import:
 
@@ -2280,6 +2345,7 @@ Related: Table, Pagination, Spin, Empty
 ### Timeline
 
 - Page: https://ui.radishx.com/#/components/timeline
+- Site status: stable
 - Summary: Vertical timeline supporting six semantic dot tones, custom icons, reverse ordering, and a pending loading tail node.
 - Import:
 
@@ -2312,6 +2378,7 @@ Related: Steps, DescriptionList, Badge
 ### Statistic
 
 - Page: https://ui.radishx.com/#/components/statistic
+- Site status: stable
 - Summary: Metric figure primitive with localized number formatting, precision, affixes, trend pills, and loading skeleton.
 - Import:
 
@@ -2343,6 +2410,7 @@ Related: Card, Progress, Skeleton
 ### Image
 
 - Page: https://ui.radishx.com/#/components/image
+- Site status: preview
 - Summary: Media image with a built-in lightbox preview supporting zoom, rotation, error fallback, and scroll-safe focus return.
 - Import:
 
@@ -2375,6 +2443,7 @@ Related: Avatar, Dialog, Card
 ### Typography
 
 - Page: https://ui.radishx.com/#/components/typography
+- Site status: stable
 - Summary: Typography primitives providing Title, Text, and Paragraph with semantic tones, inline code, multi-line ellipsis, and one-click copy.
 - Import:
 
@@ -2416,6 +2485,7 @@ Related: Section, DescriptionList, Tag
 ### Separator
 
 - Page: https://ui.radishx.com/#/components/separator
+- Site status: stable
 - Summary: Horizontal or vertical semantic divider, with decorative controlling whether the separator role is exposed to assistive technology.
 - Import:
 
@@ -2442,6 +2512,7 @@ Related: Section, Card
 ### Theme
 
 - Page: https://ui.radishx.com/#/components/theme
+- Site status: stable
 - Summary: Runtime theme configuration shell that declaratively sets light/dark mode, accent, radius, and density with nested isolation and asChild support.
 - Import:
 
@@ -2472,6 +2543,7 @@ Related: Card, Button
 ### ConfigProvider
 
 - Page: https://ui.radishx.com/#/components/config-provider
+- Site status: stable
 - Summary: Global configuration and locale provider switching built-in zhCN / enUS component dictionaries, default control size, and scoped theme options.
 - Import:
 
@@ -2501,6 +2573,7 @@ Related: Theme, Pagination, Popconfirm
 ### ScrollArea
 
 - Page: https://ui.radishx.com/#/components/scroll-area
+- Site status: stable
 - Summary: Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling with hover or persistent visibility.
 - Import:
 

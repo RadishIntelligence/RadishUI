@@ -6,6 +6,7 @@ import { componentCatalog, componentGroups, filterComponents, findComponent, gro
 import { patternCatalog, patternGroups, findPattern } from '../apps/docs/src/pattern-catalog.ts';
 import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
 import { behaviorSources, behaviorTopics } from '../apps/docs/src/component-api-types.ts';
+import { latestReleaseUrl, siteVersion } from '../apps/docs/src/site-version.ts';
 import { buildLlmsText, buildLlmsTextEn } from './generate-llms.mjs';
 import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
 import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources, buildIconGeneratedCode, buildIconHighlightedCode, buildThemeGeneratedCode, buildThemeHighlightedCode } from './generate-code.mjs';
@@ -454,6 +455,32 @@ test('highlighted code covers every import and example with escaped token markup
   assert.deepEqual([...roles].filter(role => !['a', 'c', 'k', 'n', 's', 't'].includes(role)), []);
 });
 
+test('a workspace version bump leaves confirmed release claims and links unchanged in both languages', () => {
+  const workspace = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+  const [year, month, sequence] = siteVersion.split('.');
+  const candidate = `${year}.${month}.${Number(sequence) + 1}`;
+  for (const [build, field, confirmed] of [
+    [buildLlmsText, '- 工作区包版本：', `- 最近确认发行：${siteVersion}（${latestReleaseUrl}）`],
+    [buildLlmsTextEn, '- Workspace package version: ', `- Latest confirmed release: ${siteVersion} (${latestReleaseUrl})`],
+  ]) {
+    const header = version => build(version).split('\n## ', 1)[0];
+    assert.ok(header().includes(`${field}${workspace}\n`));
+    const next = header(candidate);
+    assert.ok(next.includes(`${field}${candidate}\n`));
+    assert.ok(next.includes(`${confirmed}\n`));
+    assert.equal(next.replace(field + candidate, field + siteVersion), header(siteVersion));
+  }
+});
+
+test('both llms files identify site adoption for each catalog entry', () => {
+  for (const [text, label] of [[buildLlmsText(), '- 站内状态：'], [buildLlmsTextEn(), '- Site status: ']]) {
+    assert.equal(text.split('\n').filter(line => line.startsWith(label)).length, componentCatalog.length);
+    for (const entry of componentCatalog) {
+      assert.ok(text.includes(`/#/components/${entry.id}\n${label}${entry.status}\n`), entry.id);
+    }
+  }
+});
+
 test('llms.txt and llms-en.txt match generated component contracts', () => {
   for (const [file, build] of [['llms.txt', buildLlmsText], ['llms-en.txt', buildLlmsTextEn]]) {
     const target = new URL(`../apps/docs/public/${file}`, import.meta.url);
@@ -462,9 +489,7 @@ test('llms.txt and llms-en.txt match generated component contracts', () => {
   const chinese = buildLlmsText();
   const english = buildLlmsTextEn();
   assert.ok(chinese.includes('工作区最新 / next'));
-  assert.ok(chinese.includes('https://github.com/RadishIntelligence/RadishUI/releases/tag/v'));
   assert.ok(english.includes('Workspace latest / next'));
-  assert.ok(english.includes('https://github.com/RadishIntelligence/RadishUI/releases/tag/v'));
   assert.ok(english.includes('## Patterns'));
   for (const component of componentCatalog) assert.ok(english.includes(component.summaryEn), `${component.id} 缺少英文摘要`);
   for (const pattern of patternCatalog) assert.ok(english.includes(pattern.summary.en), `${pattern.id} 缺少英文摘要`);
