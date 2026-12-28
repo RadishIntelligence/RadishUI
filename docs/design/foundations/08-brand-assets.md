@@ -1,16 +1,20 @@
+---
+maintenance: living
+---
+
 # 08 品牌资产与图标
 
 Workbench 默认没有纸纹、山水、云纹或传统边饰；Brand 如需使用，只能放在弱背景和边缘，不能降低正文、按钮、表单、图表或二维码的可读性。温润首先来自比例、色彩与留白。
 
 Logo、Mascot 与视觉素材不是通用组件的默认内容。RadishX 的萝小白设定、下载与传播许可仍由 [RadishX 素材治理](https://github.com/RadishIntelligence/RadishX/blob/c0f57ae/docs/assets/materials.md)管理；本次未搬运相关素材，也未扩大授权。
 
-同一产品使用一致的图标风格，图标与必要文字共同表达动作或状态。Pen 候选使用应用内置 Lucide 图标，仅作为设计预览；RadishUI 运行时统一使用 `lucide-react`，未复制图标文件到设计资产，也不替产品迁移依赖。
+同一产品使用一致的图标风格，图标与必要文字共同表达动作或状态。历史 Pen 候选使用应用内置 Lucide 图标，仅作为设计预览。
 
 ## 图标策略（2026-11-08）
 
-- RadishUI 与新增共享组件统一使用 `lucide-react` 1.68；16 / 18 / 20 三档尺寸，stroke 2，`currentColor`；不混用第二套图标库。
+- 2026-11-08 初版统一使用 Lucide。2026-12-19 起，共享组件使用[包内 SVG](../../../packages/react/src/Icons.tsx)，保留 `currentColor` 和统一线宽。`lucide-react` 仅由展示站按需导入，业务图标由消费方选择。依赖与许可见[第三方声明](../../development/third-party-dependencies.md)。
 - 可访问名称由按钮 / 链接提供；装饰性图标设置 `aria-hidden`；不用图标替代必要文字。
-- 展示站 `#/icons` 图标参考列出当前实际使用的 lucide-react 图标（分组、搜索与复制导入；数据源 `apps/docs/src/icon-reference.ts`）。新增或替换展示用图标时同步登记，保持尺寸、`currentColor` 与 `aria-hidden` 口径。
+- 展示站 `#/icons` 提供 Lucide 图标参考（分组、搜索与复制导入；数据源 `apps/docs/src/icon-reference.ts`）。新增或替换展示用图标时同步登记，保持尺寸、`currentColor` 与 `aria-hidden` 口径。
 - 品牌 Logo、Mascot、产品标识与插画不属于通用图标，保留独立资产与来源；不复制产品图标或素材。
 - Radish 的 Iconify / MDI、RadishInk 的旧 lucide 记为产品侧例外；本轮不在产品仓迁移，后续升级时再按映射表切换。
 

@@ -11,13 +11,13 @@
 - [版本策略](development/versioning.md)：家族日历版本、npm 映射、tag 与发布前置。
 - [F-02 视觉与资料归集方案](features/visual-baseline-proposal.md)：兄弟项目现状、视觉基准候选、代表页、首批组件与本仓研究进度（设计优先，跨仓尝试已撤回）。
 - [F-03 UI 质感与一致性精修](features/ui-polish-2026-12.md)：2026-12 R1–R7 质感精修与跨端复验签收记录。
-- [F-04 框架级演进计划（M1–M4）](features/v2-framework-evolution.md)：当前活跃演进主线（M1 视觉材质与 M2 动效滑块已完成，下一步推进 M3 组件深度补全与 M4 展示站重构）。
+- [F-04 框架级演进](features/v2-framework-evolution.md) · [F-05 组件库建设](features/antd-parity-roadmap.md)
 - [RadishX 采用 RadishUI 重构](features/radishx-refactor-plan.md)：首个全站产品采用（路线 1）重构计划、三端验收与实战反哺记录。
 - [家族设计资料](design/README.md)：通用基础、参考索引、原生候选及来源 / 撤回记录。
 - [设计条例与约束](design/design-rules.md)：标题与控件说明的准入、交互辨识、密度与风格的默认规则，以及参考图提炼建议和适用例外。
 - [首批 React 组件](features/react-workbench-components.md)、[三代表页运行范例](features/workbench-preview.md)：本仓实施合同、实际行为与验收进度。
 - [组件站 1.0](features/component-site-1.md)、[家族组件需求盘点](features/family-component-demand.md)：组件目录 / 独立页 / API、行为契约与用法深度（已内部收口），以及 2026-11-17 家族仓库只读需求统计。
-- [版本化文档评估](features/versioned-docs.md)：首个正式版本后的版本通道、快照、预览与保留策略评估；结论为暂不实施完整版本化，待第二次发行或外部旧版需求触发。
+- [版本化文档决议与触发条件](features/versioned-docs.md)
 - [ADR 0001](adr/0001-branch-and-pr-governance.md)：分支、合并、回流与 Ruleset 决策。
 - [GitHub 设置与 Rulesets](../.github/rulesets/README.md)：远端目标、启用顺序和回滚。
 - [初始化目标](features/bootstrap.md)：首批范围与验收。

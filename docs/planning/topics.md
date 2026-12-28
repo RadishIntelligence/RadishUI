@@ -1,3 +1,7 @@
+---
+maintenance: living
+---
+
 # 能力专题地图
 
 本页连接[整体规划](roadmap.md)、大专题、子专题及唯一进度来源，不复制子专题任务状态。大专题在本文稳定章节中维护，子专题复用现有文档或单独成文；逻辑层级不要求目录强制搬迁。
@@ -58,7 +62,7 @@ E-03 组件站 1.0 关键演进摘要（详细验收见[组件站 1.0](../featur
 - **2026-11-12 – 11-18**：外部试点暂停（About 采用保留为已闭环记录），启动 E-03 组件站 1.0，先做文档 / API / 用法深度，再按[家族组件需求盘点](../features/family-component-demand.md)扩展目录；增补机器可读契约（API / 行为归属 / `llms.txt`），仍不引入外部行为层。
 - **2026-11-21 – 11-23**：行为归属与 a11y 声明入生成链路（106 示例、每示例主题/密度）；构建期 Shiki 代码高亮与 Playwright 交互断言入仓并进 CI；完成 P4 首项 Form、Drawer 底部方位与 P4-③ DescriptionList，统一组件页 1184 宽与右侧目录/窄屏抽屉并经 Safari / Firefox 定向复验；启动 P5（`#/changelog`、`#/icons`）。
 - **2026-11-24 – 11-25**：完成组件站 1.0 验收审计、P5-③ 站点搜索（`#/search`）、P4-④ InputNumber、P4-⑤ Empty 与 P5-④ 全套双语文档；退役旧 `#/components` 单页参考并重定向到 `#/catalog`，完成 Safari / Firefox 键盘、焦点与英文复验，按口径完成组件站 1.0 内部收口（[E-03 收口](../features/component-site-1.md#closeout-2026-11-25)），随后追加 P4-⑥ Upload。
-- **2026-11-29 – 12-03**：完成 P5-⑤ 组件状态双轨标注（`test:catalog` 源码扫描防漂移）与 Safari / Firefox 定向复验；完成 P5-⑥ `llms-en.txt` 双语互链；完成 P5-⑧ 模式层（`#/patterns` + 4 个组合场景示例）与 P5-⑦ [版本化文档评估](../features/versioned-docs.md)（暂不实施完整版本化，待第二次正式发行或外部旧版需求触发时采用 `next` + `latest stable` 双通道与发布时快照）。
+- **2026-11-29 – 12-03**：组件状态、双语机器说明及模式层已实现。版本快照触发条件以[版本化文档决议](../features/versioned-docs.md)为准。
 
 <a id="engineering"></a>
 

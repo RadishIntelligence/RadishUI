@@ -1,10 +1,14 @@
+---
+maintenance: normative
+---
+
 # 工程结构与边界
 
 ## 技术结构
 
 采用 npm workspaces 管理 React 展示站与共享包。首批使用 React 19、TypeScript、Vite；版本参考家族现有 RadishX 工程固定，Vite 根据本轮依赖审计选择同一主版本的修复版，安装结果由根 `package-lock.json` 锁定。
 
-`apps/docs` 直接引用 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens`。首版 `26.12.1` 已通过受限 GitHub Packages 发行（含 ESM 构建、声明文件、样式接线与 tarball 消费验收）；后续版本发行仍按独立授权执行发布门禁。
+`apps/docs` 使用 workspace 源码及样式。React 和 tokens 通过受限 GitHub Packages 交付，版本与发行证据见[版本策略](../development/versioning.md)。部署站点、发布包和升级产品分别验收。
 
 ## 架构与依赖方向
 
@@ -41,6 +45,9 @@ flowchart LR
 
 ## 平台边界
 
-- React：React 19 共享包已覆盖 **70 个目录条目**（56 个组件与 14 个页面/全局原语；按站内真实页面采用诚实分为 49 内部稳定 / 21 预览），已完成 Chrome、Firefox 159.0.1 与 Safari 27.3 跨端验证，并经 `apps/docs` 与 RadishX 路线 1 真实站点验证；React 18 与 SSR / RSC 尚未验证。
+- React 19 客户端提供 ESM、声明和样式。目录的内部稳定状态由[站内页面导入检查](../../scripts/component-catalog.test.mjs)约束，详情页和演练场可以承载预览能力。React 18、SSR / RSC 尚未验证。
+- 2026-12-23 [全量复验](../features/antd-parity-roadmap.md#2026-12-23-f-05-全量里程碑三端复验chrome--safari--firefox)与 12 月 26 日 [Firefox / Safari 定向增量复验](../devlogs/2026-W52.md#26122-发版前置整理版本化文档决策与-safari--firefox-定向增量复验)分别对应当时的候选。
+- [12 月 25 日的 44 项检查](../devlogs/2026-W52.md#2026-12-25-增量跨端复验与真实-200-整页缩放实测)覆盖高像素密度、等效小视口重排和操作可达性。原生 200% 页面缩放、实体设备、真实屏幕阅读器与 Windows 高对比仍缺直接证据。
+- [RadishX 全站重构](../features/radishx-refactor-plan.md)仅验证受控产物 `da7d505` 的具体采用组合。后续版本、全目录与其他消费环境各自需要证据。
 - Flutter：当前只有目录说明，按所有者决定暂缓启动，未安装 SDK、创建 pub 包或宣称组件可用。
 - egui、Root 与 Godot：根据真实采用需求提供适配，不进入当前运行依赖。

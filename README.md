@@ -6,7 +6,7 @@ RadishUI 展示站是设计系统与演示工作台的统一 Web 入口，包含
 
 React 组件和语义 token 已通过受限 GitHub Packages 发布至 **`26.12.2`**（`latest` 与 `next` 均指向该版本）。认证、安装与支持范围见 [RadishUI 26.12.2 发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)。
 
-组件站 1.0（P0–P5）已于 2026-11-25 内部收口；2026-12-19 至 2026-12-26 期间，在零新增运行依赖前提下（内置 29 个基础 UI SVG 图标与纯原生 `Intl` 日期引擎）陆续完成 [F-04 框架级演进（M1–M3）](docs/features/v2-framework-evolution.md)、[F-05 Antd 级高标准组件库建设（Phase 1–6）](docs/features/antd-parity-roadmap.md)、8 项高频组件采用深化（49 内部稳定 / 21 预览）、活跃源码体量超标清零、模式库（6 项）与 Props Playground（32 项）扩展、Node 24 纯逻辑单测门禁（`test:react` 15/15）与 21 项预览组件无障碍/键盘打磨，并完成 Chrome（59/59）、Firefox 159.0.1 与 Safari 27.3 跨端验证及真实 200% 整页缩放实测；2026-12-26 已通过 PR #10 合入 `master`、完成 Vercel 生产部署并发布受限包 `26.12.2`（`v26.12.2-release`）。外部采用、Flutter 与后续发行仍按任务另行确认。
+组件状态由[目录](apps/docs/src/component-catalog.ts)与[站内页面导入检查](scripts/component-catalog.test.mjs)共同约束。内部稳定表示本站真实页面采用。产品升级按具体版本、页面和回滚路径独立验证。浏览器全量与增量验证、等效视口重排测试的证据范围见[架构说明](docs/architecture/overview.md#平台边界)。
 
 ## 项目结构
 
@@ -48,7 +48,7 @@ npm run build
 
 ## 文档与托管
 
-在线工程预览 [ui.radishx.com](https://ui.radishx.com/) 由 `master` 自动部署。生产版本与核验见[部署说明](docs/deployment/hosting.md#2026-11-08-单一-web-入口晋级)，页面实现与验收见[三代表页专题](docs/features/workbench-preview.md)。
+[展示站](https://ui.radishx.com/) 由 `master` 自动部署。[生产记录](docs/deployment/hosting.md#production-evidence)绑定对应提交。工作区可能含发行后的页面改动，组件消费说明见 [React](packages/react/README.md) 与 [tokens](packages/tokens/README.md)。
 
 [整体规划](docs/planning/roadmap.md) · [专题地图](docs/planning/topics.md) · [当前规划](docs/planning/current.md) · [文档索引](docs/README.md) · [架构](docs/architecture/overview.md) · [协作方式](docs/development/collaboration.md) · [仓库治理](docs/development/repository-governance.md) · [设计系统契约](docs/development/design-system.md) · [版本策略](docs/development/versioning.md) · [贡献指南](CONTRIBUTING.md) · [部署说明](docs/deployment/hosting.md)
 

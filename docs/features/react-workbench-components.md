@@ -1,24 +1,26 @@
+---
+maintenance: living
+---
+
 # C-02：Workbench 首批 React 组件
 
-状态：进行中（2026-11-12 起按 shadcn/ui + lucide + ant.design 对标继续完善；先修同类控件与页面一致性，当前 28 个组件与 C-02.4 用法页为起点（2026-11-22 新增 Form，2026-11-23 新增页面原语 DescriptionList），组件数量不代替完成度；组件目录与独立文档页自 2026-11-17 起归 [E-03](component-site-1.md)，本文件继续维护组件合同与验收）
+本页维护 React 组件合同与首批验收记录。当前 API 见[公开导出](../../packages/react/src/index.ts)与[目录](../../apps/docs/src/component-catalog.ts)。组件站见 [E-03](component-site-1.md)。
 主要归属：[C：跨平台通用组件](../planning/topics.md#components)，协同 F-01 / F-02 与 [E-02 三代表页](workbench-preview.md)。2026-11-04 萝卜SAMA明确授权在本仓 Web 展示站实施；当前现代圆角版作为首轮实现起点，后续视觉仍可调整，不代表产品采用或正式包发行。
 
 ## 范围与依赖
 
-实现位于 `packages/react/src/`，展示站直接导入 `@radishintelligence/radish-ui-react`，无第二份演示组件。React / React DOM 19 范围先行；Flutter、React 18、正式包构建和跨产品迁移不在本轮范围。
+共享包面向 React 19 客户端，提供 ESM、类型与样式。展示站直接消费共享组件。
 
-- `radix@1.8.1`：MIT，采用其 Select、Switch、Tabs、Dialog、DropdownMenu、Tooltip、Toast 行为；RadishUI 负责语义 token、视觉、公开组合及真实页面验证。未采用 Radix Themes、antd 或产品业务依赖。
-- `lucide-react@1.68.0`：ISC，部分 Feather 派生图标保留 MIT 声明；按需导入，统一默认尺寸和语义，不使用运行时全量图标注册表。
-- 两者的 peer 范围包含 React 19，实际运行验证以本仓锁定的 React 19.2.7 为准。完整版本由 lockfile 固定，来源与声明见[第三方依赖](../development/third-party-dependencies.md)。
+- `radix-ui` 提供行为原语。组件包内置 SVG，展示站单独使用 Lucide。依赖范围见[第三方依赖](../development/third-party-dependencies.md)。
 
 ## 组件合同
 
-所有样式消费 `@radishintelligence/radish-ui-tokens` 的语义变量，不引用产品接口、权限、路由或业务模型。当前导出为内部 workspace API；之后的稳定发行另行处理类型构建与消费兼容。
+样式通过 tokens 包消费语义变量，业务模型、权限与路由由产品负责。下表为首批行为摘要。
 
 | 组件 | 输入 / 输出与行为 |
 | --- | --- |
-| Button / IconButton | 保留原生 button 属性、ref、四种 variant 与 loading，增加 sm / md；默认 type=button。loading 保留焦点，设置 aria-disabled / aria-busy 并拦截重复激活；显式 disabled 仍使用原生 disabled。IconButton 的 label 必填；loading 时仅显示 spinner 并替换图标，不与图标叠加 |
-| FormField / Input / Textarea | FormField 提供 label、hint / error、required 与稳定 id；Input / Textarea 读取字段上下文关联 aria-describedby / aria-invalid，也可独立传入原生属性；可选 surface: outline（默认）| filled。Switch 等其他控件由调用方显式关联 id / 标签及所需说明。失败不清空输入 |
+| Button / IconButton | 七种变体，sm / md / lg 三档尺寸。默认 type=button。loading 保留焦点并拦截重复激活。仅 Button 支持 asChild。IconButton 的 label 必填，加载时用 spinner 替换图标 |
+| FormField / Input / Textarea | FormField 提供 label、hint / error、required 与稳定 id；Input / Textarea 读取字段上下文关联 aria-describedby / aria-invalid，也可独立传入原生属性；可选 surface: outline（默认）或 filled。Switch 等其他控件由调用方显式关联 id / 标签及所需说明。失败不清空输入 |
 | Form | 调用方校验的表单编排：包装原生 form 并接管提交（noValidate），提交时调用 `validate()` 取以字段 id 为键的错误，全部通过才调用 `onValidSubmit`，未通过回调 `onInvalid` 并把焦点移到 DOM 顺序中第一个错误字段；不计算规则、不渲染错误文案，错误状态与 FormField error 仍由调用方维护；资源新建与文档编辑表单已采用 |
 | Select | 受控 value / onValueChange、options、placeholder、disabled / required；可选 surface: outline（默认）/ filled、size: sm（chrome 13px）/ md（表单，桌面 13 / 触屏 16）；触发值和箭头分离，浮层不透明，支持当前值、键盘、滚动与碰撞避让；已展开时再次点按触发器收起，触控关闭以同一次点按开始时的展开状态为准；outline 触发器 hover 时边界加深，filled 沿用背景变化；选项的键盘焦点由 `data-highlighted` 高亮承担，不叠加 1px 环；强制颜色下背景高亮会被系统色覆盖，改用 2px 系统色描边 |
 | Checkbox / Switch | Checkbox 保留原生表单与键盘行为，Switch 使用受控 checked / onCheckedChange；标签、禁用、焦点与选择状态分别表达。未选中 hover 加深边界 / 轨道，选中 hover 使用 action-hover；禁用不响应 hover |
@@ -34,13 +36,13 @@
 | Skeleton | width / height（CSS 长度或数字）、className / style；纯展示占位并 aria-hidden；外层用 aria-busy / status 说明加载中，加载完成移除；减少动效时保持静态 |
 | Dialog / Drawer | 受控 open / onOpenChange，标题、可选说明、正文与 footer；role: dialog（默认）/ alertdialog；支持 Escape、焦点约束、可指定初始焦点并恢复入口；菜单项打开时关闭后回到菜单触发器；`closeDisabled` 可在 loading 时禁用头部关闭按钮。关闭按钮 32px 可视、44px 命中由共享组件提供。Drawer 是同一弹层合同：`side="right"`（默认）从侧边滑入，`side="bottom"` 为底部抽屉，方位只改编排、不改变 Escape、焦点约束与回焦 |
 | Menu | trigger 与具名 items，支持禁用、危险项、分隔与链接 / 动作；键盘、关闭与焦点由行为基础维护；焦点项以 `data-highlighted` 高亮表达，不叠加 1px 环；强制颜色下改用 2px 系统色描边 |
-| ConfirmDialog | 基于 Dialog 的确认组合：open / onOpenChange、title、description、children、confirmLabel / cancelLabel、tone: default | danger、loading、onConfirm；初始焦点在取消，loading 时拦截关闭并禁用头部关闭按钮，确认按钮保留焦点并带 aria-disabled / aria-busy，role=alertdialog |
+| ConfirmDialog | 基于 Dialog 的确认组合：open / onOpenChange、title、description、children、confirmLabel / cancelLabel、tone: default 或 danger、loading、onConfirm；初始焦点在取消，loading 时拦截关闭并禁用头部关闭按钮，确认按钮保留焦点并带 aria-disabled / aria-busy，role=alertdialog |
 | InlineAlert | info / success / warning / danger，错误以 alert 播报，其余状态使用 status；必要说明不只放在 Tooltip |
 | Toast / Tooltip | Toast 以顶部胶囊提供可关闭的短时反馈，关闭按钮显示剩余时间，悬停 / 聚焦暂停，超时自动关闭；区域名随 `label` 本地化并带 F8 提示，F8 / Tab 进入提示后关闭会先回到打开它的控件、其次回到进入提示前的位置，viewport 与胶囊在键盘焦点下显示 1px token 环；Tooltip 补充已有可访问名称；不替代持久错误、字段帮助或必要操作入口 |
 
 本表记录已确认的组件行为。组件站 P3 已于 2026-11-21 把逐组件行为来源声明落在 `apps/docs/src/component-behavior.ts`，并经生成器输出到组件页与 `llms.txt`；组合行为按来源拆条，完整清单以生成物为准。页面、合同与实际行为不一致时，按[设计系统契约](../development/design-system.md)核对并修正过期的说明或发生回归的实现。登记范围见 [E-03 契约与行为](component-site-1.md#contract-and-behavior-2026-11-18)。
 
-A 批 10 个基础组件与 B 批 6 个反馈 / 浮层组件由三代表页实际消费。第二版运行基线累计 24 个组件，随后为资源新建新增 TagInput，2026-11-14 新增 Pagination 与 TableOfContents，2026-11-22 新增 Form，当前共 28 个；2026-11-23 新增页面原语 DescriptionList（目录 32 个条目：28 个组件与 4 个页面原语）。AppShell、表格和业务数据仍属于展示站组合；分页与目录已抽为共享原语。 2026-11-12 起进入组件与视觉完善阶段：逐项审计现有组件与 shadcn/ui 的范围、状态、键盘 / 焦点、明暗与页面承载，按批次修订；新增组件必须有 Workbench 页面使用位置。
+站内使用状态见目录。Table 和 DataTable 均由共享包导出，AppShell 和业务数据留在页面层。
 
 ## 视觉与失败路径
 
@@ -421,6 +423,6 @@ Safari 的指针激活不一定自动聚焦按钮；Button 在执行 onClick 前
 经 RadishX 全站采用重构反哺与 [F-04 框架级演进](v2-framework-evolution.md) M1 / M2 落地，共享 React 包新增以下向后兼容能力与行为合同（均已入 `dev` 并经 `build` / `pack:verify` / 41 项 Playwright 回归验收）：
 
 - **零图标库运行时强依赖（`2c9ef86`）**：内置 11 个基础 UI SVG 图标（`packages/react/src/Icons.tsx`），从 `packages/react/package.json` 移除 `lucide-react` 强依赖，仅保留 `radix-ui` 与 `@radishintelligence/radish-ui-tokens`。
-- **`Button` / `IconButton`（`da7d505`、`2c9ef86`、`d3ee009`）**：新增 `asChild`（复用 `radix-ui` `Slot.Slot`，保持链接语义并拦截禁用/加载态激活）、`size="lg"`（`38px`）与 7 档 `variant`（`'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'`，`ghost` 改为静息透明）；按钮圆角改为跟随 `--rd-radius-button`。
+- **`Button` / `IconButton`（`da7d505`、`2c9ef86`、`d3ee009`）**：仅 Button 新增 `asChild`（复用 `radix-ui` `Slot.Slot`，保持链接语义并拦截禁用/加载态激活）、`size="lg"`（`38px`）与 7 档 `variant`（`'primary' | 'soft' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'`，`ghost` 改为静息透明）；按钮圆角改为跟随 `--rd-radius-button`。
 - **`Card` / `ToggleGroup` / `Toast` / `StatusBadge`（`da7d505`、`2c9ef86`、`d3ee009`）**：`Card` 新增 `interactive`；`ToggleGroup` 新增 `iconOnly`、`shape="rounded"` 与 `ToggleGroupItem` 的 `ariaLabel` / `title`；`Toast` 新增 `offsetTop` 与 `triggerKey` 并升级为卡片式抬升面；`StatusBadge` 新增 `tone="accent"`，并将 `info` 徽标与 `InlineAlert` 默认信息态独立至 `--rd-state-info`。
 - **M2 动效引擎与滑块合同（`9eb3c66`）**：`TabsList` 与单选 `ToggleGroup` 接入内部 `useSlidingIndicator.ts` 物理滑动指示器（多选与窄屏折行自动回退单项药丸）；`Dialog` / `Drawer` / `Select` / `Menu` / `Tooltip` 补齐 `[data-state="closed"]` 对称退场动画，且 `Dialog` / `Drawer` 的 `onCloseAutoFocus` 统一采用 `focus({ preventScroll: true })` 防止退场回焦干扰锚点滚动；`Checkbox` 升级为左向右 SVG 路径勾绘、`Select` 展开箭头旋转 `180deg`，全部受 `prefers-reduced-motion` 与 `forced-colors` 保护（详见 [05 动效](../design/foundations/05-motion.md#2026-12-19-m2-动效引擎与触感微交互)）。

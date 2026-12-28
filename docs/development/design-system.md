@@ -1,3 +1,7 @@
+---
+maintenance: normative
+---
+
 # 设计系统变更与接入契约
 
 RadishUI 服务多个产品，统一视觉决策、组件语义和关键状态。当前具体能力以[架构](../architecture/overview.md)和[当前规划](../planning/current.md)为准；本文规定能力增长时的边界，不把规划写成已实现支持。
@@ -20,13 +24,14 @@ React 与 Flutter 分别实现，保持颜色角色、层级、状态含义及�
 ## 同类控件的尺寸与复用
 
 - 同一视觉模式只允许一个共享实现和一组共享尺寸变量；页面通过 `size` / variant 等语义参数选择尺寸，不得用页面 CSS 改 padding、font-size、height、radius 或覆盖共享变量。
-- 分段控件（Tabs / ToggleGroup）由同一组 `--rd-segmented-*` 变量驱动。`md`（导航 tabs）：list padding 3px、item padding 0 10px（垂直留白由最小高度提供）、font 13px、line-height 1.2；桌面轨道 34 / 药丸 28，移动轨道随密度 38 / 42 / 46 / 药丸 32 / 36 / 40；`lg`（工具条筛选）：list 3、item padding 0 10px、font 13px，与 `md` tabs 完全同尺寸（桌面 34 / 28，移动 38–46 / 32–40）；`sm`：list 2px、item 24px、item padding 2px 8px、font `--rd-font-size-xs`。工作台按上下文传 `size="md"` 或 `size="lg"`，页面只传 `size`。触屏下分段控件与按钮保持各自视觉高度，命中区由 `::after` 扩展到 44 / 44 / 46px；≤799px 的控件高度按移动密度映射为 38 / 42 / 46px（默认 42），桌面保持 30 / 34 / 38（默认 34）。
-- 页面组合必须使用 PageHeader / Section / Segmented / Table / Pagination / TOC 等页面原语；尺寸、间距、分割线与卡片内边距由原语/变量决定，页面不写一次性尺寸。
-- 密度行为由共享组件或语义参数承载：Table 的 `--rd-table-*` 与 Section 的 `data-density` 规则在组件层，Card 使用 `padding` 的 sm / md；页面不写 density 选择器改尺寸。页头 / 文档工具栏跟随机密度，资源工具栏保留 34px 复合行。
-- Select 的触发器、内容与候选项使用同一字号角色，并由 `size` 区分：`sm`（页大小 / 状态筛选等 chrome）桌面与触屏均为 13px；`md`（表单）桌面 13px、触屏 16px。弹层内容不另继承页面字号，也不在同一选择器内混用 13 / 16。
+- [Tabs / ToggleGroup](../../packages/react/src/styles/controls-layout.css) 共用 `--rd-segmented-*`。导航 `md`、筛选 `lg` 默认均为单行轨道 34px、选中项 28px。容器留白 3px，项内边距 0 10px，字号默认 13px，行高 1.2。`sm` 容器留白 2px，项最小高度 24px，内边距 2px 8px，字号 `--rd-font-size-xs`。
+- [Theme](../../packages/react/src/Theme.tsx) 通过 `data-rd-density` 选择密度。紧凑、标准、宽松的常规控件高度依次为 30 / 34 / 38px，粗指针或无指针下为 38 / 42 / 46px。触控命中高度目标为 44 / 44 / 46px。展示站外壳及窄屏分段控件另有[按宽度设置的布局规则](../design/design-rules.md#dr-17)，不能据此推定消费方有同样的断点行为。
+- 展示站以本站 PageHeader 和共享 Section、Tabs / ToggleGroup、Table、Pagination、TableOfContents 等组合页面。尺寸、间距、分割线与卡片内边距由原语或变量决定，页面不写一次性尺寸。
+- 密度行为由共享组件或语义参数承载。Table 的 `--rd-table-*` 与 Section 的紧凑间距由组件层提供，Card 的 `padding` 可选 `none / sm / md`。页面不自行添加密度选择器覆盖共享尺寸。展示站资源工具栏在 ≥800px 时保留 34px 复合行。
+- Select 的触发器、内容与候选项使用同一字号角色，并由 `size` 区分：`sm`（页大小 / 状态筛选等 chrome）默认 13px。`md`（表单）默认 13px，粗指针或无指针时默认 16px。弹层内容不另继承页面字号，也不在同一选择器内混用 13 / 16。
 - 复合原语内部的可交互控件同样消费 `--rd-control-height` / `--rd-control-height-sm`，不各自保留 30 / 32 / 34 等历史尺寸；单页与多页、组件示例与页面用法使用同一尺度。Pagination 的页大小选择器、页码、前后翻页与跳页输入按此执行；触屏选择器与输入框的命中就是视觉高度（DR-16 例外），不用 `::after` 或单独放大到 `--rd-touch-height` 制造假命中。
 - 浮层与 loading 的焦点属于共享合同：菜单项打开 Dialog / ConfirmDialog 时，关闭后焦点回到菜单触发器；loading 不得把当前焦点丢到 `body`，模态内 Tab 不得落到焦点守卫；ConfirmDialog 的关闭入口随 loading 禁用。
-- 粗指针命中：TagInput 标签行随 `--rd-control-height` 撑高，删除按钮视觉随控件、命中经 `::after` 至少 44；Switch 视觉保持 44×28，命中由共享 `::after` 到 44；Accordion 标题在粗指针下 44。细指针下 TagInput 删除按钮保持 22 视觉，避免撑高标签。
+- 粗指针命中：TagInput 标签行随 `--rd-control-height` 撑高，删除按钮视觉随控件、命中经 `::after` 至少 44；Switch 视觉保持 44×28，命中高度由共享 `::after` 扩展到触控高度。Accordion 标题最小高度同样取 `--rd-touch-height`。细指针下 TagInput 删除按钮保持 22 视觉，避免撑高标签。
 - 内容与分割线之间至少 16px（`--rd-space-4`）；分割线属于区块边界，不能紧贴文字或导航。
 - 视觉验收必须比较同一组件在不同页面的同一视口、同一缩放下的计算值（宽、高、padding、font-size、line-height），并检查分割线/卡片间距；页面级尺寸覆盖没有书面例外不得合入。
 - 确实需要不同尺寸时，新增/使用共享 `size` 变体并同步 token/契约，不在页面内写死。
@@ -45,7 +50,7 @@ React 与 Flutter 分别实现，保持颜色角色、层级、状态含义及�
 
 新增组件应说明可访问名称、键盘行为、焦点处理，以及适用的默认、hover、active、focus、disabled、loading、error、empty、readonly 状态。纯展示组件可标明不适用，不能以缺省实现代替状态设计。
 
-组件页与组件合同的 API 声明应能追溯到导出类型。键盘、焦点与可访问性声明按具体行为注明浏览器原生语义、Radix 或 RadishUI 各自承担的部分。页面、合同与实现不一致时，先对照已确认的合同与可复现的行为。实现发生回归就修实现并复验，文档过期就修订相应合同或页面。组件站 P2 生成流程落地后，`npm run check` 检查 API 表与 `llms.txt` / `llms-en.txt` 是否与来源一致。
+组件页与组件合同的 API 声明应能追溯到导出类型。键盘、焦点与可访问性声明按具体行为注明浏览器原生语义、Radix 或 RadishUI 各自承担的部分。页面、合同与实现不一致时，先对照已确认的合同与可复现的行为。实现发生回归就修实现并复验，文档过期就修订相应合同或页面。`npm run test:catalog` 随 `npm run check` 检查 API 表与 `llms.txt` / `llms-en.txt` 是否与来源一致。
 
 ## 验收与证据
 
@@ -70,6 +75,8 @@ React 与 Flutter 分别实现，保持颜色角色、层级、状态含义及�
 
 ## 版本、产品采用与回滚
 
-当前内部 private workspace 不等于已发布 npm / pub 包，也不承诺 React 18、Flutter 或其他消费环境兼容。版本策略已确认为家族日历版本，npm 版本为 `YY.M.RELEASE`，详见[版本策略](versioning.md)。正式发行前须按[根 LICENSE](../../LICENSE)取得相应授权，并确认公共包名、构建 / 类型导出、支持矩阵和发布门禁；评估见[发行准备评估](../features/release-readiness.md)。
+根工作区与展示站保持 `private`。[React](../../packages/react/README.md) 与 [tokens](../../packages/tokens/README.md) 通过受限 GitHub Packages 发行。React 客户端支持范围为 React 19，React 18、SSR / RSC 未验证。Flutter 仅预留目录，未发行 pub 包。
+
+npm 使用家族日历版本 `YY.M.RELEASE`，发行记录见[版本策略](versioning.md)。后续发行须按[根 LICENSE](../../LICENSE)取得相应授权，核对包名、构建、类型导出、支持矩阵和[发行门禁](../features/release-readiness.md#p4c-release-gates-2026-12-02)。
 
 产品以明确版本或固定提交采用，记录采用组件、平台、主题 / 变体、例外、验证和回滚目标。共享库变更通过产品升级生效，不自动改写所有产品，也不以浮动最新依赖绕过审阅。API、token 语义和默认视觉可能分别产生迁移成本，不能仅凭 TypeScript 编译成功判断无破坏。

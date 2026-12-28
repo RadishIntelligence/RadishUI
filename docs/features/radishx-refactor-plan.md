@@ -1,15 +1,20 @@
-# RadishX 采用 RadishUI 重构计划
+---
+maintenance: frozen
+status: done
+---
 
-状态：Phase 0（RadishUI `da7d505` / `23fe59d`）已提交；**Phase 1–5（RadishX 全站按「方案 A + 方式 A + 轻量系统字体 + 路线 1 精炼现代技术官网」完成重构、三端 Chrome 71/71 / Firefox 30/30 / Safari 30/30 验收与 `777a4ce` 回滚验证）已完成本地实施与验证**，待萝卜SAMA 视觉复审实图后决定本地提交与正式采用签收（RadishX 按单分支 `master` 规范保留本地工作树差异，未提交、未推送、未部署）。
+# RadishX 采用 RadishUI 重构记录
+
+2026-12-19 路线 1 已经所有者验收，RadishX 本地提交为 `94438df` 与顶栏修订 `cc4ceda`。采用的是源自 `da7d505` 的受控产物。见[受控包与验收记录](../devlogs/2026-W51.md)。本记录不证明全站已部署或已升级至 `26.12.2`。
 主要归属：[E：展示、页面范例与产品采用](../planning/topics.md#examples)（协同 [F：视觉基础](../planning/topics.md#foundations)、[C：跨平台通用组件](../planning/topics.md#components)、[G：工程协作与交付](../planning/topics.md#engineering)）。
 两仓分工：本文负责共享包输入、跨仓边界、RadishUI 侧前置增强与分阶段重构路线；RadishX 侧具体页面实施记录与上线验收继续归口 RadishX `docs/features/radishui-pilot.md`，不在两仓重复维护两份执行清单。
 
-## 1. 背景与现状盘点（只读事实）
+## 1. 重构前盘点（2026-12-19）
 
 2026-12-19 对本地 `RadishX` 仓库做只读源码核对，结论如下：
 
 - **技术栈完全对齐**：RadishX 使用 `react@^19.2.7`、`vite@^8.0.16`、`typescript@^6.0.3` 与静态站点交付（17 条正式路由：首页 `/`、14 个产品详情页、`/mascot`、`/about` 及 404），与 RadishUI 支持矩阵（React 19 · ESM · TypeScript · CSS）无版本冲突。
-- **当前共享包停留在旧试点**：`package.json` 仍通过 `file:vendor/radish-ui/radish-ui-*-26.11.1.tgz` 固定旧包名 `@radish-ui/react` / `@radish-ui/tokens`，且仅在 `/about` 通过 `RadishUIEntry.tsx` 懒加载 `Button` + `Dialog`。
+- **当时共享包停留在旧试点**：`package.json` 仍通过 `file:vendor/radish-ui/radish-ui-*-26.11.1.tgz` 固定旧包名 `@radish-ui/react` / `@radish-ui/tokens`，且仅在 `/about` 通过 `RadishUIEntry.tsx` 懒加载 `Button` + `Dialog`。
 - **Token 处于双重覆盖态**：`src/main.tsx` 先引入 `@radish-ui/tokens/tokens.css`，紧接着用 184 行的 `src/styles/family-ui-tokens.css`（已过期的 `family-ui v26.7.3` 暖纸 `#f4efe6` + 灰玉 `#5d6c57` 副本）覆写同名 `--rd-*`，再由 `src/styles/tokens.css` 映射为 `--rx-*` 与站点特有变量（`--rx-brand-stage`、`--rx-font-heading`、`--rx-space-page-x`、`--rx-content-max` 等）。
 - **页面与控件存在明显重复实现与可访问性缺口**：
   - **三套手写按钮样式**：`global.css` `.button`、`home-v2.css` `.home2-button`、`project-v2.css` `.project2-action` 各自重复定义圆角、高度、过渡与悬停态。
@@ -21,7 +26,7 @@
 
 ## 2. 边界原则：什么迁入 RadishUI，什么留在 RadishX
 
-遵循 RadishUI [项目边界](../../AGENTS.md#项目与实现边界) 与 [整体规划](../planning/roadmap.md#目标与非目标)，**坚决不把官网品牌视觉或业务语义反向塞入通用组件库**：
+遵循 RadishUI [项目边界](../../AGENTS.md#本项目长期边界与工程基线) 与 [整体规划](../planning/roadmap.md#目标与非目标)，**坚决不把官网品牌视觉或业务语义反向塞入通用组件库**：
 
 | 归属 | 范围 |
 | --- | --- |
@@ -43,7 +48,7 @@
 
 ### 决策 2 · 共享包版本与 RadishUI 侧两项轻量增强（已确认：路径 2A）
 
-只读核对 `packages/react/src/` 发现两处真实消费痛点，且目前 GitHub Packages 已发的 `26.12.1` 尚未包含 F-03 R1–R7 视觉精修：
+只读核对 `packages/react/src/` 发现两处真实消费痛点，且当时 GitHub Packages 已发的 `26.12.1` 尚未包含 F-03 R1–R7 视觉精修：
 
 1. **`Button` 缺少 `asChild`**：RadishX 约 90% 的主/次按钮是 `<RouteLink>` 或 `<a href>` 链接按钮。`Card` 已使用包内 `radix-ui` `Slot.Slot` 支持 `asChild`，而 `Button` 暂不支持（目前连本站 `OverviewPage` 也只能手写 `className="rd-button ..."`）。
 2. **`ToggleGroupItem` 缺少独立 `ariaLabel` / `title`**：RadishX 的 `ThemeToggle` 为纯图标三段切换，虽然可通过 `label` 传入 `<span className="sr-only">` 绕行，但补充可选 `ariaLabel` / `title` 会让纯图标段控契约更完整。
@@ -86,18 +91,18 @@ Phase 1 本地预览复审指出旧版 R2.2 存在标题海报级膨胀（84–1
 
 ## 5. 分阶段实施路线图
 
-每个阶段均建立在独立提交 / 主题分支上，具备清晰验收门槛，可逐段审阅、随时止损回滚：
+以下为当时分阶段的交付与验证。RadishX 按单分支约定本地实施，最终提交与验收见页首。
 
 | 阶段 | 仓库 | 核心交付 | 阶段出口与验收 |
 | --- | --- | --- | --- |
-| **Phase 0 · 前置决策与上游准备** | RadishUI | **已完成（2026-12-19）**：确认决策 1–3（方案 A + 路径 2A + 3A）；实现 `Button` `asChild` 与 `ToggleGroupItem` `ariaLabel`/`title`，`OverviewPage` 接入 `<Button asChild>`，补齐 API/高亮/双语 `llms` 产物、单测与第 38 项交互断言 | `npm run build`、`npm run pack:verify`（react 21 文件 / tokens 5 文件）、Playwright 38/38 通过；待确认交付包方式后进入 Phase 1 |
-| **Phase 1 · 依赖迁移与 Token 收口** | RadishX | **已完成本地实现与验证（2026-12-19，待视觉复审）**：移除 `26.11.1` 旧 tarball 与 184 行过期 `family-ui-tokens.css`，切换为 `@radishintelligence/radish-ui-*` 受控产物（`da7d505`），按方案 A 收口 `tokens.css` / `theme.ts` / `index.html`，升级 `RadishUIEntry` 并修 **Q01** | `npm ci --offline`（101 包 / 1s / 0 漏洞）、`type-check`、`check:local-release`、`check:agent-guides`、HTTP smoke（18 路由 / 29 图）、Chrome 55/55（1440 / 390 / 320 × 明暗）与 `777a4ce` worktree 回滚全通；首包 JS+CSS gzip `98.27 → 97.35 kB`（`-0.92 kB`） |
+| **Phase 0 · 前置决策与上游准备** | RadishUI | **已完成（2026-12-19）**：确认决策 1–3（方案 A + 路径 2A + 3A）；实现 `Button` `asChild` 与 `ToggleGroupItem` `ariaLabel`/`title`，`OverviewPage` 接入 `<Button asChild>`，补齐 API/高亮/双语 `llms` 产物、单测与第 38 项交互断言 | `npm run build`、`npm run pack:verify`（react 21 文件 / tokens 5 文件）、Playwright 38/38 通过；后续采用受控产物方式 A |
+| **Phase 1 · 依赖迁移与 Token 收口** | RadishX | **已完成本地实现与验证（2026-12-19）**：移除 `26.11.1` 旧 tarball 与 184 行过期 `family-ui-tokens.css`，切换为 `@radishintelligence/radish-ui-*` 受控产物（`da7d505`），按方案 A 收口 `tokens.css` / `theme.ts` / `index.html`，升级 `RadishUIEntry` 并修 **Q01** | `npm ci --offline`（101 包 / 1s / 0 漏洞）、`type-check`、`check:local-release`、`check:agent-guides`、HTTP smoke（18 路由 / 29 图）、Chrome 55/55（1440 / 390 / 320 × 明暗）与 `777a4ce` worktree 回滚全通；首包 JS+CSS gzip `98.27 → 97.35 kB`（`-0.92 kB`） |
 | **Phase 2 · 全站壳层与基础控件重构** | RadishX | **已完成本地实现与三端验证（2026-12-19）**：版心收敛至 `1184px`、顶栏收紧至 `56px`、`ThemeToggle` 接入 `ToggleGroup size="sm"`（28px）、`SiteHeader` 移动菜单接入 `IconButton` + `Drawer`、合并三套按钮为 `Button`（含 `asChild`）、退役 `StatusChip` 改用 `StatusBadge` + `Tag`、404 改用 `Empty`、新增本地 `Icons.tsx` 消除传递依赖、修 **Q03**（hash 聚焦） | Chrome 71/71、Firefox 30/30、Safari 30/30 覆盖 1440 / 390 / 320 明暗、移动 Drawer Escape 回焦与 Q03 聚焦全通 |
 | **Phase 3 · 首页与 14 个项目详情页重构** | RadishX | **已完成本地实现与三端验证（2026-12-19）**：`HomeHero` 接入 `Tabs` + `Card` + `Button asChild`；`HomeCollection` 改为 `ToggleGroup` 分类筛选（14 项 / 4 分类）+ 3 列等高 `Card asChild` 网格；`ProjectPage` 接入等高双 `Card`（`DescriptionList` + `StatusBadge`）、外链与 4 列关联卡；修复 Radish 详情展面底标重叠 | 18 路由 HTTP smoke、首页 `Tabs` 切换与 `ToggleGroup` 14→6→14 筛选、全部可见图加载与三端零溢出通过 |
 | **Phase 4 · About 与 Mascot 页面重构** | RadishX | **已完成本地实现与三端验证（2026-12-19）**：`AboutPage` 修 **Q06**（QQ `2101827166` 复制 + `Toast`）、17 仓库与 5 域名接入 3 列 `Card`、`RadishUIEntry` 直用 `Button` + `Dialog`；`MascotPage` 接入 `Card` / `StatusBadge` / `Tag` 并优化白底插画卡片圆角装裱 | 三端 QQ 复制 `Toast`、About `Dialog` 动效与 Escape 回焦、Mascot 3 形态 / 7 画廊 / 10 表情 / 4 边界均通过 |
-| **Phase 5 · 样式清理、全量验收与签收** | RadishX + RadishUI | **技术验证已完成（2026-12-19），待视觉与采用收益签收**：源码/样式净删 **2,528 行**（`+1,957 / -4,595` + 新增 110 行），CSS gzip `13.05 → 12.78 kB`（`-0.27 kB`），单入口全站 `123.08 kB` gzip（原全站含懒加载 `117.98 kB`，`+5.10 kB`）；全站可见字号下限统一 ≥ `12px`（收口 **Q05**）；完成 Chrome 71/71 + Firefox 30/30 + Safari 30/30 + `777a4ce` 回滚验证 | 技术消费与三端复验已通过；真实辅助技术、Windows 高对比、实体设备与 200% 整页缩放仍待补；待萝卜SAMA 视觉与采用收益分别签收 |
+| **Phase 5 · 样式清理、全量验收与签收** | RadishX + RadishUI | **已完成本地验证与验收（2026-12-19）**：源码/样式净删 **2,528 行**（`+1,957 / -4,595` + 新增 110 行），CSS gzip `13.05 → 12.78 kB`（`-0.27 kB`），单入口全站 `123.08 kB` gzip（原全站含懒加载 `117.98 kB`，`+5.10 kB`）；全站可见字号下限统一 ≥ `12px`（收口 **Q05**）；完成 Chrome 71/71 + Firefox 30/30 + Safari 30/30 + `777a4ce` 回滚验证 | 技术消费与三端复验已通过；真实辅助技术、Windows 高对比、实体设备与 200% 整页缩放仍待补 |
 
-## 6. 关键风险与前置约束
+## 6. 实施前风险与约束（历史方案，实际选择见页首）
 
 1. **受限 GitHub Packages 与 Vercel 部署鉴权（高优先级）**：RadishX 的 `master` 已接入 Vercel 自动生产部署。若由 `vendor/*.tgz` 切换到受限 `@radishintelligence/*` GitHub Packages，**必须在 Phase 1 前确认本地开发环境与 Vercel 项目均已配置具备 `read:packages` 权限的 `.npmrc` / 环境变量**，否则合入后生产构建会出现 401 安装失败。若暂不想在 Vercel 维护私有 token，Phase 1 可先评估「公开只读发行」或「继续采用新版本受控产物方案」再定。
 2. **首包体积与 CSS 作用域变化**：当前 `RadishUIEntry` 样式仅在 `/about` 懒加载；全站接入 `Button` / `ToggleGroup` / `Drawer` / `Tabs` 后，`@radishintelligence/radish-ui-react/styles.css` 与对应 Radix 原语将进入主入口。Phase 1 与 Phase 2 必须对比 `master` 基线（96.2 kB gzip）实测增量，防止引入非必要重型组件（如把仅在 `/about` 用的 `Dialog` 仍保持按需使用或确保 tree-shaking 有效）。
