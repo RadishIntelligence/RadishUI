@@ -381,7 +381,7 @@ function main() {
       const expectedScripts = {
         'check:repo': 'node scripts/check-repo.mjs',
         'test:repo': 'node --test scripts/check-repo.test.mjs scripts/run-interaction.test.mjs',
-        'test:interaction': 'node scripts/run-interaction.mjs && npm run build --workspace @radishintelligence/radish-ui-docs && playwright test --config playwright.config.mjs',
+        'test:interaction': 'node scripts/run-interaction.mjs',
         'test:react': 'node --test scripts/react-logic.test.mjs',
         'test:workbench': 'node --test scripts/workbench.test.mjs',
         'check:notices': 'node scripts/generate-notices.mjs --check',

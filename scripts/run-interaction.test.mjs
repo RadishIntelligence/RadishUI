@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { interactionPlan, runInteraction } from './run-interaction.mjs';
 import verifyRunPolicy, { interactionPolicy } from './interaction-policy.mjs';
 
 test('seatbelt 在构建和加载 Playwright 配置前拒绝，CI 标记不覆盖沙盒', () => {
@@ -46,4 +47,40 @@ test('用假的 worker 级 browser 验证首次启动失败即停止，不能轮
   assert.equal(run.status, 1, run.stdout + run.stderr);
   assert.match(run.stdout + run.stderr, /Synthetic browser startup failure/);
   assert.equal(readFileSync(join(cwd, 'attempts.txt'), 'utf8'), 'attempt\n');
+});
+
+test('沙盒在发起任何子进程之前停止，macOS 全量只构建一次并顺序执行四组', async () => {
+  const calls = [];
+  let active = false;
+  const run = async (_, flags) => {
+    assert.equal(active, false);
+    active = true;
+    await Promise.resolve();
+    calls.push(flags);
+    active = false;
+  };
+  const opts = { platform: 'darwin', args: [], run };
+  await assert.rejects(runInteraction({ ...opts, env: { CODEX_SANDBOX: 'seatbelt' } }), /启动前停止/);
+  assert.equal(calls.length, 0);
+  await runInteraction({ ...opts, env: {} });
+  assert.equal(calls.length, 5);
+  assert.equal(calls[0][1], 'build');
+  for (const [i, flags] of calls.slice(1).entries()) {
+    assert.ok(flags.includes('--fully-parallel'));
+    assert.ok(flags.includes('--workers=1'));
+    assert.ok(flags.includes('--shard=' + (i + 1) + '/4'));
+  }
+});
+
+test('macOS 第一个异常中止后续分片，Linux 和显式选择只执行一次', async () => {
+  let count = 0;
+  await assert.rejects(runInteraction({
+    platform: 'darwin', env: {}, args: [],
+    run: async () => { if (++count === 3) throw new Error('failed batch 2'); },
+  }), /failed batch 2/);
+  assert.equal(count, 3);
+  assert.deepEqual(interactionPlan('linux', []), [[]]);
+  for (const args of [['--list'], ['--grep', '搜索'], ['tests/interaction.spec.mjs:397'], ['--shard=1/2']]) {
+    assert.deepEqual(interactionPlan('darwin', args), [args]);
+  }
 });

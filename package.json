@@ -31,7 +31,7 @@
     "type-check": "tsc --noEmit",
     "code:generate": "node scripts/generate-code.mjs",
     "search:generate": "node scripts/generate-search.mjs",
-    "test:interaction": "node scripts/run-interaction.mjs && npm run build --workspace @radishintelligence/radish-ui-docs && playwright test --config playwright.config.mjs",
+    "test:interaction": "node scripts/run-interaction.mjs",
     "build:packages": "npm run build --workspace @radishintelligence/radish-ui-react",
     "pack:verify": "npm run build:packages && npm pack --dry-run --workspace @radishintelligence/radish-ui-react && npm pack --dry-run --workspace @radishintelligence/radish-ui-tokens",
     "release:check": "node scripts/check-release.mjs"
