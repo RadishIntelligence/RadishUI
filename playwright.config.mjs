@@ -12,6 +12,8 @@ export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.mjs',
   outputDir: 'output/test-results-interaction',
+  // Automatic macOS runs persist only the structured report, not raw error snapshots.
+  preserveOutput: process.env.RADISHUI_INTERACTION_REPORT ? 'never' : 'always',
   fullyParallel: false,
   ...policy,
   globalSetup: process.platform === 'darwin' ? './scripts/interaction-policy.mjs' : undefined,

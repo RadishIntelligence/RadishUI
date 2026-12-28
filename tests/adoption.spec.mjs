@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './interaction-fixtures.mjs';
 
 test('真实页面采用深化：Badge、ScrollArea、Statistic、Typography、Timeline、Popconfirm 与 Result', async ({ page }) => {
   // 1. Shell ScrollArea + catalog Badge & collapsed rail geometry

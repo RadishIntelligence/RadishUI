@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './interaction-fixtures.mjs';
 
 async function openComponent(page, id) {
   await page.goto(`/#/components/${id}`);

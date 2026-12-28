@@ -121,6 +121,9 @@ test('macOS 第一个异常中止后续分片，Linux 和显式选择只执行�
 test('清单校验拒绝分片漏跑、重复、未登记、意外重试、跳过和失败', async t => {
   const passed = { id: 'a', status: 'passed', retry: 0 };
   const audit = (results, seen = []) => auditBatch(new Set(['a']), new Set(seen), { status: 'passed', tests: [{ id: 'a' }], results });
+  assert.throws(() => auditBatch(new Set(), new Set(), {
+    status: 'passed', browsers: [{ exit: { signal: 'SIGTERM', code: null } }],
+  }), /异常退出/);
   assert.throws(() => audit([]), /未执行/);
   assert.throws(() => audit([passed, passed]), /重复/);
   assert.throws(() => audit([passed], ['a']), /重复/);
@@ -131,4 +134,48 @@ test('清单校验拒绝分片漏跑、重复、未登记、意外重试、跳�
     platform: 'darwin', env: {}, args: [], output: temporaryOutput(t),
     run: async (_, flags, env) => simulateReport(flags, env, ['a', 'b', 'c', 'd', 'missing']),
   }), /未覆盖完整/);
+});
+
+test('诊断仅保留浏览器进程、连接、断开及失败位置，未知退出保持为空', t => {
+  const file = join(temporaryOutput(t), 'report.json');
+  const reporter = new InteractionReporter(file);
+  const read = () => JSON.parse(readFileSync(file));
+  const item = { id: 'a', location: { file: '/not-for-report/example.spec.mjs', line: 7, column: 1 } };
+  reporter.onBegin({ version: '1.65.1' }, { allTests: () => [item] });
+  reporter.onTestBegin(item);
+  reporter.onStdErr('pw:browser <launching> not-for-report\n2026-12-28T10:00:00.200Z pw:browser <laun');
+  reporter.onStdErr('ched> pid=42\npw:browser [pid=42][err] not-for-report\n');
+  assert.equal(read().browsers[0].exit, null);
+  reporter.onStdOut('radishui-browser connected 1798000000000 159.0.1\n');
+  reporter.onStdOut('radishui-browser disconnected 1798000000001 \nradishui-browser teardown 1798000000002 \n');
+  reporter.onStdErr('pw:browser [pid=42] <process did exit: exitCode=null, signal=SIGTERM>\n');
+  reporter.onStepBegin(item, {}, { title: 'not-for-report', category: 'expect', location: item.location });
+  reporter.onTestEnd(item, { status: 'failed', retry: 0, duration: 11, error: { message: 'Target page, context or browser has been closed: not-for-report' } });
+  reporter.onEnd({ status: 'failed', duration: 18 });
+  const report = read();
+  assert.equal(report.connection.version, '159.0.1');
+  assert.ok(report.connection.disconnectedAt < report.connection.teardownAt);
+  assert.equal(report.browsers[0].exit.signal, 'SIGTERM');
+  assert.equal(report.results[0].lastStep.line, 7);
+  assert.equal(report.results[0].failure, 'disconnected');
+  assert.doesNotMatch(JSON.stringify(report), /not-for-report/);
+});
+
+test('独立报告不覆盖上一轮，缺失或损坏的结果中止后续分组', async t => {
+  const output = temporaryOutput(t);
+  const opts = { platform: 'darwin', args: [], output, env: { DEBUG_FILE: 'unused', PW_RUNNER_DEBUG: '1', PW_TEST_REPORTER: 'json' } };
+  for (const damage of ['missing', 'invalid']) {
+    let batches = 0;
+    await assert.rejects(runInteraction({ ...opts, run: async (_, flags, env) => {
+      if (flags.includes('--list')) return simulateReport(flags, env);
+      if (!env.RADISHUI_INTERACTION_REPORT) return;
+      batches++;
+      assert.equal(env.DEBUG_FILE, undefined);
+      assert.equal(env.PW_RUNNER_DEBUG, undefined);
+      assert.equal(env.PW_TEST_REPORTER, undefined);
+      if (damage === 'invalid') writeFileSync(env.RADISHUI_INTERACTION_REPORT, '{');
+    } }), /ENOENT|JSON/);
+    assert.equal(batches, 1);
+  }
+  assert.equal(readdirSync(output).length, 2);
 });

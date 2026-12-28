@@ -54,6 +54,9 @@ function uniqueIds(tests) {
 
 export function auditBatch(expected, completed, report) {
   if (report.status !== 'passed') throw new Error('交互分组未通过。');
+  if (report.browsers?.some(item => item.exit && (item.exit.signal || item.exit.code !== 0))) {
+    throw new Error('浏览器异常退出。');
+  }
   const pending = uniqueIds(report.tests);
   for (const result of report.results) {
     if (result.status !== 'passed' || result.retry !== 0) throw new Error('发现失败、跳过或重试的交互用例。');
@@ -68,27 +71,39 @@ export function auditBatch(expected, completed, report) {
 async function runBatches(batches, env, run, output) {
   mkdirSync(output, { recursive: true });
   const dir = mkdtempSync(join(output, new Date().toISOString().replaceAll(':', '-') + '-'));
-  const summary = { status: 'failed', planned: 0, completed: 0, groups: [] };
+  const summary = {
+    startedAt: new Date().toISOString(), mode: 'macos-sharded', platform: process.platform,
+    status: 'failed', planned: 0, completed: 0, groups: [],
+  };
   const completed = new Set();
   console.log('[交互测试] 报告', relative(root, dir));
   async function collect(name, args) {
     const file = join(dir, name + '.json');
+    const childEnv = { ...env, RADISHUI_INTERACTION_REPORT: file, DEBUG: 'pw:browser', DEBUG_COLORS: '0' };
+    // Do not duplicate raw browser command lines into another reporter or debug log.
+    for (const key of ['DEBUG_FILE', 'PW_RUNNER_DEBUG', 'PW_TEST_REPORTER']) delete childEnv[key];
     await run(process.execPath, [...baseArgs, ...args, '--output=' + join(dir, name),
-      '--reporter=' + reporter], { ...env, RADISHUI_INTERACTION_REPORT: file });
+      '--reporter=' + reporter], childEnv);
     return JSON.parse(readFileSync(file, 'utf8'));
   }
   try {
     const manifest = await collect('manifest', ['--list']);
     if (manifest.status !== 'passed') throw new Error('无法取得完整的交互测试清单。');
+    summary.playwright = manifest.playwright;
     const expected = uniqueIds(manifest.tests);
     summary.planned = expected.size;
     for (const [i, flags] of batches.entries()) {
       const name = 'group-' + (i + 1);
-      const group = { name, status: 'failed' };
+      const group = { name, status: 'failed', startedAt: new Date().toISOString() };
       summary.groups.push(group);
       console.log(`[交互测试] 第 ${i + 1}/${batches.length} 组`);
-      const report = await collect(name, flags);
-      auditBatch(expected, completed, report);
+      let report;
+      try {
+        report = await collect(name, flags);
+        auditBatch(expected, completed, report);
+      } finally {
+        group.endedAt = new Date().toISOString();
+      }
       group.status = 'passed';
       group.passed = report.results.length;
       group.durationMs = report.durationMs;
@@ -99,6 +114,7 @@ async function runBatches(batches, env, run, output) {
     summary.status = 'passed';
     console.log(`[交互测试] 覆盖完整，${completed.size}/${expected.size} 通过。`);
   } finally {
+    summary.endedAt = new Date().toISOString();
     summary.completed = completed.size;
     writeFileSync(join(dir, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
   }

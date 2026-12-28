@@ -51,6 +51,8 @@ maintenance: living
 | `npm run test:interaction` | [Playwright](../../playwright.config.mjs) 使用已安装的 Chrome 检查构建后的页面、代表性交互及模拟偏好 |
 | `npm run build`、`npm run pack:verify` | 前者执行 `check` 并构建站点，后者构建包并检查打包清单。浏览器回归和实际安装消费独立验证 |
 
+macOS 无参运行依次验证四组用例。按[交互测试运行与排查](../development/repository-governance.md#interaction-runs)核对完整清单，区分启动受限、运行中断和组件断言失败。定向复跑只确认所选路径。
+
 按[验收与证据](../development/design-system.md#验收与证据)记录候选、环境、输入、实测结果及未覆盖面。首跑失败和修复或重跑结果分别保留。视觉变化核对桌面、窄屏、明暗、缩放和焦点。模拟强制颜色、检查 ARIA 属性或缩小视口，不能据此签收 Windows 真实高对比、屏幕阅读器或浏览器原生整页缩放。
 
 当前维护范围为 React 19 客户端。Safari、Firefox 与设备验证按实际候选和覆盖路径引用。VoiceOver / NVDA、实体移动设备、React 18、SSR / RSC 与 Flutter 的证据边界见[架构](../architecture/overview.md#平台边界)。后续验证由[实际使用反馈](../planning/current.md#接下来的事项)触发。

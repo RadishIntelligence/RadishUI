@@ -36,7 +36,9 @@ npm run pack:verify
 npm run release:check
 ```
 
-根构建包含 `npm run check` 和站点构建。交互断言使用预装 Chrome。打包核对两份 dry-run 清单。[发行检查器](../../scripts/check-release.mjs)另核对版本、私有标记、包内容、声明、样式接线及产物依赖。详见[验证入口与 CI](../development/repository-governance.md#验证入口与-ci)。
+根构建包含 `npm run check` 和站点构建。交互断言使用预装 Chrome。在 macOS 上按[交互测试运行与排查](../development/repository-governance.md#interaction-runs)确认无参运行的四组结果覆盖完整清单。Linux 发行工作流另验单次全量运行。
+
+打包核对两份 dry-run 清单。[发行检查器](../../scripts/check-release.mjs)另核对版本、私有标记、包内容、声明、样式接线及产物依赖。详见[验证入口与 CI](../development/repository-governance.md#验证入口与-ci)。
 
 在已获准提交的干净候选上，将占位符替换为确认的目标版本，运行 `npm run release:check -- --publish --expect-version <version>`。该模式额外要求干净工作区及指定版本匹配。两种模式都只在本地检查。
 

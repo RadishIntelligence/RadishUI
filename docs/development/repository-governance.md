@@ -79,13 +79,13 @@ git rev-list --left-right --count origin/master...origin/dev
 | `npm run check:repo -- --base-ref <base-sha> --head-ref <head-sha>` | 在仓库检查上追加 PR 差异与真实提交信息检查，base 无效则失败 |
 | `npm run test:repo` | 治理检查器的正常与拒绝用例 |
 | `npm run test:react` | Node 24 运行日期时间、树、颜色、数据表、级联、动态列表和穿梭框的纯逻辑测试，浏览器交互另验 |
-| `npm run test:workbench` | 本地数据校验、资源筛选、分页边界、文档标题解析、路由与站点搜索索引覆盖 / 匹配 |
+| `npm run test:workbench` | 本地数据校验、资源筛选、分页边界、文档标题解析、路由与站点搜索索引，以及[交互测试调度与报告校验](../../scripts/run-interaction.test.mjs)。不启动真实 Chrome |
 | `npm run test:catalog` | 组件目录、站内页面导入与组件状态、模式组合、双语 API 和行为、示例、高亮及双语 llms 逐项状态、工作区提版与确认发行分离、生成物漂移 |
 | `npm run check:tokens` | JSON 与生成 CSS 一致性 |
 | `npm run check:search` | 站点搜索生成物与组件目录、模式、图标参考、变更记录及页面清单一致 |
 | `npm run check:notices` | lockfile、安装包许可文本与展示站第三方声明一致性 |
 | `npm run type-check` | React、展示站、Vite 配置类型 |
-| `npm run test:interaction` | 构建站点后用已安装的 Google Chrome 遍历组件目录详情页，检查结构、高亮、溢出及代表交互的键盘、焦点、ARIA、强制颜色、搜索、分页与模式等行为 |
+| `npm run test:interaction` | 构建站点后用已安装的 Google Chrome 遍历组件目录详情页，检查结构、高亮、溢出及代表交互的键盘、焦点、ARIA、强制颜色、搜索、分页与模式等行为。见[运行与排查](#interaction-runs) |
 | `npm run build` | 根 `npm run check`（含 `check:search`）及展示站静态构建，交互、打包与发行检查单独执行 |
 | `npm run build:packages` | 构建 `@radishintelligence/radish-ui-react` 的 ESM、声明与 `styles.css` 产物 |
 | `npm run pack:verify` | 构建并检查两份 `npm pack` 内容（dry-run，不发布） |
@@ -107,6 +107,30 @@ git rev-list --left-right --count origin/master...origin/dev
 `PR Checks` 使用 `contents: read`、不持久化 checkout 凭据、固定 GitHub 官方 Actions 的完整 SHA，不使用 `pull_request_target` 执行 PR 代码，不读取发布凭据或执行部署。依赖安装仅发生在配置的临时 CI runner。本地安装仍遵循协作授权。Actions 来源见[Rulesets 说明](../../.github/rulesets/README.md#来源与官方参考)。
 
 CI 不进行人工视觉批准，也不验证 Flutter、React 18、真实产品接入或生产站点；交互断言只覆盖已登记的代表性行为，不替代人工视觉批准与真实产品采用。视觉与交互验收遵循[设计系统契约](design-system.md)。
+
+<a id="interaction-runs"></a>
+
+### Chrome 交互测试的运行与排查
+
+在仓库根目录运行 `npm run test:interaction`。[Playwright 配置](../../playwright.config.mjs)使用预装的无头 Chrome 和 `127.0.0.1:4510`。macOS 与 CI 不复用已有服务。端口被占用时，先核对占用者，只停止自己启动的预览。
+
+| 调用方式 | 执行与验收范围 |
+| --- | --- |
+| macOS 无参 | [运行脚本](../../scripts/run-interaction.mjs)构建一次，收集完整清单，按用例分成四组。各组独立启动预览和浏览器，前一组成功退出后才启动下一组。`--fully-parallel` 用于按用例分片，实际每组只有一个 worker |
+| 显式传参 | 参数交给一次 Playwright 调用，不自动分组。`npm run test:interaction -- --list` 仅列清单，跳过构建。`npm run test:interaction -- --grep 搜索` 只验证匹配用例。手动指定 `--shard` 只运行指定分片 |
+| Linux CI 无参 | PR 与发行工作流均执行一次完整套件，默认单 worker、零重试，不启用 macOS 的首错停止策略。以对应候选的实际运行结果为准 |
+
+macOS [启动策略](../../scripts/interaction-policy.mjs)要求单 worker、零重试、首错停止，显式传参也须满足。自动分组遇到首个失败、进程异常退出或覆盖校验失败即停止，未执行的用例保持待验。
+
+**核对覆盖。** macOS 自动分组在 `output/interaction/<run>/` 保存本轮报告。`manifest.json` 记录完整清单，`group-1.json` 至 `group-4.json` 记录各组计划和执行结果，`summary.json` 汇总状态与进度。脚本按 Playwright 测试 ID 逐项核对，要求清单非空、每项恰好通过一次且无清单外用例。漏项、重复、跳过、失败或重试均不能通过。记录结果时注明四组独立运行。
+
+**按发生阶段排查。** 先看命令退出状态与汇总，再查首个失败组的 `results` 与中断时可能仍在执行的 `active`。用测试 ID 查清单中的文件与行列，结合 `failure` 分类和 `lastStep` 定位最后记录的步骤。提前中止可能没有完整报告。
+
+[报告器](../../scripts/interaction-reporter.mjs)仅提取浏览器进程日志中白名单允许的字段。对照 `browsers` 中的进程退出码和信号、`connection` 中的连接、开始清理与断开时间。字段缺失时保留未知，清理开始后的正常断开也会产生事件。
+
+- **启动前或注册时失败。** macOS 沙盒可能拒绝 Chrome 访问 LaunchServices 或 WindowServer。检测到 `CODEX_SANDBOX=seatbelt` 时，入口在构建前停止，直接加载项目配置也会拒绝。请在获准启动浏览器的宿主环境执行，保留沙盒限制。
+- **连接成功后意外断开。** macOS 后台任务管理（BTM）可能在后台复查时终止长时间运行的浏览器。核对断开与清理的先后、退出信号和已有的同次系统证据。仅凭页面关闭、信号或耗时无法认定 BTM。通过的分组耗时达到 25 秒会提示复核，可从组内耗时最长的用例查起。提醒不改变通过结果，也不代表系统超时阈值。
+- **断言失败。** 对照失败步骤与组件合同，复现并修复后重新运行完整套件。分别保留首次失败和复验结果。排查不修改系统设置，周志记录结论与证据边界，不附原始日志。历史案例见 [W53](../devlogs/2026-W53.md#chrome-交互验证)。
 
 ## 远端目标
 

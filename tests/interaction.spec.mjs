@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './interaction-fixtures.mjs';
 
 // Browser-level regression assertions for the generated component site. Each test drives
 // a shipped page; shared-component keyboard and focus rules come from the behavior

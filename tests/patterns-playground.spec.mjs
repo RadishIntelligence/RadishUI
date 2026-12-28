@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './interaction-fixtures.mjs';
 
 test('新增模式：异步加载与异常恢复（Spin / Empty / Result）全状态切换与恢复', async ({ page }) => {
   await page.goto('/#/patterns/async-state-recovery');
