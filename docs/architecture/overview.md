@@ -20,7 +20,7 @@ flowchart LR
   ReactPkg["packages/react（70 条目）\nRadix Primitives + 29 内置 SVG\n+ Intl 日期内核 + ConfigProvider\n（零外部日期/图标强依赖）"]
   DocsApp["apps/docs 旗舰展示站\nBento 首页 + Theme Studio\n+ 70 项缩略图目录 + Props Playground\n+ 企业演练场 + Workbench"]
   Products["Radish 家族产品\n（如 RadishX · 显式版本接入）"]
-  FlutterPkg["packages/flutter\n预留边界（暂缓）"]
+  FlutterPkg["Flutter 适配\n暂缓（规划见 docs/planning/flutter-boundary.md）"]
 
   TokensJSON --> GenTokens --> TokensCSS
   TokensCSS --> ReactPkg
@@ -49,5 +49,5 @@ flowchart LR
 - 2026-12-23 [全量复验](../features/antd-parity-roadmap.md#2026-12-23-f-05-全量里程碑三端复验chrome--safari--firefox)与 12 月 26 日 [Firefox / Safari 定向增量复验](../devlogs/2026-W52.md#26122-发版前置整理版本化文档决策与-safari--firefox-定向增量复验)分别对应当时的候选。
 - [12 月 25 日的 44 项检查](../devlogs/2026-W52.md#2026-12-25-增量跨端复验与真实-200-整页缩放实测)覆盖高像素密度、等效小视口重排和操作可达性。原生 200% 页面缩放、实体设备、真实屏幕阅读器与 Windows 高对比仍缺直接证据。
 - [RadishX 全站重构](../features/radishx-refactor-plan.md)仅验证受控产物 `da7d505` 的具体采用组合。后续版本、全目录与其他消费环境各自需要证据。
-- Flutter：当前只有目录说明，按所有者决定暂缓启动，未安装 SDK、创建 pub 包或宣称组件可用。
+- Flutter：按所有者决定暂缓启动，仅在[边界规划](../planning/flutter-boundary.md)记录范围，不提前创建空壳代码目录，也未安装 SDK、创建 pub 包或宣称组件可用。
 - egui、Root 与 Godot：根据真实采用需求提供适配，不进入当前运行依赖。

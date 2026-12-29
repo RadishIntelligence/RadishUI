@@ -80,6 +80,7 @@
 - **快进回流**：`master` 合并后须先快进回流 `dev` 再开始下一轮开发；未要求提交时只交付本地差异与验证结果。
 - **提交规范**：遵循 Conventional Commits 并使用当前用户身份（提交卫生与 AI 署名由本地钩子强制拦截）。
 - **单文件体量门禁**：单文件源码与文档体量由 `.radish-size/check.sh`（`.radish-size/policy.tsv`）在 Git 钩子与 CI 强制约束（行数、UTF-8 字节数、最长单行与非空行平均字节数四维硬上限；存量超标文件只许缩小或持平，禁止压成长行规避）。
+- **目录结构门禁**：仓库目录结构由 `.radish-layout/check.sh`（`.radish-layout/policy.tsv`）在 Git 钩子与 CI 强制检查。
 
 ```bash
 npm run check:repo       # 仓库治理、链接、Ruleset 与工作流契约检查

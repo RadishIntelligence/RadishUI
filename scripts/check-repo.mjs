@@ -14,6 +14,7 @@ export const AGENTS_MAX_BYTES = 20480;
 const required = [
   'AGENTS.md', 'CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md',
   '.editorconfig', '.gitattributes', '.gitignore', '.node-version', 'package-lock.json',
+  '.radish-layout/check.sh', '.radish-layout/policy.tsv',
   'docs/README.md', 'docs/STANDARDS.md', 'docs/planning/current.md', 'docs/planning/roadmap.md', 'docs/planning/topics.md',
   'docs/features/token-foundation.md', 'docs/features/react-button.md', 'docs/features/docs-preview.md',
   'docs/development/collaboration.md',
@@ -217,6 +218,7 @@ export function checkWorkflow(source) {
   }
   for (const line of [
     'fetch-depth: 0',
+    'bash .radish-layout/check.sh --audit',
     'PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}',
     'PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}',
     'node scripts/check-repo.mjs --base-ref "$PR_BASE_SHA" --head-ref "$PR_HEAD_SHA"',

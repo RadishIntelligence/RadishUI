@@ -9,8 +9,6 @@ const legacy = new Map([
   ['docs/design/foundations/07-layout-platforms.md', 'd7003b521e35f1f3454fe806333ff20d559f0154ca9b26da0bf80866eed4f635'],
   ['docs/design/foundations/09-adoption.md', '7c97f0ae92028d59def883d182696a3d07f086003cccd11fe48aefcb5195f0b1'],
   ['docs/design/foundations/10-migration-playbook.md', 'c7d1277c1b140fb7f8ba37da0f3e603a7c8d949cd944a524eecfd0fb6b43b529'],
-  ['docs/design/patterns/modern-rounded-v1.md', 'c1471dbeaaf73a3a593f6583ac18eb6c57a06cbabec8bd024e56142846f5b7b0'],
-  ['docs/design/patterns/workbench-v1.md', '0d25498d771e84573ff9db498269cadc62c7a7e52662dd5558c0a721080b9e0c'],
   ['docs/design/references/shadcn-material3-audit.md', '5ba7c5bfedae83a92f27b2ab5af47a051efb23488b3b31a6e6dd7f6ee97fd594'],
   ['docs/design/sources/2026-11-03-centralization.md', 'b9b3882dc3e456cbb8e95b932602439fbfcde828634822729a92068135476464'],
   ['docs/devlogs/2026-W45.md', '54ce9b018874e01fc571200c4a8c5975e7c754cfd39fc5627c0ff6c6925b5fe3'],

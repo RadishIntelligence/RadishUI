@@ -21,7 +21,7 @@ RadishUI 让家族产品复用设计语义、通用组件和可运行的页面�
 | P0 工程基线 | 已建立 workspace、生成管线、首个组件、真实展示与部署路径。基线按首次结果冻结 | [G-03](../features/bootstrap.md) |
 | P1 视觉基准 | 已确认代表场景的运行基线。变更按版本登记明暗、状态、来源与所有者批准范围 | [F](topics.md#foundations) |
 | P2 React 复用 | 从有限试点进入持续维护。按组件验收 API、行为、可访问性与真实组合，按产品确认固定版本、采用范围和回滚 | [C](topics.md#components) · [E](topics.md#examples) |
-| P3 Flutter 验证 | 暂缓。需真实试点、明确范围与产物格式及独立授权。以可运行产物、目标设备、关键状态和真实消费验收 | [平台预留](../../packages/flutter/README.md) |
+| P3 Flutter 验证 | 暂缓。需真实试点、明确范围与产物格式及独立授权。以可运行产物、目标设备、关键状态和真实消费验收 | [平台边界](flutter-boundary.md) |
 | P4 组件发行 | 已建立受限发行能力。每批重新核对授权、版本、许可、导出、支持矩阵、安装消费与回滚 | [G](topics.md#engineering) |
 
 ## 依赖与反馈

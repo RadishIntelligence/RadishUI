@@ -13,6 +13,7 @@ maintenance: normative
 | `AGENTS.md` / `CLAUDE.md` | 协作入口与任务路由（`AGENTS.md` 为唯一编辑源，`CLAUDE.md` 为 `@AGENTS.md` 指针） |
 | `CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md` | 贡献、行为、安全报告边界 |
 | `.editorconfig` / `.gitattributes` | UTF-8、LF、末尾换行；二进制与 Pencil 不做文本合并 |
+| `.radish-assets/`、`.radish-size/`、`.radish-layout/` | 二进制资产、单文件体量与目录结构共享门禁（对齐家族 `layout-policy/v1`） |
 | `.gitignore` | 本地 IDE、凭据、缓存、构建与验证输出；保留 token CSS 产物例外 |
 | `.github/ISSUE_TEMPLATE/` 与 PR 模板 | 复现、变更提案、兼容与验证、回流责任 |
 | `.github/workflows/pr-check.yml` | 现有工程能力的 PR 检查 |
@@ -94,7 +95,7 @@ git rev-list --left-right --count origin/master...origin/dev
 
 `PR Checks` 对 `dev` / `master` 的 PR 和手动调度生效，不监听普通 push / tag，不以 paths 过滤跳过文档 PR。PR 默认检出 GitHub 的合并候选，构建目标分支与本次改动的组合；提交信息检查单独使用真实 base / head SHA，排除 GitHub 临时合并提交。`Release` 工作流只手动触发，使用 `npm-release` Environment 与 `GITHUB_TOKEN` 的 `packages: write`；合同由 `check-repo` 校验，实际 dispatch、发布、tag 与 Release 另需所有者授权。
 
-- **Repo Hygiene** 运行仓库检查和 `test:repo`，无需 npm 第三方依赖。PR 事件还按真实 base / head 检查二进制资产、单文件体量和提交区间。手动调度不执行这些区间检查。
+- **Repo Hygiene** 运行仓库检查、`test:repo` 与目录结构审计（`bash .radish-layout/check.sh --audit`），无需 npm 第三方依赖。PR 事件还按真实 base / head 检查二进制资产、单文件体量和提交区间。手动调度不执行区间检查。
 - **Web Build** 使用 Node 24，`npm ci` 后依次执行 `test:react`、`test:workbench`、`test:catalog`、`check:tokens`、`check:notices`、`type-check`、展示站 workspace 构建及 `test:interaction`。浏览器使用 runner 已安装的 Google Chrome（Playwright `channel: chrome`）。[PR 工作流](../../.github/workflows/pr-check.yml)由 [`test:workbench`](../../scripts/workbench.test.mjs) 核对搜索生成物，未单列 `check:search`。远端结果按候选和实际运行记录核对。
 - `Candidate Quality`：以 `if: always()` 汇总，所有组件必须为 `success`。required context 只绑定它，新增真实组件时同步聚合依赖与检查器。
 

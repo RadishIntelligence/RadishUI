@@ -23,7 +23,7 @@ maintenance: living
 ## 当前停止线
 
 - 按[协作规范](../development/collaboration.md#操作与授权)仅交付本地差异或获授权的本地提交。跨仓、依赖、发行和远端操作单独判断授权。产品品牌与领域能力留在消费方。
-- [跨框架行为层与 Agent 运行时桥接](../features/component-site-1.md#contract-and-behavior-2026-11-18)维持不引入的决定。归档设计源、预览和评审记录原位保护。受限参考与私人材料留在仓库外。
+- [跨框架行为层与 Agent 运行时桥接](../features/component-site-1.md#contract-and-behavior-2026-11-18)维持不引入的决定。归档预览与评审记录原位保护，停用的历史 `.pen` 源稿与 `2026-11-03` 首稿归档于仓外 `../../HistoricalAssets/RadishUI/`；受限参考与私人材料留在仓库外。
 - 组件演进保持向后兼容，配套双语契约、示例和生成物。晋级复核构建、打包、交互、明暗与窄屏。
 - 纯文档至少运行 `npm run check:repo` 和 `npm run test:repo`，核对章节链接与体量。实现与视觉变化依[仓库治理](../development/repository-governance.md#验证入口与-ci)和[设计系统契约](../development/design-system.md#验收与证据)按范围验收。
 

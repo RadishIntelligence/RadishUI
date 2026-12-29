@@ -1,3 +1,7 @@
+---
+maintenance: frozen
+---
+
 # Workbench v1：代表页候选
 
 2026-11-04。状态：**历史候选，保留作对照**。后续已采用[现代圆角方向](modern-rounded-v1.md)进入本仓 Web 实施，当前运行能力归 [C-02](../../features/react-workbench-components.md) / [E-02](../../features/workbench-preview.md)。下文只记录旧版静态设计及当时的验证限制，不描述当前代码状态；旧候选不作为正式视觉基准。
@@ -24,7 +28,7 @@
 
 ## 可编辑来源与参数
 
-- [原生 .pen](../../../designs/radish-ui-workbench-v1.pen)：通过现有 `/Applications/Pen.app` 与 Pencil MCP 创建、保存，没有安装 CLI。
+- 原生 `.pen`（已原样归档至仓外 `../../HistoricalAssets/RadishUI/design-sources/radish-ui-workbench-v1.pen`）：通过现有 `/Applications/Pen.app` 与 Pencil MCP 创建、保存，没有安装 CLI。
 - [画板清单](../../../designs/workbench-v1.manifest.json)：原生 frame ID、尺寸、主题、导出文件与候选身份。
 - [候选变量](../../../designs/workbench-v1.variables.json)：从 Pencil 原生 API 读取，供审阅；不是 token 新来源或生成入口。
 - [指定色彩对比](../../../designs/workbench-v1.contrast.json)：20 组名义实色对照计算，不是完整无障碍审计。

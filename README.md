@@ -2,7 +2,7 @@
 
 Radish 家族共享设计系统：集中维护视觉基础、通用组件与可运行的界面范例，让设计改进通过版本升级服务多个产品。
 
-展示站将设计系统与 Workbench 放在一个 Web 入口。可从组件目录查阅双语 API，在 Theme Studio 和 Props Playground 试用主题与参数，通过模式页和综合演练场查看组合，再到资源库、文档和偏好页验证实际用法。Flutter 暂为预留目录。
+展示站将设计系统与 Workbench 放在一个 Web 入口。可从组件目录查阅双语 API，在 Theme Studio 和 Props Playground 试用主题与参数，通过模式页和综合演练场查看组合，再到资源库、文档和偏好页验证实际用法。Flutter 适配暂缓，边界见[规划文档](docs/planning/flutter-boundary.md)。
 
 React 组件和语义 token 通过受限 GitHub Packages 发行。最近确认的版本为 [`26.12.2`](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)。工作区文档反映最新代码，使用前核对消费方锁文件和对应发行说明。
 
@@ -14,7 +14,6 @@ React 组件和语义 token 通过受限 GitHub Packages 发行。最近确认�
 apps/docs/            React + Vite 组件目录、文档与展示
 packages/tokens/      JSON token 来源与生成的 CSS
 packages/react/       React 组件与样式
-packages/flutter/     Flutter 接入边界，尚无可运行包
 scripts/              仓库、模型、token 与第三方声明检查
 docs/                 规划、架构、协作、部署与开发记录
 ```

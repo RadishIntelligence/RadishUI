@@ -40,12 +40,12 @@ export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: 
       icon: Layers,
       title: 'Flutter',
       text: t(
-        '预留主题与组件适配目录；等真实试点、范围和产物格式确认。',
-        'Reserved theme and component adapter directory, pending a real pilot, scope, and output format.',
+        '规划中的主题与组件适配边界；等真实试点、范围和产物格式确认后再建立代码目录。',
+        'Planned theme and component adapter boundary; code directory will be created once a real pilot, scope, and output format are confirmed.',
       ),
       status: t('待建设', 'Planned'),
       tone: 'neutral' as const,
-      href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/flutter',
+      href: 'https://github.com/RadishIntelligence/RadishUI/blob/master/docs/planning/flutter-boundary.md',
     },
   ] as const;
 
