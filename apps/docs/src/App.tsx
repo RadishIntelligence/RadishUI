@@ -4,6 +4,7 @@ import {
   Spin, Toaster, enUS, toast, zhCN, type CommandItem,
 } from '@radishintelligence/radish-ui-react';
 import { Shell } from './Shell';
+import { BrandArt } from './BrandMark';
 import { SettingsPage } from './SettingsPage';
 import { ResourcesPage } from './ResourcesPage';
 import { ArticlePage } from './ArticlePage';
@@ -275,6 +276,9 @@ export function App() {
     </Dialog>
     <Dialog open={helpOpen} onOpenChange={setHelpOpen} title={t('关于演示空间', 'About the demo space')} closeLabel={t('关闭', 'Close')}>
       <div className="help-content">
+        <div className="help-brand">
+          <BrandArt variant="vertical" alt="RadishUI" />
+        </div>
         <p>
           {t(
             '这里使用合成资源与示例成员。资源、文档和偏好仅保存在当前浏览器，不会发送到产品服务，也没有真实账号登录。',
@@ -282,8 +286,16 @@ export function App() {
           )}
         </p>
         <p>{t('你可以尝试搜索、筛选、新建资源、编辑文档和切换外观。浏览器清除站点数据后，本地修改也会移除。', 'Try searching, filtering, creating resources, editing documents and changing appearance. Clearing site data also removes your local changes.')}</p>
-        <a className="text-link" href="https://github.com/RadishIntelligence/RadishUI">{t('查看 RadishUI 项目', 'View the RadishUI project')} ↗</a>
-        <a className="text-link" href={`${import.meta.env.BASE_URL}third-party-notices.txt`}>{t('第三方许可声明', 'Third-party license notices')}</a>
+        <div className="help-links">
+          <a className="text-link" href="https://github.com/RadishIntelligence/RadishUI">{t('查看 RadishUI 项目', 'View the RadishUI project')} ↗</a>
+          <a className="text-link" href={`${import.meta.env.BASE_URL}third-party-notices.txt`}>{t('第三方许可声明', 'Third-party license notices')}</a>
+        </div>
+        <div className="help-signature">
+          <BrandArt
+            variant={preferences.locale === 'en' ? 'sig-english' : 'sig-bilingual'}
+            alt={t('萝卜智能', 'Radish Intelligence')}
+          />
+        </div>
       </div>
     </Dialog>
     <ConfirmDialog open={pendingNavigation !== undefined} onOpenChange={open => { if (!open) setPendingNavigation(undefined); }} title={t('放弃未保存的更改？', 'Discard unsaved changes?')}

@@ -79,7 +79,9 @@
 .overview-demo:hover .overview-card-icon { background: var(--rd-bg-selected); }
 .overview-demo:hover .overview-card-arrow { color: var(--rd-text-action); transform: translate(1px, -1px); }
 .overview-footer-spacer { flex: 1 0 var(--rd-space-8); }
-.overview-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--rd-space-2); margin-top: 0; padding-top: var(--rd-space-3); border-top: 1px solid var(--rd-border-soft); color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
+.overview-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rd-space-3); margin-top: 0; padding-top: var(--rd-space-4); border-top: 1px solid var(--rd-border-soft); color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
+.brand-art.overview-footer-signature img { height: 30px; width: auto; }
+.overview-footer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rd-space-2) var(--rd-space-4); }
 .overview-footer a { color: var(--rd-text-action); }
 .platforms-back { display: inline-flex; align-items: center; gap: 4px; }
 .platforms-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rd-space-3); }

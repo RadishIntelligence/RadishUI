@@ -498,3 +498,40 @@ test('容器查询：宽屏窄容器下 Pagination、Transfer、Form 与 Upload 
   await upStage.evaluate(el => { el.style.maxWidth = '380px'; });
   expect(await upItem.evaluate(el => getComputedStyle(el).flexWrap)).toBe('wrap');
 });
+
+test('展示站品牌套件：侧栏、收起态、关于弹窗、页脚与视觉基础标本正常加载', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/overview');
+
+  const expectLoaded = async locator => {
+    await expect(locator).toBeVisible();
+    await expect.poll(() => locator.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  };
+
+  // Expanded sidebar compact mark (light -> dark)
+  await expectLoaded(page.locator('.rail-brand-link .brand-full .brand-art__light'));
+  await expect(page.locator('.rail-brand-link .brand-full .brand-art__dark')).toBeHidden();
+  await expectLoaded(page.locator('.overview-footer-signature .brand-art__light'));
+
+  // Collapsed sidebar small icon (56px rail)
+  await page.getByRole('button', { name: '收起侧栏' }).click();
+  await expectLoaded(page.locator('.rail-brand-link .brand-short .brand-art__light'));
+  await page.getByRole('button', { name: '展开侧栏' }).click();
+
+  // Switch to dark theme and verify dark artwork takes over
+  await page.getByRole('button', { name: '切换明暗外观' }).first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-rd-theme', 'dark');
+  await expectLoaded(page.locator('.rail-brand-link .brand-full .brand-art__dark'));
+  await expect(page.locator('.rail-brand-link .brand-full .brand-art__light')).toBeHidden();
+
+  // About / help dialog shows vertical lockup + organization signature
+  await page.getByRole('button', { name: '帮助与反馈' }).click();
+  await expectLoaded(page.locator('.help-brand .brand-art__dark'));
+  await expectLoaded(page.locator('.help-signature .brand-art__dark'));
+  await page.keyboard.press('Escape');
+
+  // Foundations brand specimen shows light & dark joint lockup + signature
+  await page.goto('/#/foundations');
+  await expectLoaded(page.locator('#brand-palette [data-rd-theme="light"] .brand-print-lockup img'));
+  await expectLoaded(page.locator('#brand-palette [data-rd-theme="dark"] .brand-print-lockup img'));
+});

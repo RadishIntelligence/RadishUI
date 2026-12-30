@@ -6,6 +6,7 @@ import {
   SlidersHorizontal, Star, SunMoon,
 } from 'lucide-react';
 import { componentCatalog } from './component-catalog';
+import { BrandArt } from './BrandMark';
 import type { Page, Translate } from './model';
 
 interface ShellProps {
@@ -82,9 +83,9 @@ export function Shell({
     <aside className="app-rail" aria-label={t('工作区侧栏', 'Workspace sidebar')}>
       <div className="rail-surface">
         <div className="rail-brand">
-          <a href="#/overview" aria-label="RadishUI">
-            <span className="brand-full">RadishUI</span>
-            <span className="brand-short">R</span>
+          <a className="rail-brand-link" href="#/overview" aria-label="RadishUI">
+            <BrandArt variant="compact" className="brand-full" decorative />
+            <BrandArt variant="icon-small" className="brand-short" decorative />
           </a>
           <div className="rail-brand-actions">
             <span className="rail-studio">{themeStudio}</span>

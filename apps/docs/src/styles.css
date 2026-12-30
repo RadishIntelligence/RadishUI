@@ -27,11 +27,18 @@ svg { flex-shrink: 0; }
 .rail-scroll-inner { display: flex; flex-direction: column; gap: 14px; padding-right: 2px; }
 .rail-badge { margin-left: auto; }
 .rail-badge .rd-badge-sup { height: 18px; min-width: 18px; padding: 0 5px; font-size: 0.6875rem; }
-.rail-brand { display: flex; justify-content: space-between; align-items: center; min-height: 32px; gap: 8px; }
-.rail-brand-actions { display: flex; align-items: center; gap: 4px; }
+.rail-brand { display: flex; justify-content: space-between; align-items: center; min-height: 36px; gap: 4px; }
+.rail-brand-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .rail-brand-actions .rd-icon-button { background: transparent; border-color: transparent; color: var(--rd-text-secondary); }
 .rail-brand-actions .rd-icon-button:hover:not(:disabled) { background: var(--rd-bg-muted); color: var(--rd-text-primary); }
-.rail-brand > a { min-width: 0; overflow-wrap: anywhere; color: var(--rd-brand-primary); font-size: 1.125rem; font-weight: 650; letter-spacing: -.02em; }
+.rail-brand > a { display: inline-flex; align-items: center; min-width: 0; color: var(--rd-brand-primary); border-radius: var(--rd-radius-small); }
+.rail-brand-link { margin-left: -3px; }
+.brand-art { display: inline-flex; align-items: center; max-width: 100%; }
+.brand-art img { display: block; max-width: 100%; height: auto; }
+.brand-art img.brand-art__dark { display: none; }
+html[data-rd-theme="dark"] .brand-art img.brand-art__light { display: none; }
+html[data-rd-theme="dark"] .brand-art img.brand-art__dark { display: block; }
+.rail-brand-link .brand-full img { height: 34px; width: auto; max-width: 100%; }
 .brand-short { display: none; }
 .workspace-switch, .account-switch {
   width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px;
@@ -120,7 +127,9 @@ h1 { font-size: var(--rd-font-size-title); line-height: 1.2; font-weight: 680; l
 .workbench.is-collapsed .rail-surface { align-items: center; padding: 12px 0; gap: 8px; }
 .workbench.is-collapsed .rail-scroll-inner { align-items: center; gap: 8px; padding-right: 0; }
 .workbench.is-collapsed .rail-label, .workbench.is-collapsed .brand-full, .workbench.is-collapsed .rail-theme, .workbench.is-collapsed .rail-studio, .workbench.is-collapsed .rail-divider { display: none; }
+.workbench.is-collapsed .rail-brand-link { margin-left: 0; }
 .workbench.is-collapsed .brand-short { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 32px; }
+.workbench.is-collapsed .brand-short img { width: 28px; height: 28px; }
 .workbench.is-collapsed .rail-brand { flex-direction: column; align-items: center; gap: 4px; width: 100%; }
 .workbench.is-collapsed .rail-brand-actions .rd-icon-button { width: 36px; height: 36px; min-height: 36px; }
 .workbench.is-collapsed .app-rail .workspace-switch { width: 36px; height: 36px; min-height: 36px; padding: 0; justify-content: center; }
@@ -135,6 +144,11 @@ h1 { font-size: var(--rd-font-size-title); line-height: 1.2; font-weight: 680; l
 .field-help { color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); line-height: 1.7; }
 .text-link { color: var(--rd-text-action); text-decoration: underline; text-underline-offset: 3px; }
 .help-content { display: grid; gap: 16px; font-size: var(--rd-font-size-base); }
+.help-brand { display: flex; justify-content: center; padding-block: 4px 2px; }
+.help-brand img { height: 104px; width: auto; }
+.help-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.help-signature { display: flex; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--rd-border-soft); }
+.help-signature img { height: 28px; width: auto; }
 .settings-layout { margin-top: 24px; }
 .settings-form { container-type: inline-size; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-panel); overflow: clip; }
 .theme-fieldset { display: grid; gap: 4px 20px; margin: 0; padding: 16px; }
@@ -542,5 +556,5 @@ html[data-density="compact"] .settings-footer { padding: var(--rd-space-1) var(-
   .resource-table tr.is-selected td { border-top: 2px solid Highlight; border-bottom: 2px solid Highlight; }
   .resource-mobile-list .is-selected { outline: 2px solid Highlight; outline-offset: -2px; }
   .theme-option.is-selected { border-color: Highlight; }
-  .theme-preview, .theme-preview * { forced-color-adjust: none; }
+  .theme-preview, .theme-preview *, .brand-art img { forced-color-adjust: none; }
 }

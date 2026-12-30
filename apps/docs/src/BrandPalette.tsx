@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card, Section, Theme, ToggleGroup, toast } from '@radishintelligence/radish-ui-react';
 import { Copy, Moon, Sun } from 'lucide-react';
 import { copyText } from './CopyButton';
+import { BrandArt } from './BrandMark';
 import type { Translate } from './model';
 
 // Candidate artwork colors only. No theme or semantic token is written by this preview.
@@ -56,8 +57,15 @@ export function BrandPalette({ t }: { t: Translate }) {
               {theme === 'light' ? t('浅色', 'Light') : t('深色', 'Dark')}
               <code>{backdrop === 'brand' ? ground.hex : '--rd-bg-surface'}</code>
             </div>
+            <div className="brand-print-lockup">
+              <BrandArt
+                variant="joint"
+                forcedTheme={theme}
+                alt={t('RadishUI · 萝卜智能', 'RadishUI by Radish Intelligence')}
+              />
+            </div>
             <div className="brand-print-name">
-              <div><strong lang="zh-CN">萝卜智能</strong><span lang="en">Radish Intelligence</span></div>
+              <span className="brand-print-caption">{t('09A 联合署名 · 图形色样', '09A Joint lockup · Artwork palette')}</span>
               <div className="brand-print-chips" aria-hidden="true">
                 {[palette.jade, palette.leaf, palette.orange].map(color =>
                   <span key={color.hex} style={{ backgroundColor: color.hex }} />)}

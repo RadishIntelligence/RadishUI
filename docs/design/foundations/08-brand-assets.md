@@ -22,7 +22,16 @@ Logo、Mascot 与视觉素材不是通用组件的默认内容。RadishX 的萝�
 
 概念图、静态设计与实机截图分别标明；临时文字标识不冒充正式产品 Logo。
 
-## 站点 favicon
+<a id="站点-favicon"></a>
 
-- 所有者明确要求展示站的标签页图标与 RadishX 一致。使用 RadishX `public/favicon.ico`（6 个尺寸，46,429 字节，SHA-256 `4a1896976dd2e8d51ccbb5066c9a21522e1aa85f55ae43f5ba9c59201740d8dc`）作为 `apps/docs/public/favicon.ico`；`apps/docs/index.html` 使用 `<link rel="icon" href="/favicon.ico" sizes="any" />`。
-- 这是一次所有者授权的单点站点图标采用，不扩大为通用 Logo / Mascot / 产品标识迁移；此前「未搬运相关素材」的盘点记录继续有效。兄弟仓只读，不引入其代码或依赖，品牌归属与源仓可用许可仍由 RadishX 管理。
+## 展示站品牌套件与站点图标（2026-12-30 Phase 1）
+
+2026-12-30 经萝卜SAMA 授权，展示站（`apps/docs`）从外部素材库 `RadishIntelligenceAssets` 2026-12-29 定稿的 `09A` / `09B` / `09C` 套件（第 22 组交付）引入 20 份轻量自有品牌素材（合计 `860.2 KB`）。全部素材仅归展示站消费，不进入 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 发行包，也不改变语义 token。
+
+- **界面矢量（12 份 SVG，存于 `apps/docs/src/assets/brand/`，由 `BrandMark.tsx` 通过 `<img>` 隔离渲染）**：
+  - 侧栏展开态采用 `09A` 浅/深 `compact.svg`（`ea9af178…` / `0e680f30…`），收起态采用 `09C` 瓷白/石墨 `small.svg`（`83f08c0a…` / `58011119…`）。
+  - 关于弹窗采用 `09A` 浅/深 `vertical.svg`（`4546d3ef…` / `bab8deac…`）与 `09C` 咔嗒双语/英文署名（`e999f728…` / `00b18791…` / `7c5b4827…` / `7bb8ca2e…`）。
+  - 概览页脚采用 `09C` 咔嗒双语/英文署名；`#/foundations` 品牌标本区采用 `09A` 浅/深 `joint.svg`（`155dc451…` / `9d55ad59…`）联合署名，保持与 `--rd-*` 语义色分离。
+- **站点图标、PWA 与社交分享（8 份，存于 `apps/docs/public/` 并接入 `apps/docs/index.html`）**：
+  - 原先与 RadishX 共用的 `favicon.ico`（SHA-256 `4a189697…`）已替换为 `09B/web/` 产品专属三层叠片套件：`favicon.svg`（`b7cc81c6…`，明暗自适应）、`favicon.ico`（`29eb1d4f…`，含 16–64 五帧）、`apple-touch-icon.png`（`655313e5…`）、`app-192.png`（`0e310496…`）、`app-512.png`（`0c0d2f42…`）、`app-512-maskable.png`（`7d514104…`）与 `site.webmanifest`（`797f227f…`）。
+  - 社交分享图接入 `public/social/og-1200x630-light.png`（`b7a94778…`，`219.9 KB`）及 `og:image` / `twitter:card` 元信息。真实浏览器标签页缓存、iOS 添加主屏幕与社交平台抓取待上线后复核。

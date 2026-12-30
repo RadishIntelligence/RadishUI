@@ -93,7 +93,10 @@
 .brand-controls { align-self: center; }
 .brand-preview > .foundation-theme-grid, .brand-chips { grid-column: 1 / -1; }
 .brand-specimen { overflow: hidden; container-type: inline-size; }
-.brand-print { display: grid; gap: var(--rd-space-6); padding: var(--rd-space-5); }
+.brand-print { display: grid; gap: var(--rd-space-5); padding: var(--rd-space-5); }
+.brand-print-lockup { padding: var(--rd-space-1) 0; }
+.brand-print-lockup .brand-art img { height: 48px; width: auto; max-width: 100%; }
+.brand-print-caption { font-size: var(--rd-font-size-xs); font-weight: 500; opacity: .78; }
 .brand-print-label, .brand-print-name { display: flex; align-items: center; gap: var(--rd-space-2); }
 .brand-print-label { font-size: var(--rd-font-size-xs); font-weight: 500; flex-wrap: wrap; }
 .brand-print-label code { font-family: var(--rd-font-mono); margin-left: auto; overflow-wrap: anywhere; }
@@ -111,7 +114,7 @@
 .brand-chip code { display: block; font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); color: var(--rd-text-secondary); }
 @container (max-width: 26rem) {
   .brand-print { gap: var(--rd-space-3); padding: var(--rd-space-4); }
-  .brand-print-name strong { font-size: var(--rd-font-size-2xl); }
+  .brand-print-lockup .brand-art img { height: auto; }
 }
 @container (max-width: 16rem) {
   .brand-print-name { flex-wrap: wrap; }
