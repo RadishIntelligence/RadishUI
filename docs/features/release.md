@@ -18,10 +18,10 @@ maintenance: living
 
 | 交付物 | 核对内容 |
 | --- | --- |
-| [@radishintelligence/radish-ui-tokens](../../packages/tokens/package.json) | F-01 的 JSON 来源和生成 CSS，消费入口为 `./json` 与 `./tokens.css` |
-| [@radishintelligence/radish-ui-react](../../packages/react/package.json) | C-02 的 ESM、类型声明与 `./styles.css`。样式引入 tokens CSS，依赖固定到同一版本的 tokens。React 和 React DOM 为 `^19.0.0` peer |
+| [@radishintelligence/radish-ui-tokens](../../packages/tokens/package.json) | F-01 的 JSON 来源与 5 份生成产物（含 224 组 WCAG 2.1 对比度校验），消费入口为 `.`（JS/TS 常量）、`./tokens.css`、`./tailwind.css`、`./dtcg.json` 与 `./json` |
+| [@radishintelligence/radish-ui-react](../../packages/react/package.json) | C-02 的按模块 ESM（含客户端模块 `'use client'` 边界）、类型声明与 `@layer radish` 样式 `./styles.css`。样式引入 tokens CSS，依赖固定到同一版本的 tokens。React 和 React DOM 为 `^19.0.0` peer |
 
-面向 React 19 客户端和支持 ESM 的现代构建工具。字体由消费者提供或使用回退。Chrome、Firefox、Safari 按本批实际环境和测试范围记录。React 18、CJS、SSR / RSC、Next.js 和 Flutter 不在此发行承诺内。浏览器原生 200% 页面缩放、真实屏幕阅读器、Windows 高对比和实体移动设备的证据边界见[平台边界](../architecture/overview.md#平台边界)。
+面向 React 19 客户端和支持 ESM 的现代构建工具。字体由消费者提供或使用回退。Chrome、Firefox、Safari 按本批实际环境和测试范围记录。本仓已通过 Node `renderToString` 烟雾门禁（`npm run test:ssr`），但 React 18、CJS、完整框架级 SSR / RSC 水合流式渲染（如 Next.js App Router）与 Flutter 不在此发行承诺内。浏览器原生 200% 页面缩放、真实屏幕阅读器、Windows 高对比和实体移动设备的证据边界见[平台边界](../architecture/overview.md#平台边界)。
 
 ## 本地候选与验证
 
@@ -36,7 +36,7 @@ npm run pack:verify
 npm run release:check
 ```
 
-根构建包含 `npm run check` 和站点构建。交互断言使用预装 Chrome。在 macOS 上按[交互测试运行与排查](../development/repository-governance.md#interaction-runs)确认无参运行的四组结果覆盖完整清单。Linux 发行工作流另验单次全量运行。
+根构建包含 `npm run check` 和站点构建。交互断言使用预装 Chrome。在 macOS 上按[交互测试运行与排查](../development/repository-governance.md#interaction-runs)确认无参运行的五组结果覆盖完整清单。Linux 发行工作流另验单次全量运行。
 
 打包核对两份 dry-run 清单。[发行检查器](../../scripts/check-release.mjs)另核对版本、私有标记、包内容、声明、样式接线及产物依赖。详见[验证入口与 CI](../development/repository-governance.md#验证入口与-ci)。
 

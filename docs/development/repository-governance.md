@@ -79,24 +79,25 @@ git rev-list --left-right --count origin/master...origin/dev
 | `npm run check:repo` | 必需文件、根入口、文本和 JSON、文档元数据、路径与章节、表格列数、专题归属与调度入口、版本和治理配置契约、工作区与暂存区 diff 空白 |
 | `npm run check:repo -- --base-ref <base-sha> --head-ref <head-sha>` | 在仓库检查上追加 PR 差异与真实提交信息检查，base 无效则失败 |
 | `npm run test:repo` | 治理检查器的正常与拒绝用例 |
-| `npm run test:react` | Node 24 运行日期时间、树、颜色、数据表、级联、动态列表和穿梭框的纯逻辑测试，浏览器交互另验 |
-| `npm run test:workbench` | 本地数据校验、资源筛选、分页边界、文档标题解析、路由与站点搜索索引，以及[交互测试调度与报告校验](../../scripts/run-interaction.test.mjs)。不启动真实 Chrome |
+| `npm run test:react` | Node 24 运行日期时间、树、颜色、数据表、级联、动态列表、穿梭框纯逻辑及 Token WCAG 对比度拦截测试，浏览器交互另验 |
+| `npm run test:ssr` | 构建 React 组件包并在无 DOM 的 Node 24 环境下对全部 70 项组件执行 `renderToString` 烟雾渲染及按模块 `'use client'` 边界校验 |
+| `npm run test:workbench` | 本地数据校验、资源筛选、分页边界、文档标题解析、路由、组件 AI 上下文 Markdown 生成与站点搜索索引，以及[交互测试调度与报告校验](../../scripts/run-interaction.test.mjs)。不启动真实 Chrome |
 | `npm run test:catalog` | 组件目录、站内页面导入与组件状态、模式组合、双语 API 和行为、示例、高亮及双语 llms 逐项状态、工作区提版与确认发行分离、生成物漂移 |
-| `npm run check:tokens` | JSON 与生成 CSS 一致性 |
+| `npm run check:tokens` | `tokens.json` 与 5 份 `dist/` 产物（CSS、Tailwind v4 `@theme`、W3C DTCG JSON、JS/TS 常量）一致性及 224 组 WCAG 2.1 对比度校验 |
 | `npm run check:search` | 站点搜索生成物与组件目录、模式、图标参考、变更记录及页面清单一致 |
 | `npm run check:notices` | lockfile、安装包许可文本与展示站第三方声明一致性 |
 | `npm run type-check` | React、展示站、Vite 配置类型 |
 | `npm run test:interaction` | 构建站点后用已安装的 Google Chrome 遍历组件目录详情页，检查结构、高亮、溢出及代表交互的键盘、焦点、ARIA、强制颜色、搜索、分页与模式等行为。见[运行与排查](#interaction-runs) |
 | `npm run build` | 根 `npm run check`（含 `check:search`）及展示站静态构建，交互、打包与发行检查单独执行 |
-| `npm run build:packages` | 构建 `@radishintelligence/radish-ui-react` 的 ESM、声明与 `styles.css` 产物 |
+| `npm run build:packages` | 构建 `@radishintelligence/radish-ui-react` 的按模块 ESM、类型声明与 `@layer radish` 样式产物 |
 | `npm run pack:verify` | 构建并检查两份 `npm pack` 内容（dry-run，不发布） |
-| `npm run release:check` | 检查两份包的 tarball 内容、导出、元数据与产物依赖。根和展示站必须为 `private: true`，React 和 tokens 均不得为 `private: true` |
+| `npm run release:check` | 构建 React 包、运行 `ssr-smoke.test.mjs` 与 `check:tokens`，并检查两份包的 tarball 内容、导出、元数据、`@layer radish` 与按模块外部依赖。根和展示站必须为 `private: true`，React 和 tokens 均不得为 `private: true` |
 | `npm run release:check -- --publish --expect-version <version>` | 沿用上述包约束，另要求工作区干净、指定目标版本并匹配。两种模式都只做本地检查 |
 
 `PR Checks` 对 `dev` / `master` 的 PR 和手动调度生效，不监听普通 push / tag，不以 paths 过滤跳过文档 PR。PR 默认检出 GitHub 的合并候选，构建目标分支与本次改动的组合；提交信息检查单独使用真实 base / head SHA，排除 GitHub 临时合并提交。`Release` 工作流只手动触发，使用 `npm-release` Environment 与 `GITHUB_TOKEN` 的 `packages: write`；合同由 `check-repo` 校验，实际 dispatch、发布、tag 与 Release 另需所有者授权。
 
 - **Repo Hygiene** 运行仓库检查、`test:repo` 与目录结构审计（`bash .radish-layout/check.sh --audit`），无需 npm 第三方依赖。PR 事件还按真实 base / head 检查二进制资产、单文件体量和提交区间。手动调度不执行区间检查。
-- **Web Build** 使用 Node 24，`npm ci` 后依次执行 `test:react`、`test:workbench`、`test:catalog`、`check:tokens`、`check:notices`、`type-check`、展示站 workspace 构建及 `test:interaction`。浏览器使用 runner 已安装的 Google Chrome（Playwright `channel: chrome`）。[PR 工作流](../../.github/workflows/pr-check.yml)由 [`test:workbench`](../../scripts/workbench.test.mjs) 核对搜索生成物，未单列 `check:search`。远端结果按候选和实际运行记录核对。
+- **Web Build** 使用 Node 24，`npm ci` 后依次执行 `test:react`、`test:workbench`、`test:catalog`、`check:tokens`、`check:search`、`check:notices`、`type-check`、`release:check`、展示站 workspace 构建及 `test:interaction`。浏览器使用 runner 已安装的 Google Chrome（Playwright `channel: chrome`）。远端结果按候选和实际运行记录核对。
 - `Candidate Quality`：以 `if: always()` 汇总，所有组件必须为 `success`。required context 只绑定它，新增真实组件时同步聚合依赖与检查器。
 
 2026-11-08 所有者核准三个设计历史提交的标题例外。检查器仅按 Git 提供的完整 SHA 识别下列记录，提交区间的空白检查及其他提交的标题检查照常执行。

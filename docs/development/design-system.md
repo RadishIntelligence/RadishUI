@@ -15,7 +15,7 @@ RadishUI 服务多个产品，统一视觉决策、组件语义和关键状态�
 
 ## token 与平台
 
-`packages/tokens/src/tokens.json` 是机器来源；通过 `npm run tokens:generate` 生成 CSS 并核对 `npm run check:tokens`。来源和精确纳管的 `packages/tokens/dist/tokens.css` 一起提交，不手改生成物。不把当前最小 JSON 格式称为完整 DTCG 支持。
+`packages/tokens/src/tokens.json` 是机器来源；通过 `npm run tokens:generate` 校验亮暗对称与 224 组 WCAG 2.1 对比度后同步生成 `dist/tokens.css`、Tailwind CSS v4 `@theme`（`dist/tailwind.css`）、W3C DTCG JSON（`dist/tokens.dtcg.json`）与 JS/TS 常量（`dist/index.js` / `dist/index.d.ts`），并由 `npm run check:tokens` 核对一致性。来源和全部精确纳管的 `packages/tokens/dist/` 产物一起提交，不手改生成物。
 
 React 与 Flutter 分别实现，保持颜色角色、层级、状态含义及关键反馈对应，遵守各平台交互习惯；不要求共享组件源码或像素级一致。新增 Dart、其他平台产物或 token 层级时，先确认格式、消费路径和生成责任。Godot / egui / 自绘环境根据真实需求单独适配，不自动进入 React / Flutter 的运行依赖。
 
@@ -75,7 +75,7 @@ React 与 Flutter 分别实现，保持颜色角色、层级、状态含义及�
 
 ## 版本、产品采用与回滚
 
-根工作区与展示站保持 `private`。[React](../../packages/react/README.md) 与 [tokens](../../packages/tokens/README.md) 通过受限 GitHub Packages 发行。React 客户端支持范围为 React 19，React 18、SSR / RSC 未验证。Flutter 仅预留目录，未发行 pub 包。
+根工作区与展示站保持 `private`。[React](../../packages/react/README.md) 与 [tokens](../../packages/tokens/README.md) 通过受限 GitHub Packages 发行。React 客户端支持范围为 React 19（已具备按模块 `'use client'` 边界与 Node `renderToString` 烟雾门禁）；React 18 及完整框架级 SSR / RSC 水合流式渲染尚未验证。Flutter 仅预留边界规划，未发行 pub 包。
 
 npm 使用家族日历版本 `YY.M.RELEASE`，发行记录见[版本策略](versioning.md)。后续发行须按[根 LICENSE](../../LICENSE)取得相应授权，核对包名、构建、类型导出、支持矩阵和[发行门禁](../features/release.md)。
 

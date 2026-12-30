@@ -12,7 +12,7 @@ React 组件和语义 token 通过受限 GitHub Packages 发行。最近确认�
 
 ```text
 apps/docs/            React + Vite 组件目录、文档与展示
-packages/tokens/      JSON token 来源与生成的 CSS
+packages/tokens/      JSON token 来源与多格式产物（CSS / Tailwind v4 / DTCG / TS）
 packages/react/       React 组件与样式
 scripts/              仓库、模型、token 与第三方声明检查
 docs/                 规划、架构、协作、部署与开发记录
@@ -33,7 +33,7 @@ npm run dev
 npm run build
 ```
 
-构建包含仓库与治理自测、复合组件纯逻辑单测（`test:react`）、工作面模型测试、目录契约测试、token 与第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建。`npm run pack:verify` 检查两份 tarball。发行批次在干净工作区用 `npm run release:check -- --publish --expect-version <version>` 校验包契约。修改 token 后执行 `npm run tokens:generate`，调整运行时依赖后执行 `npm run notices:generate`。
+构建包含仓库与治理自测、复合组件纯逻辑与 WCAG 对比度单测（`test:react`）、工作面与交互调度测试、目录契约测试、token 与第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建，`npm run test:ssr` 在无 DOM 的 Node 24 环境下验证 70 项组件 SSR 烟雾与按模块 `'use client'` 边界，`npm run release:check` 与 `npm run pack:verify` 核对双包契约与 tarball。发行批次在干净工作区用 `npm run release:check -- --publish --expect-version <version>` 校验包契约。修改 token 后执行 `npm run tokens:generate`，调整运行时依赖后执行 `npm run notices:generate`。
 
 ## 协作与接入
 
