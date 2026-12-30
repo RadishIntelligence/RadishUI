@@ -46,12 +46,13 @@ maintenance: living
 
 | 命令 | 能确认的范围 |
 | --- | --- |
-| `npm run test:react` | Node 24 下的[纯逻辑](../../scripts/react-logic.test.mjs)，如日期边界、树选择与排序。实际 DOM 焦点另测 |
+| `npm run test:react` | Node 24 下的[纯逻辑](../../scripts/react-logic.test.mjs)与 Token WCAG 对比度校验。实际 DOM 焦点另测 |
+| `npm run test:ssr` | Node 24 无 DOM 环境下 70 项组件的 `renderToString` 烟雾渲染与按模块 `'use client'` 边界校验 |
 | `npm run test:catalog`、`npm run test:workbench` | 目录状态、API 与行为声明、双语生成物及工作台逻辑 |
 | `npm run test:interaction` | [Playwright](../../playwright.config.mjs) 使用已安装的 Chrome 检查构建后的页面、代表性交互及模拟偏好 |
-| `npm run build`、`npm run pack:verify` | 前者执行 `check` 并构建站点，后者构建包并检查打包清单。浏览器回归和实际安装消费独立验证 |
+| `npm run build`、`npm run release:check`、`npm run pack:verify` | `build` 执行 `check` 并构建站点，`release:check` 与 `pack:verify` 额外构建包、执行 SSR 烟雾与打包清单核对 |
 
-macOS 无参运行依次验证四组用例。按[交互测试运行与排查](../development/repository-governance.md#interaction-runs)核对完整清单，区分启动受限、运行中断和组件断言失败。定向复跑只确认所选路径。
+macOS 无参运行依次验证五组用例。按[交互测试运行与排查](../development/repository-governance.md#interaction-runs)核对完整清单，区分启动受限、运行中断和组件断言失败。定向复跑只确认所选路径。
 
 按[验收与证据](../development/design-system.md#验收与证据)记录候选、环境、输入、实测结果及未覆盖面。首跑失败和修复或重跑结果分别保留。视觉变化核对桌面、窄屏、明暗、缩放和焦点。模拟强制颜色、检查 ARIA 属性或缩小视口，不能据此签收 Windows 真实高对比、屏幕阅读器或浏览器原生整页缩放。
 

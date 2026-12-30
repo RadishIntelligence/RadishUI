@@ -68,8 +68,10 @@ jobs:
       - run: npm run test:workbench
       - run: npm run test:catalog
       - run: npm run check:tokens
+      - run: npm run check:search
       - run: npm run check:notices
       - run: npm run type-check
+      - run: npm run release:check
       - run: npm run build --workspace @radishintelligence/radish-ui-docs
       - run: npm run test:interaction
 

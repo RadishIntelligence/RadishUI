@@ -4,7 +4,7 @@ maintenance: living
 
 # 当前规划
 
-2026-12-28 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W52.md#26122-正式发行pr-10-合并master-回灌-dev-与显式授权合并条款同步)为 `26.12.2`。展示站文档反映工作区最新内容。模式页与变更记录修订、[组织标识候选色](../design/foundations/02-color.md#组织标识候选色)属于发行后的站点变化，未改变正式主题。
+2026-12-30 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W52.md#26122-正式发行pr-10-合并master-回灌-dev-与显式授权合并条款同步)为 `26.12.2`。`dev` 工作区已完成发行后多轮工程硬化（`@layer radish` 样式隔离、按模块 ESM 与 `'use client'` 边界、Node SSR 烟雾与 Token 自动 WCAG 对比度门禁、`DataTable` 服务端受控协议与窄容器卡片降级、07 家族动效对齐与展示站品牌 Phase 1 / 分包懒加载），尚未发起新版本发行。
 
 ## 接下来的事项
 
@@ -17,7 +17,7 @@ maintenance: living
 ## 当前范围
 
 - [组件目录](../../apps/docs/src/component-catalog.ts)区分站内稳定与预览。Calendar、InputOTP、Accordion、ContextMenu、HoverCard、Skeleton 尚无 Props Playground。真实需求决定是否补充。
-- [RadishX 既有采用](../features/radishx-refactor-plan.md)只覆盖对应受控产物。新增产品试点、Flutter / Tauri、React 18 与 SSR / RSC 暂缓。
+- [RadishX 既有采用](../features/radishx-refactor-plan.md)只覆盖对应受控产物。新增产品试点、Flutter / Tauri、React 18 与完整框架级 SSR / RSC 水合暂缓（Node `renderToString` 烟雾与按模块 `'use client'` 边界已纳入本仓门禁）。
 - [验证边界](../architecture/overview.md#平台边界)保留原生 200% 页面缩放、VoiceOver / NVDA、Windows 真实高对比与实体移动设备缺口。影响目标场景的缺陷仍需处理。
 
 ## 当前停止线

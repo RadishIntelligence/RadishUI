@@ -78,6 +78,8 @@ import {
   toggleTransferPaneAll,
   toggleTransferPaneItem,
 } from '../packages/react/src/transferLogic.ts';
+import { readFileSync } from 'node:fs';
+import { contrastRatio, validateTokenContrast } from './generate-tokens.mjs';
 
 // ---------------------------------------------------------------------------
 // 1. Date & Time engine (dateUtils.ts)
@@ -691,4 +693,20 @@ test('transferLogic partitions, filters, preserves hidden checks on toggleAll, a
     nextTargetKeys: ['tokens', 'dates'],
     moveKeys: ['forms'],
   });
+});
+
+// ---------------------------------------------------------------------------
+// 8. Token WCAG 2.1 contrast gate (generate-tokens.mjs)
+// ---------------------------------------------------------------------------
+
+test('generate-tokens enforces WCAG 2.1 contrast ratios across all themes and accents', () => {
+  assert.ok(contrastRatio('#000000', '#FFFFFF') > 20.9);
+  assert.equal(contrastRatio('#777777', '#777777'), 1);
+
+  const tokenSource = JSON.parse(readFileSync(new URL('../packages/tokens/src/tokens.json', import.meta.url), 'utf8'));
+  assert.equal(validateTokenContrast(tokenSource), 224);
+
+  const degraded = structuredClone(tokenSource);
+  degraded.accents.cobalt.light['text-action'] = '#9BB8EC';
+  assert.throws(() => validateTokenContrast(degraded), /light\/cobalt text-action on bg-surface/);
 });

@@ -50,6 +50,7 @@ if (publish) {
 }
 
 run('npm', ['run', 'build', '--workspace', '@radishintelligence/radish-ui-react']);
+run('node', ['--test', 'scripts/ssr-smoke.test.mjs']);
 run('node', ['scripts/generate-tokens.mjs', '--check']);
 
 assert.equal(rootPackage.private, true, '根 workspace 必须保持 private');
