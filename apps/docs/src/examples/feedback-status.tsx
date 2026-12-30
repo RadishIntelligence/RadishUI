@@ -216,10 +216,17 @@ function SpinDelay() {
   const [loading, setLoading] = useState(false);
   return <div className="doc-example-stack">
     <div className="doc-example-row">
-      <Button size="sm" variant="secondary" onClick={() => setLoading(v => !v)}>{loading ? '关闭加载' : '延迟 300ms 显示'}</Button>
+      <Button size="sm" variant="secondary" disabled={loading} onClick={() => setLoading(true)}>
+        {loading ? '等待响应中…' : '延迟 400ms 显示'}
+      </Button>
     </div>
-    <Spin spinning={loading} delay={300} tip="等待响应…">
-      <Card tone="muted" padding="sm"><span className="doc-example-note">短于 300ms 的请求不会触发遮罩闪烁。</span></Card>
+    <Spin
+      spinning={loading}
+      delay={400}
+      tip="等待响应…"
+      action={<Button size="sm" variant="secondary" onClick={() => setLoading(false)}>取消等待</Button>}
+    >
+      <Card tone="muted" padding="sm"><span className="doc-example-note">短于 400ms 的请求不触发遮罩闪烁；进入等待后可通过取消入口立即停止。</span></Card>
     </Spin>
   </div>;
 }
@@ -797,11 +804,16 @@ const [count, setCount] = useState(0);
     },
     {
       id: 'delay',
-      title: '延迟防闪烁',
-      titleEn: 'Anti-flicker delay',
-      description: '设置 delay（毫秒）使快速完成的请求不出现短暂闪屏。',
-      descriptionEn: 'Set delay in milliseconds so fast requests do not flash a spinner.',
-      code: `<Spin spinning={loading} delay={300} tip="等待响应…">
+      title: '400ms 防闪烁与取消入口',
+      titleEn: '400ms anti-flicker delay & cancel action',
+      description: '按家族动效规范设置 delay={400} 避免短请求闪烁，并通过 action 提供遮罩内可聚焦的取消入口。',
+      descriptionEn: 'Use delay={400} per family motion rules to avoid flashing on fast responses, and pass action for a focusable cancel button inside the overlay.',
+      code: `<Spin
+  spinning={loading}
+  delay={400}
+  tip="等待响应…"
+  action={<Button size="sm" variant="secondary" onClick={() => setLoading(false)}>取消等待</Button>}
+>
   <Card tone="muted" padding="sm">内容区域</Card>
 </Spin>`,
       preview: <SpinDelay />,

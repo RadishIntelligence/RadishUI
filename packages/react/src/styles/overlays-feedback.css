@@ -110,6 +110,8 @@
 .rd-spin--container[data-spinning] > .rd-spin__content { opacity: .48; pointer-events: none; user-select: none; }
 .rd-spin__overlay { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; border-radius: inherit; background: color-mix(in srgb, var(--rd-bg-surface) 58%, transparent); backdrop-filter: blur(2px); }
 .rd-spin__indicator { display: inline-flex; flex-direction: column; align-items: center; gap: var(--rd-space-2); color: var(--rd-text-action); }
+.rd-spin__status { display: inline-flex; flex-direction: column; align-items: center; gap: var(--rd-space-2); }
+.rd-spin__action { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: var(--rd-space-2); }
 .rd-spin__ring { display: block; box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--rd-action-primary) 22%, transparent); border-top-color: var(--rd-action-primary); animation: rd-spin .75s linear infinite; }
 .rd-spin__indicator--sm .rd-spin__ring { width: 14px; height: 14px; }
 .rd-spin__indicator--md .rd-spin__ring { width: 20px; height: 20px; }

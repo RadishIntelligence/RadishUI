@@ -1809,6 +1809,7 @@ Props:
 - `spinning` — type `boolean`; default `true` — Controls whether the loading indicator or overlay is active.
 - `size` — type `SpinSize`; default `'md'` — Sets the spinner ring size: sm 14px, md 20px, or lg 28px.
 - `tip` — type `ReactNode` — Renders optional loading text below the spinner.
+- `action` — type `ReactNode` — Renders an interactive waiting action (such as Cancel or Retry) that stays focusable inside the overlay.
 - `delay` — type `number`; default `0` — Delays showing the spinner in milliseconds to prevent flicker on fast requests.
 - `label` — type `string` — Sets the accessible name; defaults to tip text or ConfigProvider locale.
 - `children` — type `ReactNode` — Wraps a region so Spin renders a translucent loading overlay above it.
@@ -1817,9 +1818,9 @@ Props:
 
 Behavior and accessibility:
 
-- Keyboard · Browser-native: Standalone spinners stay out of the Tab order; container overlays disable pointer interaction below and mark aria-busy.
+- Keyboard · RadishUI: Standalone spinners stay out of the Tab order; container overlays set inert on underlying content to block pointer and keyboard re-submission while keeping the action slot focusable, and mark aria-busy.
 - ARIA · RadishUI: Announces loading via role="status" and aria-live="polite", naming itself from tip or the ConfigProvider locale.
-- Known limitations · RadishUI: Stops spinning under reduced motion while remaining visible; prefer Progress when total completion percentage is known.
+- Known limitations · RadishUI: Disables ring rotation and opacity fade under reduced motion while keeping tip copy and the action slot; prefer Progress when total completion percentage is known.
 
 Related: Progress, Skeleton
 

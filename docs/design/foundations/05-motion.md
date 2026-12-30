@@ -96,3 +96,11 @@ Pen 稿只表示静态状态，没有验证动画、系统偏好、过渡中断�
 - `Switch`：保留 `240ms ease-spring` 滑移与按压微拉伸弹性（`prefers-reduced-motion` 下静态）。
 - `RadioGroup`：中心圆点 `180ms ease-spring` 弹出，按压轻缩 `scale(.93)`。
 - `Select`：触发器展开（`data-state="open"`）时箭头平滑旋转 `180deg`。
+
+## 2026-12-30 对齐 `07` 家族动效规范（等待反馈与减少动态效果）
+
+对照外部素材库 `07 · 咔嗒，什么时候动一下？` 定稿规范，将通用组件侧的等待反馈与系统降级行为收口如下（角色面罩与姐妹碰叶动效归产品与 `GAP-07`，不进入通用组件包）：
+
+- **400 ms 防闪烁基准与可取消等待**：快速完成的操作不闪烁遮罩；长等待建议使用 `Spin` 的 `delay={400}`，并通过 `action` 插槽提供遮罩内可聚焦的取消或重试入口，完成或取消时立即停止，不按计时器假定成功。
+- **防重复提交与键盘隔离**：`Button loading` 保留焦点并拦截重复激活；`Spin` 容器遮罩态对底层 `.rd-spin__content` 设置原生 `inert`，同时拦截鼠标与键盘误触，只保留遮罩内 `action` 可操作。
+- **减少动态效果全覆盖**：[motion-a11y.css](../../../packages/react/src/styles/motion-a11y.css) 补齐 `.rd-spin__content` 淡入、`.rd-tab-editable`、`.rd-image-lightbox__btn` 与 `.rd-scroll-area__bar / __thumb` 的 `transition: none`，修正粗指针下 `Switch` 按压在减少动效时的滑块宽度回退，并补充 `.rd-spin__ring` 的 `forced-colors` 系统描边。

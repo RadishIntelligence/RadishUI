@@ -1809,6 +1809,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `spinning` — 类型 `boolean`；默认 true — 是否处于加载中状态。
 - `size` — 类型 `SpinSize`；默认 'md' — 指示器尺寸：sm 14px、md 20px、lg 28px。
 - `tip` — 类型 `ReactNode` — 可选加载提示文案。
+- `action` — 类型 `ReactNode` — 等待期间的可交互操作入口（如取消或重试按钮），在遮罩态下保持可聚焦。
 - `delay` — 类型 `number`；默认 0 — 延迟显示加载态的毫秒数，避免短请求闪烁。
 - `label` — 类型 `string` — 加载指示器的可访问名称；默认跟随 ConfigProvider 语言包。
 - `children` — 类型 `ReactNode` — 包裹的目标容器；传入时以半透明遮罩覆盖在内容之上。
@@ -1817,9 +1818,9 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 行为与可访问性：
 
-- 键盘 · 浏览器原生：独立指示器不进入 Tab 顺序；容器遮罩态下禁用底层指针交互并标记 aria-busy。
+- 键盘 · RadishUI：独立指示器不进入 Tab 顺序；容器遮罩态下对底层内容设置 inert 以拦截鼠标与键盘误触，同时保持 action 取消/重试入口可聚焦，并标记 aria-busy。
 - ARIA · RadishUI：通过 role="status" 与 aria-live="polite" 播报加载状态，名称默认读取 tip 或 ConfigProvider 语言包。
-- 已知限制 · RadishUI：减少动效模式下圆环停止旋转但保持可见；明确总时长进度请优先使用 Progress。
+- 已知限制 · RadishUI：减少动效模式下省去旋转与淡入，保留提示文案与 action 入口；明确总时长进度请优先使用 Progress。
 
 相关：Progress、Skeleton
 

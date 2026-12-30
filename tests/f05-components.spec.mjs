@@ -27,13 +27,26 @@ test('F-05 Phase 1：ConfigProvider、Badge、AvatarGroup、Spin、Popconfirm、
   await expect(example(badgeRoot, 'basic').locator('.rd-badge-sup').nth(1)).toHaveText('99+');
   await expect(example(badgeRoot, 'status').locator('.rd-badge-status')).toHaveCount(4);
 
-  // 4. Spin container overlay marks aria-busy and toggles cleanly
+  // 4. Spin container overlay marks aria-busy + inert, supports 400ms delay + cancel action & reduced-motion
   const spinRoot = await openComponent(page, 'spin');
   const spinEx = example(spinRoot, 'container');
   const spinWrap = spinEx.locator('.rd-spin--container');
   await expect(spinWrap).toHaveAttribute('aria-busy', 'true');
+  await expect(spinWrap.locator('.rd-spin__content')).toHaveAttribute('inert', '');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await spinWrap.locator('.rd-spin__ring').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  expect(await spinWrap.locator('.rd-spin__content').evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await spinEx.getByRole('button', { name: '停止加载' }).click();
   await expect(spinWrap).not.toHaveAttribute('aria-busy', 'true');
+  await expect(spinWrap.locator('.rd-spin__content')).not.toHaveAttribute('inert', '');
+
+  const spinDelayEx = example(spinRoot, 'delay');
+  await spinDelayEx.getByRole('button', { name: '延迟 400ms 显示' }).click();
+  await expect(spinDelayEx.locator('.rd-spin__overlay')).toBeHidden();
+  await expect(spinDelayEx.locator('.rd-spin__overlay')).toBeVisible();
+  await spinDelayEx.getByRole('button', { name: '取消等待' }).click();
+  await expect(spinDelayEx.locator('.rd-spin__overlay')).toBeHidden();
 
   // 5. Popconfirm inline confirm & async promise
   const pcRoot = await openComponent(page, 'popconfirm');

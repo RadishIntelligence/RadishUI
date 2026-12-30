@@ -209,7 +209,7 @@ test('API rows and behavior declarations carry English copy', () => {
       assert.notEqual(item.textEn, item.text, `${component.id} 的英文行为声明与中文相同`);
     }
   }
-  assert.equal(apiRows, 842);
+  assert.equal(apiRows, 843);
   assert.equal(behaviorEntries, 280);
 });
 

@@ -296,6 +296,7 @@ export const apiDescriptionEnSelectionFeedback: Record<string, Record<string, st
     spinning: 'Controls whether the loading indicator or overlay is active.',
     size: 'Sets the spinner ring size: sm 14px, md 20px, or lg 28px.',
     tip: 'Renders optional loading text below the spinner.',
+    action: 'Renders an interactive waiting action (such as Cancel or Retry) that stays focusable inside the overlay.',
     delay: 'Delays showing the spinner in milliseconds to prevent flicker on fast requests.',
     label: 'Sets the accessible name; defaults to tip text or ConfigProvider locale.',
     children: 'Wraps a region so Spin renders a translucent loading overlay above it.',

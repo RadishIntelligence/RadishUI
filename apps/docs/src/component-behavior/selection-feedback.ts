@@ -732,9 +732,9 @@ export const authoredBehaviorSelectionFeedback: Record<string, readonly Behavior
   spin: [
     {
       topic: 'keyboard',
-      source: 'native',
-      text: '独立指示器不进入 Tab 顺序；容器遮罩态下禁用底层指针交互并标记 aria-busy。',
-      textEn: 'Standalone spinners stay out of the Tab order; container overlays disable pointer interaction below and mark aria-busy.',
+      source: 'radish',
+      text: '独立指示器不进入 Tab 顺序；容器遮罩态下对底层内容设置 inert 以拦截鼠标与键盘误触，同时保持 action 取消/重试入口可聚焦，并标记 aria-busy。',
+      textEn: 'Standalone spinners stay out of the Tab order; container overlays set inert on underlying content to block pointer and keyboard re-submission while keeping the action slot focusable, and mark aria-busy.',
     },
     {
       topic: 'aria',
@@ -745,8 +745,8 @@ export const authoredBehaviorSelectionFeedback: Record<string, readonly Behavior
     {
       topic: 'limitation',
       source: 'radish',
-      text: '减少动效模式下圆环停止旋转但保持可见；明确总时长进度请优先使用 Progress。',
-      textEn: 'Stops spinning under reduced motion while remaining visible; prefer Progress when total completion percentage is known.',
+      text: '减少动效模式下省去旋转与淡入，保留提示文案与 action 入口；明确总时长进度请优先使用 Progress。',
+      textEn: 'Disables ring rotation and opacity fade under reduced motion while keeping tip copy and the action slot; prefer Progress when total completion percentage is known.',
     },
   ],
   rate: [

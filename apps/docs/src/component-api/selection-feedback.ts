@@ -400,6 +400,7 @@ export const authoredDocsSelectionFeedback: Record<string, AuthoredPilotDoc> = {
       { name: 'spinning' },
       { name: 'size' },
       { name: 'tip' },
+      { name: 'action' },
       { name: 'delay' },
       { name: 'label' },
       { name: 'children' },
