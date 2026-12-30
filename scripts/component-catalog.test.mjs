@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { componentCatalog, componentGroups, filterComponents, findComponent, groupLabel } from '../apps/docs/src/component-catalog.ts';
+import { hasComponentExamples } from '../apps/docs/src/example-loader.ts';
 import { patternCatalog, patternGroups, findPattern } from '../apps/docs/src/pattern-catalog.ts';
 import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
 import { behaviorSources, behaviorTopics } from '../apps/docs/src/component-api-types.ts';
@@ -180,6 +181,7 @@ test('pilot entries have API rows and a dedicated page', () => {
     'image', 'typography', 'separator', 'theme', 'config-provider', 'scroll-area',
   ]);
   for (const component of pilots) {
+    assert.equal(hasComponentExamples(component.id), true, `${component.id} 缺少 example-loader 懒加载登记`);
     const doc = pilotDocs[component.id];
     assert.ok(doc, component.id);
     assert.ok(doc.api.length >= 2, component.id);

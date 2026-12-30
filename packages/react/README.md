@@ -18,7 +18,7 @@ import { Button } from '@radishintelligence/radish-ui-react';
 import '@radishintelligence/radish-ui-react/styles.css';
 ```
 
-`styles.css` 会引入 `@radishintelligence/radish-ui-tokens/tokens.css`，`@radishintelligence/radish-ui-tokens` 随依赖安装。需要单独消费 token 时：
+`styles.css` 会引入 `@radishintelligence/radish-ui-tokens/tokens.css`，并将组件样式统一收敛在 `@layer radish` 内，避免压过消费方的无层自定义样式或 `@layer utilities`；`@radishintelligence/radish-ui-tokens` 随依赖安装。需要单独消费 token 时：
 
 ```ts
 import '@radishintelligence/radish-ui-tokens/tokens.css';
@@ -26,7 +26,7 @@ import '@radishintelligence/radish-ui-tokens/tokens.css';
 
 ## 支持范围
 
-- React 19.x（peer `^19.0.0`），ESM + 现代 bundler；不承诺 CJS。
+- React 19.x（peer `^19.0.0`），按模块拆分的 ESM 产物（支持现代 bundler Tree-shaking）；不承诺 CJS。
 - 客户端组件；未验证 SSR / RSC。
 - 浏览器验证范围为 Chrome、Firefox 和 Safari。2026-12-23 对目录做全量复验，12 月 26 日 Firefox / Safari 按增量复验。高像素密度和等效小视口覆盖重排，浏览器原生 200% 页面缩放、实体设备、Windows 真实高对比与真实屏幕阅读器仍缺直接证据。内部稳定指展示站真实页面采用。
 - 字体由消费者提供 Inter / JetBrains 或回退；组件包不打包字体。

@@ -1,8 +1,8 @@
 @import '@radishintelligence/radish-ui-tokens/tokens.css';
-@import './styles/base-forms.css';
-@import './styles/controls-layout.css';
-@import './styles/overlays-feedback.css';
-@import './styles/pickers.css';
-@import './styles/data.css';
-@import './styles/display-navigation.css';
-@import './styles/motion-a11y.css';
+@import './styles/base-forms.css' layer(radish);
+@import './styles/controls-layout.css' layer(radish);
+@import './styles/overlays-feedback.css' layer(radish);
+@import './styles/pickers.css' layer(radish);
+@import './styles/data.css' layer(radish);
+@import './styles/display-navigation.css' layer(radish);
+@import './styles/motion-a11y.css' layer(radish);
