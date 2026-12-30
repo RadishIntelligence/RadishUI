@@ -117,13 +117,13 @@ CI 不进行人工视觉批准，也不验证 Flutter、React 18、真实产品�
 
 | 调用方式 | 执行与验收范围 |
 | --- | --- |
-| macOS 无参 | [运行脚本](../../scripts/run-interaction.mjs)构建一次，收集完整清单，按用例分成四组。各组独立启动预览和浏览器，前一组成功退出后才启动下一组。`--fully-parallel` 用于按用例分片，实际每组只有一个 worker |
+| macOS 无参 | [运行脚本](../../scripts/run-interaction.mjs)构建一次，收集完整清单，按用例分成五组。各组独立启动预览和浏览器，前一组成功退出后才启动下一组。`--fully-parallel` 用于按用例分片，实际每组只有一个 worker |
 | 显式传参 | 参数交给一次 Playwright 调用，不自动分组。`npm run test:interaction -- --list` 仅列清单，跳过构建。`npm run test:interaction -- --grep 搜索` 只验证匹配用例。手动指定 `--shard` 只运行指定分片 |
 | Linux CI 无参 | PR 与发行工作流均执行一次完整套件，默认单 worker、零重试，不启用 macOS 的首错停止策略。以对应候选的实际运行结果为准 |
 
 macOS [启动策略](../../scripts/interaction-policy.mjs)要求单 worker、零重试、首错停止，显式传参也须满足。自动分组遇到首个失败、进程异常退出或覆盖校验失败即停止，未执行的用例保持待验。
 
-**核对覆盖。** macOS 自动分组在 `output/interaction/<run>/` 保存本轮报告。`manifest.json` 记录完整清单，`group-1.json` 至 `group-4.json` 记录各组计划和执行结果，`summary.json` 汇总状态与进度。脚本按 Playwright 测试 ID 逐项核对，要求清单非空、每项恰好通过一次且无清单外用例。漏项、重复、跳过、失败或重试均不能通过。记录结果时注明四组独立运行。
+**核对覆盖。** macOS 自动分组在 `output/interaction/<run>/` 保存本轮报告。`manifest.json` 记录完整清单，`group-1.json` 至 `group-5.json` 记录各组计划和执行结果，`summary.json` 汇总状态与进度。脚本按 Playwright 测试 ID 逐项核对，要求清单非空、每项恰好通过一次且无清单外用例。漏项、重复、跳过、失败或重试均不能通过。记录结果时注明五组独立运行。
 
 **按发生阶段排查。** 先看命令退出状态与汇总，再查首个失败组的 `results` 与中断时可能仍在执行的 `active`。用测试 ID 查清单中的文件与行列，结合 `failure` 分类和 `lastStep` 定位最后记录的步骤。提前中止可能没有完整报告。
 

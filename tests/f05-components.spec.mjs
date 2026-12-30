@@ -510,6 +510,29 @@ test('容器查询：宽屏窄容器下 Pagination、Transfer、Form 与 Upload 
   expect(await upItem.evaluate(el => getComputedStyle(el).flexWrap)).toBe('nowrap');
   await upStage.evaluate(el => { el.style.maxWidth = '380px'; });
   expect(await upItem.evaluate(el => getComputedStyle(el).flexWrap)).toBe('wrap');
+
+  // 5. DataTable: controlled manual sort/filter keeps server order, and <= 560px switches to cards
+  const dtRoot = await openComponent(page, 'data-table');
+  const dtStage = example(dtRoot, 'controlled-responsive').locator('.doc-preview');
+  const dtSummary = dtStage.locator('[data-dt-query-summary]');
+  await expect(dtStage.locator('.rd-datatable__scroll')).toBeVisible();
+  await expect(dtStage.locator('.rd-datatable__cards')).toBeHidden();
+  await dtStage.getByRole('button', { name: '组件数' }).click();
+  await expect(dtSummary).toContainText('sort=count:asc');
+  await expect(dtStage.locator('th[aria-sort="ascending"]')).toHaveCount(1);
+  // Manual mode preserves incoming server row order (`Button / Form` remains row 1)
+  await expect(dtStage.locator('tbody tr').first()).toContainText('Button / Form');
+  await dtStage.getByRole('button', { name: '筛选此列：层级' }).click();
+  const filterPop = page.locator('.rd-datatable__filter-popover');
+  await filterPop.getByRole('checkbox', { name: '核心' }).check();
+  await filterPop.getByRole('button', { name: '确定' }).click();
+  await expect(dtSummary).toContainText('filters=layer=核心');
+  await expect(dtStage.locator('tbody tr')).toHaveCount(4);
+  // Narrow container switches from table to stacked cards automatically
+  await dtStage.evaluate(el => { el.style.maxWidth = '480px'; });
+  await expect(dtStage.locator('.rd-datatable__scroll')).toBeHidden();
+  await expect(dtStage.locator('.rd-datatable__cards')).toBeVisible();
+  await expect(dtStage.locator('.rd-datatable__card')).toHaveCount(4);
 });
 
 test('展示站品牌套件：侧栏、收起态、关于弹窗、页脚与视觉基础标本正常加载', async ({ page }) => {

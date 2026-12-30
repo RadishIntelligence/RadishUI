@@ -5,6 +5,8 @@ export interface DataTableSortState {
   direction: DataTableSortDirection;
 }
 
+export type DataTableFilterValues = Record<string, string[]>;
+
 export interface DataTableColumnLogic<T = Record<string, unknown>> {
   key: string;
   dataIndex?: keyof T & string;
@@ -48,6 +50,22 @@ export function nextSortState(prev: DataTableSortState, colKey: string): DataTab
   return { key: '', direction: 'none' };
 }
 
+export function updateFilterMap(
+  prev: Readonly<Record<string, readonly string[]>>,
+  colKey: string,
+  values: readonly string[],
+): DataTableFilterValues {
+  const next: DataTableFilterValues = {};
+  for (const [key, list] of Object.entries(prev)) {
+    if (key === colKey) continue;
+    const cleaned = [...new Set(list)];
+    if (cleaned.length > 0) next[key] = cleaned;
+  }
+  const normalized = [...new Set(values)];
+  if (normalized.length > 0) next[colKey] = normalized;
+  return next;
+}
+
 export function hasTreeRows<T>(data: readonly T[], childrenColumnName: string): boolean {
   return data.some(record => {
     const childList = (record as Record<string, unknown>)[childrenColumnName];
@@ -60,8 +78,10 @@ export function processDataTableRows<T>(
   columns: readonly DataTableColumnLogic<T>[],
   filterMap: Readonly<Record<string, readonly string[]>>,
   sortState: DataTableSortState,
+  manual = false,
 ): T[] {
   let rows = [...data];
+  if (manual) return rows;
   for (const col of columns) {
     const activeValues = filterMap[col.key];
     if (!activeValues || activeValues.length === 0) continue;

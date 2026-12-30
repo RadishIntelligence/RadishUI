@@ -36,7 +36,7 @@
   .rd-color-picker__preset, .rd-picker__trigger, .rd-calendar__nav-btn, .rd-calendar__title-btn,
   .rd-calendar__cell, .rd-calendar__panel-cell, .rd-calendar__today-btn, .rd-range-picker__preset,
   .rd-time-picker__cell, .rd-tree__item, .rd-tree__switcher, .rd-tree__switcher svg,
-  .rd-datatable__filter-btn, .rd-transfer__item, .rd-progress-ring__bar, .rd-tab-editable, .rd-tab__close,
+  .rd-datatable__filter-btn, .rd-datatable__card, .rd-transfer__item, .rd-progress-ring__bar, .rd-tab-editable, .rd-tab__close,
   .rd-tab__add, .rd-nav-menu__item, .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
   .rd-spin__content, .rd-scroll-area__bar, .rd-scroll-area__thumb,
   .rd-typography__copy, .rd-select, .rd-select > span:last-child svg, .rd-otp__input,
@@ -125,7 +125,8 @@
   .rd-calendar__cell[data-in-range] { border-block: 1px solid Highlight; }
   .rd-image-lightbox__toolbar { border: 1px solid CanvasText; }
   .rd-tree__item[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
-  .rd-datatable__scroll, .rd-transfer__pane { border-color: CanvasText; }
+  .rd-datatable__scroll, .rd-datatable__card, .rd-datatable__cards-empty, .rd-transfer__pane { border-color: CanvasText; }
+  .rd-datatable__card[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
   .rd-datatable__filter-btn[data-active] { outline: 2px solid Highlight; }
   .rd-progress-ring__track { stroke: CanvasText; opacity: .35; }
   .rd-progress-ring__bar { stroke: Highlight; }

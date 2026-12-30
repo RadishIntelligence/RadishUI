@@ -2337,6 +2337,12 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `DataTable.stickyHeader` — 类型 `boolean`；默认 true — 表头吸顶。
 - `DataTable.density` — 类型 `TableDensity` — 表格密度覆盖。
 - `DataTable.scrollX` — 类型 `number | string` — 横向最小滚动宽度（像素或 CSS 长度），配合固定列使用。
+- `DataTable.sort` — 类型 `DataTableSortState` — 受控排序状态；传入后由外部维护排序，搭配 onSortChange 使用。
+- `DataTable.onSortChange` — 类型 `(sort: DataTableSortState) => void` — 表头排序变化回调（客户端与服务端模式均会触发）。
+- `DataTable.filters` — 类型 `Readonly<Record<string, readonly string[]>>` — 受控表头筛选映射（键为列 key）；传入后由外部维护筛选状态。
+- `DataTable.onFilterChange` — 类型 `(filters: DataTableFilterValues) => void` — 表头筛选应用或重置回调（清空某列时会移除对应键）。
+- `DataTable.manual` — 类型 `boolean`；默认 false — 服务端模式：跳过本地排序与筛选并原样渲染 data，表头交互仍触发回调。
+- `DataTable.renderCard` — 类型 `(record: T, index: number) => ReactNode` — 窄容器卡片渲染函数；容器宽 ≤ 560px 时通过
 - `DataTable.className` — 类型 `string`；默认 '' — 附加类名。
 - `DataTableColumn.key` — 类型 `string`；必填 — 列唯一标识。
 - `DataTableColumn.title` — 类型 `ReactNode`；必填 — 列标题。
@@ -2354,7 +2360,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 - 键盘 · RadishUI：排序按钮、表头筛选浮层、全选/行选复选框与展开按钮均支持完整键盘聚焦与 Enter / Space 激活，筛选浮层 Escape 关闭回焦。
 - ARIA · RadishUI：复用原生 Table caption 与 aria-sort / aria-expanded / aria-checked="mixed"，加载态通过 Spin 暴露 aria-busy，空态通过 Empty 渲染可读提示。
-- 已知限制 · RadishUI：内置客户端排序与筛选，服务端分页/远程排序可搭配 Pagination 与受控 data 组合实现；水平滚动容器自动隔离左右固定列。
+- 已知限制 · RadishUI：默认内置客户端排序与筛选，同时支持 sort / onSortChange / filters / onFilterChange 与 manual 服务端模式对接外部查询与 Pagination；传入 renderCard 后在容器宽 ≤ 560px 时通过 @container 自动切换为卡片列表。
 
 相关：Table、Pagination、Spin、Empty
 

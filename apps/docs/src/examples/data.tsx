@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Copy, ListChecks, Pencil } from 'lucide-react';
 import {
-  Button, Card, DataTable, type DataTableColumn, IconButton, Image, Statistic, StatusBadge, Table,
-  TableSelectCheckbox, TableSortButton, type TableSortDirection, Timeline, type TimelineItem,
-  ToggleGroup, Tree, Typography,
+  Button, Card, DataTable, type DataTableColumn, type DataTableFilterValues, type DataTableSortState,
+  IconButton, Image, Statistic, StatusBadge, Table, TableSelectCheckbox, TableSortButton,
+  type TableSortDirection, Timeline, type TimelineItem, ToggleGroup, Tree, Typography,
 } from '@radishintelligence/radish-ui-react';
 import type { PilotExample } from '../component-pilot-examples';
 import { repoTreeNodes } from './shared';
@@ -200,6 +200,42 @@ function DataTableStatesDemo() {
       columns={packageColumns.slice(0, 3)}
       emptyText="当前筛选条件下暂无模块记录"
     />
+  </div>;
+}
+
+function DataTableControlledResponsiveDemo() {
+  const [sort, setSort] = useState<DataTableSortState>({ key: '', direction: 'none' });
+  const [filters, setFilters] = useState<DataTableFilterValues>({});
+  const sortLabel = sort.direction === 'none' ? '默认顺序' : `${sort.key}:${sort.direction}`;
+  const filterEntries = Object.entries(filters);
+  const filterLabel = filterEntries.length === 0
+    ? '无'
+    : filterEntries.map(([key, values]) => `${key}=${values.join(',')}`).join(' · ');
+
+  return <div className="doc-example-stack">
+    <DataTable
+      label="服务端受控与窄容器卡片数据表"
+      rowKey="id"
+      data={packageRows}
+      columns={packageColumns.slice(0, 3)}
+      sort={sort}
+      onSortChange={setSort}
+      filters={filters}
+      onFilterChange={setFilters}
+      manual
+      renderCard={row => (
+        <div style={{ display: 'grid', gap: 4 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <strong>{row.name}</strong>
+            <StatusBadge tone={row.status === '稳定' ? 'success' : 'info'}>{row.status}</StatusBadge>
+          </div>
+          <span className="doc-example-note">{row.layer} · {row.count} 项 · {row.note}</span>
+        </div>
+      )}
+    />
+    <p className="doc-example-note" data-dt-query-summary="">
+      远端查询参数：sort={sortLabel} · filters={filterLabel}
+    </p>
   </div>;
 }
 
@@ -495,6 +531,15 @@ export const dataExamples: Record<string, readonly PilotExample[]> = {
       descriptionEn: 'Integrates Spin loading overlays and Empty placeholders out of the box.',
       code: `<DataTable label="状态演示表格" rowKey="id" loading={loading} data={rows} columns={cols} emptyText="当前筛选条件下暂无模块记录" />`,
       preview: <DataTableStatesDemo />,
+    },
+    {
+      id: 'controlled-responsive',
+      title: '服务端受控排序筛选与窄容器卡片降级',
+      titleEn: 'Controlled server-side query and narrow-container card fallback',
+      description: '配合 sort / filters / manual 将排序与筛选交由外部查询处理；传入 renderCard 后在容器宽 ≤ 560px 时自动切换为卡片列表。',
+      descriptionEn: 'Use sort, filters, and manual for server-driven queries; provide renderCard to switch automatically to cards at container width <= 560px.',
+      code: `<DataTable label="服务端受控表格" rowKey="id" data={rows} columns={cols} sort={sort} onSortChange={setSort} filters={filters} onFilterChange={setFilters} manual renderCard={row => <div>{row.name}</div>} />`,
+      preview: <DataTableControlledResponsiveDemo />,
     },
   ],
   timeline: [

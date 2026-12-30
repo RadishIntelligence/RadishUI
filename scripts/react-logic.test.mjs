@@ -54,6 +54,7 @@ import {
   processDataTableRows,
   toggleDataTableSelectAll,
   toggleDataTableSelectRow,
+  updateFilterMap,
 } from '../packages/react/src/dataTableLogic.ts';
 import {
   buildCascaderColumns,
@@ -479,6 +480,26 @@ test('dataTableLogic sorts, filters, and handles missing / NaN values without mu
   ];
   const customOut = processDataTableRows(sampleRows, customCols, { count: ['large'] }, { key: 'count', direction: 'asc' });
   assert.deepEqual(customOut.map(row => row.id), ['core', 'table']);
+
+  // Manual server-side mode preserves input row order and skips local filtering/sorting
+  const manualOut = processDataTableRows(
+    sampleRows,
+    sampleColumns,
+    { tier: ['core'] },
+    { key: 'count', direction: 'asc' },
+    true,
+  );
+  assert.deepEqual(manualOut.map(row => row.id), ['core', 'picker', 'table']);
+  assert.notEqual(manualOut, sampleRows);
+
+  // Controlled filter map updates normalize duplicates and drop cleared keys cleanly
+  const filtersStep1 = updateFilterMap({}, 'tier', ['core', 'core']);
+  assert.deepEqual(filtersStep1, { tier: ['core'] });
+  const filtersStep2 = updateFilterMap(filtersStep1, 'status', ['ready']);
+  assert.deepEqual(filtersStep2, { tier: ['core'], status: ['ready'] });
+  const filtersStep3 = updateFilterMap(filtersStep2, 'tier', []);
+  assert.deepEqual(filtersStep3, { status: ['ready'] });
+  assert.equal('tier' in filtersStep3, false);
 });
 
 test('dataTableLogic flattens tree rows and preserves disabled/hidden selections cleanly', () => {

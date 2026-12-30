@@ -56,7 +56,7 @@ function temporaryOutput(t) {
   return output;
 }
 
-function simulateReport(flags, env, ids = ['a', 'b', 'c', 'd']) {
+function simulateReport(flags, env, ids = ['a', 'b', 'c', 'd', 'e']) {
   if (!env.RADISHUI_INTERACTION_REPORT) return;
   const reporter = new InteractionReporter(env.RADISHUI_INTERACTION_REPORT);
   const shard = flags.find(flag => flag.startsWith('--shard='));
@@ -67,7 +67,7 @@ function simulateReport(flags, env, ids = ['a', 'b', 'c', 'd']) {
   reporter.onEnd({ status: 'passed', duration: 12 });
 }
 
-test('沙盒阻断所有子进程，macOS 全量仅构建一次，清点后按顺序执行四组', async t => {
+test('沙盒阻断所有子进程，macOS 全量仅构建一次，清点后按顺序执行五组', async t => {
   const output = temporaryOutput(t);
   const calls = [];
   let active = false;
@@ -83,19 +83,19 @@ test('沙盒阻断所有子进程，macOS 全量仅构建一次，清点后按�
   await assert.rejects(runInteraction({ ...opts, env: { CODEX_SANDBOX: 'seatbelt' } }), /启动前停止/);
   assert.equal(calls.length, 0);
   await runInteraction({ ...opts, env: {} });
-  assert.equal(calls.length, 6);
+  assert.equal(calls.length, 7);
   assert.equal(calls[0][1], 'build');
   assert.ok(calls[1].includes('--list'));
   for (const [i, flags] of calls.slice(2).entries()) {
     assert.ok(flags.includes('--fully-parallel'));
     assert.ok(flags.includes('--workers=1'));
-    assert.ok(flags.includes('--shard=' + (i + 1) + '/4'));
+    assert.ok(flags.includes('--shard=' + (i + 1) + '/5'));
   }
   const dir = join(output, readdirSync(output)[0]);
   const summary = JSON.parse(readFileSync(join(dir, 'summary.json')));
   assert.equal(summary.status, 'passed');
-  assert.equal(summary.completed, 4);
-  assert.equal(summary.groups.length, 4);
+  assert.equal(summary.completed, 5);
+  assert.equal(summary.groups.length, 5);
 });
 
 test('macOS 第一个异常中止后续分片，Linux 和显式选择只执行一次', async t => {
@@ -132,7 +132,7 @@ test('清单校验拒绝分片漏跑、重复、未登记、意外重试、跳�
   }
   await assert.rejects(runInteraction({
     platform: 'darwin', env: {}, args: [], output: temporaryOutput(t),
-    run: async (_, flags, env) => simulateReport(flags, env, ['a', 'b', 'c', 'd', 'missing']),
+    run: async (_, flags, env) => simulateReport(flags, env, ['a', 'b', 'c', 'd', 'e', 'missing']),
   }), /未覆盖完整/);
 });
 

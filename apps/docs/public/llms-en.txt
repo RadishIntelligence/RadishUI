@@ -2337,6 +2337,12 @@ Props:
 - `DataTable.stickyHeader` — type `boolean`; default `true` — Keeps the table header pinned while scrolling vertically.
 - `DataTable.density` — type `TableDensity` — Component-level density override (compact, standard, or spacious).
 - `DataTable.scrollX` — type `number | string` — Minimum horizontal table width to enable horizontal scrolling with fixed columns.
+- `DataTable.sort` — type `DataTableSortState` — Controlled sort state paired with onSortChange for server-side or synced sorting.
+- `DataTable.onSortChange` — type `(sort: DataTableSortState) => void` — Called whenever header sort state changes in both client and manual modes.
+- `DataTable.filters` — type `Readonly<Record<string, readonly string[]>>` — Controlled column filter map keyed by column key.
+- `DataTable.onFilterChange` — type `(filters: DataTableFilterValues) => void` — Called when column filters are applied or reset; cleared keys are removed.
+- `DataTable.manual` — type `boolean`; default `false` — Server-side mode: skips local sorting and filtering while preserving header state and callbacks.
+- `DataTable.renderCard` — type `(record: T, index: number) => ReactNode` — Optional card renderer; switches from table to stacked cards at container width <= 560px via @container.
 - `DataTable.className` — type `string`; default `''` — Adds a class name to the DataTable root.
 - `DataTableColumn.key` — type `string`; required — Unique column key.
 - `DataTableColumn.title` — type `ReactNode`; required — Column header content.
@@ -2354,7 +2360,7 @@ Behavior and accessibility:
 
 - Keyboard · RadishUI: Sort buttons, header filter popovers, selection checkboxes, and row expand triggers are fully keyboard-focusable, and filter popovers dismiss on Escape.
 - ARIA · RadishUI: Builds on native Table caption, aria-sort, aria-expanded, and aria-checked="mixed", with Spin aria-busy loading and Empty placeholders.
-- Known limitations · RadishUI: Provides built-in client-side sorting and filtering; pair with Pagination and controlled data for server-side workflows.
+- Known limitations · RadishUI: Supports built-in client-side sorting and filtering as well as controlled sort/filters with manual server-side mode; providing renderCard switches to stacked cards at container width <= 560px via @container.
 
 Related: Table, Pagination, Spin, Empty
 

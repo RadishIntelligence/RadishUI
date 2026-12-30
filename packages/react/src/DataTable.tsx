@@ -6,7 +6,7 @@ import { Checkbox } from './Controls';
 import { Empty } from './Empty';
 import { ChevronRightIcon, FilterIcon } from './Icons';
 import { Spin } from './Spin';
-import { Table, TableSelectCheckbox, TableSortButton, type TableDensity, type TableSortDirection } from './Table';
+import { Table, TableSelectCheckbox, TableSortButton, type TableDensity } from './Table';
 import {
   collectAllDataTableRows,
   computeDataTableSelection,
@@ -17,7 +17,12 @@ import {
   processDataTableRows,
   toggleDataTableSelectAll,
   toggleDataTableSelectRow,
+  updateFilterMap,
+  type DataTableFilterValues,
+  type DataTableSortState,
 } from './dataTableLogic';
+
+export type { DataTableFilterValues, DataTableSortState };
 
 export interface DataTableFilterOption {
   /** 筛选项展示文案。 */
@@ -94,6 +99,18 @@ export interface DataTableProps<T = Record<string, unknown>> {
   density?: TableDensity;
   /** 横向最小滚动宽度（像素或 CSS 长度），配合固定列使用。 */
   scrollX?: number | string;
+  /** 受控排序状态；传入后由外部维护排序，搭配 onSortChange 使用。 */
+  sort?: DataTableSortState;
+  /** 表头排序变化回调（客户端与服务端模式均会触发）。 */
+  onSortChange?: (sort: DataTableSortState) => void;
+  /** 受控表头筛选映射（键为列 key）；传入后由外部维护筛选状态。 */
+  filters?: Readonly<Record<string, readonly string[]>>;
+  /** 表头筛选应用或重置回调（清空某列时会移除对应键）。 */
+  onFilterChange?: (filters: DataTableFilterValues) => void;
+  /** 服务端模式：跳过本地排序与筛选并原样渲染 data，表头交互仍触发回调。 */
+  manual?: boolean;
+  /** 窄容器卡片渲染函数；容器宽 ≤ 560px 时通过 @container 自动切换为卡片列表。 */
+  renderCard?: (record: T, index: number) => ReactNode;
   /** 附加类名。 */
   className?: string;
 }
@@ -173,17 +190,28 @@ export function DataTable<T = Record<string, unknown>>({
   stickyHeader = true,
   density,
   scrollX,
+  sort,
+  onSortChange,
+  filters,
+  onFilterChange,
+  manual = false,
+  renderCard,
   className = '',
 }: DataTableProps<T>) {
   const { locale } = useRadishConfig();
-  const [sortState, setSortState] = useState<{ key: string; direction: TableSortDirection }>({ key: '', direction: 'none' });
-  const [filterMap, setFilterMap] = useState<Record<string, string[]>>({});
+  const [internalSort, setInternalSort] = useState<DataTableSortState>({ key: '', direction: 'none' });
+  const [internalFilters, setInternalFilters] = useState<DataTableFilterValues>({});
   const [expandedRowKeys, setExpandedRowKeys] = useState<string[]>(() =>
     expandable?.defaultExpandedRowKeys ? [...expandable.defaultExpandedRowKeys] : [],
   );
   const [treeExpandedKeys, setTreeExpandedKeys] = useState<string[]>(() =>
     expandable?.defaultExpandedRowKeys ? [...expandable.defaultExpandedRowKeys] : [],
   );
+
+  const isSortControlled = sort !== undefined;
+  const activeSort = isSortControlled ? sort : internalSort;
+  const isFilterControlled = filters !== undefined;
+  const activeFilters = isFilterControlled ? filters : internalFilters;
 
   const hasTreeData = useMemo(
     () => hasTreeRows(data, childrenColumnName),
@@ -196,8 +224,8 @@ export function DataTable<T = Record<string, unknown>>({
   );
 
   const processedData = useMemo(
-    () => processDataTableRows(data, columns, filterMap, sortState),
-    [data, columns, filterMap, sortState],
+    () => processDataTableRows(data, columns, activeFilters, activeSort, manual),
+    [data, columns, activeFilters, activeSort, manual],
   );
 
   const flattenedRows = useMemo(
@@ -211,7 +239,15 @@ export function DataTable<T = Record<string, unknown>>({
   );
 
   function toggleSort(colKey: string) {
-    setSortState(prev => nextSortState(prev, colKey));
+    const next = nextSortState(activeSort, colKey);
+    if (!isSortControlled) setInternalSort(next);
+    onSortChange?.(next);
+  }
+
+  function applyFilter(colKey: string, values: readonly string[]) {
+    const next = updateFilterMap(activeFilters, colKey, values);
+    if (!isFilterControlled) setInternalFilters(next);
+    onFilterChange?.(next);
   }
 
   function toggleRowExpand(key: string) {
@@ -249,8 +285,12 @@ export function DataTable<T = Record<string, unknown>>({
   const tableStyle: CSSProperties | undefined = scrollX !== undefined
     ? { minWidth: typeof scrollX === 'number' ? `${scrollX}px` : scrollX }
     : undefined;
+  const emptyNode = typeof emptyText === 'string' || emptyText === undefined
+    ? <Empty title={emptyText ?? locale.dataTable.empty} align="center" />
+    : emptyText;
+  const rootCls = `rd-datatable ${renderCard ? 'rd-datatable--cards' : ''} ${className}`.trim();
 
-  return <Spin spinning={loading} className={`rd-datatable ${className}`.trim()}>
+  return <Spin spinning={loading} className={rootCls}>
     <div className="rd-datatable__scroll">
       <Table label={label} stickyHeader={stickyHeader} density={density} style={tableStyle}>
         <thead>
@@ -267,7 +307,7 @@ export function DataTable<T = Record<string, unknown>>({
               </th>
             )}
             {columns.map(col => {
-              const direction = sortState.key === col.key ? sortState.direction : 'none';
+              const direction = activeSort.key === col.key ? activeSort.direction : 'none';
               const style: CSSProperties = {
                 width: col.width !== undefined ? (typeof col.width === 'number' ? `${col.width}px` : col.width) : undefined,
                 textAlign: col.align,
@@ -286,8 +326,8 @@ export function DataTable<T = Record<string, unknown>>({
                     <ColumnFilterPopover
                       title={typeof col.title === 'string' ? col.title : col.key}
                       options={col.filters}
-                      activeValues={filterMap[col.key] ?? []}
-                      onApply={next => setFilterMap(prev => ({ ...prev, [col.key]: next }))}
+                      activeValues={activeFilters[col.key] ?? []}
+                      onApply={next => applyFilter(col.key, next)}
                     />
                   )}
                 </div>
@@ -299,9 +339,7 @@ export function DataTable<T = Record<string, unknown>>({
           {flattenedRows.length === 0 ? (
             <tr>
               <td colSpan={totalColSpan} className="rd-datatable__empty-cell">
-                {typeof emptyText === 'string' || emptyText === undefined
-                  ? <Empty title={emptyText ?? locale.dataTable.empty} align="center" />
-                  : emptyText}
+                {emptyNode}
               </td>
             </tr>
           ) : flattenedRows.map(({ record, key, level, hasChildren }, index) => {
@@ -377,5 +415,28 @@ export function DataTable<T = Record<string, unknown>>({
         </tbody>
       </Table>
     </div>
+    {renderCard && (
+      <div className="rd-datatable__cards" role="list" aria-label={label}>
+        {flattenedRows.length === 0 ? (
+          <div className="rd-datatable__cards-empty">{emptyNode}</div>
+        ) : flattenedRows.map(({ record, key }, index) => {
+          const isSelected = selectedKeySet.has(key);
+          const rowDisabled = Boolean(rowSelection?.getCheckboxDisabled?.(record));
+          return <div key={key} role="listitem" className="rd-datatable__card" data-selected={isSelected ? '' : undefined}>
+            {rowSelection && (
+              <div className="rd-datatable__card-select">
+                <TableSelectCheckbox
+                  checked={isSelected}
+                  disabled={rowDisabled}
+                  label={`${locale.dataTable.selectRow} ${key}`}
+                  onCheckedChange={checked => handleSelectOne(record, key, checked)}
+                />
+              </div>
+            )}
+            <div className="rd-datatable__card-body">{renderCard(record, index)}</div>
+          </div>;
+        })}
+      </div>
+    )}
   </Spin>;
 }

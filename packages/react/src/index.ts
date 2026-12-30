@@ -43,7 +43,16 @@ export { DateRangePicker, type DateRangePickerProps, type DateRange, type DateRa
 export { TimePicker, type TimePickerProps } from './TimePicker';
 export { Tree, type TreeProps, type TreeNode } from './Tree';
 export { TreeSelect, type TreeSelectProps } from './TreeSelect';
-export { DataTable, type DataTableProps, type DataTableColumn, type DataTableFilterOption, type DataTableRowSelection, type DataTableExpandable } from './DataTable';
+export {
+  DataTable,
+  type DataTableProps,
+  type DataTableColumn,
+  type DataTableFilterOption,
+  type DataTableFilterValues,
+  type DataTableSortState,
+  type DataTableRowSelection,
+  type DataTableExpandable,
+} from './DataTable';
 export { Transfer, type TransferProps, type TransferItem } from './Transfer';
 export { Steps, type StepsProps, type StepItem, type StepStatus, type StepsOrientation, type StepsVariant } from './Steps';
 export { NavMenu, type NavMenuProps, type NavMenuItem } from './NavMenu';

@@ -6,7 +6,7 @@ import { interactionPolicy } from './interaction-policy.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const playwright = fileURLToPath(import.meta.resolve('@playwright/test/cli'));
-const macShards = 4;
+const macShards = 5;
 
 export function interactionPlan(platform, args) {
   if (platform !== 'darwin' || args.length) return [args];
