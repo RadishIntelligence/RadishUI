@@ -16,7 +16,7 @@ maintenance: living
 
 ## 当前范围
 
-- [组件目录](../../apps/docs/src/component-catalog.ts)区分站内稳定与预览。Calendar、InputOTP、Accordion、ContextMenu、HoverCard、Skeleton 尚无 Props Playground。真实需求决定是否补充。
+- [组件目录](../../apps/docs/src/component-catalog.ts)区分站内稳定（49）与预览（21）。全部 21 项预览组件均已配备交互式 Props Playground（全站共 38 项），全部 70 个组件详情页均支持一键复制 AI 上下文 Markdown；`@radishintelligence/radish-ui-tokens` 同步导出 CSS 变量、Tailwind CSS v4 `@theme`、W3C DTCG JSON 与 TypeScript 常量。
 - [RadishX 既有采用](../features/radishx-refactor-plan.md)只覆盖对应受控产物。新增产品试点、Flutter / Tauri、React 18 与完整框架级 SSR / RSC 水合暂缓（Node `renderToString` 烟雾与按模块 `'use client'` 边界已纳入本仓门禁）。
 - [验证边界](../architecture/overview.md#平台边界)保留原生 200% 页面缩放、VoiceOver / NVDA、Windows 真实高对比与实体移动设备缺口。影响目标场景的缺陷仍需处理。
 

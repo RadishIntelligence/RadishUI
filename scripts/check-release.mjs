@@ -33,7 +33,11 @@ const packages = [
   },
   {
     id: 'tokens', dir: 'packages/tokens', name: '@radishintelligence/radish-ui-tokens',
-    required: ['package.json', 'LICENSE', 'README.md', 'dist/tokens.css', 'src/tokens.json'],
+    required: [
+      'package.json', 'LICENSE', 'README.md',
+      'dist/tokens.css', 'dist/tailwind.css', 'dist/tokens.dtcg.json', 'dist/index.js', 'dist/index.d.ts',
+      'src/tokens.json',
+    ],
     sourceForbidden: false,
   },
 ];
@@ -107,7 +111,15 @@ assert(existsSync(resolve(root, 'packages/react/dist/index.d.ts')));
 assert(read('packages/react/dist/index.d.ts').includes('export'));
 
 const tokens = manifest('packages/tokens/package.json');
+assert.equal(tokens.main, './dist/index.js');
+assert.equal(tokens.types, './dist/index.d.ts');
+assert.equal(tokens.exports?.['.']?.import, './dist/index.js');
+assert.equal(tokens.exports?.['.']?.types, './dist/index.d.ts');
 assert.equal(tokens.exports?.['./tokens.css'], './dist/tokens.css');
+assert.equal(tokens.exports?.['./tailwind.css'], './dist/tailwind.css');
+assert.equal(tokens.exports?.['./dtcg.json'], './dist/tokens.dtcg.json');
 assert.equal(tokens.exports?.['./json'], './src/tokens.json');
+assert(read('packages/tokens/dist/tailwind.css').includes('@theme {'));
+assert(read('packages/tokens/dist/tokens.dtcg.json').includes('"$value"'));
 
 console.log(`Release check passed (${publish ? 'publish' : 'pre-release'} mode).`);

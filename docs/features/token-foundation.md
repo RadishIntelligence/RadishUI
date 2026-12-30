@@ -8,9 +8,9 @@ maintenance: living
 
 ## 场景与边界
 
-[token JSON](../../packages/tokens/src/tokens.json) 含 `shared`、`radii`、`light`、`dark`、`accents` 五个顶层键。[生成器](../../scripts/generate-tokens.mjs)输出受版本控制的 [CSS](../../packages/tokens/dist/tokens.css)。
+[token JSON](../../packages/tokens/src/tokens.json) 含 `shared`、`radii`、`light`、`dark`、`accents` 五个顶层键。[生成器](../../scripts/generate-tokens.mjs)校验亮暗对称与 224 组 WCAG 2.1 对比度，并输出受版本控制的 [tokens.css](../../packages/tokens/dist/tokens.css)、Tailwind CSS v4 `@theme`（`dist/tailwind.css`）、W3C DTCG JSON（`dist/tokens.dtcg.json`）与 JS/TS 语义常量（`dist/index.js` / `dist/index.d.ts`）。
 
-默认亮色、jade、md，提供四套主题色与五档圆角。现行动效快、基础、慢分别为 120 / 180 / 240ms。细节见[现行预设](#2026-12-19-f-04-m1-方案-a主题色预设圆角预设与材质动效扩展)。仅提供项目 JSON / CSS 格式，未提供 Dart 导出或完整 DTCG 支持。
+默认亮色、jade、md，提供四套主题色与五档圆角。现行动效快、基础、慢分别为 120 / 180 / 240ms。细节见[现行预设](#2026-12-19-f-04-m1-方案-a主题色预设圆角预设与材质动效扩展)。尚未提供 Flutter Dart 导出。
 
 ## 变更与消费
 

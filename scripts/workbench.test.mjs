@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { changelog } from '../apps/docs/src/changelog.ts';
 import { latestReleaseTag, latestReleaseUrl, siteVersion } from '../apps/docs/src/site-version.ts';
-import { componentCatalog } from '../apps/docs/src/component-catalog.ts';
+import { componentCatalog, findComponent } from '../apps/docs/src/component-catalog.ts';
+import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
+import { buildComponentAiContext } from '../apps/docs/src/component-ai-context.ts';
 import { patternCatalog } from '../apps/docs/src/pattern-catalog.ts';
 import { iconReference, iconReferenceGroups } from '../apps/docs/src/icon-reference.ts';
 import { siteSearchEntries } from '../apps/docs/src/site-search.generated.ts';
@@ -270,4 +272,23 @@ test('routes distinguish pages, resource ids and section anchors', () => {
   assert.equal(parseRoute('#/unknown').page, 'overview');
   assert.equal(parseRoute('#/document/%2Fetc/section-x').resourceId, undefined);
   assert.equal(parseRoute('#/document/welcome/section-x').section, undefined);
+});
+
+test('component AI context builder generates clean bilingual Markdown for coding agents', () => {
+  const entry = findComponent('data-table');
+  const doc = pilotDocs['data-table'];
+  assert.ok(entry && doc);
+  const sample = { title: '基础用法', titleEn: 'Basic usage', code: '<DataTable label="Demo" rowKey="id" data={[]} columns={[]} />' };
+  const zh = buildComponentAiContext(entry, doc, sample, 'zh-CN');
+  assert.match(zh, /# RadishUI · DataTable \(`data-table`\)/);
+  assert.match(zh, /## 导入[\s\S]*@radishintelligence\/radish-ui-react/);
+  assert.match(zh, /\| `DataTable` \| `manual` \|/);
+  assert.match(zh, /## 设计与组合约束/);
+  assert.match(zh, /## 最小示例 \(基础用法\)/);
+
+  const en = buildComponentAiContext(entry, doc, sample, 'en');
+  assert.match(en, /## Props[\s\S]*\| `DataTable` \| `renderCard` \|/);
+  assert.match(en, /## Design & Composition Guardrails/);
+  assert.match(en, /## Minimal Example \(Basic usage\)/);
+  assert.equal(/[\u4e00-\u9fff]/.test(en), false, 'English AI context should not contain Chinese characters');
 });

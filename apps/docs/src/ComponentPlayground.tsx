@@ -5,6 +5,7 @@ import type { Locale, Translate } from './model';
 import { CopyButton } from './CopyButton';
 import { basicPlaygrounds } from './playground/basic-specs';
 import { enterprisePlaygrounds } from './playground/enterprise-specs';
+import { extraPreviewPlaygrounds } from './playground/extra-preview-specs';
 import { previewPlaygrounds } from './playground/preview-specs';
 import type { PlaygroundSpec, PlaygroundState } from './playground/types';
 
@@ -12,6 +13,7 @@ const playgrounds: Record<string, PlaygroundSpec> = {
   ...basicPlaygrounds,
   ...enterprisePlaygrounds,
   ...previewPlaygrounds,
+  ...extraPreviewPlaygrounds,
 };
 
 function highlightJsxSnippet(code: string): ReactNode[] {

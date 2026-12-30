@@ -205,3 +205,66 @@ test('扩展预览组件 Props Playground：DateRangePicker、TreeSelect、Trans
   await expect(cgPg).toBeVisible();
   await expect(cgPg.locator('.rd-checkbox-group--horizontal')).toBeVisible();
 });
+
+test('收口全部预览组件 Props Playground（21/21）与组件详情一键复制 AI 上下文', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__radishCopied = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: text => {
+          window.__radishCopied = String(text);
+          return Promise.resolve();
+        },
+      },
+    });
+  });
+
+  // 1. Calendar playground + AI context copy button
+  await page.goto('/#/components/calendar');
+  const calPg = page.locator('[data-playground="calendar"]');
+  await expect(calPg).toBeVisible();
+  await calPg.getByRole('switch', { name: '限制可选范围' }).click();
+  await expect(calPg.locator('.doc-playground__code')).toContainText('minDate="2026-12-05"');
+
+  const copyAiBtn = page.locator('[data-copy-ai-context]');
+  await copyAiBtn.click();
+  await expect(copyAiBtn).toContainText('已复制 AI 上下文');
+  const copiedText = await page.evaluate(() => window.__radishCopied);
+  expect(copiedText).toContain('# RadishUI · Calendar (`calendar`)');
+  expect(copiedText).toContain('## API 契约');
+  expect(copiedText).toContain('## 设计与组合约束');
+
+  // 2. InputOTP playground
+  await page.goto('/#/components/input-otp');
+  const otpPg = page.locator('[data-playground="input-otp"]');
+  await expect(otpPg).toBeVisible();
+  await otpPg.getByRole('switch', { name: '校验错误态' }).click();
+  await expect(otpPg.locator('.doc-playground__stage')).toContainText('验证码已失效');
+
+  // 3. Accordion playground
+  await page.goto('/#/components/accordion');
+  const accPg = page.locator('[data-playground="accordion"]');
+  await expect(accPg).toBeVisible();
+  await accPg.getByRole('combobox', { name: '展开模式' }).click();
+  await page.getByRole('option', { name: 'multiple', exact: true }).click();
+  await expect(accPg.locator('.doc-playground__code')).toContainText('type="multiple"');
+
+  // 4. ContextMenu, HoverCard & Skeleton playgrounds
+  await page.goto('/#/components/context-menu');
+  const cmPg = page.locator('[data-playground="context-menu"]');
+  await expect(cmPg).toBeVisible();
+  await cmPg.getByRole('switch', { name: '禁用菜单' }).click();
+  await expect(cmPg.locator('.doc-playground__code')).toContainText('disabled');
+
+  await page.goto('/#/components/hover-card');
+  const hcPg = page.locator('[data-playground="hover-card"]');
+  await expect(hcPg).toBeVisible();
+  await hcPg.getByRole('switch', { name: '显示箭头' }).click();
+  await expect(hcPg.locator('.doc-playground__code')).toContainText('arrow={false}');
+
+  await page.goto('/#/components/skeleton');
+  const skPg = page.locator('[data-playground="skeleton"]');
+  await expect(skPg).toBeVisible();
+  await expect(skPg.locator('.doc-playground__canvas .rd-skeleton')).toHaveCount(3);
+});

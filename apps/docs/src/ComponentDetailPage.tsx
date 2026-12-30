@@ -1,8 +1,10 @@
-import { useEffect, useState, type RefObject } from 'react';
-import { Card, Drawer, IconButton, Spin, StatusBadge, TableOfContents } from '@radishintelligence/radish-ui-react';
-import { ListTree } from 'lucide-react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { Button, Card, Drawer, IconButton, Spin, StatusBadge, TableOfContents } from '@radishintelligence/radish-ui-react';
+import { Check, Copy, ListTree } from 'lucide-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
+import { copyText } from './CopyButton';
+import { buildComponentAiContext } from './component-ai-context';
 import { DocCode, ExamplePreview, useDocOutline } from './doc-tools';
 import { siteVersion } from './site-version';
 import { findComponent, type ComponentEntry } from './component-catalog';
@@ -28,6 +30,11 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
   const doc = pilotDocs[id];
   const hasExamples = hasComponentExamples(id);
   const [examples, setExamples] = useState<readonly PilotExample[] | undefined>(() => getCachedExamples(id));
+  const [aiCopied, setAiCopied] = useState(false);
+  const aiTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => { if (aiTimerRef.current !== undefined) window.clearTimeout(aiTimerRef.current); }, []);
+  useEffect(() => { setAiCopied(false); }, [id]);
 
   useEffect(() => {
     const cached = getCachedExamples(id);
@@ -87,6 +94,20 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
       }
     }} />;
 
+  async function handleCopyAiContext() {
+    if (!entry || !doc) return;
+    try {
+      const loadedExamples = examples ?? (hasExamples ? await loadComponentExamples(entry.id) : undefined);
+      const markdown = buildComponentAiContext(entry, doc, loadedExamples?.[0], locale);
+      await copyText(markdown);
+      setAiCopied(true);
+      if (aiTimerRef.current !== undefined) window.clearTimeout(aiTimerRef.current);
+      aiTimerRef.current = window.setTimeout(() => setAiCopied(false), 1800);
+    } catch {
+      setAiCopied(false);
+    }
+  }
+
   return <section className="component-doc" data-component={entry.id}>
     <PageHeader title={entry.name}
       breadcrumb={[
@@ -95,6 +116,14 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
       ]}
       breadcrumbLabel={t('面包屑导航', 'Breadcrumb')}
       actions={<div className="component-doc__actions">
+        <Button
+          size="sm"
+          variant="secondary"
+          data-copy-ai-context=""
+          onClick={handleCopyAiContext}>
+          {aiCopied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+          {aiCopied ? t('已复制 AI 上下文', 'Copied AI context') : t('复制 AI 上下文', 'Copy AI context')}
+        </Button>
         <IconButton className="component-doc__outline-trigger" label={t('本页内容', 'On this page')} title={t('本页内容', 'On this page')}
           aria-haspopup="dialog" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(true)}><ListTree /></IconButton>
         <StatusBadge className={`component-doc__status${entry.status === 'preview' ? ' is-preview' : ''}`}

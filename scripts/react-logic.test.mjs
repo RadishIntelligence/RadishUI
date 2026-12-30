@@ -79,7 +79,7 @@ import {
   toggleTransferPaneItem,
 } from '../packages/react/src/transferLogic.ts';
 import { readFileSync } from 'node:fs';
-import { contrastRatio, validateTokenContrast } from './generate-tokens.mjs';
+import { buildTokenArtifacts, contrastRatio, validateTokenContrast } from './generate-tokens.mjs';
 
 // ---------------------------------------------------------------------------
 // 1. Date & Time engine (dateUtils.ts)
@@ -709,4 +709,14 @@ test('generate-tokens enforces WCAG 2.1 contrast ratios across all themes and ac
   const degraded = structuredClone(tokenSource);
   degraded.accents.cobalt.light['text-action'] = '#9BB8EC';
   assert.throws(() => validateTokenContrast(degraded), /light\/cobalt text-action on bg-surface/);
+
+  const { files, contrastCount } = buildTokenArtifacts(tokenSource);
+  assert.equal(contrastCount, 224);
+  assert.match(files['tailwind.css'], /@theme \{[\s\S]*--color-rd-action-primary: var\(--rd-action-primary\);/);
+  const dtcg = JSON.parse(files['tokens.dtcg.json']);
+  assert.equal(dtcg.light['action-primary'].$type, 'color');
+  assert.equal(dtcg.light['action-primary'].$value, '#157A5B');
+  assert.equal(dtcg.shared['motion-base'].$type, 'duration');
+  assert.match(files['index.js'], /export const tokenVars = Object\.freeze/);
+  assert.match(files['index.d.ts'], /export type AccentPresetName =/);
 });

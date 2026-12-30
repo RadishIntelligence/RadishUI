@@ -1,16 +1,32 @@
 # @radishintelligence/radish-ui-tokens
 
-RadishUI 的语义 token：`src/tokens.json` 是机器来源，`dist/tokens.css` 由根脚本生成。通过受限 GitHub Packages 发行（版本 `26.12.2`），不发布到公共 npm。
+RadishUI 的语义 token：`src/tokens.json` 是唯一机器来源，`dist/` 下的全部平台产物由根脚本同步生成并校验 WCAG 2.1 对比度。通过受限 GitHub Packages 发行（版本 `26.12.2`），不发布到公共 npm。
 
 ## 使用
+
+CSS 变量（基础运行时）：
 
 ```ts
 import '@radishintelligence/radish-ui-tokens/tokens.css';
 ```
 
-需要原始 JSON 时：
+Tailwind CSS v4 `@theme` 桥接（与 `@layer radish` 搭配零冲突消费语义类）：
+
+```css
+@import '@radishintelligence/radish-ui-tokens/tokens.css';
+@import '@radishintelligence/radish-ui-tokens/tailwind.css';
+```
+
+TypeScript / JavaScript 语义常量（供 Canvas、ECharts、SVG 等程序化读取）：
 
 ```ts
+import { tokenVars, lightTokens, darkTokens } from '@radishintelligence/radish-ui-tokens';
+```
+
+W3C DTCG 标准 JSON 或原始来源 JSON：
+
+```ts
+import dtcg from '@radishintelligence/radish-ui-tokens/dtcg.json' with { type: 'json' };
 import tokens from '@radishintelligence/radish-ui-tokens/json' with { type: 'json' };
 ```
 

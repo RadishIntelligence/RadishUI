@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = new URL('../', import.meta.url);
@@ -116,7 +116,116 @@ function validateEntries(entries, scope) {
   }
 }
 
-export function buildTokenCss(tokenSource) {
+function inferDtcgType(name, value) {
+  if (name.startsWith('font-sans') || name.startsWith('font-mono')) return 'fontFamily';
+  if (name.startsWith('motion-')) return 'duration';
+  if (name.startsWith('ease-')) return 'cubicBezier';
+  if (name.startsWith('shadow-') || name.startsWith('specular-')) return 'shadow';
+  if (value.startsWith('#') || value.startsWith('rgb')) return 'color';
+  if (/^\d+(?:\.\d+)?(?:px|rem)$/.test(value.trim())) return 'dimension';
+  return 'string';
+}
+
+function toDtcgGroup(entries) {
+  const out = {};
+  for (const [name, value] of Object.entries(entries)) {
+    out[name] = { $type: inferDtcgType(name, value), $value: value };
+  }
+  return out;
+}
+
+export function buildDtcgTokens(tokenSource) {
+  const dtcg = {
+    $description: 'RadishUI semantic design tokens (W3C DTCG format generated from src/tokens.json).',
+    shared: toDtcgGroup(tokenSource.shared),
+    light: toDtcgGroup(tokenSource.light),
+    dark: toDtcgGroup(tokenSource.dark),
+  };
+  if (tokenSource.radii) {
+    dtcg.radii = Object.fromEntries(
+      Object.entries(tokenSource.radii).map(([preset, values]) => [preset, toDtcgGroup(values)]),
+    );
+  }
+  if (tokenSource.accents) {
+    dtcg.accents = Object.fromEntries(
+      Object.entries(tokenSource.accents).map(([accent, modes]) => [
+        accent,
+        { light: toDtcgGroup(modes.light), dark: toDtcgGroup(modes.dark) },
+      ]),
+    );
+  }
+  return JSON.stringify(dtcg, null, 2) + '\n';
+}
+
+export function buildTailwindThemeCss(tokenSource) {
+  const lines = [];
+  for (const [name, value] of Object.entries(tokenSource.light)) {
+    if (value.startsWith('#') || value.startsWith('rgb')) {
+      lines.push(`  --color-rd-${name}: var(--rd-${name});`);
+    } else if (name.startsWith('shadow-')) {
+      lines.push(`  --shadow-rd-${name.slice('shadow-'.length)}: var(--rd-${name});`);
+    }
+  }
+  for (const name of Object.keys(tokenSource.shared)) {
+    if (name.startsWith('radius-')) {
+      lines.push(`  --radius-rd-${name.slice('radius-'.length)}: var(--rd-${name});`);
+    } else if (name.startsWith('space-')) {
+      lines.push(`  --spacing-rd-${name.slice('space-'.length)}: var(--rd-${name});`);
+    } else if (name.startsWith('font-size-')) {
+      lines.push(`  --text-rd-${name.slice('font-size-'.length)}: var(--rd-${name});`);
+    } else if (name === 'font-sans' || name === 'font-mono') {
+      lines.push(`  --font-rd-${name.slice('font-'.length)}: var(--rd-${name});`);
+    } else if (name.startsWith('ease-')) {
+      lines.push(`  --ease-rd-${name.slice('ease-'.length)}: var(--rd-${name});`);
+    }
+  }
+  return [
+    '/* Generated from src/tokens.json for Tailwind CSS v4 @theme. Run npm run tokens:generate. */',
+    '@theme {',
+    ...lines,
+    '}',
+    '',
+  ].join('\n');
+}
+
+export function buildTokenJsAndTypes(tokenSource) {
+  const allKeys = [...new Set([...Object.keys(tokenSource.shared), ...Object.keys(tokenSource.light)])];
+  const tokenVars = Object.fromEntries(allKeys.map(key => [key, `var(--rd-${key})`]));
+  const js = [
+    '// Generated from src/tokens.json. Run npm run tokens:generate.',
+    `export const sharedTokens = Object.freeze(${JSON.stringify(tokenSource.shared, null, 2)});`,
+    `export const lightTokens = Object.freeze(${JSON.stringify(tokenSource.light, null, 2)});`,
+    `export const darkTokens = Object.freeze(${JSON.stringify(tokenSource.dark, null, 2)});`,
+    `export const radiiTokens = Object.freeze(${JSON.stringify(tokenSource.radii ?? {}, null, 2)});`,
+    `export const accentTokens = Object.freeze(${JSON.stringify(tokenSource.accents ?? {}, null, 2)});`,
+    `export const tokenVars = Object.freeze(${JSON.stringify(tokenVars, null, 2)});`,
+    '',
+  ].join('\n');
+
+  const keyUnion = keys => '\n' + keys.map(key => `  | '${key}'`).join('\n');
+  const dts = [
+    '// Generated from src/tokens.json. Run npm run tokens:generate.',
+    `export type SharedTokenName =${keyUnion(Object.keys(tokenSource.shared))};`,
+    `export type SemanticTokenName =${keyUnion(Object.keys(tokenSource.light))};`,
+    'export type TokenName = SharedTokenName | SemanticTokenName;',
+    `export type RadiusPresetName =${keyUnion(Object.keys(tokenSource.radii ?? {}))};`,
+    `export type AccentPresetName =${keyUnion(Object.keys(tokenSource.accents ?? {}))};`,
+    'export declare const sharedTokens: Readonly<Record<SharedTokenName, string>>;',
+    'export declare const lightTokens: Readonly<Record<SemanticTokenName, string>>;',
+    'export declare const darkTokens: Readonly<Record<SemanticTokenName, string>>;',
+    'export declare const radiiTokens: Readonly<Record<RadiusPresetName, Readonly<Partial<Record<SharedTokenName, string>>>>>;',
+    'export declare const accentTokens: Readonly<Record<AccentPresetName, Readonly<{',
+    '  light: Readonly<Partial<Record<SemanticTokenName, string>>>;',
+    '  dark: Readonly<Partial<Record<SemanticTokenName, string>>>;',
+    '}>>>;',
+    'export declare const tokenVars: Readonly<Record<TokenName, `var(--rd-${string})`>>;',
+    '',
+  ].join('\n');
+
+  return { js, dts };
+}
+
+export function buildTokenArtifacts(tokenSource) {
   const lightNames = Object.keys(tokenSource.light);
   const darkNames = Object.keys(tokenSource.dark);
   if ([...lightNames].sort().join() !== [...darkNames].sort().join()) throw new Error('亮暗主题 token 必须对应');
@@ -182,22 +291,36 @@ export function buildTokenCss(tokenSource) {
     }
   }
 
+  const { js, dts } = buildTokenJsAndTypes(tokenSource);
   return {
-    css: '/* Generated from src/tokens.json. Run npm run tokens:generate. */\n' + sections.join('\n'),
     contrastCount,
+    files: {
+      'tokens.css': '/* Generated from src/tokens.json. Run npm run tokens:generate. */\n' + sections.join('\n'),
+      'tokens.dtcg.json': buildDtcgTokens(tokenSource),
+      'tailwind.css': buildTailwindThemeCss(tokenSource),
+      'index.js': js,
+      'index.d.ts': dts,
+    },
   };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const tokens = JSON.parse(readFileSync(new URL('packages/tokens/src/tokens.json', root), 'utf8'));
-  const { css, contrastCount } = buildTokenCss(tokens);
-  const output = new URL('packages/tokens/dist/tokens.css', root);
+  const { files, contrastCount } = buildTokenArtifacts(tokens);
+  const distDir = new URL('packages/tokens/dist/', root);
   if (process.argv.includes('--check')) {
-    if (readFileSync(output, 'utf8') !== css) throw new Error('Token 产物过期，请执行 npm run tokens:generate');
-    console.log(`Token source and CSS match (${contrastCount} WCAG contrast pairs verified).`);
+    for (const [name, content] of Object.entries(files)) {
+      const target = new URL(name, distDir);
+      if (!existsSync(target) || readFileSync(target, 'utf8') !== content) {
+        throw new Error(`Token 产物 ${name} 缺失或过期，请执行 npm run tokens:generate`);
+      }
+    }
+    console.log(`Token source and ${Object.keys(files).length} dist artifacts match (${contrastCount} WCAG contrast pairs verified).`);
   } else {
-    mkdirSync(fileURLToPath(new URL('packages/tokens/dist/', root)), { recursive: true });
-    writeFileSync(output, css);
-    console.log(`Generated token CSS (${contrastCount} WCAG contrast pairs verified).`);
+    mkdirSync(fileURLToPath(distDir), { recursive: true });
+    for (const [name, content] of Object.entries(files)) {
+      writeFileSync(new URL(name, distDir), content);
+    }
+    console.log(`Generated ${Object.keys(files).length} token artifacts (${contrastCount} WCAG contrast pairs verified).`);
   }
 }
