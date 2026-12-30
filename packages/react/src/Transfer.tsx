@@ -193,43 +193,45 @@ export function Transfer({
   const resolvedEmpty = emptyText ?? locale.transfer.empty;
 
   return <div className={`rd-transfer ${className}`.trim()} role="group" aria-label={label}>
-    <TransferPane
-      title={titles?.[0] ?? locale.transfer.sourceTitle}
-      items={sourceItems}
-      checkedKeys={validSourceChecked}
-      onCheckedChange={setSourceChecked}
-      searchable={searchable}
-      searchPlaceholder={resolvedSearchPlaceholder}
-      emptyText={resolvedEmpty}
-      disabled={disabled}
-    />
-    <div className="rd-transfer__ops">
-      <Button
-        size="sm"
-        variant="secondary"
-        disabled={disabled || validSourceChecked.length === 0}
-        aria-label={locale.transfer.moveRight}
-        onClick={moveRight}>
-        <ChevronRightIcon size={15} />
-      </Button>
-      <Button
-        size="sm"
-        variant="secondary"
-        disabled={disabled || validTargetChecked.length === 0}
-        aria-label={locale.transfer.moveLeft}
-        onClick={moveLeft}>
-        <ChevronLeftIcon size={15} />
-      </Button>
+    <div className="rd-transfer__grid">
+      <TransferPane
+        title={titles?.[0] ?? locale.transfer.sourceTitle}
+        items={sourceItems}
+        checkedKeys={validSourceChecked}
+        onCheckedChange={setSourceChecked}
+        searchable={searchable}
+        searchPlaceholder={resolvedSearchPlaceholder}
+        emptyText={resolvedEmpty}
+        disabled={disabled}
+      />
+      <div className="rd-transfer__ops">
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={disabled || validSourceChecked.length === 0}
+          aria-label={locale.transfer.moveRight}
+          onClick={moveRight}>
+          <ChevronRightIcon size={15} />
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={disabled || validTargetChecked.length === 0}
+          aria-label={locale.transfer.moveLeft}
+          onClick={moveLeft}>
+          <ChevronLeftIcon size={15} />
+        </Button>
+      </div>
+      <TransferPane
+        title={titles?.[1] ?? locale.transfer.targetTitle}
+        items={targetItems}
+        checkedKeys={validTargetChecked}
+        onCheckedChange={setTargetChecked}
+        searchable={searchable}
+        searchPlaceholder={resolvedSearchPlaceholder}
+        emptyText={resolvedEmpty}
+        disabled={disabled}
+      />
     </div>
-    <TransferPane
-      title={titles?.[1] ?? locale.transfer.targetTitle}
-      items={targetItems}
-      checkedKeys={validTargetChecked}
-      onCheckedChange={setTargetChecked}
-      searchable={searchable}
-      searchPlaceholder={resolvedSearchPlaceholder}
-      emptyText={resolvedEmpty}
-      disabled={disabled}
-    />
   </div>;
 }

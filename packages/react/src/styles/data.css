@@ -84,7 +84,8 @@
 .rd-datatable__empty-cell { padding: var(--rd-space-5) var(--rd-space-4) !important; }
 
 /* Transfer */
-.rd-transfer {
+.rd-transfer { width: 100%; min-width: 0; container-type: inline-size; }
+.rd-transfer__grid {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center; gap: var(--rd-space-3); width: 100%; min-width: 0;
 }
@@ -113,8 +114,8 @@
 .rd-transfer__empty { padding: var(--rd-space-5) var(--rd-space-3); color: var(--rd-text-tertiary); font-size: var(--rd-font-size-xs); text-align: center; }
 .rd-transfer__ops { display: flex; flex-direction: column; gap: var(--rd-space-2); }
 .rd-transfer__ops .rd-button { min-width: 32px; padding-inline: 0; }
-@media (max-width: 639px) {
-  .rd-transfer { grid-template-columns: minmax(0, 1fr); }
+@container (max-width: 520px) {
+  .rd-transfer__grid { grid-template-columns: minmax(0, 1fr); }
   .rd-transfer__ops { flex-direction: row; justify-content: center; }
   .rd-transfer__ops svg { transform: rotate(90deg); }
   .rd-transfer__list { height: 176px; }

@@ -57,7 +57,7 @@
 .rd-icon-button.rd-button--lg { width: var(--rd-control-height-lg); min-height: var(--rd-control-height-lg); }
 .rd-button__spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: rd-spin .8s linear infinite; }
 .rd-field { display: grid; gap: var(--rd-space-2); min-width: 0; }
-.rd-form[data-layout="horizontal"] { display: grid; gap: var(--rd-space-4); }
+.rd-form[data-layout="horizontal"] { display: grid; gap: var(--rd-space-4); width: 100%; min-width: 0; container-type: inline-size; }
 .rd-form[data-layout="horizontal"] .rd-field {
   grid-template-columns: var(--rd-form-label-width, 108px) minmax(0, 1fr);
   column-gap: var(--rd-space-3);
@@ -71,7 +71,7 @@
 }
 .rd-form[data-layout="horizontal"] .rd-field > .rd-field-hint,
 .rd-form[data-layout="horizontal"] .rd-field > .rd-field-error { grid-column: 2; }
-@media (max-width: 639px) {
+@container (max-width: 480px) {
   .rd-form[data-layout="horizontal"] .rd-field { grid-template-columns: minmax(0, 1fr); row-gap: var(--rd-space-2); }
   .rd-form[data-layout="horizontal"] .rd-field > .rd-label { padding-top: 0; text-align: left; }
   .rd-form[data-layout="horizontal"] .rd-field > .rd-field-hint,

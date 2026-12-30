@@ -457,3 +457,44 @@ test('F-05 Phase 6：Bento 实景首页、Theme Studio、可视缩略图目录�
   await expect(ep.locator('.rd-progress-ring')).toHaveCount(2);
   await expect(ep.locator('.rd-result')).toBeVisible();
 });
+
+test('容器查询：宽屏窄容器下 Pagination、Transfer、Form 与 Upload 自动重排', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // 1. Pagination: desktop wide shows jump form; constrained <= 560px switches to compact position
+  const pgRoot = await openComponent(page, 'pagination');
+  const pgStage = example(pgRoot, 'basic').locator('.doc-preview');
+  await expect(pgStage.locator('.rd-pagination__jump')).toBeVisible();
+  await expect(pgStage.locator('.rd-pagination__position')).toBeHidden();
+  await pgStage.evaluate(el => { el.style.maxWidth = '480px'; });
+  await expect(pgStage.locator('.rd-pagination__jump')).toBeHidden();
+  await expect(pgStage.locator('.rd-pagination__position')).toBeVisible();
+
+  // 2. Transfer: desktop wide renders 3-track grid; constrained <= 520px stacks vertically
+  const trRoot = await openComponent(page, 'transfer');
+  const trStage = example(trRoot, 'basic').locator('.doc-preview');
+  const trGrid = trStage.locator('.rd-transfer__grid');
+  const trOps = trStage.locator('.rd-transfer__ops');
+  expect(await trGrid.evaluate(el => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length)).toBe(3);
+  expect(await trOps.evaluate(el => getComputedStyle(el).flexDirection)).toBe('column');
+  await trStage.evaluate(el => { el.style.maxWidth = '460px'; });
+  expect(await trGrid.evaluate(el => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length)).toBe(1);
+  expect(await trOps.evaluate(el => getComputedStyle(el).flexDirection)).toBe('row');
+
+  // 3. Form(horizontal): desktop wide renders 2-column field; constrained <= 480px stacks cleanly
+  const fmRoot = await openComponent(page, 'form');
+  const fmStage = example(fmRoot, 'layout').locator('.doc-preview');
+  const fmField = fmStage.locator('.rd-form[data-layout="horizontal"] .rd-field').first();
+  expect(await fmField.evaluate(el => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length)).toBe(2);
+  await fmStage.evaluate(el => { el.style.maxWidth = '420px'; });
+  expect(await fmField.evaluate(el => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length)).toBe(1);
+  expect(await fmField.locator('.rd-label').evaluate(el => getComputedStyle(el).textAlign)).toBe('left');
+
+  // 4. Upload list item: desktop wide keeps single-row flex; constrained <= 420px wraps cleanly
+  const upRoot = await openComponent(page, 'upload');
+  const upStage = example(upRoot, 'progress').locator('.doc-preview');
+  const upItem = upStage.locator('.rd-upload__item').first();
+  expect(await upItem.evaluate(el => getComputedStyle(el).flexWrap)).toBe('nowrap');
+  await upStage.evaluate(el => { el.style.maxWidth = '380px'; });
+  expect(await upItem.evaluate(el => getComputedStyle(el).flexWrap)).toBe('wrap');
+});

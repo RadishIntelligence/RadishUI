@@ -490,6 +490,12 @@ test('llms.txt and llms-en.txt match generated component contracts', () => {
   const english = buildLlmsTextEn();
   assert.ok(chinese.includes('工作区最新 / next'));
   assert.ok(english.includes('Workspace latest / next'));
+  assert.ok(chinese.includes('## 设计与组合约束（Design & Composition Rules）'));
+  assert.ok(english.includes('## Design & Composition Rules'));
+  for (const marker of ['DR-01', 'DR-18', '@container']) {
+    assert.ok(chinese.includes(marker), `llms.txt 缺少 ${marker}`);
+    assert.ok(english.includes(marker), `llms-en.txt 缺少 ${marker}`);
+  }
   assert.ok(english.includes('## Patterns'));
   for (const component of componentCatalog) assert.ok(english.includes(component.summaryEn), `${component.id} 缺少英文摘要`);
   for (const pattern of patternCatalog) assert.ok(english.includes(pattern.summary.en), `${pattern.id} 缺少英文摘要`);

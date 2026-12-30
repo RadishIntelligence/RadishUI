@@ -76,29 +76,31 @@ export function Pagination({ page, pageCount, pageSize, totalItems, onPageChange
   const single = <span className="rd-pagination__single" aria-label={labels.position(page, pageCount)}>{page} / {pageCount}</span>;
   return <>
     <nav className={`rd-pagination ${className}`.trim()} aria-label={labels.nav}>
-      <span className="rd-pagination__summary" role="status">{labels.summary(totalItems)}</span>
-      <Select label={labels.pageSize} className="rd-pagination__size" size="sm" value={String(pageSize)}
-        onValueChange={value => onPageSizeChange(Number(value))}
-        options={pageSizeOptions.map(size => ({ value: String(size), label: labels.pageSizeOption(size) }))} />
-      {pageCount > 1 ? <>
-        <div className="rd-pagination__buttons">
-          <IconButton label={labels.previous} disabled={page <= 1} onClick={() => onPageChange(page - 1)}><ChevronLeftIcon /></IconButton>
-          {paginationRange(page, pageCount).map((item, index) => item === 'gap'
-            ? <span className="rd-pagination__gap" key={`gap-${index}`}>…</span>
-            : <Button key={item} className="rd-pagination__number" variant={item === page ? 'primary' : 'ghost'}
-              aria-current={item === page ? 'page' : undefined} aria-label={labels.page(item)} onClick={() => onPageChange(item)}>{item}</Button>)}
-          {position}
-          <IconButton label={labels.next} disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}><ChevronRightIcon /></IconButton>
-        </div>
-        <form className="rd-pagination__jump" onSubmit={submit} noValidate>
-          <label htmlFor={jumpId}>{labels.jump}</label>
-          <Input id={jumpId} inputMode="numeric" value={jump}
-            onChange={event => { setJump(event.target.value); setInvalid(false); }}
-            aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} />
-          <span>{labels.jumpUnit}</span>
-          <Button variant="secondary" type="submit">{labels.jumpAction}</Button>
-        </form>
-      </> : single}
+      <div className="rd-pagination__bar">
+        <span className="rd-pagination__summary" role="status">{labels.summary(totalItems)}</span>
+        <Select label={labels.pageSize} className="rd-pagination__size" size="sm" value={String(pageSize)}
+          onValueChange={value => onPageSizeChange(Number(value))}
+          options={pageSizeOptions.map(size => ({ value: String(size), label: labels.pageSizeOption(size) }))} />
+        {pageCount > 1 ? <>
+          <div className="rd-pagination__buttons">
+            <IconButton label={labels.previous} disabled={page <= 1} onClick={() => onPageChange(page - 1)}><ChevronLeftIcon /></IconButton>
+            {paginationRange(page, pageCount).map((item, index) => item === 'gap'
+              ? <span className="rd-pagination__gap" key={`gap-${index}`}>…</span>
+              : <Button key={item} className="rd-pagination__number" variant={item === page ? 'primary' : 'ghost'}
+                aria-current={item === page ? 'page' : undefined} aria-label={labels.page(item)} onClick={() => onPageChange(item)}>{item}</Button>)}
+            {position}
+            <IconButton label={labels.next} disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}><ChevronRightIcon /></IconButton>
+          </div>
+          <form className="rd-pagination__jump" onSubmit={submit} noValidate>
+            <label htmlFor={jumpId}>{labels.jump}</label>
+            <Input id={jumpId} inputMode="numeric" value={jump}
+              onChange={event => { setJump(event.target.value); setInvalid(false); }}
+              aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined} />
+            <span>{labels.jumpUnit}</span>
+            <Button variant="secondary" type="submit">{labels.jumpAction}</Button>
+          </form>
+        </> : single}
+      </div>
     </nav>
     {invalid && pageCount > 1 && <p id={errorId} className="rd-pagination__error" role="alert">{labels.jumpError(pageCount)}</p>}
   </>;

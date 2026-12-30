@@ -14,6 +14,21 @@
 
 确认发行取自 `site-version.ts`，工作区版本取自根 `package.json`。组件条目由 `component-catalog.ts`、`packages/react/src` 的 props 类型、JSDoc、解构默认值、`component-api.ts` 的 API 回退与 `component-behavior.ts` 的行为声明生成。运行 `npm run llms:generate` 更新，`npm run test:catalog` 检查漂移。
 
+## 设计与组合约束（Design & Composition Rules）
+
+使用 RadishUI 组合页面时遵循以下规范，避免冗余文案、线框堆砌与窄容器错位：
+
+- **DR-01（标题下不放泛泛副标题）**：页面、区域与分组标题下方默认不配介绍性副标题；仅在首次向导前提、错误恢复指引或不可逆影响说明时保留。
+- **DR-18（控件说明准入制）**：控件、开关、按钮的 `hint` / `description` 默认留空。仅当表达以下三类信息时写一句事实说明：（1）不可逆或不可见后果；（2）标签和选项表达不了的硬约束（长度、格式、唯一性、生效范围）；（3）失败后的具体改法。禁止复述标签、默认选项或禁用态。
+- **单区域唯一主操作**：同一工具栏、卡片或弹窗底栏至多保留 1 个 `Button variant="primary"`（破坏性确认中使用 `danger`）；其余操作通过 `secondary`、`soft`、`ghost` 分层。
+- **DR-02（静态平铺、交互可辨）**：只读属性、参数和小列表直接平铺（如 `DescriptionList` 搭配 `Separator`），不包成伪卡片；独立入口与成组导航通过清晰底板、边界或控件样式表达可操作性，不能仅靠 hover 才可发现。
+- **DR-06 与 DR-08（容器有职责、工具栏收敛到任务）**：禁止卡片套卡片、禁止为每条列表行逐条套 `Card`，不为填满空白追加装饰性 KPI 卡带；搜索、筛选与主操作围绕当前主任务组织。
+- **状态语义独立**：主题主轴（`accent`）与业务状态（`success` / `warning` / `danger` / `info`）严格解耦，所有状态表达均配文字或图标，不只靠颜色区分。
+- **DR-15（工作台固定单屏）**：以扫描与选择为主的工作台默认固定单屏——标题、筛选工具栏与 `Pagination` 保持可见，仅主列表区滚动；阅读与表单页可整页滚动，同一页面只保留一个主要滚动所有者。
+- **DR-16 与容器自适应**：按可用宽度重排而非按设备型号判断，同时校验 `fine` / `coarse` 指针（触屏命中区至少 44×44px，文本输入与选择器按控件视觉高度例外）。`Pagination`、`Transfer`、`Form`（`layout="horizontal"`）与 `Upload` 文件列表内置 `@container` 容器查询，放入 Drawer、侧栏或分栏时自动重排。
+- **DR-19（标签对齐首行）**：字段标签对齐控件首行——单行控件（输入框、下拉、开关）垂直居中，多行或成组高控件（`Textarea`、`Upload`、主题选择卡）贴顶对齐。
+- **Token 与职责边界**：外观、主题色、圆角与密度统一通过 `--rd-*` 语义 token、`<Theme>`、`size` 与 `variant` 表达，禁止页面 CSS 硬写尺寸覆盖共享控件变量或复制平行组件实现。HTTP、鉴权、路由与业务状态留在消费方，加载、空态与错误通过 `Spin` / `Empty` / `Result` / `InlineAlert` 显式区分，不把请求失败伪装成空列表。
+
 ## 模式（Patterns）
 
 ### 资源浏览
