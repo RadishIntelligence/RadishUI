@@ -442,8 +442,8 @@ test('变更记录页展示当前版本并链接到组件页', async ({ page }) 
   await page.goto('/#/changelog');
   await expect(page.getByRole('heading', { level: 1, name: '变更记录' })).toBeVisible();
   await expect(page.locator('.changelog-version')).toContainText('工作区最新 / next');
-  await expect(page.locator('.changelog-version')).toContainText('v26.12.2');
-  const releaseLink = page.locator('.changelog-version a[href="https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release"]');
+  await expect(page.locator('.changelog-version')).toContainText('v26.12.3');
+  const releaseLink = page.locator('.changelog-version a[href="https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release"]');
   await expect(releaseLink).toBeVisible();
   await releaseLink.focus();
   await expect(releaseLink).toBeFocused();
@@ -831,7 +831,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await page.goto('/#/changelog');
   await expect(page.locator('.changelog-version')).toContainText('Workspace latest / next');
   expect(await page.locator('.changelog-version').innerText(), '英文变更记录版本卡仍是中文').not.toMatch(chinese);
-  await expect(page.locator('.changelog-version a[href="https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release"]')).toBeVisible();
+  await expect(page.locator('.changelog-version a[href="https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release"]')).toBeVisible();
 
   await page.goto('/#/overview');
   await expect(page.locator('.overview-badge')).toContainText('Workspace latest / next');

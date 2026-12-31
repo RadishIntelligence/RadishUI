@@ -4,17 +4,20 @@ maintenance: living
 
 # 当前规划
 
-2026-12-31 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W52.md#26122-正式发行pr-10-合并master-回灌-dev-与显式授权合并条款同步)为 `26.12.2`。`dev` 工作区已完成发行后工程硬化、C-02 高频组件深化、C-03 / E-03 站内实战采用与模式扩充（7 项预览组件晋级 `stable`，目录达 57 稳定 / 14 预览，模式库扩至 8 项）、站内变更记录同步、E-03 代表页可控视觉基线比对闭环及本机 Safari 27.3 / Firefox 159.0.1 定向跨端复验，尚未发起新版本发行。
+> **生命周期状态：`MAINTENANCE`（长期维护线）** — 2026-12-31 随 [`v26.12.3-release`](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release) 正式发行转入长期维护模式。按 [AGENTS.md](../../AGENTS.md) 规则，默认锁定只读；无故障修复、安全响应、上游依赖漏洞或萝卜SAMA 明确恢复指令不启动新功能开发。
+
+2026-12-31 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W53.md#26123-正式发行pr-11-合并master-回灌-dev-与转入-maintenance-长期维护线)为 `26.12.3`（合并提交 `dd15c3f710c5e4ec340d44d73a8e8fb0c87d777f`，`v26.12.3-release`），`master → dev` 已完成快进回流。
 
 ## 接下来的事项
 
-| 顺位与条件 | 可交付结果 | 完成条件 |
+> 仅限维护与显式触发条件。
+
+| 触发条件 | 可交付结果 | 完成条件 |
 | --- | --- | --- |
-| 家族素材库补齐剩余低优先缺口后 | [E-03](../features/component-site-1.md) 择期接入剩余品牌/空态插画与素材缺口 | 新增素材均经来源、许可与 SHA-256 核对，经 P1 授权后入仓 |
-| 出现独立分段语义或新站内任务时 | [C-02](../features/react-workbench-components.md) 评估 `Segmented` 是否区别于 `ToggleGroup`，以及剩余 14 项 `preview` 组件的真实采用机会 | 不为凑数强行接入；先核对原语边界并补齐键盘、焦点与失败恢复证据 |
-| 计划下一受限发行批次前 | [G-04](../features/release.md) 核对版本坐标、变更记录、包产物清单、支持矩阵与回滚路径 | 获 P1 发行授权后按发布流程执行，不提前改动包版本 |
-| 获得跨仓授权后 | [E-04](../features/product-adoption.md) 评估 RadishX 等产品升级至最新候选版本的收益和成本 | 比较已采用版本、组件组合、兼容性、验证与回滚，给出是否升级的结论。实际升级另行确认 |
-| 有外部旧版查询需求时 | [E-03](../features/component-site-1.md) 重评[版本化文档](../features/versioned-docs.md) | 明确需保留的版本、快照范围、成本与旧版预览策略 |
+| 出现线上故障、无障碍/兼容性缺陷或安全漏洞 | [C-03](../features/component-quality.md) 与 [G-04](../features/release.md) 实施定向最小修复与回归验证 | 补齐复现断言，验证受影响的包与展示站路径，必要时经授权发布补丁版本 |
+| 获萝卜SAMA 明确恢复指令与跨仓授权后 | [E-04](../features/product-adoption.md) 评估 RadishX 等产品升级至 `26.12.3` 的收益、成本与回滚路径 | 比较已采用版本、组件组合、兼容性、验证与回滚，给出是否升级的结论；实际升级另行确认 |
+| 获明确恢复指令且家族素材库补齐低优先缺口后 | [E-03](../features/component-site-1.md) 择期接入剩余品牌动效/状态插画缺口 | 新增素材均经来源、许可与 SHA-256 核对，经 P1 授权后入仓 |
+| 出现真实外部旧版查询或非 Web 试点诉求时 | [E-03](../features/component-site-1.md) 重评[版本化文档](../features/versioned-docs.md)，或按 [P3 Flutter 边界](flutter-boundary.md) 评估非 Web 试点 | 明确独立试点、范围、产物格式与授权后再启动 |
 
 ## 当前范围
 

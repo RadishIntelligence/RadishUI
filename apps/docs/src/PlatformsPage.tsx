@@ -192,8 +192,8 @@ export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: 
             value: 'pin-version',
             label: t('如何锁定版本并在需要时安全回滚？', 'How do consumers pin versions and roll back safely?'),
             content: t(
-              '在消费工程的 package.json 中固定精确日历版本（如 26.12.2），通过 GitHub Packages 作用域配置安装；若新版本出现兼容性问题，切回上一锁定版本即可恢复，不依赖运行时动态拉取。',
-              'Pin exact calendar versions (such as 26.12.2) in package.json with scoped GitHub Packages auth; rolling back only requires restoring the previous pinned version.',
+              '在消费工程的 package.json 中固定精确日历版本（如 26.12.3），通过 GitHub Packages 作用域配置安装；若新版本出现兼容性问题，切回上一锁定版本即可恢复，不依赖运行时动态拉取。',
+              'Pin exact calendar versions (such as 26.12.3) in package.json with scoped GitHub Packages auth; rolling back only requires restoring the previous pinned version.',
             ),
           },
           {
