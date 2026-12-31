@@ -1,6 +1,6 @@
 # @radishintelligence/radish-ui-tokens
 
-RadishUI 的语义 token：`src/tokens.json` 是唯一机器来源，`dist/` 下的全部平台产物由根脚本同步生成并校验 WCAG 2.1 对比度。通过受限 GitHub Packages 发行（版本 `26.12.2`），不发布到公共 npm。
+RadishUI 的语义 token：`src/tokens.json` 是唯一机器来源，`dist/` 下的全部平台产物由根脚本同步生成并校验 WCAG 2.1 对比度。通过受限 GitHub Packages 发行（版本 `26.12.3`），不发布到公共 npm。
 
 ## 使用
 

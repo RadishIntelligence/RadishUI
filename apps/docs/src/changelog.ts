@@ -32,8 +32,8 @@ export const changelog: readonly ChangelogEntry[] = [
     date: '2026-12-31',
     kind: 'components',
     title: {
-      zh: '高频组件深化、Kbd 原语、7 项实战晋级与视觉基线工具链',
-      en: 'High-frequency deepening, Kbd primitive, 7 real-page promotions & visual diff toolchain',
+      zh: '26.12.3 发行批次：高频组件深化、Kbd 原语、7 项实战晋级与三端视觉闭环',
+      en: '26.12.3 release batch: component deepening, Kbd primitive, 7 real-page promotions & cross-browser visual loop',
     },
     items: [
       {
@@ -42,18 +42,13 @@ export const changelog: readonly ChangelogEntry[] = [
         href: '#/components/kbd',
       },
       {
-        zh: 'DataTable、DateRangePicker、Skeleton、Steps、MultiSelect、ContextMenu 与 Accordion 接入资源库、文档与平台接入页真实任务并晋级 stable（目录更新为 71 项：57 内部稳定 / 14 预览）。',
-        en: 'Adopted DataTable, DateRangePicker, Skeleton, Steps, MultiSelect, ContextMenu, and Accordion across Resources, Document, and Platforms pages and promoted them to stable (71 entries: 57 stable / 14 preview).',
+        zh: 'DataTable、DateRangePicker、Skeleton、Steps、MultiSelect、ContextMenu 与 Accordion 接入资源库、文档与平台接入页真实任务并晋级 stable（目录更新为 71 项：57 内部稳定 / 14 预览）；模式库由 6 项扩充至 8 项（新增批量勾选操作栏与多步表单向导）。',
+        en: 'Adopted DataTable, DateRangePicker, Skeleton, Steps, MultiSelect, ContextMenu, and Accordion across Resources, Document, and Platforms pages and promoted them to stable (71 entries: 57 stable / 14 preview); expanded patterns from 6 to 8 scenarios.',
         href: '#/resources',
       },
       {
-        zh: '模式库由 6 项扩充至 8 项，新增「批量勾选与筛选操作栏」与「多步表单向导」并配套双语可运行示例与缩略图。',
-        en: 'Expanded the pattern library from 6 to 8 scenarios by adding Batch table actions and Multi-step wizard with bilingual live examples and thumbnails.',
-        href: '#/patterns',
-      },
-      {
-        zh: '新增零外部依赖的代表页可控视觉基线采集与 PNG 像素比对脚本（npm run visual:baseline / visual:compare），覆盖 6 个代表页 × 明暗 × 桌面/窄屏 24 份标本并生成离线对照报告。',
-        en: 'Added a zero-dependency visual baseline and PNG pixel-diff CLI (npm run visual:baseline / visual:compare) covering 24 representative specimens across light/dark and desktop/narrow viewports with offline HTML reports.',
+        zh: '新增零外部依赖的代表页可控视觉基线与 PNG 像素比对脚本（24 份标本），并完成 Firefox 159.0.1 与 Safari 27.3 定向跨端复验，同步修复 Spin 遮罩操作区短容器溢出与 Safari API 表格默认值列断字。',
+        en: 'Added a zero-dependency 24-specimen visual baseline & PNG pixel-diff CLI, completed targeted Firefox 159.0.1 and Safari 27.3 verification, and fixed Spin overlay action overflow and Safari API table default-value wrapping.',
         href: '#/platforms',
       },
     ],

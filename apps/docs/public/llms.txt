@@ -3,7 +3,7 @@
 > RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。React 与 tokens 包最近确认的受限 GitHub Packages 发行版本为 26.12.2。导入前需配置 @radishintelligence registry 与读取凭据。
 
 - 文档通道：工作区最新 / next
-- 工作区包版本：26.12.2
+- 工作区包版本：26.12.3
 - 最近确认发行：26.12.2（https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release）
 - 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
 - 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。

@@ -1,12 +1,12 @@
 # @radishintelligence/radish-ui-react
 
-RadishUI 的共享 React 组件与样式。通过受限 GitHub Packages 发行（版本 `26.12.2`），不发布到公共 npm。
+RadishUI 的共享 React 组件与样式。通过受限 GitHub Packages 发行（版本 `26.12.3`），不发布到公共 npm。
 
 ## 安装
 
 ```bash
 npm config set @radishintelligence:registry https://npm.pkg.github.com
-npm install @radishintelligence/radish-ui-react@26.12.2
+npm install @radishintelligence/radish-ui-react@26.12.3
 ```
 
 需事先具备受限包读取权限和有效的本机认证。需要 React 19，`react` 与 `react-dom` 为 peer dependencies。产品记录固定版本、使用范围与回滚目标。
@@ -28,7 +28,7 @@ import '@radishintelligence/radish-ui-tokens/tokens.css';
 
 - React 19.x（peer `^19.0.0`），按模块拆分的 ESM 产物（支持现代 bundler Tree-shaking）；不承诺 CJS。
 - 客户端模块按文件输出 `'use client'` 指令，纯展示原语保持服务端安全，已通过全部 71 项组件的无 DOM Node `renderToString` 烟雾门禁（`npm run test:ssr`）；完整框架级 SSR / RSC 水合流式渲染待真实框架项目另行验证。
-- 浏览器验证范围为 Chrome、Firefox 和 Safari。2026-12-23 对目录做全量复验，12 月 26 日 Firefox / Safari 按增量复验。高像素密度和等效小视口覆盖重排，浏览器原生 200% 页面缩放、实体设备、Windows 真实高对比与真实屏幕阅读器仍缺直接证据。内部稳定指展示站真实页面采用。
+- 浏览器验证范围为 Chrome、Firefox 和 Safari。2026-12-23 对目录做全量复验，12 月 31 日完成 Firefox 159.0.1 / Safari 27.3 定向跨端复验。高像素密度和等效小视口覆盖重排，浏览器原生 200% 页面缩放、实体设备、Windows 真实高对比与真实屏幕阅读器仍缺直接证据。内部稳定指展示站真实页面采用。
 - 字体由消费者提供 Inter / JetBrains 或回退；组件包不打包字体。
 - 组件内置 29 个轻量 UI 图标（SVG）与纯原生 `Intl` 日期时间引擎，不将 `lucide-react` 或外部日期库作为运行时强依赖；业务图标由消费方按需选用。
 - 提供 `<ConfigProvider locale={zhCN}>` 全局配置，英文可传 `enUS`。局部主题使用 `<Theme>`。

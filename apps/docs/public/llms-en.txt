@@ -3,7 +3,7 @@
 > RadishUI is the React design system and component documentation site from RadishIntelligence. The latest confirmed release of the React and tokens packages is 26.12.2 on restricted GitHub Packages. Configure the @radishintelligence registry and read credentials before importing.
 
 - Docs channel: Workspace latest / next
-- Workspace package version: 26.12.2
+- Workspace package version: 26.12.3
 - Latest confirmed release: 26.12.2 (https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)
 - Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
 - Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
