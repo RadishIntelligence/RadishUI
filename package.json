@@ -20,7 +20,7 @@
     "test:repo": "node --test scripts/check-repo.test.mjs",
     "test:react": "node --test scripts/react-logic.test.mjs",
     "test:ssr": "npm run build:packages && node --test scripts/ssr-smoke.test.mjs",
-    "test:workbench": "node --test scripts/workbench.test.mjs scripts/run-interaction.test.mjs",
+    "test:workbench": "node --test scripts/workbench.test.mjs scripts/run-interaction.test.mjs scripts/visual-diff.test.mjs",
     "test:catalog": "node --test scripts/component-catalog.test.mjs",
     "notices:generate": "node scripts/generate-notices.mjs",
     "check:notices": "node scripts/generate-notices.mjs --check",
@@ -33,6 +33,8 @@
     "code:generate": "node scripts/generate-code.mjs",
     "search:generate": "node scripts/generate-search.mjs",
     "test:interaction": "node scripts/run-interaction.mjs",
+    "visual:baseline": "node scripts/visual-baseline.mjs baseline",
+    "visual:compare": "node scripts/visual-baseline.mjs compare",
     "build:packages": "npm run build --workspace @radishintelligence/radish-ui-react",
     "pack:verify": "npm run build:packages && npm pack --dry-run --workspace @radishintelligence/radish-ui-react && npm pack --dry-run --workspace @radishintelligence/radish-ui-tokens",
     "release:check": "node scripts/check-release.mjs"

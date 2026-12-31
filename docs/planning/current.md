@@ -4,14 +4,14 @@ maintenance: living
 
 # 当前规划
 
-2026-12-31 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W52.md#26122-正式发行pr-10-合并master-回灌-dev-与显式授权合并条款同步)为 `26.12.2`。`dev` 工作区已完成发行后工程硬化、C-02 高频组件深化（`Form` 透传、`DataTable` 服务端协议/窄容器卡片/列显隐、`DatePicker` 手输与只读、`Kbd` 原语）以及 C-03 / E-03 站内实战采用与模式扩充（`DataTable`、`DateRangePicker`、`Skeleton`、`Steps` 晋级 `stable`，模式库扩至 8 项），尚未发起新版本发行。
+2026-12-31 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W52.md#26122-正式发行pr-10-合并master-回灌-dev-与显式授权合并条款同步)为 `26.12.2`。`dev` 工作区已完成发行后工程硬化、C-02 高频组件深化、C-03 / E-03 站内实战采用与模式扩充（`DataTable`、`DateRangePicker`、`Skeleton`、`Steps` 晋级 `stable`，模式库扩至 8 项）以及 E-03 代表页可控视觉基线比对脚本（24 份标本零新增依赖复现），尚未发起新版本发行。
 
 ## 接下来的事项
 
 | 顺位与条件 | 可交付结果 | 完成条件 |
 | --- | --- | --- |
-| 下一轮本仓演进（推荐优先） | [E-03](../features/component-site-1.md) 建立代表页可控视觉基线比对脚本，并在家族素材库补齐剩余低优先缺口后择期接入 | 脚本可在本机复现明暗与桌面/窄屏标本对照；新增素材均经来源、许可与 SHA-256 核对 |
-| 出现更多站内实战场景时 | [C-03](../features/component-quality.md) 与 [E-03](../features/component-site-1.md) 评估剩余 `preview` 组件（`MultiSelect`、`Tree`、`Cascader`、`Transfer` 等）的真实任务采用与模式沉淀 | 完成键盘、焦点与失败恢复证据后按目录静态检查规则晋级 `stable`，模式目录与双语示例同步 |
+| 下一轮本仓演进（推荐优先） | [C-03](../features/component-quality.md) 与 [E-03](../features/component-site-1.md) 评估剩余 `preview` 组件（`MultiSelect`、`Tree`、`Cascader`、`Transfer` 等）的站内真实任务采用与细节打磨（含窄容器卡片模式下隐藏表格列设置按钮等视觉微调） | 完成键盘、焦点与失败恢复证据后按目录静态检查规则晋级 `stable`，并用 `npm run visual:compare` 核对代表页明暗与窄屏对照 |
+| 家族素材库补齐剩余低优先缺口后 | [E-03](../features/component-site-1.md) 择期接入剩余品牌/空态插画与素材缺口 | 新增素材均经来源、许可与 SHA-256 核对，经 P1 授权后入仓 |
 | 出现独立分段语义需求时 | [C-02](../features/react-workbench-components.md) 复核是否需在现有 `ToggleGroup` 之外拆分 `Segmented` 或增强其形态 | 先核对现有原语边界，避免与 `ToggleGroup` 重复派生公开 API |
 | 获得跨仓授权后 | [E-04](../features/product-adoption.md) 评估 RadishX 等产品升级至最新候选版本的收益和成本 | 比较已采用版本、组件组合、兼容性、验证与回滚，给出是否升级的结论。实际升级另行确认 |
 | 有外部旧版查询需求时 | [E-03](../features/component-site-1.md) 重评[版本化文档](../features/versioned-docs.md) | 明确需保留的版本、快照范围、成本与旧版预览策略 |

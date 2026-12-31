@@ -19,6 +19,7 @@ maintenance: living
 | [组件示例](../../apps/docs/src/examples/)、[组合示例](../../apps/docs/src/pattern-examples.tsx) | `npm run code:generate` 生成组件、模式、图标与主题代码高亮；组件详情页通过 [example-loader.ts](../../apps/docs/src/example-loader.ts) 按分组动态懒加载示例模块 | 核对预览与复制内容、明暗、密度、键盘、焦点和窄屏 |
 | [Props Playground](../../apps/docs/src/ComponentPlayground.tsx) | 在[配置目录](../../apps/docs/src/playground/)按组登记参数与示例（39 项，已覆盖全部 17 个预览组件），运行时使用 `formatCode` | 按条目检查参数联动、复制、恢复和缺省值 |
 | 检索、AI 上下文与机器说明 | `npm run search:generate`、`npm run llms:generate`（含设计与组合防偏约束）；组件详情页提供[一键复制 AI 上下文](../../apps/docs/src/component-ai-context.ts)输出双语结构化 Markdown | `npm run check:search`、`npm run test:workbench` 和 `npm run test:catalog` |
+| 代表页视觉基线比对 | `npm run visual:baseline` 与 `npm run visual:compare`（[visual-baseline.mjs](../../scripts/visual-baseline.mjs) + [visual-diff.mjs](../../scripts/visual-diff.mjs)）覆盖 6 个代表页 × 明暗 × 桌面/窄屏（24 份标本）并输出 `summary.json` 与离线 `report.html` | 本机零新增依赖复现，输出归 `output/visual/`，核对横向溢出与像素 diff 阈值 |
 
 生成物漂移时从对应源码、声明、翻译或示例修复，并按依赖顺序重跑受影响的生成器。核对生成差异后运行 `npm run build`。交互修改补 `npm run test:interaction`，视觉或跨环境结论需另有对应证据。代表页组合见 [E-02](workbench-preview.md)。
 

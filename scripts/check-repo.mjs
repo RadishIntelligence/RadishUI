@@ -385,7 +385,7 @@ function main() {
         'test:repo': 'node --test scripts/check-repo.test.mjs',
         'test:interaction': 'node scripts/run-interaction.mjs',
         'test:react': 'node --test scripts/react-logic.test.mjs',
-        'test:workbench': 'node --test scripts/workbench.test.mjs scripts/run-interaction.test.mjs',
+        'test:workbench': 'node --test scripts/workbench.test.mjs scripts/run-interaction.test.mjs scripts/visual-diff.test.mjs',
         'check:notices': 'node scripts/generate-notices.mjs --check',
         check: 'npm run check:repo && npm run test:repo && npm run test:react && npm run test:workbench && npm run test:catalog && npm run check:tokens && npm run check:search && npm run check:notices && npm run type-check',
         build: 'npm run check && npm run build --workspace @radishintelligence/radish-ui-docs',
