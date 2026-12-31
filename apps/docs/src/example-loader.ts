@@ -23,7 +23,7 @@ const groupMembers: Record<string, readonly string[]> = {
   'date-time': ['calendar', 'date-picker', 'date-range-picker', 'time-picker'],
   'choice-controls': ['tabs', 'radio-group', 'checkbox', 'checkbox-group', 'switch', 'accordion', 'toggle-group', 'rate', 'transfer'],
   overlays: ['dialog', 'drawer', 'menu', 'popover', 'tooltip', 'popconfirm', 'context-menu', 'hover-card'],
-  'feedback-status': ['inline-alert', 'empty', 'skeleton', 'toast', 'avatar', 'badge', 'tag', 'status-badge', 'progress', 'spin', 'result'],
+  'feedback-status': ['inline-alert', 'empty', 'skeleton', 'toast', 'avatar', 'badge', 'tag', 'kbd', 'status-badge', 'progress', 'spin', 'result'],
   navigation: ['pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu'],
   data: ['table', 'tree', 'data-table', 'timeline', 'statistic', 'image', 'typography'],
   primitives: ['card', 'section', 'description-list', 'separator', 'theme', 'config-provider', 'scroll-area'],

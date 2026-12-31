@@ -18,6 +18,7 @@ export { Dialog, Drawer, Menu, ContextMenu, HoverCard, Popover, Tooltip, type Di
 export { InlineAlert, Toast, Toaster, toast, type InlineAlertProps, type ToastProps, type ToasterProps, type ToastOptions, type ToastTone, type ToastPosition, type ToastAction, type ToastFunction } from './Feedback';
 export { Empty, type EmptyProps } from './Empty';
 export { Avatar, AvatarGroup, Badge, Skeleton, Tag, type AvatarProps, type AvatarGroupProps, type BadgeProps, type BadgeTone, type SkeletonProps, type TagProps } from './Display';
+export { Kbd, type KbdProps, type KbdSize } from './Kbd';
 export { InputOTP, type InputOTPProps } from './InputOTP';
 export { TagInput, type TagInputProps } from './TagInput';
 export { Upload, type UploadFile, type UploadProps } from './Upload';

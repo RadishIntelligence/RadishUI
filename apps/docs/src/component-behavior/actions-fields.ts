@@ -81,8 +81,8 @@ export const authoredBehaviorActionsFields: Record<string, readonly BehaviorEntr
     {
       topic: 'limitation',
       source: 'radish',
-      text: 'Form 不计算校验规则、不渲染错误文案；horizontal 布局在 640px 以下窄屏自动回退为纵向堆叠。',
-      textEn: 'Form does not compute validation rules or render error text; horizontal layout automatically stacks vertically below 640px.',
+      text: 'Form 不计算校验规则、不渲染错误文案；支持表单级 disabled 与 readOnly 向下透传字段控件（子控件显式属性优先），但默认不自动禁用通用 Button，提交按钮状态由调用方按业务决定；horizontal 布局在 640px 以下窄屏自动回退为纵向堆叠。',
+      textEn: 'Form does not compute validation rules or render error text; form-level disabled and readOnly propagate to field controls (explicit child props win) without auto-disabling generic Buttons, and horizontal layout stacks vertically below 640px.',
     },
   ],
   'form-field': [
@@ -471,8 +471,8 @@ export const authoredBehaviorActionsFields: Record<string, readonly BehaviorEntr
     {
       topic: 'keyboard',
       source: 'radish',
-      text: '触发器支持 Enter / Space / ArrowDown 展开日历浮层，浮层内沿用 Calendar 全套网格键盘导航，Escape 关闭并无滚动回焦。',
-      textEn: 'The trigger opens on Enter / Space / ArrowDown, the popover inherits full Calendar grid navigation, and Escape closes with scroll-safe focus return.',
+      text: '默认触发器支持 Enter / Space / ArrowDown 展开日历浮层；开启 allowInput 后支持直接键入日期（YYYY-MM-DD、YYYY/M/D、YYYY.M.D、YYYYMMDD），按 Enter 或失焦校验提交、非法或禁用值自动回退，Escape 取消草稿并关闭回焦。',
+      textEn: 'The trigger opens on Enter / Space / ArrowDown; with allowInput enabled, users can type dates directly (YYYY-MM-DD, YYYY/M/D, YYYY.M.D, YYYYMMDD), commit on Enter or blur with safe fallback for invalid or disabled dates, and revert on Escape.',
     },
     {
       topic: 'aria',

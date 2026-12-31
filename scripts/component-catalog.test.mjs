@@ -13,7 +13,7 @@ import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
 import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources, buildIconGeneratedCode, buildIconHighlightedCode, buildThemeGeneratedCode, buildThemeHighlightedCode } from './generate-code.mjs';
 
 test('component catalog has unique, routable ids and known groups', () => {
-  assert.equal(componentCatalog.length, 70);
+  assert.equal(componentCatalog.length, 71);
   assert.equal(new Set(componentCatalog.map(component => component.id)).size, componentCatalog.length);
   assert.equal(new Set(componentCatalog.map(component => component.name)).size, componentCatalog.length);
   for (const component of componentCatalog) {
@@ -151,7 +151,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
   }
   const examples = readExampleMetadata();
   assert.equal(examples.size, componentCatalog.length);
-  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 247);
+  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 253);
   for (const component of componentCatalog) {
     const entries = examples.get(component.id);
     assert.ok(entries && entries.size >= 3, `${component.id} 的示例少于 3 个`);
@@ -173,7 +173,7 @@ test('pilot entries have API rows and a dedicated page', () => {
     'button', 'icon-button', 'form-field', 'form', 'input', 'input-number', 'textarea', 'input-otp',
     'select', 'combobox', 'multi-select', 'cascader', 'slider', 'color-picker', 'calendar', 'date-picker',
     'date-range-picker', 'time-picker', 'tree-select', 'tag-input', 'upload', 'radio-group', 'avatar',
-    'badge', 'tag', 'toggle-group', 'checkbox', 'checkbox-group', 'rate', 'transfer', 'switch', 'tabs',
+    'badge', 'tag', 'kbd', 'toggle-group', 'checkbox', 'checkbox-group', 'rate', 'transfer', 'switch', 'tabs',
     'status-badge', 'dialog', 'confirm-dialog', 'accordion', 'drawer', 'menu', 'popover', 'popconfirm',
     'context-menu', 'hover-card', 'inline-alert', 'empty', 'result', 'skeleton', 'progress', 'spin',
     'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu',
@@ -211,8 +211,8 @@ test('API rows and behavior declarations carry English copy', () => {
       assert.notEqual(item.textEn, item.text, `${component.id} 的英文行为声明与中文相同`);
     }
   }
-  assert.equal(apiRows, 849);
-  assert.equal(behaviorEntries, 280);
+  assert.equal(apiRows, 867);
+  assert.equal(behaviorEntries, 283);
 });
 
 test('component-api.generated.ts matches component source types', () => {

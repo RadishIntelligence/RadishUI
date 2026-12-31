@@ -7,7 +7,7 @@
 - 最近确认发行：26.12.2（https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release）
 - 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
 - 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。
-- 条目：70 个（56 个组件 + 14 个页面原语）
+- 条目：71 个（57 个组件 + 14 个页面原语）
 - 模式：6
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -204,6 +204,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `Form.onInvalid` — 类型 `(errors: FormErrors) => void` — 校验未通过时回调，便于调用方同步错误状态。
 - `Form.layout` — 类型 `FormLayout`；默认 'vertical' — 表单布局模式：vertical 纵向堆叠、horizontal 标签左对齐、inline 单行筛选折行。
 - `Form.labelWidth` — 类型 `number | string` — horizontal 布局下的标签列宽（像素数字或 CSS 长度）；窄屏自动回退为纵向堆叠。
+- `Form.disabled` — 类型 `boolean` — 禁用表单内所有字段控件，并阻止提交；子控件显式传入 disabled 时优先。
+- `Form.readOnly` — 类型 `boolean` — 将表单内支持只读的控件设为只读，选择类控件退化为不可编辑，并阻止提交；子控件显式传入时优先。
 - `Form.children` — 类型 `ReactNode`；必填 — 字段与操作区。
 - `Form.className` — 类型 `string`；默认 '' — 附加类名；其余原生 form 属性透传，onSubmit / noValidate 由 Form 接管。
 - `FormList.items` — 类型 `readonly T[]`；必填 — 受控条目列表。
@@ -225,7 +227,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 键盘 · 浏览器原生：单行输入内按 Enter 触发表单提交，提交事件由 Form 接管。
 - 焦点 · RadishUI：校验未通过时把焦点移到 DOM 顺序中的第一个错误字段；FormList 移除条目后焦点移至相邻移除按钮或添加按钮。
 - ARIA · 浏览器原生：原生 form 提供表单语义；字段错误由 FormField 的 role=alert 播报，FormList 以 role=group 组织动态条目并提供带序号的操作标签。
-- 已知限制 · RadishUI：Form 不计算校验规则、不渲染错误文案；horizontal 布局在 640px 以下窄屏自动回退为纵向堆叠。
+- 已知限制 · RadishUI：Form 不计算校验规则、不渲染错误文案；支持表单级 disabled 与 readOnly 向下透传字段控件（子控件显式属性优先），但默认不自动禁用通用 Button，提交按钮状态由调用方按业务决定；horizontal 布局在 640px 以下窄屏自动回退为纵向堆叠。
 
 相关：FormField、Input、CheckboxGroup
 
@@ -383,7 +385,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `length` — 类型 `number`；默认 6 — 位数；小于 1 时按 1 处理。
 - `hint` — 类型 `string` — 说明文本；error 存在时不显示。
 - `error` — 类型 `string` — 错误文本；role=alert，并关联到每一位输入。
-- `disabled` — 类型 `boolean`；默认 false — 禁用全部输入位与隐藏字段。
+- `disabled` — 类型 `boolean` — 禁用全部输入位与隐藏字段。
+- `readOnly` — 类型 `boolean` — 只读模式；保留聚焦与浏览，阻止键入、粘贴与退格修改。
 - `required` — 类型 `boolean`；默认 false — 显示必填标记，并以 group aria-required 表达。
 - `autoFocus` — 类型 `boolean`；默认 false — 挂载后聚焦第一个空位。
 - `autoComplete` — 类型 `string`；默认 'one-time-code' — 仅第一位设置，供浏览器自动填充验证码。
@@ -461,7 +464,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `Combobox.searchPlaceholder` — 类型 `string`；默认 '搜索选项…' — 浮层内搜索框占位文案。
 - `Combobox.emptyText` — 类型 `string`；默认 '没有匹配的选项' — 无匹配选项时的空态文案。
 - `Combobox.label` — 类型 `string` — 独立使用时为触发器提供可访问名称；FormField 内可省略。
-- `Combobox.disabled` — 类型 `boolean`；默认 false — 禁用选择器。
+- `Combobox.disabled` — 类型 `boolean` — 禁用选择器。
 - `Combobox.size` — 类型 `'sm' | 'md'`；默认 'md' — 尺寸：sm 用于工具条，md 用于表单。
 - `Combobox.surface` — 类型 `FieldSurface`；默认 'outline' — 表面样式：outline 默认描边，filled 柔底。
 - `Combobox.id` — 类型 `string` — 触发器自定义 id；在 FormField 内自动关联。
@@ -508,7 +511,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `MultiSelect.clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮；有已选项且可用时显示。
 - `MultiSelect.clearLabel` — 类型 `string` — 清空按钮的可访问名称；未传时读取 ConfigProvider 语言包。
 - `MultiSelect.label` — 类型 `string` — 独立使用时提供可访问名称；FormField 内自动关联。
-- `MultiSelect.disabled` — 类型 `boolean`；默认 false — 禁用选择器。
+- `MultiSelect.disabled` — 类型 `boolean` — 禁用选择器。
 - `MultiSelect.surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式：outline 默认描边，filled 柔底。
 - `MultiSelect.id` — 类型 `string` — 触发器自定义 id；在 FormField 内自动继承。
 - `MultiSelect.className` — 类型 `string`；默认 '' — 附加类名。
@@ -554,7 +557,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `Cascader.emptyText` — 类型 `string` — 无可选项时的空态文案；未传时读取 ConfigProvider 语言包。
 - `Cascader.clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `Cascader.label` — 类型 `string` — 独立使用时提供可访问名称；FormField 内自动关联。
-- `Cascader.disabled` — 类型 `boolean`；默认 false — 禁用级联选择器。
+- `Cascader.disabled` — 类型 `boolean` — 禁用级联选择器。
 - `Cascader.surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式：outline 默认描边，filled 柔底。
 - `Cascader.id` — 类型 `string` — 触发器自定义 id；在 FormField 内自动继承。
 - `Cascader.className` — 类型 `string`；默认 '' — 附加类名。
@@ -593,7 +596,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `max` — 类型 `number`；默认 100 — 最大值。
 - `step` — 类型 `number`；默认 1 — 步进间隔。
 - `minStepsBetweenThumbs` — 类型 `number`；默认 0 — 区间双滑块间的最小步数间隔。
-- `disabled` — 类型 `boolean`；默认 false — 禁用滑块。
+- `disabled` — 类型 `boolean` — 禁用滑块。
 - `orientation` — 类型 `'horizontal' | 'vertical'`；默认 'horizontal' — 滑块方向：水平或垂直。
 - `label` — 类型 `string | readonly string[]` — 每个滑块的可访问名称；单值传字符串，区间传字符串数组。
 - `className` — 类型 `string`；默认 '' — 附加类名。
@@ -627,7 +630,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `presets` — 类型 `readonly string[]` — 可选预设色卡列表（HEX 字符串）；未传时提供内置 8 色卡，传空数组隐藏。
 - `showText` — 类型 `boolean`；默认 true — 在触发器中同步显示当前 HEX 色值。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `disabled` — 类型 `boolean`；默认 false — 禁用颜色选择器。
+- `disabled` — 类型 `boolean` — 禁用颜色选择器。
 - `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `className` — 类型 `string`；默认 '' — 附加类名。
@@ -696,17 +699,20 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `weekStartsOn` — 类型 `0 | 1`；默认 1 — 每周起始日：0 为周日，1 为周一。
 - `showToday` — 类型 `boolean`；默认 true — 是否在日历底部显示「今天」快捷按钮。
 - `formatDate` — 类型 `(value: string, locale: string) => string` — 自定义触发器中已选日期的显示格式（默认 YYYY-MM-DD）。
+- `allowInput` — 类型 `boolean`；默认 false — 允许直接在触发器内键入日期文本（支持 YYYY-MM-DD、YYYY/M/D、YYYY.M.D、YYYYMMDD），按 Enter 或失焦校验提交，非法或禁用值自动回退。
+- `parseDate` — 类型 `(text: string) => string | null` — 自定义手输日期解析函数，返回 ISO YYYY-MM-DD 字符串或 null；未传时使用内置解析器。
 - `placeholder` — 类型 `string` — 未选择时的占位文案；未传时读取 ConfigProvider 语言包。
 - `clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `disabled` — 类型 `boolean`；默认 false — 禁用日期选择器。
+- `disabled` — 类型 `boolean` — 禁用日期选择器；未传时继承外层 Form 的 disabled。
+- `readOnly` — 类型 `boolean` — 只读模式；保留聚焦与文本复制，阻止编辑、清空与打开日历；未传时继承外层 Form 的 readOnly。
 - `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `className` — 类型 `string`；默认 '' — 附加类名。
 
 行为与可访问性：
 
-- 键盘 · RadishUI：触发器支持 Enter / Space / ArrowDown 展开日历浮层，浮层内沿用 Calendar 全套网格键盘导航，Escape 关闭并无滚动回焦。
+- 键盘 · RadishUI：默认触发器支持 Enter / Space / ArrowDown 展开日历浮层；开启 allowInput 后支持直接键入日期（YYYY-MM-DD、YYYY/M/D、YYYY.M.D、YYYYMMDD），按 Enter 或失焦校验提交、非法或禁用值自动回退，Escape 取消草稿并关闭回焦。
 - ARIA · RadishUI：触发器使用 role="combobox" 与 aria-haspopup="dialog"，自动继承 FormField 的标签、说明与错误态；清空按钮独立具名不嵌套按钮。
 - 已知限制 · RadishUI：默认展示等宽 YYYY-MM-DD，如需本地化长日期格式请传入 formatDate 回调；日期+时间联合选择可与 TimePicker 并列组合。
 
@@ -738,7 +744,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `DateRangePicker.endPlaceholder` — 类型 `string` — 结束日期占位文案；未传时读取 ConfigProvider 语言包。
 - `DateRangePicker.clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `DateRangePicker.label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `DateRangePicker.disabled` — 类型 `boolean`；默认 false — 禁用区间选择器。
+- `DateRangePicker.disabled` — 类型 `boolean` — 禁用区间选择器。
 - `DateRangePicker.surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `DateRangePicker.id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `DateRangePicker.className` — 类型 `string`；默认 '' — 附加类名。
@@ -778,7 +784,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `placeholder` — 类型 `string` — 未选择时的占位文案；未传时读取 ConfigProvider 语言包。
 - `clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `disabled` — 类型 `boolean`；默认 false — 禁用时间选择器。
+- `disabled` — 类型 `boolean` — 禁用时间选择器。
 - `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `className` — 类型 `string`；默认 '' — 附加类名。
@@ -816,7 +822,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `placeholder` — 类型 `string` — 未选择时的占位文案；未传时读取 ConfigProvider 语言包。
 - `clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `disabled` — 类型 `boolean`；默认 false — 禁用树选择器。
+- `disabled` — 类型 `boolean` — 禁用树选择器。
 - `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `className` — 类型 `string`；默认 '' — 附加类名。
@@ -852,6 +858,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `removeLabel` — 类型 `(tag: string) => string`；必填 — 每个删除按钮的可访问名称。
 - `label` — 类型 `string` — 独立使用时的可访问名称；在 FormField 内由字段标签关联。
 - `disabled` — 类型 `boolean`；默认 false — 禁用输入、添加与删除。
+- `readOnly` — 类型 `boolean` — 只读模式；保留输入框可选中复制，禁用新增与删除。
 
 行为与可访问性：
 
@@ -885,7 +892,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `label` — 类型 `string` — 独立使用时的可访问名称；在 FormField 内由字段标签关联。
 - `accept` — 类型 `string` — 系统文件选择器的 accept 提示；类型校验仍由调用方负责。
 - `multiple` — 类型 `boolean`；默认 true — 一次是否可以选择多个文件。
-- `disabled` — 类型 `boolean`；默认 false — 禁用选择、拖入与删除。
+- `disabled` — 类型 `boolean` — 禁用选择、拖入与删除。
 - `required` — 类型 `boolean` — 未传时继承 FormField 的 required。
 - `className` — 类型 `string`；默认 '' — 附加类名，不改变字段结构。
 
@@ -1031,6 +1038,33 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：StatusBadge、TagInput
 
+### Kbd
+
+- 页面：https://ui.radishx.com/#/components/kbd
+- 站内状态：stable
+- 摘要：键盘快捷键帽原语，采用原生 <kbd> 与等宽字体，支持 sm / md 尺寸与明暗/高对比语义。
+- 导入：
+
+```ts
+import { Kbd } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `children` — 类型 `ReactNode`；必填 — 快捷键或组合键内容（如 ⌘K、Ctrl、Enter）。
+- `size` — 类型 `KbdSize`；默认 'md' — 键帽尺寸档位：sm 紧凑（常用于菜单、提示与侧栏），md 标准（默认）。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+- `其余属性` — 类型 `ComponentPropsWithoutRef<'kbd'>` — 原生 kbd 属性透传。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：纯展示键帽原语，不进入 Tab 顺序，也不绑定全局快捷键监听。
+- ARIA · 浏览器原生：渲染为原生语义 <kbd> 元素，组合键建议拆分为多个 Kbd 或配可读分隔符以便辅助技术识别。
+- 已知限制 · RadishUI：仅承载简短键名与组合键提示；交互操作请使用 Button 或 Command。
+
+相关：Command、Tooltip、Tag
+
 ### ToggleGroup
 
 - 页面：https://ui.radishx.com/#/components/toggle-group
@@ -1125,7 +1159,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `CheckboxGroup.children` — 类型 `ReactNode` — 组合式 Checkbox 子项；传入 options 时可省略。
 - `CheckboxGroup.label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动由字段标签关联。
 - `CheckboxGroup.name` — 类型 `string` — 表单提交字段名；传递给组内复选框。
-- `CheckboxGroup.disabled` — 类型 `boolean`；默认 false — 禁用整组复选框。
+- `CheckboxGroup.disabled` — 类型 `boolean` — 禁用整组复选框。
 - `CheckboxGroup.orientation` — 类型 `'vertical' | 'horizontal'`；默认 'vertical' — 排列方向；horizontal 用于紧凑多选。
 - `CheckboxGroup.className` — 类型 `string`；默认 '' — 附加类名。
 - `CheckboxGroup.id` — 类型 `string` — 组内首项或容器 id；FormField 内自动继承。
@@ -1162,8 +1196,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `count` — 类型 `number`；默认 5 — 评分总星数，默认 5。
 - `allowHalf` — 类型 `boolean`；默认 false — 是否允许 0.5 半星评分。
 - `allowClear` — 类型 `boolean`；默认 true — 再次点击当前分值时允许清空为 0。
-- `readOnly` — 类型 `boolean`；默认 false — 只读展示模式，不响应点击与键盘变更。
-- `disabled` — 类型 `boolean`；默认 false — 禁用评分控件。
+- `readOnly` — 类型 `boolean` — 只读展示模式，不响应点击与键盘变更。
+- `disabled` — 类型 `boolean` — 禁用评分控件。
 - `character` — 类型 `ReactNode` — 自定义评分图标或字符（默认星形图标）。
 - `tooltips` — 类型 `readonly string[]` — 每档语义提示文案（如 ['很差', '较差', '一般', '满意', '极佳']）。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
@@ -2343,6 +2377,11 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `DataTable.onFilterChange` — 类型 `(filters: DataTableFilterValues) => void` — 表头筛选应用或重置回调（清空某列时会移除对应键）。
 - `DataTable.manual` — 类型 `boolean`；默认 false — 服务端模式：跳过本地排序与筛选并原样渲染 data，表头交互仍触发回调。
 - `DataTable.renderCard` — 类型 `(record: T, index: number) => ReactNode` — 窄容器卡片渲染函数；容器宽 ≤ 560px 时通过
+- `DataTable.columnVisibility` — 类型 `boolean`；默认 false — 启用顶部列显隐工具栏；允许按列勾选显示/隐藏并一键重置，至少保留一列可见。
+- `DataTable.visibleColumnKeys` — 类型 `readonly string[]` — 受控可见列 key 列表；与 onVisibleColumnKeysChange 搭配使用。
+- `DataTable.defaultVisibleColumnKeys` — 类型 `readonly string[]` — 非受控初始可见列 key 列表；未传时取所有未标记 defaultHidden 的列。
+- `DataTable.onVisibleColumnKeysChange` — 类型 `(keys: string[]) => void` — 可见列变化回调。
+- `DataTable.toolbar` — 类型 `ReactNode` — 表格顶部工具栏左侧自定义内容（如批量操作、统计或筛选入口）。
 - `DataTable.className` — 类型 `string`；默认 '' — 附加类名。
 - `DataTableColumn.key` — 类型 `string`；必填 — 列唯一标识。
 - `DataTableColumn.title` — 类型 `ReactNode`；必填 — 列标题。
@@ -2355,12 +2394,14 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `DataTableColumn.filters` — 类型 `readonly DataTableFilterOption[]` — 表头筛选选项列表。
 - `DataTableColumn.onFilter` — 类型 `(value: string, record: T) => boolean` — 自定义筛选断言；未传时按 dataIndex 字符串等价匹配。
 - `DataTableColumn.fixed` — 类型 `'left' | 'right'` — 固定列位置（水平滚动时吸顶左或右边缘）。
+- `DataTableColumn.hideable` — 类型 `boolean` — 是否允许在列显隐工具栏中隐藏该列，默认 true；设为 false 时始终显示。
+- `DataTableColumn.defaultHidden` — 类型 `boolean` — 非受控列显隐模式下初始是否隐藏该列，默认 false。
 
 行为与可访问性：
 
 - 键盘 · RadishUI：排序按钮、表头筛选浮层、全选/行选复选框与展开按钮均支持完整键盘聚焦与 Enter / Space 激活，筛选浮层 Escape 关闭回焦。
 - ARIA · RadishUI：复用原生 Table caption 与 aria-sort / aria-expanded / aria-checked="mixed"，加载态通过 Spin 暴露 aria-busy，空态通过 Empty 渲染可读提示。
-- 已知限制 · RadishUI：默认内置客户端排序与筛选，同时支持 sort / onSortChange / filters / onFilterChange 与 manual 服务端模式对接外部查询与 Pagination；传入 renderCard 后在容器宽 ≤ 560px 时通过 @container 自动切换为卡片列表。
+- 已知限制 · RadishUI：支持客户端排序筛选、sort / filters / manual 服务端模式、columnVisibility 列显隐与重置，以及 renderCard 在容器宽 ≤ 560px 下的卡片降级。
 
 相关：Table、Pagination、Spin、Empty
 

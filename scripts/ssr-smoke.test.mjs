@@ -21,6 +21,7 @@ const h = React.createElement;
 const serverSafeModules = new Set([
   'Empty.js',
   'Icons.js',
+  'Kbd.js',
   'Result.js',
   'Steps.js',
   'Timeline.js',
@@ -28,6 +29,7 @@ const serverSafeModules = new Set([
   'colorLogic.js',
   'dataTableLogic.js',
   'dateUtils.js',
+  'formControlLogic.js',
   'formListLogic.js',
   'index.js',
   'pagination.js',
@@ -74,7 +76,7 @@ test('Node SSR 环境无浏览器全局对象，且 dist 按模块精确区分 u
   assert.ok(clientCount >= 38, `客户端模块数量不足：${clientCount}`);
 });
 
-test('全部 70 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
+test('全部 71 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
   const noop = () => {};
   const treeNodes = [{ key: 'root', label: 'RadishUI', children: [{ key: 'react', label: 'React' }] }];
   const tableColumns = [
@@ -110,6 +112,7 @@ test('全部 70 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
     ['avatar', h(UI.AvatarGroup, null, h(UI.Avatar, { name: 'Radish' }))],
     ['badge', h(UI.Badge, { count: 3 }, h('span', null, '消息'))],
     ['tag', h(UI.Tag, null, '稳定')],
+    ['kbd', h(UI.Kbd, { size: 'sm' }, '⌘K')],
     ['toggle-group', h(UI.ToggleGroup, { label: '密度', value: 'md', onValueChange: noop, items: [{ value: 'md', label: '标准' }] })],
     ['checkbox', h(UI.Checkbox, { defaultChecked: true }, '同意条款')],
     ['checkbox-group', h(UI.CheckboxGroup, { label: '范围', value: ['a'], onValueChange: noop, options: [{ value: 'a', label: 'Web' }] })],
@@ -150,7 +153,7 @@ test('全部 70 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
     ['tree', h(UI.Tree, { nodes: treeNodes, defaultExpandAll: true, label: '目录树' })],
     ['data-table', h(UI.DataTable, { label: '数据表', rowKey: 'id', columns: tableColumns, data: tableData, manual: true, sort: { key: 'name', direction: 'asc' }, filters: { name: ['Button'] }, renderCard: row => h('div', null, row.name) })],
     ['timeline', h(UI.Timeline, { items: [{ time: '10:00', title: '发布' }], pending: '进行中' })],
-    ['statistic', h(UI.Statistic, { title: '组件数', value: 70, trend: 'up', trendValue: '+1' })],
+    ['statistic', h(UI.Statistic, { title: '组件数', value: 71, trend: 'up', trendValue: '+1' })],
     ['image', h(UI.Image, { src: 'data:image/svg+xml,<svg/>', alt: '示例图', width: 120, height: 80 })],
     ['typography', h('div', null, h(UI.Typography.Title, { level: 3 }, '标题'), h(UI.Typography.Text, { code: true, copyable: true }, 'npm run build'), h(UI.Typography.Paragraph, { ellipsis: 2 }, '段落正文'))],
     ['separator', h(UI.Separator, null)],
@@ -181,7 +184,7 @@ test('全部 70 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
   assert.match(themeHtml, /data-rd-density="compact"/);
   assert.match(themeHtml, /40 items/);
 
-  // Verify DataTable renders both table and narrow card container cleanly in SSR
+  // Verify DataTable renders both table, toolbar, and narrow card container cleanly in SSR
   const dtHtml = renderStrict(
     h(UI.DataTable, {
       label: 'SSR 数据表',
@@ -189,11 +192,26 @@ test('全部 70 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
       columns: tableColumns,
       data: tableData,
       manual: true,
+      columnVisibility: true,
       sort: { key: 'name', direction: 'asc' },
       renderCard: row => h('span', null, `Card:${row.name}`),
     }),
   );
   assert.match(dtHtml, /rd-datatable--cards/);
+  assert.match(dtHtml, /rd-datatable__toolbar/);
   assert.match(dtHtml, /aria-sort="ascending"/);
   assert.match(dtHtml, /Card:Button/);
+
+  // Verify Form disabled/readOnly propagation, DatePicker allowInput, and Kbd SSR HTML
+  const formHtml = renderStrict(
+    h(UI.Form, { readOnly: true },
+      h(UI.FormField, { label: '名称' }, h(UI.Input, { defaultValue: 'RadishUI' })),
+      h(UI.FormField, { label: '日期' }, h(UI.DatePicker, { allowInput: true, defaultValue: '2026-12-31' })),
+      h(UI.Kbd, { size: 'sm' }, '⌘K'),
+    ),
+  );
+  assert.match(formHtml, /data-readonly="true"/);
+  assert.match(formHtml, /readOnly=""/);
+  assert.match(formHtml, /rd-picker__input/);
+  assert.match(formHtml, /<kbd[^>]*class="rd-kbd rd-kbd--sm"[^>]*>⌘K<\/kbd>/);
 });

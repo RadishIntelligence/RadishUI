@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 import {
-  Avatar, AvatarGroup, Badge, Button, Card, DescriptionList, Empty, InlineAlert, Progress, Result,
+  Avatar, AvatarGroup, Badge, Button, Card, DescriptionList, Empty, InlineAlert, Kbd, Progress, Result,
   Skeleton, Spin, StatusBadge, Tag, Toast, toast,
 } from '@radishintelligence/radish-ui-react';
 import type { PilotExample } from '../component-pilot-examples';
@@ -314,6 +314,31 @@ function TagLong() {
 
 function TagInline() {
   return <p>筛选条件：<Tag>文档</Tag> <Tag>清单</Tag>，共 2 项。</p>;
+}
+
+function KbdBasic() {
+  return <div className="doc-example-row">
+    <Kbd>⌘</Kbd>
+    <Kbd>K</Kbd>
+    <Kbd>Shift</Kbd>
+    <Kbd>Enter</Kbd>
+    <Kbd>Esc</Kbd>
+  </div>;
+}
+
+function KbdSizes() {
+  return <div className="doc-example-row">
+    <Kbd size="sm">⌘K</Kbd>
+    <Kbd size="md">⌘K</Kbd>
+    <Kbd size="sm">Ctrl</Kbd>
+    <Kbd size="md">Ctrl</Kbd>
+  </div>;
+}
+
+function KbdInline() {
+  return <p className="doc-example-note">
+    按 <Kbd size="sm">⌘</Kbd> + <Kbd size="sm">K</Kbd> 打开快捷命令面板，按 <Kbd size="sm">Esc</Kbd> 关闭并返回焦点。
+  </p>;
 }
 
 function StatusBadgeTones() {
@@ -690,6 +715,46 @@ const [count, setCount] = useState(0);
       descriptionEn: 'Keeps baseline alignment when mixed inline with text.',
       code: `<p>筛选条件：<Tag>文档</Tag> <Tag>清单</Tag>，共 2 项。</p>`,
       preview: <TagInline />,
+    },
+  ],
+  kbd: [
+    {
+      id: 'basic',
+      title: '常用按键与组合键',
+      titleEn: 'Common keys and chords',
+      description: '使用原生 <kbd> 呈现单键或组合键帽，自动遵循明暗与高对比语义。',
+      descriptionEn: 'Uses native <kbd> to render individual keys or key chords with light, dark, and high-contrast styling.',
+      code: `<div>
+  <Kbd>⌘</Kbd>
+  <Kbd>K</Kbd>
+  <Kbd>Shift</Kbd>
+  <Kbd>Enter</Kbd>
+  <Kbd>Esc</Kbd>
+</div>`,
+      preview: <KbdBasic />,
+    },
+    {
+      id: 'sizes',
+      title: '尺寸档位',
+      titleEn: 'Sizes',
+      description: 'md 用于常规快捷键说明，sm 适合嵌入菜单项、工具栏与行内文本。',
+      descriptionEn: 'Use md for shortcut guides and sm inside menu items, toolbars, and inline text.',
+      code: `<div>
+  <Kbd size="sm">⌘K</Kbd>
+  <Kbd size="md">⌘K</Kbd>
+  <Kbd size="sm">Ctrl</Kbd>
+  <Kbd size="md">Ctrl</Kbd>
+</div>`,
+      preview: <KbdSizes />,
+    },
+    {
+      id: 'inline',
+      title: '行内快捷键提示',
+      titleEn: 'Inline shortcut hints',
+      description: '与正文混排时垂直居中，辅助说明键盘操作路径。',
+      descriptionEn: 'Aligns cleanly with inline copy to hint at keyboard workflows.',
+      code: `<p>按 <Kbd size="sm">⌘</Kbd> + <Kbd size="sm">K</Kbd> 打开快捷命令面板，按 <Kbd size="sm">Esc</Kbd> 关闭。</p>`,
+      preview: <KbdInline />,
     },
   ],
   'status-badge': [

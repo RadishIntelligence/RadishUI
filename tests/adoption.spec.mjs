@@ -1,16 +1,17 @@
 import { test, expect } from './interaction-fixtures.mjs';
 
 test('真实页面采用深化：Badge、ScrollArea、Statistic、Typography、Timeline、Popconfirm 与 Result', async ({ page }) => {
-  // 1. Shell ScrollArea + catalog Badge & collapsed rail geometry
+  // 1. Shell ScrollArea + catalog Badge & Kbd shortcut cap
   await page.goto('/#/overview');
   await expect(page.locator('.app-rail .rd-scroll-area')).toBeVisible();
-  await expect(page.locator('.app-rail .rail-badge .rd-badge-sup')).toHaveText('70');
+  await expect(page.locator('.app-rail .rail-badge .rd-badge-sup')).toHaveText('71');
+  await expect(page.locator('.app-rail .rail-kbd.rd-kbd')).toHaveText('⌘K');
 
   // 2. Overview Bento metrics use shared Statistic
   const stats = page.locator('.bento-metrics .rd-statistic');
   await expect(stats).toHaveCount(3);
-  await expect(stats.nth(0)).toContainText('70');
-  await expect(stats.nth(1)).toContainText('49 / 21');
+  await expect(stats.nth(0)).toContainText('71');
+  await expect(stats.nth(1)).toContainText('50 / 21');
   await expect(stats.nth(2)).toContainText('0');
 
   // 3. Platforms package coordinates use copyable TypographyText

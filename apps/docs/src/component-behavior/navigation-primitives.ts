@@ -343,8 +343,8 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
     {
       topic: 'limitation',
       source: 'radish',
-      text: '默认内置客户端排序与筛选，同时支持 sort / onSortChange / filters / onFilterChange 与 manual 服务端模式对接外部查询与 Pagination；传入 renderCard 后在容器宽 ≤ 560px 时通过 @container 自动切换为卡片列表。',
-      textEn: 'Supports built-in client-side sorting and filtering as well as controlled sort/filters with manual server-side mode; providing renderCard switches to stacked cards at container width <= 560px via @container.',
+      text: '支持客户端排序筛选、sort / filters / manual 服务端模式、columnVisibility 列显隐与重置，以及 renderCard 在容器宽 ≤ 560px 下的卡片降级。',
+      textEn: 'Supports client or manual server-side sort/filters, columnVisibility with reset and a one-column guard, and renderCard card fallback at container width <= 560px.',
     },
   ],
   steps: [

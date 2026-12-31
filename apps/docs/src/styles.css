@@ -65,7 +65,7 @@ html[data-rd-theme="dark"] .brand-art img.brand-art__dark { display: block; }
 .rail-link.is-active { background: var(--rd-bg-selected); color: var(--rd-text-action); font-weight: 500; }
 .rail-command { width: 100%; border: 1px solid var(--rd-border-soft); background: var(--rd-bg-surface); color: var(--rd-text-secondary); box-shadow: var(--rd-shadow-xs); }
 .rail-command:hover { border-color: var(--rd-border-control); background: var(--rd-bg-surface); color: var(--rd-text-primary); }
-.rail-kbd { margin-left: auto; padding: 1px 5px; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-xs); background: var(--rd-bg-muted); color: var(--rd-text-tertiary); font-family: var(--rd-font-mono); font-size: 0.6875rem; line-height: 1.4; }
+.rail-kbd { margin-left: auto; }
 .rail-link.is-active svg { color: var(--rd-text-action); }
 .rail-link:hover { background: var(--rd-bg-muted); }
 .rail-link.is-active:hover { background: var(--rd-bg-selected); }

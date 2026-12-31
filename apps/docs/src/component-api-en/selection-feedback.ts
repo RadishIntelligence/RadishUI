@@ -229,6 +229,12 @@ export const apiDescriptionEnSelectionFeedback: Record<string, Record<string, st
     className: 'Adds a class name.',
     '其余属性': 'Passes through other native span props.',
   },
+  kbd: {
+    children: 'Renders the keyboard key or shortcut combination label (e.g., ⌘K, Shift, Enter).',
+    size: 'Sets the keycap size: sm for menus, tooltips, and rails, or md (default) for body copy and shortcut panels.',
+    className: 'Adds a class name.',
+    '其余属性': 'Passes through other native kbd props.',
+  },
   'status-badge': {
     tone: 'Sets the status semantics; when text and icons express the status together, do not rely on color alone.',
     children: 'Renders the status text, while the icon is provided by the caller.',

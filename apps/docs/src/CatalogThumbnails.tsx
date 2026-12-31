@@ -180,6 +180,8 @@ function renderThumb(id: string, group: ComponentGroupId): ReactNode {
     case 'status-badge':
     case 'tag':
       return <div className="ct-row"><span className="ct-chip ct-chip--accent" /><span className="ct-chip ct-chip--success" /><span className="ct-chip ct-chip--warn" /></div>;
+    case 'kbd':
+      return <div className="ct-row"><span className="ct-kbd" style={{ marginLeft: 0 }}>⌘</span><span className="ct-kbd" style={{ marginLeft: 0 }}>K</span></div>;
     case 'inline-alert':
       return <div className="ct-alert"><span className="ct-dot ct-dot--accent" /><span className="ct-line ct-line--lg" /></div>;
     case 'toast':

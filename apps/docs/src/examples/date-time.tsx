@@ -69,6 +69,19 @@ function DatePickerStates() {
   </div>;
 }
 
+function DatePickerManualInput() {
+  const [date, setDate] = useState<string | null>('2026-12-23');
+  return <div className="doc-example-stack">
+    <FormField label="支持手输解析（限定 2026-12）" hint="可输入 2026-12-31、2026/12/15 或 20261220，按 Enter 或失焦校验；非法或越界值自动回退。">
+      <DatePicker allowInput value={date} onValueChange={setDate} minDate="2026-12-01" maxDate="2026-12-31" />
+    </FormField>
+    <FormField label="只读状态">
+      <DatePicker allowInput readOnly value={date} />
+    </FormField>
+    <p className="doc-example-note">当前日期：{date ?? '未选择'}</p>
+  </div>;
+}
+
 const rangePresets: readonly DateRangePreset[] = [
   { label: '近 7 天', value: ['2026-12-17', '2026-12-23'] },
   { label: '本月下旬', value: ['2026-12-21', '2026-12-31'] },
@@ -189,6 +202,16 @@ export const dateTimeExamples: Record<string, readonly PilotExample[]> = {
       code: `<DatePicker surface="filled" defaultValue="2026-12-25" />
 <DatePicker disabled defaultValue="2026-12-23" />`,
       preview: <DatePickerStates />,
+    },
+    {
+      id: 'manual-input',
+      title: '手输解析与只读模式',
+      titleEn: 'Manual keyboard input and read-only mode',
+      description: '开启 allowInput 允许直接键入 YYYY-MM-DD、YYYY/M/D、YYYY.M.D 或 YYYYMMDD，按 Enter / 失焦校验并在非法或越界时安全回退。',
+      descriptionEn: 'Enable allowInput to type YYYY-MM-DD, YYYY/M/D, YYYY.M.D, or YYYYMMDD directly; commits on Enter or blur and reverts invalid or out-of-range input.',
+      code: `<DatePicker allowInput value={date} onValueChange={setDate} minDate="2026-12-01" maxDate="2026-12-31" />
+<DatePicker allowInput readOnly value={date} />`,
+      preview: <DatePickerManualInput />,
     },
   ],
   'date-range-picker': [

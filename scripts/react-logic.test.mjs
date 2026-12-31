@@ -16,6 +16,7 @@ import {
   orderDateRange,
   pad2,
   parseIsoDate,
+  parseManualDateInput,
   parseTimeString,
   resolveRangeBounds,
   stepCalendarGridDate,
@@ -43,6 +44,7 @@ import {
   syncHsvPreservingHue,
 } from '../packages/react/src/colorLogic.ts';
 import {
+  areColumnKeyListsEqual,
   collectAllDataTableRows,
   computeDataTableSelection,
   defaultCompare,
@@ -52,10 +54,17 @@ import {
   hasTreeRows,
   nextSortState,
   processDataTableRows,
+  resolveDefaultVisibleColumnKeys,
+  resolveVisibleColumns,
   toggleDataTableSelectAll,
   toggleDataTableSelectRow,
+  toggleVisibleColumnKey,
   updateFilterMap,
 } from '../packages/react/src/dataTableLogic.ts';
+import {
+  resolveFormControlState,
+  resolveSelectionDisabled,
+} from '../packages/react/src/formControlLogic.ts';
 import {
   buildCascaderColumns,
   resolveInitialCascaderState,
@@ -719,4 +728,71 @@ test('generate-tokens enforces WCAG 2.1 contrast ratios across all themes and ac
   assert.equal(dtcg.shared['motion-base'].$type, 'duration');
   assert.match(files['index.js'], /export const tokenVars = Object\.freeze/);
   assert.match(files['index.d.ts'], /export type AccentPresetName =/);
+});
+
+// ---------------------------------------------------------------------------
+// 9. Form control propagation, DataTable column visibility & manual date input
+// ---------------------------------------------------------------------------
+
+test('formControlLogic resolves Form disabled/readOnly inheritance with explicit child precedence', () => {
+  assert.deepEqual(resolveFormControlState({}, undefined), { disabled: false, readOnly: false, locked: false });
+  assert.deepEqual(resolveFormControlState({}, { disabled: true }), { disabled: true, readOnly: false, locked: true });
+  assert.deepEqual(resolveFormControlState({}, { readOnly: true }), { disabled: false, readOnly: true, locked: true });
+  // Explicit child false overrides ancestor Form true
+  assert.deepEqual(resolveFormControlState({ disabled: false }, { disabled: true }), { disabled: false, readOnly: false, locked: false });
+  assert.deepEqual(resolveFormControlState({ readOnly: false }, { readOnly: true }), { disabled: false, readOnly: false, locked: false });
+  assert.deepEqual(resolveFormControlState({ disabled: true }, { disabled: false }), { disabled: true, readOnly: false, locked: true });
+
+  // Selection controls lock under either Form disabled or Form readOnly unless explicitly overridden
+  assert.equal(resolveSelectionDisabled(undefined, undefined), false);
+  assert.equal(resolveSelectionDisabled(undefined, { disabled: true }), true);
+  assert.equal(resolveSelectionDisabled(undefined, { readOnly: true }), true);
+  assert.equal(resolveSelectionDisabled(false, { disabled: true, readOnly: true }), false);
+  assert.equal(resolveSelectionDisabled(true, { disabled: false }), true);
+});
+
+test('dataTableLogic manages column visibility, hideable locks, defaultHidden, and last-column guard', () => {
+  const cols = [
+    { key: 'name', hideable: false },
+    { key: 'layer' },
+    { key: 'count' },
+    { key: 'note', defaultHidden: true },
+  ];
+  assert.deepEqual(resolveDefaultVisibleColumnKeys(cols), ['name', 'layer', 'count']);
+  // If every column is defaultHidden, falls back to keeping first column
+  assert.deepEqual(resolveDefaultVisibleColumnKeys([{ key: 'a', defaultHidden: true }, { key: 'b', defaultHidden: true }]), ['a']);
+
+  // resolveVisibleColumns preserves original column order and keeps hideable:false columns
+  assert.deepEqual(resolveVisibleColumns(cols, ['count', 'note']).map(c => c.key), ['name', 'count', 'note']);
+  assert.deepEqual(resolveVisibleColumns(cols, []).map(c => c.key), ['name']);
+
+  // Cannot hide hideable:false column
+  assert.deepEqual(toggleVisibleColumnKey(cols, ['name', 'layer'], 'name', false), ['name', 'layer']);
+  // Can hide regular column and show hidden column in original order
+  assert.deepEqual(toggleVisibleColumnKey(cols, ['name', 'layer'], 'layer', false), ['name']);
+  assert.deepEqual(toggleVisibleColumnKey(cols, ['name'], 'note', true), ['name', 'note']);
+
+  // Cannot hide the last remaining column even when hideable
+  const allHideable = [{ key: 'a' }, { key: 'b' }];
+  assert.deepEqual(toggleVisibleColumnKey(allHideable, ['a'], 'a', false), ['a']);
+  assert.deepEqual(toggleVisibleColumnKey(allHideable, ['a', 'b'], 'a', false), ['b']);
+
+  assert.equal(areColumnKeyListsEqual(['name', 'layer'], ['name', 'layer']), true);
+  assert.equal(areColumnKeyListsEqual(['name', 'layer'], ['layer', 'name']), false);
+});
+
+test('parseManualDateInput normalizes flexible date inputs and rejects impossible dates', () => {
+  assert.equal(parseManualDateInput('2026-12-31'), '2026-12-31');
+  assert.equal(parseManualDateInput(' 2026/1/5 '), '2026-01-05');
+  assert.equal(parseManualDateInput('2026.9.8'), '2026-09-08');
+  assert.equal(parseManualDateInput('20261231'), '2026-12-31');
+  assert.equal(parseManualDateInput('2024-02-29'), '2024-02-29');
+  // Reject non-leap Feb 29, out-of-range months/days, and malformed strings
+  assert.equal(parseManualDateInput('2026-02-29'), null);
+  assert.equal(parseManualDateInput('2026-04-31'), null);
+  assert.equal(parseManualDateInput('2026-13-01'), null);
+  assert.equal(parseManualDateInput('2026-00-10'), null);
+  assert.equal(parseManualDateInput('not-a-date'), null);
+  assert.equal(parseManualDateInput(''), null);
+  assert.equal(parseManualDateInput(null), null);
 });

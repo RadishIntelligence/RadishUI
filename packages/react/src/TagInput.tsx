@@ -2,7 +2,8 @@ import { useRef, type KeyboardEvent } from 'react';
 import { XIcon } from './Icons';
 import { Button, IconButton } from './Button';
 import { Tag } from './Display';
-import { Input } from './Fields';
+import { Input, useFormContext } from './Fields';
+import { resolveFormControlState } from './formControlLogic';
 
 export interface TagInputProps {
   /** 已保存的标签；渲染与删除都以此为准。 */
@@ -23,21 +24,28 @@ export interface TagInputProps {
   label?: string;
   /** 禁用输入、添加与删除。 */
   disabled?: boolean;
+  /** 只读模式；保留输入框可选中复制，禁用新增与删除。 */
+  readOnly?: boolean;
 }
 
-export function TagInput({ value, onValueChange, draft, onDraftChange, onAdd, addLabel, removeLabel, label, disabled }: TagInputProps) {
+export function TagInput({ value, onValueChange, draft, onDraftChange, onAdd, addLabel, removeLabel, label, disabled, readOnly }: TagInputProps) {
+  const form = useFormContext();
+  const { disabled: resolvedDisabled, readOnly: resolvedReadOnly, locked } = resolveFormControlState({ disabled, readOnly }, form);
   const input = useRef<HTMLInputElement>(null);
-  const canAdd = Boolean(draft.trim());
+  const canAdd = !locked && Boolean(draft.trim());
 
   function add() {
+    if (locked) return;
     onAdd();
     input.current?.focus();
   }
   function remove(index: number) {
+    if (locked) return;
     onValueChange(value.filter((_, position) => position !== index));
     input.current?.focus();
   }
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (locked) return;
     // Safari can end composition before dispatching the confirming keydown.
     if (event.nativeEvent.isComposing || event.keyCode === 229 || event.altKey || event.metaKey || event.ctrlKey) return;
     if (event.key === 'Enter') {
@@ -51,15 +59,15 @@ export function TagInput({ value, onValueChange, draft, onDraftChange, onAdd, ad
 
   return <div className="rd-tag-input">
     <div className="rd-tag-input__entry">
-      <Input ref={input} aria-label={label} disabled={disabled} value={draft} onKeyDown={handleKeyDown}
+      <Input ref={input} aria-label={label} disabled={resolvedDisabled} readOnly={resolvedReadOnly} value={draft} onKeyDown={handleKeyDown}
         onChange={event => onDraftChange(event.target.value)} />
-      <Button variant="secondary" disabled={disabled || !canAdd} onClick={add}>{addLabel}</Button>
+      <Button variant="secondary" disabled={locked || !canAdd} onClick={add}>{addLabel}</Button>
     </div>
     {value.length > 0 && <ul className="rd-tag-input__list" role="list">
       {value.map((tag, index) => <li key={index}>
         <Tag className="rd-tag-input__tag">
           <span className="rd-tag-input__text">{tag}</span>
-          <IconButton label={removeLabel(tag)} disabled={disabled} onClick={() => remove(index)}><XIcon aria-hidden="true" /></IconButton>
+          <IconButton label={removeLabel(tag)} disabled={locked} onClick={() => remove(index)}><XIcon aria-hidden="true" /></IconButton>
         </Tag>
       </li>)}
     </ul>}

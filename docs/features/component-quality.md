@@ -47,7 +47,7 @@ maintenance: living
 | 命令 | 能确认的范围 |
 | --- | --- |
 | `npm run test:react` | Node 24 下的[纯逻辑](../../scripts/react-logic.test.mjs)与 Token WCAG 对比度校验。实际 DOM 焦点另测 |
-| `npm run test:ssr` | Node 24 无 DOM 环境下 70 项组件的 `renderToString` 烟雾渲染与按模块 `'use client'` 边界校验 |
+| `npm run test:ssr` | Node 24 无 DOM 环境下 71 项组件的 `renderToString` 烟雾渲染与按模块 `'use client'` 边界校验 |
 | `npm run test:catalog`、`npm run test:workbench` | 目录状态、API 与行为声明、双语生成物及工作台逻辑 |
 | `npm run test:interaction` | [Playwright](../../playwright.config.mjs) 使用已安装的 Chrome 检查构建后的页面、代表性交互及模拟偏好 |
 | `npm run build`、`npm run release:check`、`npm run pack:verify` | `build` 执行 `check` 并构建站点，`release:check` 与 `pack:verify` 额外构建包、执行 SSR 烟雾与打包清单核对 |

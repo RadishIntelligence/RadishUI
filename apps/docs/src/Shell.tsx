@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Avatar, Badge, IconButton, Menu, ScrollArea, Tooltip } from '@radishintelligence/radish-ui-react';
+import { Avatar, Badge, IconButton, Kbd, Menu, ScrollArea, Tooltip } from '@radishintelligence/radish-ui-react';
 import {
   BookOpen, Boxes, Check, ChevronDown, Compass, FileText, FolderOpen, History, Layers,
   LayoutGrid, LifeBuoy, Package, Palette, PanelLeftClose, PanelLeftOpen, Search, Shapes,
@@ -108,7 +108,7 @@ export function Shell({
           title={collapsed ? t('快捷命令 (⌘K)', 'Command palette (⌘K)') : undefined}>
           <Search aria-hidden="true" />
           <span className="rail-label">{t('快捷命令', 'Command')}</span>
-          <kbd className="rail-kbd rail-label">⌘K</kbd>
+          <Kbd size="sm" className="rail-kbd rail-label">⌘K</Kbd>
         </button>
         <ScrollArea className="rail-scroll" orientation="vertical" type="hover">
           <div className="rail-scroll-inner">

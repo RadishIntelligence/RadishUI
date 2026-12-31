@@ -1,7 +1,8 @@
 import { useId, useRef, useState, type DragEvent } from 'react';
 import { FileTextIcon, Trash2Icon } from './Icons';
 import { IconButton } from './Button';
-import { useFieldContext } from './Fields';
+import { useFieldContext, useFormContext } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 
 export interface UploadFile {
   /** 调用方持有的稳定 id，用于列表 key 与进度更新。 */
@@ -53,8 +54,9 @@ function formatSize(bytes: number) {
 
 const clamp = (value: number) => Math.max(0, Math.min(100, Math.round(value)));
 
-export function Upload({ files, onFilesSelected, onRemove, removeLabel, prompt, label, accept, multiple = true, disabled = false, required, className = '' }: UploadProps) {
+export function Upload({ files, onFilesSelected, onRemove, removeLabel, prompt, label, accept, multiple = true, disabled: disabledProp, required, className = '' }: UploadProps) {
   const field = useFieldContext();
+  const disabled = resolveSelectionDisabled(disabledProp, useFormContext());
   const generatedId = useId();
   const inputId = field?.id ?? generatedId;
   const input = useRef<HTMLInputElement>(null);

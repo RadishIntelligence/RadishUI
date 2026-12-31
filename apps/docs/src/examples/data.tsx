@@ -239,6 +239,35 @@ function DataTableControlledResponsiveDemo() {
   </div>;
 }
 
+const visibilityColumns: readonly DataTableColumn<PackageRow>[] = [
+  { key: 'name', title: '模块', dataIndex: 'name', sortable: true, hideable: false },
+  { key: 'layer', title: '分层', dataIndex: 'layer' },
+  { key: 'count', title: '条目数', dataIndex: 'count', align: 'right', sortable: true },
+  {
+    key: 'status',
+    title: '状态',
+    dataIndex: 'status',
+    render: v => <StatusBadge tone={v === '稳定' ? 'success' : 'info'}>{String(v)}</StatusBadge>,
+  },
+  { key: 'note', title: '备注', dataIndex: 'note', defaultHidden: true },
+];
+
+function DataTableColumnVisibilityDemo() {
+  const [visibleKeys, setVisibleKeys] = useState<string[]>(['name', 'layer', 'count', 'status']);
+  return <div className="doc-example-stack">
+    <DataTable
+      label="支持列显隐的数据表"
+      rowKey="id"
+      data={packageRows}
+      columns={visibilityColumns}
+      columnVisibility
+      visibleColumnKeys={visibleKeys}
+      onVisibleColumnKeysChange={setVisibleKeys}
+      toolbar={<span className="doc-example-note">当前显示 {visibleKeys.length} / {visibilityColumns.length} 列</span>}
+    />
+  </div>;
+}
+
 const sampleGallerySvg = [
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Cdefs%3E%3ClinearGradient id='g' ",
   "x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F766E'/%3E%3Cstop offset='100%25' stop-color='%2316A",
@@ -540,6 +569,24 @@ export const dataExamples: Record<string, readonly PilotExample[]> = {
       descriptionEn: 'Use sort, filters, and manual for server-driven queries; provide renderCard to switch automatically to cards at container width <= 560px.',
       code: `<DataTable label="服务端受控表格" rowKey="id" data={rows} columns={cols} sort={sort} onSortChange={setSort} filters={filters} onFilterChange={setFilters} manual renderCard={row => <div>{row.name}</div>} />`,
       preview: <DataTableControlledResponsiveDemo />,
+    },
+    {
+      id: 'column-visibility',
+      title: '列显隐工具栏与受控列配置',
+      titleEn: 'Column visibility toolbar and controlled columns',
+      description: '开启 columnVisibility 后在顶部呈现列设置面板，支持 hideable 锁定核心列、defaultHidden 默认隐藏与一键重置，且至少保留一列可见。',
+      descriptionEn: 'Enable columnVisibility to show a top column settings popover supporting hideable locks, defaultHidden columns, reset, and at-least-one-column protection.',
+      code: `<DataTable
+  label="支持列显隐的数据表"
+  rowKey="id"
+  data={packageRows}
+  columns={visibilityColumns}
+  columnVisibility
+  visibleColumnKeys={visibleKeys}
+  onVisibleColumnKeysChange={setVisibleKeys}
+  toolbar={<span>当前显示 {visibleKeys.length} 列</span>}
+/>`,
+      preview: <DataTableColumnVisibilityDemo />,
     },
   ],
   timeline: [

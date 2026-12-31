@@ -12,6 +12,8 @@ export interface DataTableColumnLogic<T = Record<string, unknown>> {
   dataIndex?: keyof T & string;
   sorter?: (a: T, b: T) => number;
   onFilter?: (value: string, record: T) => boolean;
+  hideable?: boolean;
+  defaultHidden?: boolean;
 }
 
 export interface FlattenedDataRow<T> {
@@ -211,4 +213,46 @@ export function toggleDataTableSelectRow<T>(
     ? (selectedKeySet.has(key) ? [...selectedRowKeys] : [...selectedRowKeys, key])
     : selectedRowKeys.filter(existing => existing !== key);
   return { keys: nextKeys, rows: resolveSelectedRecords(allRecords, nextKeys) };
+}
+
+export function resolveDefaultVisibleColumnKeys<T>(
+  columns: readonly Pick<DataTableColumnLogic<T>, 'key' | 'hideable' | 'defaultHidden'>[],
+): string[] {
+  if (columns.length === 0) return [];
+  const defaults = columns
+    .filter(col => col.hideable === false || !col.defaultHidden)
+    .map(col => col.key);
+  return defaults.length > 0 ? defaults : [columns[0].key];
+}
+
+export function resolveVisibleColumns<C extends Pick<DataTableColumnLogic, 'key' | 'hideable'>>(
+  columns: readonly C[],
+  visibleKeys: readonly string[] | undefined,
+): C[] {
+  if (columns.length === 0) return [];
+  if (visibleKeys === undefined) return [...columns];
+  const keySet = new Set(visibleKeys);
+  const filtered = columns.filter(col => col.hideable === false || keySet.has(col.key));
+  return filtered.length > 0 ? filtered : [columns[0]];
+}
+
+export function toggleVisibleColumnKey<T>(
+  columns: readonly Pick<DataTableColumnLogic<T>, 'key' | 'hideable'>[],
+  currentKeys: readonly string[],
+  targetKey: string,
+  visible: boolean,
+): string[] {
+  const target = columns.find(col => col.key === targetKey);
+  const active = new Set(resolveVisibleColumns(columns, currentKeys).map(col => col.key));
+  if (!target) return columns.filter(col => active.has(col.key)).map(col => col.key);
+  if (visible) {
+    active.add(targetKey);
+  } else if (target.hideable !== false && active.size > 1) {
+    active.delete(targetKey);
+  }
+  return columns.filter(col => active.has(col.key)).map(col => col.key);
+}
+
+export function areColumnKeyListsEqual(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((key, index) => key === b[index]);
 }

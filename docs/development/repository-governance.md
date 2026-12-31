@@ -80,7 +80,7 @@ git rev-list --left-right --count origin/master...origin/dev
 | `npm run check:repo -- --base-ref <base-sha> --head-ref <head-sha>` | 在仓库检查上追加 PR 差异与真实提交信息检查，base 无效则失败 |
 | `npm run test:repo` | 治理检查器的正常与拒绝用例 |
 | `npm run test:react` | Node 24 运行日期时间、树、颜色、数据表、级联、动态列表、穿梭框纯逻辑及 Token WCAG 对比度拦截测试，浏览器交互另验 |
-| `npm run test:ssr` | 构建 React 组件包并在无 DOM 的 Node 24 环境下对全部 70 项组件执行 `renderToString` 烟雾渲染及按模块 `'use client'` 边界校验 |
+| `npm run test:ssr` | 构建 React 组件包并在无 DOM 的 Node 24 环境下对全部 71 项组件执行 `renderToString` 烟雾渲染及按模块 `'use client'` 边界校验 |
 | `npm run test:workbench` | 本地数据校验、资源筛选、分页边界、文档标题解析、路由、组件 AI 上下文 Markdown 生成与站点搜索索引，以及[交互测试调度与报告校验](../../scripts/run-interaction.test.mjs)。不启动真实 Chrome |
 | `npm run test:catalog` | 组件目录、站内页面导入与组件状态、模式组合、双语 API 和行为、示例、高亮及双语 llms 逐项状态、工作区提版与确认发行分离、生成物漂移 |
 | `npm run check:tokens` | `tokens.json` 与 5 份 `dist/` 产物（CSS、Tailwind v4 `@theme`、W3C DTCG JSON、JS/TS 常量）一致性及 224 组 WCAG 2.1 对比度校验 |

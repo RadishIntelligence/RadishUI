@@ -298,7 +298,7 @@
 .rd-command__item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 450; }
 .rd-command__item[data-selected] .rd-command__item-label { font-weight: 550; }
 .rd-command__item-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
-.rd-command__shortcut { flex-shrink: 0; padding: 1px 6px; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-xs); background: var(--rd-bg-muted); color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); line-height: 1.45; }
+.rd-command__shortcut { flex-shrink: 0; }
 .rd-command__check { flex-shrink: 0; color: var(--rd-text-action); }
 .rd-command__empty { padding: var(--rd-space-6) var(--rd-space-3); text-align: center; color: var(--rd-text-secondary); font-size: var(--rd-font-size-sm); }
 

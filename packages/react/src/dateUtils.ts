@@ -50,6 +50,26 @@ export function parseIsoDate(value: string | null | undefined): ParsedDate | nul
   return { year, month, day };
 }
 
+/**
+ * Parse manual keyboard date input into strict ISO YYYY-MM-DD.
+ * Accepts YYYY-MM-DD, YYYY/M/D, YYYY.M.D, and compact YYYYMMDD.
+ */
+export function parseManualDateInput(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const separated = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(trimmed);
+  const compact = !separated ? /^(\d{4})(\d{2})(\d{2})$/.exec(trimmed) : null;
+  const match = separated ?? compact;
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12) return null;
+  if (day < 1 || day > daysInMonth(year, month)) return null;
+  return toIsoDate(year, month, day);
+}
+
 export function todayIsoDate(): string {
   const now = new Date();
   return toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());

@@ -105,9 +105,9 @@ test('F-05 Phase 6：Bento 实景首页、Theme Studio、可视缩略图目录�
   await page.keyboard.press('Escape');
   await expect(studio).toBeHidden();
 
-  // 3. Visual catalog thumbnails on all 70 cards
+  // 3. Visual catalog thumbnails on all 71 cards
   await page.goto('/#/catalog');
-  await expect(page.locator('.catalog-card__thumb')).toHaveCount(70);
+  await expect(page.locator('.catalog-card__thumb')).toHaveCount(71);
 
   // 4. Component detail interactive Props Playground
   const btnRoot = await openComponent(page, 'button');
@@ -232,4 +232,65 @@ test('展示站品牌套件：侧栏、收起态、关于弹窗、页脚与视�
   await page.goto('/#/foundations');
   await expectLoaded(page.locator('#brand-palette [data-rd-theme="light"] .brand-print-lockup img'));
   await expectLoaded(page.locator('#brand-palette [data-rd-theme="dark"] .brand-print-lockup img'));
+});
+
+test('高频组件深化与 Kbd：Form 透传、DataTable 列显隐、DatePicker 手输与 Kbd 原语', async ({ page }) => {
+  // 1. Form disabled / readOnly propagation & explicit child override
+  const formRoot = await openComponent(page, 'form');
+  const propEx = example(formRoot, 'propagation');
+  const nameInput = propEx.getByLabel('发布名称');
+  const overrideInput = propEx.getByLabel('覆写例外（始终可编辑）');
+  const channelSelect = propEx.getByLabel('通道');
+  await expect(nameInput).toHaveAttribute('readonly', '');
+  await expect(channelSelect).toBeDisabled();
+  await expect(overrideInput).toBeEnabled();
+  await expect(overrideInput).not.toHaveAttribute('readonly', '');
+  await propEx.getByRole('radio', { name: '整表禁用' }).click();
+  await expect(nameInput).toBeDisabled();
+  await expect(overrideInput).toBeEnabled();
+  await propEx.getByRole('radio', { name: '可编辑' }).click();
+  await expect(nameInput).toBeEnabled();
+  await expect(channelSelect).toBeEnabled();
+
+  // 2. DataTable column visibility toolbar: toggle, hideable lock, and reset
+  const dtRoot = await openComponent(page, 'data-table');
+  const visEx = example(dtRoot, 'column-visibility');
+  await expect(visEx.locator('thead th')).toHaveCount(4);
+  await visEx.getByRole('button', { name: '显示或隐藏列' }).click();
+  const colPop = page.locator('.rd-datatable__columns-popover');
+  await expect(colPop).toBeVisible();
+  await expect(colPop.getByRole('checkbox', { name: '模块' })).toBeDisabled();
+  await colPop.getByRole('checkbox', { name: '分层' }).uncheck();
+  await expect(visEx.locator('thead th')).toHaveCount(3);
+  await colPop.getByRole('checkbox', { name: '备注' }).check();
+  await expect(visEx.locator('thead th')).toHaveCount(4);
+  await expect(visEx.locator('thead')).toContainText('备注');
+  await colPop.getByRole('button', { name: '重置默认' }).click();
+  await expect(visEx.locator('thead th')).toHaveCount(4);
+  await expect(visEx.locator('thead')).not.toContainText('备注');
+  await page.keyboard.press('Escape');
+
+  // 3. DatePicker manual input parsing, invalid/out-of-range fallback, and readOnly
+  const dpRoot = await openComponent(page, 'date-picker');
+  const manualEx = example(dpRoot, 'manual-input');
+  const dateInput = manualEx.getByRole('combobox', { name: /支持手输解析/ });
+  await dateInput.fill('2026/12/31');
+  await dateInput.press('Enter');
+  await expect(manualEx).toContainText('当前日期：2026-12-31');
+  await dateInput.fill('20261215');
+  await dateInput.press('Enter');
+  await expect(manualEx).toContainText('当前日期：2026-12-15');
+  // Out-of-range / invalid input reverts safely to last valid date
+  await dateInput.fill('2027-01-10');
+  await dateInput.press('Enter');
+  await expect(dateInput).toHaveValue('2026-12-15');
+  await expect(manualEx).toContainText('当前日期：2026-12-15');
+  await expect(manualEx.getByRole('combobox', { name: '只读状态' })).toHaveAttribute('readonly', '');
+
+  // 4. Kbd component page & interactive playground
+  const kbdRoot = await openComponent(page, 'kbd');
+  await expect(example(kbdRoot, 'basic').locator('kbd.rd-kbd')).toHaveCount(5);
+  const kbdPg = kbdRoot.locator('[data-playground="kbd"]');
+  await expect(kbdPg).toBeVisible();
+  await expect(kbdPg.locator('.doc-playground__canvas kbd.rd-kbd')).toHaveText('⌘K');
 });

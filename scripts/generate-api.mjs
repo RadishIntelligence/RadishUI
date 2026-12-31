@@ -59,6 +59,7 @@ const typeMap = {
   ],
   badge: ['BadgeProps'],
   tag: ['TagProps'],
+  kbd: ['KbdProps'],
   'toggle-group': ['ToggleGroupProps'],
   checkbox: ['CheckboxProps'],
   'checkbox-group': [

@@ -307,6 +307,16 @@ export const authoredDocsSelectionFeedback: Record<string, AuthoredPilotDoc> = {
     ],
     related: ['status-badge', 'tag-input'],
   },
+  kbd: {
+    importCode: "import { Kbd } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
+    api: [
+      { name: 'children' },
+      { name: 'size' },
+      { name: 'className', type: 'string', required: false, description: '附加类名。' },
+      { name: '其余属性', type: "ComponentPropsWithoutRef<'kbd'>", required: false, description: '原生 kbd 属性透传。' },
+    ],
+    related: ['command', 'tooltip', 'tag'],
+  },
   'status-badge': {
     importCode: "import { StatusBadge } from '@radishintelligence/radish-ui-react';\nimport '@radishintelligence/radish-ui-react/styles.css';",
     api: [

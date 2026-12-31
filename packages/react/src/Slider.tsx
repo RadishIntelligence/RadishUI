@@ -1,5 +1,6 @@
 import { Slider as SliderPrimitive } from 'radix-ui';
-import { useFieldContext } from './Fields';
+import { useFieldContext, useFormContext } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 
 export interface SliderProps {
   /** 受控当前值数组；单值传 [50]，区间传 [20, 80]。 */
@@ -37,12 +38,14 @@ export function Slider({
   max = 100,
   step = 1,
   minStepsBetweenThumbs = 0,
-  disabled = false,
+  disabled,
   orientation = 'horizontal',
   label,
   className = '',
 }: SliderProps) {
   const field = useFieldContext();
+  const form = useFormContext();
+  const resolvedDisabled = resolveSelectionDisabled(disabled, form);
   const thumbCount = Math.max(1, value?.length ?? defaultValue?.length ?? 1);
   const thumbLabels = Array.isArray(label) ? label : typeof label === 'string' ? [label] : [];
 
@@ -56,7 +59,7 @@ export function Slider({
     max={max}
     step={step}
     minStepsBetweenThumbs={minStepsBetweenThumbs}
-    disabled={disabled}
+    disabled={resolvedDisabled}
     orientation={orientation}
     aria-invalid={field?.invalid || undefined}>
     <SliderPrimitive.Track className="rd-slider__track">

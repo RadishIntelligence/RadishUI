@@ -6,9 +6,11 @@ import {
   ContextMenu,
   HoverCard,
   InputOTP,
+  Kbd,
   Skeleton,
   StatusBadge,
   type AccordionItem,
+  type KbdSize,
   type MenuItem,
 } from '@radishintelligence/radish-ui-react';
 import type { Locale } from '../model';
@@ -253,5 +255,17 @@ export const extraPreviewPlaygrounds: Record<string, PlaygroundSpec> = {
       ]);
       return `<Skeleton${attrs} />`;
     },
+  },
+  kbd: {
+    defaults: { size: 'md', label: '⌘K' },
+    controls: [
+      {
+        key: 'size', kind: 'select', zh: '尺寸', en: 'Size',
+        options: [{ value: 'sm', label: 'sm' }, { value: 'md', label: 'md' }],
+      },
+      { key: 'label', kind: 'text', zh: '按键文案', en: 'Key label' },
+    ],
+    render: state => <Kbd size={state.size as KbdSize}>{String(state.label || '⌘K')}</Kbd>,
+    formatCode: state => `<Kbd${propsToJsx([['size', state.size, 'md']])}>${String(state.label || '⌘K')}</Kbd>`,
   },
 };

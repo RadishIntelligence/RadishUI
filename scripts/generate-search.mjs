@@ -161,6 +161,7 @@ const componentAliases = {
   avatar: ['头像', '头像组'],
   badge: ['角标', '徽章', '红点', '未读数'],
   tag: ['标签'],
+  kbd: ['快捷键', '键盘', '按键', '热键', 'shortcut'],
   'status-badge': ['状态', '徽标'],
 };
 

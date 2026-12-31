@@ -1,7 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Dialog as DialogPrimitive, Popover as PopoverPrimitive } from 'radix-ui';
 import { CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from './Icons';
-import { useFieldContext, type FieldSurface } from './Fields';
+import { Kbd } from './Kbd';
+import { useFieldContext, useFormContext, type FieldSurface } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 
 export interface CommandItem {
   /** 稳定标识。 */
@@ -299,7 +301,7 @@ export function SearchableList<T extends SearchableEntry>({
                   <span className="rd-command__item-label">{entry.label}</span>
                   {entry.description && <span className="rd-command__item-desc">{entry.description}</span>}
                 </span>
-                {entry.shortcut && <kbd className="rd-command__shortcut">{entry.shortcut}</kbd>}
+                {entry.shortcut && <Kbd size="sm" className="rd-command__shortcut">{entry.shortcut}</Kbd>}
                 {!multiSelect && isSelected && <CheckIcon className="rd-command__check" size={15} />}
               </div>;
             })}
@@ -416,13 +418,14 @@ export function Combobox({
   searchPlaceholder = '搜索选项…',
   emptyText = '没有匹配的选项',
   label,
-  disabled = false,
+  disabled: disabledProp,
   size = 'md',
   surface = 'outline',
   id,
   className = '',
 }: ComboboxProps) {
   const field = useFieldContext();
+  const disabled = resolveSelectionDisabled(disabledProp, useFormContext());
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -434,7 +437,7 @@ export function Combobox({
     if (!open) setQuery('');
   }, [open]);
 
-  return <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+  return <PopoverPrimitive.Root open={disabled ? false : open} onOpenChange={next => { if (!disabled) setOpen(next); }}>
     <PopoverPrimitive.Trigger asChild>
       <button
         ref={triggerRef}

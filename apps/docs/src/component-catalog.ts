@@ -158,6 +158,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Neutral tag text; purely presentational, so use StatusBadge rather than Tag for status semantics.',
   },
   {
+    id: 'kbd', name: 'Kbd', group: 'selection', status: 'stable', detail: true,
+    summary: '键盘快捷键帽原语，采用原生 <kbd> 与等宽字体，支持 sm / md 尺寸与明暗/高对比语义。',
+    summaryEn: 'Keyboard shortcut cap primitive using native <kbd> with monospace styling, sm / md sizes, and light, dark, and high-contrast semantics.',
+  },
+  {
     id: 'toggle-group', name: 'ToggleGroup', group: 'selection', status: 'stable', detail: true,
     summary: '单选 / 多选的分段切换；单选方向键即选中，多选以 aria-pressed 表达。',
     summaryEn: 'Segmented single- or multi-select toggle; in single mode, arrow keys select, and multi-select expresses state with aria-pressed.',

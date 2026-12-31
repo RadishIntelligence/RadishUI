@@ -1,16 +1,23 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentPropsWithoutRef, type ComponentPropsWithRef, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithoutRef, type ComponentPropsWithRef, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { RadioGroup as RadioGroupPrimitive, Select as SelectPrimitive } from 'radix-ui';
 import { useRadishConfig } from './ConfigProvider';
+import { resolveFormControlState, resolveSelectionDisabled, type FormControlState } from './formControlLogic';
 import { addFormListItem, moveFormListItem, removeFormListItem, resolvePostRemoveFocusIndex } from './formListLogic';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, EyeIcon, EyeOffIcon, PlusIcon, Trash2Icon, XIcon } from './Icons';
 
 interface FieldState { id: string; labelId: string; describedBy?: string; invalid: boolean; required?: boolean }
 export type FieldSurface = 'outline' | 'filled';
 const FieldContext = createContext<FieldState | undefined>(undefined);
+const FormContext = createContext<FormControlState | undefined>(undefined);
 
 /** 供字段内复合控件读取 FormField 的 id、说明、错误与必填关联；不对外导出。 */
 export function useFieldContext() {
   return useContext(FieldContext);
+}
+
+/** 供表单控件读取外层 Form 的表单级 disabled / readOnly 状态；不对外导出。 */
+export function useFormContext() {
+  return useContext(FormContext);
 }
 
 export interface FormFieldProps {
@@ -60,6 +67,10 @@ export interface FormProps extends Omit<ComponentPropsWithoutRef<'form'>, 'onSub
   layout?: FormLayout;
   /** horizontal 布局下的标签列宽（像素数字或 CSS 长度）；窄屏自动回退为纵向堆叠。 */
   labelWidth?: number | string;
+  /** 禁用表单内所有字段控件，并阻止提交；子控件显式传入 disabled 时优先。 */
+  disabled?: boolean;
+  /** 将表单内支持只读的控件设为只读，选择类控件退化为不可编辑，并阻止提交；子控件显式传入时优先。 */
+  readOnly?: boolean;
   /** 字段与操作区。 */
   children: ReactNode;
 }
@@ -69,9 +80,11 @@ export interface FormProps extends Omit<ComponentPropsWithoutRef<'form'>, 'onSub
  * text. Submitting asks `validate` for messages keyed by field id, then focuses the
  * first invalid field in DOM order (FormField still renders the error and alert).
  */
-export function Form({ validate, onValidSubmit, onInvalid, layout = 'vertical', labelWidth, className = '', style, children, ...props }: FormProps) {
+export function Form({ validate, onValidSubmit, onInvalid, layout = 'vertical', labelWidth, disabled, readOnly, className = '', style, children, ...props }: FormProps) {
+  const formState = useMemo<FormControlState>(() => ({ disabled, readOnly }), [disabled, readOnly]);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (disabled || readOnly) return;
     const errors = validate?.() ?? {};
     const entries = Object.entries(errors).filter(([, message]) => message !== undefined && message !== null && message !== '');
     if (entries.length === 0) { onValidSubmit?.(event); return; }
@@ -86,7 +99,9 @@ export function Form({ validate, onValidSubmit, onInvalid, layout = 'vertical', 
   const resolvedStyle: CSSProperties | undefined = labelWidth !== undefined
     ? { ...style, '--rd-form-label-width': typeof labelWidth === 'number' ? `${labelWidth}px` : labelWidth } as CSSProperties
     : style;
-  return <form {...props} noValidate data-layout={layout} style={resolvedStyle} className={`rd-form ${className}`.trim()} onSubmit={submit}>{children}</form>;
+  return <FormContext.Provider value={formState}>
+    <form {...props} noValidate data-layout={layout} data-disabled={disabled || undefined} data-readonly={readOnly || undefined} style={resolvedStyle} className={`rd-form ${className}`.trim()} onSubmit={submit}>{children}</form>
+  </FormContext.Provider>;
 }
 
 export interface FormListOperations<T> {
@@ -143,10 +158,12 @@ export function FormList<T = Record<string, unknown>>({
   className = '',
 }: FormListProps<T>) {
   const { locale } = useRadishConfig();
+  const form = useContext(FormContext);
+  const locked = Boolean(form?.disabled || form?.readOnly);
   const listRef = useRef<HTMLDivElement>(null);
   const addBtnRef = useRef<HTMLButtonElement>(null);
-  const canAdd = maxItems === undefined || items.length < maxItems;
-  const canRemove = items.length > minItems;
+  const canAdd = !locked && (maxItems === undefined || items.length < maxItems);
+  const canRemove = !locked && items.length > minItems;
 
   const operations: FormListOperations<T> = {
     add(item, index) {
@@ -185,11 +202,11 @@ export function FormList<T = Record<string, unknown>>({
             {(reorderable || removable) && (
               <div className="rd-form-list__actions">
                 {reorderable && <>
-                  <button type="button" className="rd-form-list__action" disabled={index === 0}
+                  <button type="button" className="rd-form-list__action" disabled={locked || index === 0}
                     aria-label={locale.formList.moveUp(index)} onClick={() => operations.move(index, index - 1)}>
                     <ChevronUpIcon size={14} />
                   </button>
-                  <button type="button" className="rd-form-list__action" disabled={index === items.length - 1}
+                  <button type="button" className="rd-form-list__action" disabled={locked || index === items.length - 1}
                     aria-label={locale.formList.moveDown(index)} onClick={() => operations.move(index, index + 1)}>
                     <ChevronDownIcon size={14} />
                   </button>
@@ -238,12 +255,14 @@ export interface RadioGroupProps {
 }
 export function RadioGroup({ value, onValueChange, options, label, name, disabled, required, orientation = 'vertical', className = '', id: suppliedId }: RadioGroupProps) {
   const field = useContext(FieldContext);
+  const form = useContext(FormContext);
+  const resolvedDisabled = resolveSelectionDisabled(disabled, form);
   const generatedId = useId();
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const groupId = suppliedId ?? field?.id ?? generatedId;
   const selectedIndex = options.findIndex(option => option.value === value);
   const anchorIndex = selectedIndex === -1 ? 0 : selectedIndex;
-  return <RadioGroupPrimitive.Root value={value} onValueChange={onValueChange} name={name} disabled={disabled}
+  return <RadioGroupPrimitive.Root value={value} onValueChange={onValueChange} name={name} disabled={resolvedDisabled}
     required={required ?? field?.required} orientation={orientation}
     aria-label={field ? undefined : label} aria-labelledby={field?.labelId}
     aria-describedby={field?.describedBy} aria-invalid={field?.invalid || undefined}
@@ -326,6 +345,8 @@ function InputInternal({
   ...props
 }: InternalInputProps) {
   const field = useContext(FieldContext);
+  const form = useContext(FormContext);
+  const { disabled: resolvedDisabled, readOnly: resolvedReadOnly } = resolveFormControlState({ disabled, readOnly }, form);
   const { locale } = useRadishConfig();
   const inputRef = useRef<HTMLInputElement>(null);
   const isControlled = value !== undefined;
@@ -344,7 +365,7 @@ function InputInternal({
 
   const enhanced = prefix !== undefined || suffix !== undefined || clearable || Boolean(showCount) || trailingAction !== undefined;
   if (!enhanced) {
-    return <input {...props} ref={ref} id={resolvedId} required={resolvedRequired} disabled={disabled} readOnly={readOnly}
+    return <input {...props} ref={ref} id={resolvedId} required={resolvedRequired} disabled={resolvedDisabled} readOnly={resolvedReadOnly}
       maxLength={maxLength} value={value} defaultValue={defaultValue} onChange={onChange}
       aria-describedby={resolvedDescribedBy} aria-invalid={resolvedInvalid}
       data-surface={surface} className={`rd-input ${className}`} />;
@@ -352,7 +373,7 @@ function InputInternal({
 
   const currentText = isControlled ? String(value ?? '') : uncontrolledText;
   const hasValue = currentText.length > 0;
-  const showClear = clearable && hasValue && !disabled && !readOnly;
+  const showClear = clearable && hasValue && !resolvedDisabled && !resolvedReadOnly;
   const countNode = renderCharacterCount(showCount, currentText, maxLength);
   const exceeded = maxLength !== undefined && currentText.length > maxLength;
 
@@ -371,8 +392,8 @@ function InputInternal({
   return <span
     className={`rd-input-group ${className}`.trim()}
     data-surface={surface}
-    data-disabled={disabled || undefined}
-    data-readonly={readOnly || undefined}
+    data-disabled={resolvedDisabled || undefined}
+    data-readonly={resolvedReadOnly || undefined}
     data-invalid={resolvedInvalid ? '' : undefined}>
     {prefix !== undefined && <span className="rd-input-group__affix rd-input-group__prefix" aria-hidden="true">{prefix}</span>}
     <input
@@ -380,8 +401,8 @@ function InputInternal({
       ref={assignRef}
       id={resolvedId}
       required={resolvedRequired}
-      disabled={disabled}
-      readOnly={readOnly}
+      disabled={resolvedDisabled}
+      readOnly={resolvedReadOnly}
       maxLength={maxLength}
       value={value}
       defaultValue={defaultValue}
@@ -434,14 +455,17 @@ export function PasswordInput({
   showLabel,
   hideLabel,
   disabled,
+  readOnly,
   ...props
 }: PasswordInputProps) {
   const { locale } = useRadishConfig();
+  const form = useContext(FormContext);
+  const { disabled: resolvedDisabled, readOnly: resolvedReadOnly } = resolveFormControlState({ disabled, readOnly }, form);
   const [uncontrolledVisible, setUncontrolledVisible] = useState(defaultVisible);
   const isVisible = visible !== undefined ? visible : uncontrolledVisible;
 
   function toggleVisibility() {
-    if (disabled) return;
+    if (resolvedDisabled) return;
     const next = !isVisible;
     if (visible === undefined) setUncontrolledVisible(next);
     onVisibleChange?.(next);
@@ -451,7 +475,7 @@ export function PasswordInput({
     <button
       type="button"
       className="rd-input-group__action"
-      disabled={disabled}
+      disabled={resolvedDisabled}
       aria-pressed={isVisible}
       aria-label={isVisible ? (hideLabel ?? locale.password.hide) : (showLabel ?? locale.password.show)}
       onClick={toggleVisibility}>
@@ -461,7 +485,8 @@ export function PasswordInput({
 
   return <InputInternal
     {...props}
-    disabled={disabled}
+    disabled={resolvedDisabled}
+    readOnly={resolvedReadOnly}
     type={isVisible ? 'text' : 'password'}
     trailingAction={toggleButton}
   />;
@@ -523,6 +548,8 @@ export function InputNumber({
   ref, onBlur, onKeyDown, 'aria-describedby': description, 'aria-invalid': invalid, ...props
 }: InputNumberProps) {
   const field = useContext(FieldContext);
+  const form = useContext(FormContext);
+  const { disabled: resolvedDisabled, readOnly: resolvedReadOnly } = resolveFormControlState({ disabled, readOnly }, form);
   const inputRef = useRef<HTMLInputElement>(null);
   const increment = step > 0 ? step : 1;
   const [draft, setDraft] = useState(() => formatNumber(value, increment));
@@ -544,7 +571,7 @@ export function InputNumber({
   };
   const normalize = (raw: number) => clampNumber(roundToStep(raw, increment), min, max);
   const stepBy = (direction: 1 | -1) => {
-    if (disabled || readOnly) return;
+    if (resolvedDisabled || resolvedReadOnly) return;
     const base = lastValue.current ?? min ?? 0;
     commit(normalize(base + direction * increment));
   };
@@ -555,13 +582,13 @@ export function InputNumber({
   };
   const atMin = value !== null && min !== undefined && value <= min;
   const atMax = value !== null && max !== undefined && value >= max;
-  return <div className={`rd-input-number ${className}`.trim()} data-surface={surface} data-controls={controls || undefined} data-disabled={disabled || undefined} data-readonly={readOnly || undefined}>
+  return <div className={`rd-input-number ${className}`.trim()} data-surface={surface} data-controls={controls || undefined} data-disabled={resolvedDisabled || undefined} data-readonly={resolvedReadOnly || undefined}>
     <input {...props} ref={assignRef} id={id ?? field?.id} required={required ?? field?.required}
       type="text" inputMode="decimal" autoComplete="off" role="spinbutton"
       aria-valuenow={value ?? undefined} aria-valuemin={min} aria-valuemax={max}
       aria-describedby={[description, field?.describedBy].filter(Boolean).join(' ') || undefined}
       aria-invalid={invalid ?? (field?.invalid || undefined)}
-      disabled={disabled} readOnly={readOnly} value={draft}
+      disabled={resolvedDisabled} readOnly={resolvedReadOnly} value={draft}
       onChange={event => {
         const text = event.target.value;
         setDraft(text);
@@ -580,9 +607,9 @@ export function InputNumber({
       }}
       data-surface={surface} className="rd-input rd-input-number__input" />
     {controls && <span className="rd-input-number__controls">
-      <button type="button" tabIndex={-1} aria-label={increaseLabel} disabled={disabled || readOnly || atMax}
+      <button type="button" tabIndex={-1} aria-label={increaseLabel} disabled={resolvedDisabled || resolvedReadOnly || atMax}
         onClick={() => stepBy(1)}><ChevronUpIcon size={14} aria-hidden="true" /></button>
-      <button type="button" tabIndex={-1} aria-label={decreaseLabel} disabled={disabled || readOnly || atMin}
+      <button type="button" tabIndex={-1} aria-label={decreaseLabel} disabled={resolvedDisabled || resolvedReadOnly || atMin}
         onClick={() => stepBy(-1)}><ChevronDownIcon size={14} aria-hidden="true" /></button>
     </span>}
   </div>;
@@ -600,6 +627,8 @@ export function Textarea({
   showCount = false,
   id,
   required,
+  disabled,
+  readOnly,
   maxLength,
   value,
   defaultValue,
@@ -609,6 +638,8 @@ export function Textarea({
   ...props
 }: TextareaProps) {
   const field = useContext(FieldContext);
+  const form = useContext(FormContext);
+  const { disabled: resolvedDisabled, readOnly: resolvedReadOnly } = resolveFormControlState({ disabled, readOnly }, form);
   const isControlled = value !== undefined;
   const [uncontrolledText, setUncontrolledText] = useState(() => (defaultValue !== undefined ? String(defaultValue) : ''));
 
@@ -618,7 +649,7 @@ export function Textarea({
   const resolvedRequired = required ?? field?.required;
 
   if (!showCount) {
-    return <textarea {...props} id={resolvedId} required={resolvedRequired} maxLength={maxLength}
+    return <textarea {...props} id={resolvedId} required={resolvedRequired} disabled={resolvedDisabled} readOnly={resolvedReadOnly} maxLength={maxLength}
       value={value} defaultValue={defaultValue} onChange={onChange}
       aria-describedby={resolvedDescribedBy} aria-invalid={resolvedInvalid}
       data-surface={surface} className={`rd-input rd-textarea ${className}`} />;
@@ -633,6 +664,8 @@ export function Textarea({
       {...props}
       id={resolvedId}
       required={resolvedRequired}
+      disabled={resolvedDisabled}
+      readOnly={resolvedReadOnly}
       maxLength={maxLength}
       value={value}
       defaultValue={defaultValue}
@@ -707,10 +740,12 @@ function renderSelectItem(option: SelectOption) {
 
 export function Select({ value, onValueChange, options = [], groups, id, name, label, placeholder, disabled, required, className = '', surface = 'outline', size = 'md' }: SelectProps) {
   const field = useContext(FieldContext);
+  const form = useContext(FormContext);
+  const resolvedDisabled = resolveSelectionDisabled(disabled, form);
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeOnClick = useRef(false);
-  return <SelectPrimitive.Root open={open} onOpenChange={setOpen} value={value} onValueChange={onValueChange} name={name} disabled={disabled} required={required ?? field?.required}>
+  return <SelectPrimitive.Root open={resolvedDisabled ? false : open} onOpenChange={next => { if (!resolvedDisabled) setOpen(next); }} value={value} onValueChange={onValueChange} name={name} disabled={resolvedDisabled} required={required ?? field?.required}>
     <SelectPrimitive.Trigger ref={triggerRef} id={id ?? field?.id} aria-label={label} aria-describedby={field?.describedBy}
       onPointerDown={event => { closeOnClick.current = open && event.pointerType !== 'mouse'; }}
       onPointerCancel={() => { closeOnClick.current = false; }}

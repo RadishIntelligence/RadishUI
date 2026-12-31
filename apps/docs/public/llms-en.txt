@@ -7,7 +7,7 @@
 - Latest confirmed release: 26.12.2 (https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)
 - Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
 - Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
-- Entries: 70 (56 components + 14 page primitives)
+- Entries: 71 (57 components + 14 page primitives)
 - Patterns: 6
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -204,6 +204,8 @@ Props:
 - `Form.onInvalid` — type `(errors: FormErrors) => void` — Runs when validation fails so the caller can sync error state.
 - `Form.layout` — type `FormLayout`; default `'vertical'` — Sets the form layout mode: vertical stacking, horizontal label alignment, or wrapping inline filters.
 - `Form.labelWidth` — type `number | string` — Sets the label column width in horizontal layout (px number or CSS length); falls back to vertical stacking on narrow screens.
+- `Form.disabled` — type `boolean` — Disables form field controls inside the Form and blocks submission; explicit child disabled props take precedence.
+- `Form.readOnly` — type `boolean` — Marks editable controls inside the Form read-only, locks selection controls, and blocks submission; explicit child props take precedence.
 - `Form.children` — type `ReactNode`; required — Renders the fields and the action area.
 - `Form.className` — type `string`; default `''` — Adds a class name; other native form props pass through while onSubmit / noValidate are handled by Form.
 - `FormList.items` — type `readonly T[]`; required — Provides the controlled array of dynamic list entries.
@@ -225,7 +227,7 @@ Behavior and accessibility:
 - Keyboard · Browser-native: Pressing Enter in a single-line input triggers form submission, and Form handles the submit event.
 - Focus · RadishUI: When validation fails, focus moves to the first invalid field in DOM order; removing a FormList item moves focus to the adjacent remove button or the add button.
 - ARIA · Browser-native: The native form provides form semantics; field errors use FormField role=alert, and FormList groups dynamic rows with role=group and indexed action labels.
-- Known limitations · RadishUI: Form does not compute validation rules or render error text; horizontal layout automatically stacks vertically below 640px.
+- Known limitations · RadishUI: Form does not compute validation rules or render error text; form-level disabled and readOnly propagate to field controls (explicit child props win) without auto-disabling generic Buttons, and horizontal layout stacks vertically below 640px.
 
 Related: FormField, Input, CheckboxGroup
 
@@ -383,7 +385,8 @@ Props:
 - `length` — type `number`; default `6` — Sets the number of digits; values below 1 are treated as 1.
 - `hint` — type `string` — Shows description text that is hidden when an error is present.
 - `error` — type `string` — Shows error text with role=alert and associates it with every digit input.
-- `disabled` — type `boolean`; default `false` — Disables all digit inputs and the hidden field.
+- `disabled` — type `boolean` — Disables all digit inputs and the hidden field.
+- `readOnly` — type `boolean` — Keeps digit inputs focusable for inspection while blocking typing, paste, and deletion.
 - `required` — type `boolean`; default `false` — Shows the required marker and expresses required through group aria-required.
 - `autoFocus` — type `boolean`; default `false` — Focuses the first empty slot after mount.
 - `autoComplete` — type `string`; default `'one-time-code'` — Sets autocomplete only on the first input so the browser can autofill the verification code.
@@ -461,7 +464,7 @@ Props:
 - `Combobox.searchPlaceholder` — type `string`; default `'搜索选项…'` — Sets the placeholder for the search input inside the popover.
 - `Combobox.emptyText` — type `string`; default `'没有匹配的选项'` — Sets the message shown when no option matches the search query.
 - `Combobox.label` — type `string` — Sets the accessible name for standalone usage; optional inside FormField.
-- `Combobox.disabled` — type `boolean`; default `false` — Disables the combobox trigger.
+- `Combobox.disabled` — type `boolean` — Disables the combobox trigger.
 - `Combobox.size` — type `'sm' | 'md'`; default `'md'` — Use sm for compact chrome toolbars and md for standard forms.
 - `Combobox.surface` — type `FieldSurface`; default `'outline'` — Sets the surface treatment: outline by default, or filled for softer controls.
 - `Combobox.id` — type `string` — Overrides the trigger id; linked automatically inside FormField.
@@ -508,7 +511,7 @@ Props:
 - `MultiSelect.clearable` — type `boolean`; default `true` — Shows a one-click clear control when at least one option is selected.
 - `MultiSelect.clearLabel` — type `string` — Accessible name for the clear control; defaults to ConfigProvider locale.
 - `MultiSelect.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `MultiSelect.disabled` — type `boolean`; default `false` — Disables interaction and removes the trigger from the Tab order.
+- `MultiSelect.disabled` — type `boolean` — Disables interaction and removes the trigger from the Tab order.
 - `MultiSelect.surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `MultiSelect.id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `MultiSelect.className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -554,7 +557,7 @@ Props:
 - `Cascader.emptyText` — type `string` — Empty message when options are empty; defaults to ConfigProvider locale.
 - `Cascader.clearable` — type `boolean`; default `true` — Shows a one-click clear control when a path is selected.
 - `Cascader.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `Cascader.disabled` — type `boolean`; default `false` — Disables interaction and removes the trigger from the Tab order.
+- `Cascader.disabled` — type `boolean` — Disables interaction and removes the trigger from the Tab order.
 - `Cascader.surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `Cascader.id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `Cascader.className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -593,7 +596,7 @@ Props:
 - `max` — type `number`; default `100` — Sets the maximum numeric bound.
 - `step` — type `number`; default `1` — Sets the step increment.
 - `minStepsBetweenThumbs` — type `number`; default `0` — Sets the minimum step distance enforced between thumbs in a range slider.
-- `disabled` — type `boolean`; default `false` — Disables pointer and keyboard interaction.
+- `disabled` — type `boolean` — Disables pointer and keyboard interaction.
 - `orientation` — type `'horizontal' | 'vertical'`; default `'horizontal'` — Sets horizontal or vertical slider orientation.
 - `label` — type `string | readonly string[]` — Provides accessible names for each thumb, either a single string or an array for range thumbs.
 - `className` — type `string`; default `''` — Adds a class name.
@@ -627,7 +630,7 @@ Props:
 - `presets` — type `readonly string[]` — Optional array of preset HEX swatches; defaults to 8 built-in swatches, or pass an empty array to hide.
 - `showText` — type `boolean`; default `true` — Displays the current HEX color text alongside the swatch in the trigger.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the color panel.
+- `disabled` — type `boolean` — Disables the trigger and prevents opening the color panel.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -696,17 +699,20 @@ Props:
 - `weekStartsOn` — type `0 | 1`; default `1` — First day of the week: 0 for Sunday, 1 for Monday.
 - `showToday` — type `boolean`; default `true` — Shows the footer Today shortcut inside the calendar popover.
 - `formatDate` — type `(value: string, locale: string) => string` — Custom formatter for the selected ISO date shown in the trigger.
+- `allowInput` — type `boolean`; default `false` — Enables direct keyboard date entry (YYYY-MM-DD, YYYY/M/D, YYYY.M.D, YYYYMMDD), committing on Enter or blur and reverting invalid or disabled dates.
+- `parseDate` — type `(text: string) => string | null` — Custom parser for manual date input returning an ISO YYYY-MM-DD string or null.
 - `placeholder` — type `string` — Placeholder shown when no date is selected; defaults to ConfigProvider locale.
 - `clearable` — type `boolean`; default `true` — Shows a one-click clear control when a date is selected.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the popover.
+- `disabled` — type `boolean` — Disables the trigger and prevents opening the popover; inherits Form disabled when omitted.
+- `readOnly` — type `boolean` — Read-only mode keeping focus and copy while blocking edits, clearing, and calendar opening; inherits Form readOnly when omitted.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `className` — type `string`; default `''` — Adds a class name to the trigger.
 
 Behavior and accessibility:
 
-- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown, the popover inherits full Calendar grid navigation, and Escape closes with scroll-safe focus return.
+- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown; with allowInput enabled, users can type dates directly (YYYY-MM-DD, YYYY/M/D, YYYY.M.D, YYYYMMDD), commit on Enter or blur with safe fallback for invalid or disabled dates, and revert on Escape.
 - ARIA · RadishUI: The trigger exposes role="combobox" and aria-haspopup="dialog", inherits FormField bindings, and keeps the clear control independent without nested buttons.
 - Known limitations · RadishUI: Displays tabular YYYY-MM-DD by default; pass formatDate for custom display strings, and pair with TimePicker when time selection is needed.
 
@@ -738,7 +744,7 @@ Props:
 - `DateRangePicker.endPlaceholder` — type `string` — Placeholder for the end date segment; defaults to ConfigProvider locale.
 - `DateRangePicker.clearable` — type `boolean`; default `true` — Shows a one-click clear control when a range is selected.
 - `DateRangePicker.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `DateRangePicker.disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the range popover.
+- `DateRangePicker.disabled` — type `boolean` — Disables the trigger and prevents opening the range popover.
 - `DateRangePicker.surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `DateRangePicker.id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `DateRangePicker.className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -778,7 +784,7 @@ Props:
 - `placeholder` — type `string` — Placeholder shown when no time is selected; defaults to ConfigProvider locale.
 - `clearable` — type `boolean`; default `true` — Shows a one-click clear control when a time is selected.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the time popover.
+- `disabled` — type `boolean` — Disables the trigger and prevents opening the time popover.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -816,7 +822,7 @@ Props:
 - `placeholder` — type `string` — Placeholder shown when nothing is selected; defaults to ConfigProvider locale.
 - `clearable` — type `boolean`; default `true` — Shows a one-click clear control when a selection exists.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `disabled` — type `boolean`; default `false` — Disables interaction and prevents opening the dropdown.
+- `disabled` — type `boolean` — Disables interaction and prevents opening the dropdown.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -852,6 +858,7 @@ Props:
 - `removeLabel` — type `(tag: string) => string`; required — Sets the accessible name for each remove button.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
 - `disabled` — type `boolean`; default `false` — Disables input, adding, and removal.
+- `readOnly` — type `boolean` — Keeps the input readable and copyable while disabling adding and removing tags.
 
 Behavior and accessibility:
 
@@ -885,7 +892,7 @@ Props:
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated automatically.
 - `accept` — type `string` — Sets the native accept hint for the system picker; the caller still owns type validation.
 - `multiple` — type `boolean`; default `true` — Allows selecting more than one file at a time; defaults to true.
-- `disabled` — type `boolean`; default `false` — Disables selection, dropping, and removal.
+- `disabled` — type `boolean` — Disables selection, dropping, and removal.
 - `required` — type `boolean` — Marks the native picker as required; inherits FormField’s required value when omitted.
 - `className` — type `string`; default `''` — Adds a class name without changing the field structure.
 
@@ -1031,6 +1038,33 @@ Behavior and accessibility:
 
 Related: StatusBadge, TagInput
 
+### Kbd
+
+- Page: https://ui.radishx.com/#/components/kbd
+- Site status: stable
+- Summary: Keyboard shortcut cap primitive using native <kbd> with monospace styling, sm / md sizes, and light, dark, and high-contrast semantics.
+- Import:
+
+```ts
+import { Kbd } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `children` — type `ReactNode`; required — Renders the keyboard key or shortcut combination label (e.g., ⌘K, Shift, Enter).
+- `size` — type `KbdSize`; default `'md'` — Sets the keycap size: sm for menus, tooltips, and rails, or md (default) for body copy and shortcut panels.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'kbd'>` — Passes through other native kbd props.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Purely presentational keycap primitive; it stays out of Tab order and does not register keyboard listeners.
+- ARIA · Browser-native: Renders a semantic native <kbd> element; split multi-key chords into adjacent Kbd elements or clear separators.
+- Known limitations · RadishUI: Intended for concise key names and shortcut hints; use Button or Command for interactive triggers.
+
+Related: Command, Tooltip, Tag
+
 ### ToggleGroup
 
 - Page: https://ui.radishx.com/#/components/toggle-group
@@ -1125,7 +1159,7 @@ Props:
 - `CheckboxGroup.children` — type `ReactNode` — Composes Checkbox items inside the group context when options is not provided.
 - `CheckboxGroup.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
 - `CheckboxGroup.name` — type `string` — Sets the shared form field name passed down to group checkboxes.
-- `CheckboxGroup.disabled` — type `boolean`; default `false` — Disables all checkboxes in the group.
+- `CheckboxGroup.disabled` — type `boolean` — Disables all checkboxes in the group.
 - `CheckboxGroup.orientation` — type `'vertical' | 'horizontal'`; default `'vertical'` — Sets vertical or wrapping horizontal layout for the options.
 - `CheckboxGroup.className` — type `string`; default `''` — Adds a class name to the group container.
 - `CheckboxGroup.id` — type `string` — Sets the id for the first option or group container, inherited automatically inside FormField.
@@ -1162,8 +1196,8 @@ Props:
 - `count` — type `number`; default `5` — Total number of rating items.
 - `allowHalf` — type `boolean`; default `false` — Enables 0.5 half-star increments for pointer and keyboard input.
 - `allowClear` — type `boolean`; default `true` — Allows clicking the current value again to reset the rating to 0.
-- `readOnly` — type `boolean`; default `false` — Displays the rating without accepting interactive changes.
-- `disabled` — type `boolean`; default `false` — Disables the control and removes it from the Tab order.
+- `readOnly` — type `boolean` — Displays the rating without accepting interactive changes.
+- `disabled` — type `boolean` — Disables the control and removes it from the Tab order.
 - `character` — type `ReactNode` — Custom icon or character replacing the default star.
 - `tooltips` — type `readonly string[]` — Optional descriptive labels per rating level.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
@@ -2343,6 +2377,11 @@ Props:
 - `DataTable.onFilterChange` — type `(filters: DataTableFilterValues) => void` — Called when column filters are applied or reset; cleared keys are removed.
 - `DataTable.manual` — type `boolean`; default `false` — Server-side mode: skips local sorting and filtering while preserving header state and callbacks.
 - `DataTable.renderCard` — type `(record: T, index: number) => ReactNode` — Optional card renderer; switches from table to stacked cards at container width <= 560px via @container.
+- `DataTable.columnVisibility` — type `boolean`; default `false` — Shows a built-in column visibility toolbar popover with per-column toggles, reset, and at-least-one-column protection.
+- `DataTable.visibleColumnKeys` — type `readonly string[]` — Controlled list of visible column keys paired with onVisibleColumnKeysChange.
+- `DataTable.defaultVisibleColumnKeys` — type `readonly string[]` — Initial uncontrolled list of visible column keys; defaults to all columns without defaultHidden.
+- `DataTable.onVisibleColumnKeysChange` — type `(keys: string[]) => void` — Called whenever visible columns are toggled or reset.
+- `DataTable.toolbar` — type `ReactNode` — Optional custom content rendered on the left side of the table toolbar.
 - `DataTable.className` — type `string`; default `''` — Adds a class name to the DataTable root.
 - `DataTableColumn.key` — type `string`; required — Unique column key.
 - `DataTableColumn.title` — type `ReactNode`; required — Column header content.
@@ -2355,12 +2394,14 @@ Props:
 - `DataTableColumn.filters` — type `readonly DataTableFilterOption[]` — Header filter popover options.
 - `DataTableColumn.onFilter` — type `(value: string, record: T) => boolean` — Custom filter predicate per active filter value.
 - `DataTableColumn.fixed` — type `'left' | 'right'` — Pins the column to the left or right edge during horizontal scroll.
+- `DataTableColumn.hideable` — type `boolean` — Whether the column can be hidden in the column visibility menu (defaults to true).
+- `DataTableColumn.defaultHidden` — type `boolean` — Hides the column initially in uncontrolled column visibility mode (defaults to false).
 
 Behavior and accessibility:
 
 - Keyboard · RadishUI: Sort buttons, header filter popovers, selection checkboxes, and row expand triggers are fully keyboard-focusable, and filter popovers dismiss on Escape.
 - ARIA · RadishUI: Builds on native Table caption, aria-sort, aria-expanded, and aria-checked="mixed", with Spin aria-busy loading and Empty placeholders.
-- Known limitations · RadishUI: Supports built-in client-side sorting and filtering as well as controlled sort/filters with manual server-side mode; providing renderCard switches to stacked cards at container width <= 560px via @container.
+- Known limitations · RadishUI: Supports client or manual server-side sort/filters, columnVisibility with reset and a one-column guard, and renderCard card fallback at container width <= 560px.
 
 Related: Table, Pagination, Spin, Empty
 
