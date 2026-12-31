@@ -83,7 +83,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Searchable single-select combobox supporting groups, keyword filtering, keyboard navigation, and FormField context.',
   },
   {
-    id: 'multi-select', name: 'MultiSelect', group: 'fields', status: 'preview', detail: true,
+    id: 'multi-select', name: 'MultiSelect', group: 'fields', status: 'stable', detail: true,
     summary: '可搜索多选标签下拉，支持分组过滤、+N 溢出折叠、Backspace 回删末项、一键清空与 FormField 关联。',
     summaryEn: 'Searchable multi-select tag dropdown with grouped filtering, +N overflow folding, Backspace removal, one-click clear, and FormField context.',
   },
@@ -213,7 +213,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Confirmation built on Dialog; initial focus is on cancel, and loading blocks dismissal.',
   },
   {
-    id: 'accordion', name: 'Accordion', group: 'feedback', status: 'preview', detail: true,
+    id: 'accordion', name: 'Accordion', group: 'feedback', status: 'stable', detail: true,
     summary: '单选 / 多选折叠面板；标题按钮与内容区域由 Radix 维护。',
     summaryEn: 'Single- or multiple-open accordion; Radix maintains the trigger buttons and content regions.',
   },
@@ -238,7 +238,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Inline popover confirmation supporting warning, danger, and info tones plus automatic async Promise loading states.',
   },
   {
-    id: 'context-menu', name: 'ContextMenu', group: 'feedback', status: 'preview', detail: true,
+    id: 'context-menu', name: 'ContextMenu', group: 'feedback', status: 'stable', detail: true,
     summary: '右键上下文菜单，复用 MenuItem 契约（图标、链接、禁用、危险与分隔线）与对称进出动效。',
     summaryEn: 'Right-click context menu sharing the MenuItem contract (icons, links, disabled, danger, separators) and symmetric overlay motion.',
   },

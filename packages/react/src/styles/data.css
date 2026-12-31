@@ -116,6 +116,8 @@
 @container (max-width: 560px) {
   .rd-datatable--cards .rd-datatable__scroll { display: none; }
   .rd-datatable--cards .rd-datatable__cards { display: grid; }
+  .rd-datatable--cards .rd-datatable__toolbar-end { display: none; }
+  .rd-datatable--cards .rd-datatable__toolbar:not([data-has-start]) { display: none; }
 }
 
 /* Transfer */

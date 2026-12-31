@@ -28,8 +28,8 @@ test('component catalog has unique, routable ids and known groups', () => {
 
 test('component status follows real-page adoption', () => {
   assert.deepEqual(componentCatalog.filter(component => component.status === 'preview').map(component => component.id), [
-    'input-otp', 'multi-select', 'cascader', 'color-picker', 'calendar', 'date-picker',
-    'time-picker', 'tree-select', 'checkbox-group', 'rate', 'transfer', 'accordion', 'context-menu',
+    'input-otp', 'cascader', 'color-picker', 'calendar', 'date-picker',
+    'time-picker', 'tree-select', 'checkbox-group', 'rate', 'transfer',
     'hover-card', 'nav-menu', 'tree', 'image',
   ]);
   // Component pages and interactive playgrounds are documentation showcases, not real

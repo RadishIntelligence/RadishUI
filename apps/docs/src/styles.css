@@ -203,6 +203,7 @@ h1 { font-size: var(--rd-font-size-title); line-height: 1.2; font-weight: 680; l
 .resource-search-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .resource-search-tools > .rd-select { width: auto; min-width: 128px; max-width: 100%; flex: 0 1 auto; }
 .resource-date-filter { width: 224px; max-width: 100%; }
+.resource-tag-filter { width: 176px; max-width: 100%; }
 .resource-search { position: relative; display: block; width: 212px; }
 .resource-search > svg { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--rd-text-secondary); pointer-events: none; }
 .resource-search > .rd-input { border-radius: var(--rd-radius-pill); background: var(--rd-bg-muted); padding-left: 36px; }
@@ -355,6 +356,7 @@ h1 { font-size: var(--rd-font-size-title); line-height: 1.2; font-weight: 680; l
   .resource-search-tools { flex: auto; width: 100%; justify-content: stretch; gap: 8px; }
   .resource-search { flex: 1 1 160px; width: auto; min-width: 0; }
   .resource-date-filter { flex: 1 1 180px; width: auto; }
+  .resource-tag-filter { flex: 1 1 160px; width: auto; }
   .resource-search-tools > .rd-select { width: auto; min-width: 128px; max-width: 100%; }
   .resource-mobile-select { display: flex; align-items: center; flex: 1; min-width: 0; min-height: 44px; gap: 12px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; border-radius: var(--rd-radius-small); }
   .resource-name > span { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }

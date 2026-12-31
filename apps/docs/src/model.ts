@@ -135,6 +135,7 @@ export function filterResources(
   kind: string,
   status: string,
   updatedRange?: readonly [string, string] | null,
+  tags?: readonly string[],
 ): Resource[] {
   const search = query.trim().toLocaleLowerCase();
   return resources.filter(item => {
@@ -144,6 +145,7 @@ export function filterResources(
       const day = item.updatedAt.slice(0, 10);
       if (day < updatedRange[0] || day > updatedRange[1]) return false;
     }
+    if (tags && tags.length > 0 && !tags.some(tag => item.tags.includes(tag))) return false;
     return !search || `${item.name} ${item.summary} ${item.tags.join(' ')}`.toLocaleLowerCase().includes(search);
   });
 }

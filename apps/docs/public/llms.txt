@@ -505,7 +505,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### MultiSelect
 
 - 页面：https://ui.radishx.com/#/components/multi-select
-- 站内状态：preview
+- 站内状态：stable
 - 摘要：可搜索多选标签下拉，支持分组过滤、+N 溢出折叠、Backspace 回删末项、一键清空与 FormField 关联。
 - 导入：
 
@@ -1449,7 +1449,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Accordion
 
 - 页面：https://ui.radishx.com/#/components/accordion
-- 站内状态：preview
+- 站内状态：stable
 - 摘要：单选 / 多选折叠面板；标题按钮与内容区域由 Radix 维护。
 - 导入：
 
@@ -1630,7 +1630,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### ContextMenu
 
 - 页面：https://ui.radishx.com/#/components/context-menu
-- 站内状态：preview
+- 站内状态：stable
 - 摘要：右键上下文菜单，复用 MenuItem 契约（图标、链接、禁用、危险与分隔线）与对称进出动效。
 - 导入：
 

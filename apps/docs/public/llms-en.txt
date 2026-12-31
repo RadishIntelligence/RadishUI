@@ -505,7 +505,7 @@ Related: Select, Command, FormField
 ### MultiSelect
 
 - Page: https://ui.radishx.com/#/components/multi-select
-- Site status: preview
+- Site status: stable
 - Summary: Searchable multi-select tag dropdown with grouped filtering, +N overflow folding, Backspace removal, one-click clear, and FormField context.
 - Import:
 
@@ -1449,7 +1449,7 @@ Related: Dialog, Button
 ### Accordion
 
 - Page: https://ui.radishx.com/#/components/accordion
-- Site status: preview
+- Site status: stable
 - Summary: Single- or multiple-open accordion; Radix maintains the trigger buttons and content regions.
 - Import:
 
@@ -1630,7 +1630,7 @@ Related: ConfirmDialog, Popover, Button
 ### ContextMenu
 
 - Page: https://ui.radishx.com/#/components/context-menu
-- Site status: preview
+- Site status: stable
 - Summary: Right-click context menu sharing the MenuItem contract (icons, links, disabled, danger, separators) and symmetric overlay motion.
 - Import:
 

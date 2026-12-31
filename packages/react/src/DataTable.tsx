@@ -402,7 +402,7 @@ export function DataTable<T = Record<string, unknown>>({
 
   return <Spin spinning={loading} className={rootCls}>
     {showToolbar && (
-      <div className="rd-datatable__toolbar">
+      <div className="rd-datatable__toolbar" data-has-start={toolbar ? '' : undefined}>
         <div className="rd-datatable__toolbar-start">{toolbar}</div>
         {columnVisibility && (
           <div className="rd-datatable__toolbar-end">

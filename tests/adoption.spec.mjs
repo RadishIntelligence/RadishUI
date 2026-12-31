@@ -11,12 +11,16 @@ test('真实页面采用深化：Badge、ScrollArea、Statistic、Typography、T
   const stats = page.locator('.bento-metrics .rd-statistic');
   await expect(stats).toHaveCount(3);
   await expect(stats.nth(0)).toContainText('71');
-  await expect(stats.nth(1)).toContainText('54 / 17');
+  await expect(stats.nth(1)).toContainText('57 / 14');
   await expect(stats.nth(2)).toContainText('0');
 
-  // 3. Platforms package coordinates use copyable TypographyText & support matrix uses Table
+  // 3. Platforms package coordinates use copyable TypographyText, support matrix uses Table, and FAQ uses Accordion
   await page.goto('/#/platforms');
   await expect(page.locator('.platforms-page .rd-table')).toBeVisible();
+  const faqTrigger = page.locator('.platform-faq-card .rd-accordion__trigger').first();
+  await expect(faqTrigger).toBeVisible();
+  await faqTrigger.click();
+  await expect(faqTrigger).toHaveAttribute('aria-expanded', 'true');
   const copyButtons = page.locator('.platform-detail-card .rd-typography__copy');
   await expect(copyButtons).toHaveCount(3);
   await copyButtons.nth(1).click();
@@ -28,7 +32,7 @@ test('真实页面采用深化：Badge、ScrollArea、Statistic、Typography、T
   await expect(page.locator('.changelog-timeline.rd-timeline')).toBeVisible();
   await expect(page.locator('.changelog-timeline .rd-timeline__item')).toHaveCount(5);
   await expect(page.locator('.changelog-pagination .rd-pagination')).toBeVisible();
-  await expect(page.locator('.changelog-pagination .rd-pagination__summary')).toHaveText('共 16 条记录');
+  await expect(page.locator('.changelog-pagination .rd-pagination__summary')).toHaveText('共 18 条记录');
   await expect(page.locator('.changelog-note.rd-typography-paragraph')).toBeVisible();
   const changelogText = await page.locator('.changelog-timeline').innerText();
   expect(changelogText).not.toMatch(/F-04|F-05|P5-⑧|DR-18/);
@@ -108,6 +112,20 @@ test('资源库实战采用：DataTable 批量操作与列显隐、DateRangePick
   await expect(table.locator('tbody tr')).toHaveCount(5);
   await page.locator('.resource-date-filter').getByRole('button', { name: '清除' }).click();
   await expect(table.locator('tbody tr')).toHaveCount(12);
+
+  // 3b. MultiSelect tag filter & ContextMenu right-click actions
+  await page.locator('.resource-tag-filter').click();
+  await page.locator('.rd-multiselect__content [role="option"]', { hasText: '发布' }).first().click();
+  await page.keyboard.press('Escape');
+  await expect(table.locator('tbody tr')).toHaveCount(1);
+  await page.locator('.resource-tag-filter').getByRole('button', { name: '清除' }).click();
+  await expect(table.locator('tbody tr')).toHaveCount(12);
+  await table.locator('.resource-select').first().click({ button: 'right' });
+  const ctxMenu = page.locator('.rd-context-menu');
+  await expect(ctxMenu).toBeVisible();
+  await expect(ctxMenu).toContainText('版本信息');
+  await page.keyboard.press('Escape');
+  await expect(ctxMenu).toBeHidden();
 
   // 4. Steps guided create wizard: validation error -> back preserves draft -> create persists
   await page.locator('.page-menu').click();

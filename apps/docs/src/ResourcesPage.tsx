@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
-  Badge, Button, Card, Checkbox, ConfirmDialog, DataTable, DateRangePicker, DescriptionList,
-  Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, Menu, Pagination,
-  Result, Select, Skeleton, Spin, Steps, Tag, TagInput, Textarea, ToggleGroup, Upload,
-  type DataTableColumn, type DateRange, type DateRangePreset, type FormErrors, type UploadFile,
+  Badge, Button, Card, Checkbox, ConfirmDialog, ContextMenu, DataTable, DateRangePicker,
+  DescriptionList, Dialog, Drawer, Empty, Form, FormField, IconButton, InlineAlert, Input, Menu,
+  MultiSelect, Pagination, Result, Select, Skeleton, Spin, Steps, Tag, TagInput, Textarea,
+  ToggleGroup, Upload, type DataTableColumn, type DateRange, type DateRangePreset, type FormErrors,
+  type MultiSelectOption, type UploadFile,
 } from '@radishintelligence/radish-ui-react';
 import {
   ArrowUpRight, FileText, History, ListChecks, LockKeyhole, MoreHorizontal, Palette,
@@ -49,6 +50,7 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
   const [status, setStatus] = useState('all');
   const [query, setQuery] = useState('');
   const [updatedRange, setUpdatedRange] = useState<DateRange | null>(null);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(pageSize);
   const [selectedId, setSelectedId] = useState('');
@@ -67,11 +69,18 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
   const pageRef = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
-  const filtered = filterResources(resources ?? [], query, kind, status, updatedRange);
+  const filtered = filterResources(resources ?? [], query, kind, status, updatedRange, selectedTags);
   const totalPages = pageCount(filtered.length, size);
   const currentPage = Math.min(page, totalPages);
   const visible = filtered.slice((currentPage - 1) * size, currentPage * size);
   const selected = visible.find(item => item.id === selectedId) ?? visible[0];
+  const tagOptions = useMemo<readonly MultiSelectOption[]>(() => {
+    const unique = new Set<string>();
+    for (const item of resources ?? []) {
+      for (const tag of item.tags) unique.add(tag);
+    }
+    return [...unique].map(tag => ({ value: tag, label: tag }));
+  }, [resources]);
   const validCheckedIds = useMemo(() => {
     if (!resources || checkedIds.length === 0) return [];
     const existing = new Set(resources.filter(item => item.status !== 'readonly').map(item => item.id));
@@ -121,7 +130,14 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
     if (window.matchMedia('(max-width: 1099px)').matches) setDrawerOpen(true);
   }
   function resetPage() { setPage(1); }
-  function clearFilters() { setQuery(''); setStatus('all'); setKind('all'); setUpdatedRange(null); resetPage(); }
+  function clearFilters() { setQuery(''); setStatus('all'); setKind('all'); setUpdatedRange(null); setSelectedTags([]); resetPage(); }
+  function resourceMenuItems(item: Resource) {
+    return [
+      { id: 'open', label: t('打开文档', 'Open document'), icon: <ArrowUpRight size={14} />, onSelect: () => openResource(item) },
+      { id: 'version', label: t('版本信息', 'Version information'), icon: <History size={14} />, onSelect: () => setVersionTarget(item) },
+      { id: 'delete', label: t('删除资源', 'Delete resource'), icon: <Trash2 size={14} />, onSelect: () => { setMutationError(''); setDeleteTarget(item); }, disabled: item.status === 'readonly', danger: true, separatorBefore: true },
+    ];
+  }
   function openRestore() { setMutationError(''); setRestoreOpen(true); }
 
   async function restoreDemoData() {
@@ -191,15 +207,17 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
       sortable: true,
       render: (_value, item) => {
         const Icon = kindIcons[item.kind];
-        return <button
-          type="button"
-          className="resource-select"
-          onClick={event => { event.currentTarget.focus({ preventScroll: true }); select(item); }}
-          aria-label={t(`查看 ${item.name} 的详情`, `Details for ${item.name}`)}
-          aria-pressed={selected?.id === item.id}>
-          <span className="resource-kind-icon"><Icon size={16} aria-hidden="true" /></span>
-          <span className="resource-name"><strong>{item.name}</strong><span>{kindLabel(item.kind, t)}</span></span>
-        </button>;
+        return <ContextMenu label={item.name} items={resourceMenuItems(item)}>
+          <button
+            type="button"
+            className="resource-select"
+            onClick={event => { event.currentTarget.focus({ preventScroll: true }); select(item); }}
+            aria-label={t(`查看 ${item.name} 的详情`, `Details for ${item.name}`)}
+            aria-pressed={selected?.id === item.id}>
+            <span className="resource-kind-icon"><Icon size={16} aria-hidden="true" /></span>
+            <span className="resource-name"><strong>{item.name}</strong><span>{kindLabel(item.kind, t)}</span></span>
+          </button>
+        </ContextMenu>;
       },
     },
     {
@@ -394,6 +412,15 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
             value={updatedRange}
             presets={datePresets}
             onValueChange={next => { setUpdatedRange(next); resetPage(); }}
+          />
+          <MultiSelect
+            className="resource-tag-filter"
+            label={t('按标签筛选', 'Filter by tags')}
+            placeholder={t('标签筛选', 'Filter tags')}
+            options={tagOptions}
+            value={selectedTags}
+            maxTagCount={1}
+            onValueChange={next => { setSelectedTags(next); resetPage(); }}
           />
           <Select value={status} onValueChange={value => { setStatus(value); resetPage(); }} label={t('筛选资源状态', 'Filter resource status')} size="sm" options={[
             { value: 'all', label: t('所有状态', 'All statuses') }, { value: 'ready', label: t('已就绪', 'Ready') }, { value: 'draft', label: t('草稿', 'Draft') }, { value: 'readonly', label: t('只读', 'Read only') },

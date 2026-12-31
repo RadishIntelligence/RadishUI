@@ -4,21 +4,21 @@ maintenance: living
 
 # 当前规划
 
-2026-12-31 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W52.md#26122-正式发行pr-10-合并master-回灌-dev-与显式授权合并条款同步)为 `26.12.2`。`dev` 工作区已完成发行后工程硬化、C-02 高频组件深化、C-03 / E-03 站内实战采用与模式扩充（`DataTable`、`DateRangePicker`、`Skeleton`、`Steps` 晋级 `stable`，模式库扩至 8 项）以及 E-03 代表页可控视觉基线比对脚本（24 份标本零新增依赖复现），尚未发起新版本发行。
+2026-12-31 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W52.md#26122-正式发行pr-10-合并master-回灌-dev-与显式授权合并条款同步)为 `26.12.2`。`dev` 工作区已完成发行后工程硬化、C-02 高频组件深化、C-03 / E-03 站内实战采用与模式扩充（7 项预览组件晋级 `stable`，目录达 57 稳定 / 14 预览，模式库扩至 8 项）、站内变更记录同步及 E-03 代表页可控视觉基线比对闭环，尚未发起新版本发行。
 
 ## 接下来的事项
 
 | 顺位与条件 | 可交付结果 | 完成条件 |
 | --- | --- | --- |
-| 下一轮本仓演进（推荐优先） | [C-03](../features/component-quality.md) 与 [E-03](../features/component-site-1.md) 评估剩余 `preview` 组件（`MultiSelect`、`Tree`、`Cascader`、`Transfer` 等）的站内真实任务采用与细节打磨（含窄容器卡片模式下隐藏表格列设置按钮等视觉微调） | 完成键盘、焦点与失败恢复证据后按目录静态检查规则晋级 `stable`，并用 `npm run visual:compare` 核对代表页明暗与窄屏对照 |
+| 下一轮本仓演进（推荐优先） | [C-03](../features/component-quality.md) 与 [E-03](../features/component-site-1.md) 开展本机 Safari / Firefox 定向跨端复验，覆盖近期新增的 `@container` 容器查询、`DataTable` 卡片降级与列显隐、`Form` 透传、`DatePicker` 手输、`Kbd` 与新模式 | 在周志登记实测浏览器版本、通过项与未覆盖项，修复发现的跨端差异 |
 | 家族素材库补齐剩余低优先缺口后 | [E-03](../features/component-site-1.md) 择期接入剩余品牌/空态插画与素材缺口 | 新增素材均经来源、许可与 SHA-256 核对，经 P1 授权后入仓 |
-| 出现独立分段语义需求时 | [C-02](../features/react-workbench-components.md) 复核是否需在现有 `ToggleGroup` 之外拆分 `Segmented` 或增强其形态 | 先核对现有原语边界，避免与 `ToggleGroup` 重复派生公开 API |
+| 出现独立分段语义或新站内任务时 | [C-02](../features/react-workbench-components.md) 评估 `Segmented` 是否区别于 `ToggleGroup`，以及剩余 14 项 `preview` 组件的真实采用机会 | 不为凑数强行接入；先核对原语边界并补齐键盘、焦点与失败恢复证据 |
 | 获得跨仓授权后 | [E-04](../features/product-adoption.md) 评估 RadishX 等产品升级至最新候选版本的收益和成本 | 比较已采用版本、组件组合、兼容性、验证与回滚，给出是否升级的结论。实际升级另行确认 |
 | 有外部旧版查询需求时 | [E-03](../features/component-site-1.md) 重评[版本化文档](../features/versioned-docs.md) | 明确需保留的版本、快照范围、成本与旧版预览策略 |
 
 ## 当前范围
 
-- [组件目录](../../apps/docs/src/component-catalog.ts)区分站内稳定（54）与预览（17），共 71 项；[模式目录](../../apps/docs/src/pattern-catalog.ts)共 8 项。全部 17 项预览组件均已配备交互式 Props Playground（全站共 39 项），全部 71 个组件详情页均支持一键复制 AI 上下文 Markdown；`@radishintelligence/radish-ui-tokens` 同步导出 CSS 变量、Tailwind CSS v4 `@theme`、W3C DTCG JSON 与 TypeScript 常量。
+- [组件目录](../../apps/docs/src/component-catalog.ts)区分站内稳定（57）与预览（14），共 71 项；[模式目录](../../apps/docs/src/pattern-catalog.ts)共 8 项。全部 14 项预览组件均已配备交互式 Props Playground（全站共 39 项），全部 71 个组件详情页均支持一键复制 AI 上下文 Markdown；`@radishintelligence/radish-ui-tokens` 同步导出 CSS 变量、Tailwind CSS v4 `@theme`、W3C DTCG JSON 与 TypeScript 常量。
 - [RadishX 既有采用](../features/radishx-refactor-plan.md)只覆盖对应受控产物。新增产品试点、Flutter / Tauri、React 18 与完整框架级 SSR / RSC 水合暂缓（Node `renderToString` 烟雾与按模块 `'use client'` 边界已纳入本仓门禁）。
 - [验证边界](../architecture/overview.md#平台边界)保留原生 200% 页面缩放、VoiceOver / NVDA、Windows 真实高对比与实体移动设备缺口。影响目标场景的缺陷仍需处理。
 

@@ -195,6 +195,13 @@ test('容器查询：宽屏窄容器下 Pagination、Transfer、Form、Upload �
   await expect(dtStage.locator('.rd-datatable__scroll')).toBeHidden();
   await expect(dtStage.locator('.rd-datatable__cards')).toBeVisible();
   await expect(dtStage.locator('.rd-datatable__card')).toHaveCount(4);
+
+  // Verify DataTable card fallback hides table column-visibility trigger on narrow Resources view
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/resources');
+  await expect(page.locator('.resource-table .rd-datatable__cards')).toBeVisible();
+  await expect(page.locator('.resource-table .rd-datatable__columns-btn')).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 900 });
 });
 
 test('展示站品牌套件：侧栏、收起态、关于弹窗、页脚与视觉基础标本正常加载', async ({ page }) => {
