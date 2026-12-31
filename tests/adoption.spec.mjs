@@ -11,11 +11,12 @@ test('真实页面采用深化：Badge、ScrollArea、Statistic、Typography、T
   const stats = page.locator('.bento-metrics .rd-statistic');
   await expect(stats).toHaveCount(3);
   await expect(stats.nth(0)).toContainText('71');
-  await expect(stats.nth(1)).toContainText('50 / 21');
+  await expect(stats.nth(1)).toContainText('54 / 17');
   await expect(stats.nth(2)).toContainText('0');
 
-  // 3. Platforms package coordinates use copyable TypographyText
+  // 3. Platforms package coordinates use copyable TypographyText & support matrix uses Table
   await page.goto('/#/platforms');
+  await expect(page.locator('.platforms-page .rd-table')).toBeVisible();
   const copyButtons = page.locator('.platform-detail-card .rd-typography__copy');
   await expect(copyButtons).toHaveCount(3);
   await copyButtons.nth(1).click();
@@ -76,4 +77,54 @@ test('资源库本地数据损坏时渲染共享 Result 错误态并可恢复', 
   await expect(confirm).toBeVisible();
   await confirm.getByRole('button', { name: '恢复' }).click();
   await expect(page.locator('.resource-table tbody tr').first()).toBeVisible();
+});
+
+test('资源库实战采用：DataTable 批量操作与列显隐、DateRangePicker 区间筛选与 Steps 分步新建向导', async ({ page }) => {
+  await page.goto('/#/resources');
+  const table = page.locator('.resource-table');
+  await expect(table).toBeVisible();
+  await expect(table.locator('tbody tr')).toHaveCount(12);
+
+  // 1. Readonly row checkbox is disabled; selecting an editable draft row reveals batch bar
+  await expect(table.getByRole('checkbox', { name: '选择此行 readonly-note' })).toBeDisabled();
+  await table.getByRole('checkbox', { name: '选择此行 control-states' }).check();
+  const batchBar = page.locator('.resource-batch-bar');
+  await expect(batchBar).toBeVisible();
+  await expect(batchBar).toContainText('已选 1 项');
+  await batchBar.getByRole('button', { name: '标记已就绪' }).click();
+  await expect(batchBar).toBeHidden();
+
+  // 2. Column visibility reveals hidden Creator column
+  await table.getByRole('button', { name: '显示或隐藏列' }).click();
+  const colPop = page.locator('.rd-datatable__columns-popover');
+  await expect(colPop).toBeVisible();
+  await colPop.getByRole('checkbox', { name: '创建者' }).check();
+  await expect(table.locator('thead')).toContainText('创建者');
+  await page.keyboard.press('Escape');
+
+  // 3. DateRangePicker preset filters by updatedAt range
+  await page.locator('.resource-date-filter').click();
+  await page.locator('.rd-range-picker__preset', { hasText: '10 月底' }).click();
+  await expect(table.locator('tbody tr')).toHaveCount(5);
+  await page.locator('.resource-date-filter').getByRole('button', { name: '清除' }).click();
+  await expect(table.locator('tbody tr')).toHaveCount(12);
+
+  // 4. Steps guided create wizard: validation error -> back preserves draft -> create persists
+  await page.locator('.page-menu').click();
+  await page.getByRole('menuitem', { name: '分步新建向导' }).click();
+  const wizard = page.getByRole('dialog', { name: '分步新建向导' });
+  await expect(wizard).toBeVisible();
+  await wizard.getByRole('button', { name: '下一步' }).click();
+  await expect(wizard.getByRole('alert')).toHaveText('请输入资源名称。');
+  await expect(wizard.locator('.rd-steps__item[data-status="error"]')).toHaveCount(1);
+  await wizard.getByLabel('资源名称').fill('向导新建规范');
+  await wizard.getByRole('button', { name: '下一步' }).click();
+  await expect(wizard.locator('li[aria-current="step"]')).toContainText('标签与状态');
+  await wizard.getByRole('button', { name: '下一步' }).click();
+  await expect(wizard.locator('dl.rd-description-list')).toContainText('向导新建规范');
+  await wizard.getByRole('button', { name: '上一步' }).click();
+  await wizard.getByRole('button', { name: '下一步' }).click();
+  await wizard.getByRole('button', { name: '确认创建' }).click();
+  await expect(wizard).toBeHidden();
+  await expect(table.locator('tbody')).toContainText('向导新建规范');
 });

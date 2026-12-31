@@ -89,8 +89,10 @@ const patternAliases = {
   'settings-form': ['设置', '偏好', '未保存', '保存', '表单', 'dirty', 'save'],
   'create-resource-dialog': ['新建', '创建', '对话框', '标签', '附件', '上传', 'dialog', 'create', 'upload'],
   'destructive-confirmation': ['删除', '确认', '危险', '放弃', 'confirm', 'danger'],
-  'async-state-recovery': ['加载', '失败', '重试', '恢复', '404', 'spin', 'result', 'error', 'loading', 'recovery'],
+  'async-state-recovery': ['加载', '失败', '重试', '恢复', '404', 'spin', 'skeleton', 'result', 'error', 'loading', 'recovery'],
   'inline-draft-safeguard': ['气泡确认', '恢复默认', '草稿', 'popconfirm', 'badge', 'draft', 'reset'],
+  'batch-table-actions': ['批量', '勾选', '多选', '操作栏', '列显隐', '日期筛选', 'datatable', 'batch', 'bulk'],
+  'multi-step-wizard': ['向导', '多步', '分步', '流程', 'steps', 'wizard', 'stepper'],
 };
 
 // Component summaries are behavior prose; add a small explicit set of common Chinese aliases

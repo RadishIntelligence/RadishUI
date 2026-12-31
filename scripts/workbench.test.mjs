@@ -195,11 +195,14 @@ test('resource attachments validate type, size, count and duplicates', () => {
   ]) assert.equal(isResources([{ ...resource, attachments }]), false, JSON.stringify(attachments));
 });
 
-test('resource filters combine text, type and state without mutating the source', () => {
-  const items = [resource, { ...resource, id: 'review', name: '检查清单', kind: 'checklist', status: 'draft' }];
+test('resource filters combine text, type, state, and date range without mutating the source', () => {
+  const older = { ...resource, id: 'review', name: '检查清单', kind: 'checklist', status: 'draft', updatedAt: '2026-10-29T10:00:00+08:00' };
+  const items = [resource, older];
   assert.deepEqual(filterResources(items, ' release ', 'all', 'ready'), [resource]);
   assert.deepEqual(filterResources(items, 'UPGRADE', 'document', 'all'), [resource]);
   assert.equal(filterResources(items, '', 'checklist', 'ready').length, 0);
+  assert.deepEqual(filterResources(items, '', 'all', 'all', ['2026-11-01', '2026-11-10']), [resource]);
+  assert.deepEqual(filterResources(items, '', 'all', 'all', ['2026-10-28', '2026-10-31']), [older]);
   assert.equal(items.length, 2);
 });
 test('resource tag drafts deduplicate in order and enforce the saved data limits atomically', () => {

@@ -129,10 +129,23 @@ export function resourceTagError(error: 'length' | 'count', t: Translate) {
     : t(`请将标签总数减到 ${resourceTagLimits.count} 个以内。`, `Keep at most ${resourceTagLimits.count} tags.`);
 }
 
-export function filterResources(resources: readonly Resource[], query: string, kind: string, status: string): Resource[] {
+export function filterResources(
+  resources: readonly Resource[],
+  query: string,
+  kind: string,
+  status: string,
+  updatedRange?: readonly [string, string] | null,
+): Resource[] {
   const search = query.trim().toLocaleLowerCase();
-  return resources.filter(item => (kind === 'all' || item.kind === kind) && (status === 'all' || item.status === status)
-    && (!search || `${item.name} ${item.summary} ${item.tags.join(' ')}`.toLocaleLowerCase().includes(search)));
+  return resources.filter(item => {
+    if (kind !== 'all' && item.kind !== kind) return false;
+    if (status !== 'all' && item.status !== status) return false;
+    if (updatedRange) {
+      const day = item.updatedAt.slice(0, 10);
+      if (day < updatedRange[0] || day > updatedRange[1]) return false;
+    }
+    return !search || `${item.name} ${item.summary} ${item.tags.join(' ')}`.toLocaleLowerCase().includes(search);
+  });
 }
 export function pageCount(count: number, size: number) { return Math.max(1, Math.ceil(count / Math.max(1, size))); }
 export function parseArticle(body: string): ArticleBlock[] {

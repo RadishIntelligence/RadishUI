@@ -113,7 +113,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Single-date picker built on Calendar with ISO local date values, disabled bounds, custom formatting, and one-click clear.',
   },
   {
-    id: 'date-range-picker', name: 'DateRangePicker', group: 'fields', status: 'preview', detail: true,
+    id: 'date-range-picker', name: 'DateRangePicker', group: 'fields', status: 'stable', detail: true,
     summary: '双月联动日期区间选择器，支持悬停区间预览、快捷预设、自动起止排序与窄屏单月自适应。',
     summaryEn: 'Dual-month date range picker with hover preview highlighting, preset shortcuts, automatic endpoint ordering, and narrow-screen fallback.',
   },
@@ -263,7 +263,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Outcome status view with built-in icons for success, info, warning, error, 404, 403, and 500 plus actions and detail content.',
   },
   {
-    id: 'skeleton', name: 'Skeleton', group: 'feedback', status: 'preview', detail: true,
+    id: 'skeleton', name: 'Skeleton', group: 'feedback', status: 'stable', detail: true,
     summary: '静态占位，aria-hidden；由外层 aria-busy / status 说明加载中。',
     summaryEn: 'Static placeholder with aria-hidden; the surrounding aria-busy / status communicates loading.',
   },
@@ -308,7 +308,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Inline command list and ⌘K CommandDialog palette with grouping, shortcut hints, keyboard navigation, and scroll-safe focus return.',
   },
   {
-    id: 'steps', name: 'Steps', group: 'navigation', status: 'preview', detail: true,
+    id: 'steps', name: 'Steps', group: 'navigation', status: 'stable', detail: true,
     summary: '多步骤流程条：支持水平 / 垂直 / 点状形态、错误与完成状态、可点击切换及窄屏自动纵向折叠。',
     summaryEn: 'Multi-step progress indicator supporting horizontal, vertical, and dot variants, error/finish states, step click navigation, and mobile stacking.',
   },
@@ -343,7 +343,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Hierarchical tree view with expand motion, cascaded check/indeterminate state, search highlighting, and full tree keyboard navigation.',
   },
   {
-    id: 'data-table', name: 'DataTable', group: 'primitives', status: 'preview', detail: true,
+    id: 'data-table', name: 'DataTable', group: 'primitives', status: 'stable', detail: true,
     summary: '声明式企业级数据表格：支持列排序、表头筛选、左右固定列、行多选、可展开行、树形子行与内置空态/加载态。',
     summaryEn: 'Declarative data table engine with sorting, column filters, left/right fixed columns, row selection, expandable rows, tree rows, and built-in loading/empty states.',
   },

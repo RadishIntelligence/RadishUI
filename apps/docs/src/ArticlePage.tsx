@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
   Button, Card, ConfirmDialog, DescriptionList, Dialog, Drawer, Form, FormField,
-  IconButton, InlineAlert, Input, Progress, Result, Separator, Spin, StatusBadge,
+  IconButton, InlineAlert, Input, Progress, Result, Separator, Skeleton, Spin, StatusBadge,
   TableOfContents, Tag, Textarea, type FormErrors,
 } from '@radishintelligence/radish-ui-react';
 import { Check, ChevronLeft, Copy, Info, ListTree, LockKeyhole, Pencil, Share2 } from 'lucide-react';
@@ -26,8 +26,14 @@ export function ArticlePage(props: ArticlePageProps) {
   const resource = props.resources?.find(item => item.id === props.resourceId);
   if (props.resourceId && props.resourceId !== 'welcome' && !resource) {
     if (props.resources === undefined && !props.resourcesError) {
-      return <div className="resource-state">
+      return <div className="resource-state" role="status" aria-busy="true">
         <Spin tip={props.t('正在读取文档…', 'Loading document…')} />
+        <div className="resource-skeleton">
+          <Skeleton width="42%" height={24} />
+          <Skeleton width="100%" height={14} />
+          <Skeleton width="88%" height={14} />
+          <Skeleton width="68%" height={14} />
+        </div>
       </div>;
     }
     return <div className="resource-state">

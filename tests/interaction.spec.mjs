@@ -17,20 +17,21 @@ const example = (root, id) => root.locator(`[data-example="${id}"]`);
 test('模式目录、详情深链与窄屏目录', async ({ page }) => {
   await page.goto('/#/patterns');
   await expect(page.getByRole('heading', { level: 1, name: '模式' })).toBeVisible();
-  await expect(page.locator('a.catalog-card[href^="#/patterns/"]')).toHaveCount(6);
-  await expect(page.locator('.pattern-card__thumb')).toHaveCount(6);
+  await expect(page.locator('a.catalog-card[href^="#/patterns/"]')).toHaveCount(8);
+  await expect(page.locator('.pattern-card__thumb')).toHaveCount(8);
   await expect(page.locator('.catalog-group')).toHaveCount(3);
   await expect(page.locator('a.catalog-card[href="#/patterns/resource-browser"]')).toBeVisible();
   const cardLayout = await page.evaluate(() => {
     const body = document.querySelector('.pattern-card .catalog-card__body');
     const style = body ? getComputedStyle(body) : null;
     const formsCards = [...document.querySelectorAll('.catalog-group:nth-of-type(2) .pattern-card')].map(el => el.getBoundingClientRect());
+    const firstRow = formsCards.slice(0, 3);
     return {
       paddingLeft: style ? parseFloat(style.paddingLeft) : 0,
       paddingTop: style ? parseFloat(style.paddingTop) : 0,
       chipCount: document.querySelectorAll('.pattern-card__chip').length,
       formsCount: formsCards.length,
-      formsSameRow: formsCards.length === 3 && Math.max(...formsCards.map(r => r.top)) - Math.min(...formsCards.map(r => r.top)) < 2,
+      formsSameRow: firstRow.length === 3 && Math.max(...firstRow.map(r => r.top)) - Math.min(...firstRow.map(r => r.top)) < 2,
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     };
   });
@@ -398,7 +399,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 142 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 144 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('4 个结果');
@@ -562,8 +563,8 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   const previewCard = page.locator('a.catalog-card[href="#/components/accordion"]');
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
-  await expect(page.locator('.catalog-footnote')).toContainText('50 个条目已由站内真实页面采用');
-  await expect(page.locator('.catalog-footnote')).toContainText('21 个条目仅有组件页示例');
+  await expect(page.locator('.catalog-footnote')).toContainText('54 个条目已由站内真实页面采用');
+  await expect(page.locator('.catalog-footnote')).toContainText('17 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
   await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
@@ -571,8 +572,8 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(preview.locator('.component-doc__status')).toHaveText('预览');
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
-  await expect(page.locator('.changelog-version')).toContainText('50 个内部稳定');
-  await expect(page.locator('.changelog-version')).toContainText('21 个预览');
+  await expect(page.locator('.changelog-version')).toContainText('54 个内部稳定');
+  await expect(page.locator('.changelog-version')).toContainText('17 个预览');
 });
 
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
@@ -766,7 +767,7 @@ test('工作台窄屏资源详情使用底部抽屉', async ({ page }) => {
 test('工作台 800–1099 资源详情保持侧向抽屉', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto('/#/resources');
-  await page.getByRole('table').getByRole('button').first().click();
+  await page.locator('.resource-table .resource-select').first().click();
   const side = page.locator('.rd-drawer:not(.rd-drawer--bottom)');
   await expect(side).toBeVisible();
   await expect(page.locator('.rd-drawer--bottom')).toHaveCount(0);
@@ -821,7 +822,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('142 entries');
+  await expect(page.locator('.search-count')).toHaveText('144 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(6);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();

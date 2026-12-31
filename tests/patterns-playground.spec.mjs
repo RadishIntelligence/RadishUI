@@ -58,6 +58,29 @@ test('新增模式：轻量确认与草稿保护（Badge / Popconfirm 原地确�
   await expect(statusBadge).toHaveText('所有更改已保存');
 });
 
+test('新增模式：批量勾选与筛选操作栏（DataTable / DateRangePicker / ConfirmDialog）与多步表单向导（Steps）', async ({ page }) => {
+  await page.goto('/#/patterns/batch-table-actions');
+  const batchRoot = page.locator('[data-pattern="batch-table-actions"]');
+  await expect(batchRoot).toBeVisible();
+  const batchEx = batchRoot.locator('[data-example="batch-toolbar"]');
+  await expect(batchEx.getByRole('checkbox', { name: '选择此行 b-4' })).toBeDisabled();
+  await batchEx.getByRole('button', { name: '标记已就绪' }).click();
+  await expect(batchEx).toContainText('已将 1 项标记为已就绪');
+
+  await page.goto('/#/patterns/multi-step-wizard');
+  const wizRoot = page.locator('[data-pattern="multi-step-wizard"]');
+  await expect(wizRoot).toBeVisible();
+  const wizEx = wizRoot.locator('[data-example="guided-wizard"]');
+  await wizEx.getByRole('button', { name: '下一步' }).click();
+  await expect(wizEx.getByRole('alert')).toHaveText('请输入资源名称。');
+  await wizEx.getByLabel('资源名称').fill('模式向导验证');
+  await wizEx.getByRole('button', { name: '下一步' }).click();
+  await wizEx.getByRole('button', { name: '下一步' }).click();
+  await expect(wizEx.locator('dl.rd-description-list')).toContainText('模式向导验证');
+  await wizEx.getByRole('button', { name: '确认创建' }).click();
+  await expect(wizEx).toContainText('已创建「模式向导验证」');
+});
+
 test('扩展 Props Playground：Popconfirm、Spin、Timeline 与 Drawer 实时属性与重置', async ({ page }) => {
   // Popconfirm playground
   await page.goto('/#/components/popconfirm');

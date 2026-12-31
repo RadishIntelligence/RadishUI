@@ -8,7 +8,7 @@
 - Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
 - Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
 - Entries: 71 (57 components + 14 page primitives)
-- Patterns: 6
+- Patterns: 8
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
 
@@ -68,7 +68,7 @@ Follow these rules when composing pages with RadishUI so generated screens stay 
 
 - Page: https://ui.radishx.com/#/patterns/async-state-recovery
 - Summary: Separate loading, empty data, load errors, and 404 views without disguising errors as empty lists, offering in-place retry and recovery.
-- Composition: Spin, Result, Empty, Button, Card, InlineAlert
+- Composition: Spin, Skeleton, Result, Empty, Button, Card, InlineAlert
 - Adopted in: Resources · Loading & error recovery (#/resources)
 - Adopted in: Documents · Missing resource fallback (#/document/welcome)
 - Related patterns: Resource browser, Destructive confirmation
@@ -80,6 +80,22 @@ Follow these rules when composing pages with RadishUI so generated screens stay 
 - Composition: Popconfirm, Badge, Button, InputNumber, Switch, FormField
 - Adopted in: Preferences · Restore defaults (#/settings)
 - Related patterns: Settings form, Destructive confirmation
+
+### Batch table actions
+
+- Page: https://ui.radishx.com/#/patterns/batch-table-actions
+- Summary: Combine date-range filtering, column visibility, and row selection in a DataTable with a contextual batch bar that protects read-only rows and confirms bulk deletes.
+- Composition: DataTable, DateRangePicker, ConfirmDialog, Badge, Button, InlineAlert
+- Adopted in: Resources · Batch actions & date filter (#/resources)
+- Related patterns: Resource browser, Destructive confirmation
+
+### Multi-step wizard
+
+- Page: https://ui.radishx.com/#/patterns/multi-step-wizard
+- Summary: Split longer creation or publishing flows into steps with Steps: validate each step independently, allow back-navigation with draft preservation, and review before submitting.
+- Composition: Steps, Dialog, FormField, Input, Select, TagInput, Checkbox, DescriptionList, Button
+- Adopted in: Resources · Guided create wizard (#/resources)
+- Related patterns: Create-resource dialog, Settings form
 
 ## Actions
 
@@ -721,7 +737,7 @@ Related: Calendar, DateRangePicker, TimePicker
 ### DateRangePicker
 
 - Page: https://ui.radishx.com/#/components/date-range-picker
-- Site status: preview
+- Site status: stable
 - Summary: Dual-month date range picker with hover preview highlighting, preset shortcuts, automatic endpoint ordering, and narrow-screen fallback.
 - Import:
 
@@ -1763,7 +1779,7 @@ Related: Empty, InlineAlert, Button
 ### Skeleton
 
 - Page: https://ui.radishx.com/#/components/skeleton
-- Site status: preview
+- Site status: stable
 - Summary: Static placeholder with aria-hidden; the surrounding aria-busy / status communicates loading.
 - Import:
 
@@ -2085,7 +2101,7 @@ Related: Combobox, Dialog, Menu
 ### Steps
 
 - Page: https://ui.radishx.com/#/components/steps
-- Site status: preview
+- Site status: stable
 - Summary: Multi-step progress indicator supporting horizontal, vertical, and dot variants, error/finish states, step click navigation, and mobile stacking.
 - Import:
 
@@ -2348,7 +2364,7 @@ Related: TreeSelect, Cascader, DataTable
 ### DataTable
 
 - Page: https://ui.radishx.com/#/components/data-table
-- Site status: preview
+- Site status: stable
 - Summary: Declarative data table engine with sorting, column filters, left/right fixed columns, row selection, expandable rows, tree rows, and built-in loading/empty states.
 - Import:
 

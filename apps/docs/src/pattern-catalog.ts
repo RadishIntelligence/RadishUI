@@ -222,7 +222,7 @@ export const patternCatalog: readonly PatternEntry[] = [
         },
       },
     ],
-    components: ['spin', 'result', 'empty', 'button', 'card', 'inline-alert'],
+    components: ['spin', 'skeleton', 'result', 'empty', 'button', 'card', 'inline-alert'],
     adoptedIn: [
       { href: '#/resources', label: { zh: '资源库 · 读取与异常恢复', en: 'Resources · Loading & error recovery' } },
       { href: '#/document/welcome', label: { zh: '文档 · 缺失资源兜底', en: 'Documents · Missing resource fallback' } },
@@ -300,6 +300,150 @@ export const patternCatalog: readonly PatternEntry[] = [
     components: ['popconfirm', 'badge', 'button', 'input-number', 'switch', 'form-field'],
     adoptedIn: [{ href: '#/settings', label: { zh: '外观与偏好 · 恢复默认', en: 'Preferences · Restore defaults' } }],
     related: ['settings-form', 'destructive-confirmation'],
+  },
+  {
+    id: 'batch-table-actions',
+    title: patternTitles['batch-table-actions'],
+    summary: {
+      zh: '在数据表中结合日期区间筛选、列显隐与行多选，按勾选态浮现批量操作栏，并保护只读行与破坏性批量删除。',
+      en: 'Combine date-range filtering, column visibility, and row selection in a DataTable with a contextual batch bar that protects read-only rows and confirms bulk deletes.',
+    },
+    group: 'browse',
+    whenToUse: [
+      {
+        zh: '列表包含多条记录，用户需要一次勾选多项执行状态流转或批量清理。',
+        en: 'Users need to select multiple records in a table to update status or delete items together.',
+      },
+      {
+        zh: '列表数据含时间维度与可选元数据列，需要按更新时间筛选并自定义显示列。',
+        en: 'Records include timestamps and optional metadata columns that benefit from date-range filtering and column visibility.',
+      },
+      {
+        zh: '部分记录为只读状态，不能参与批量修改或删除。',
+        en: 'Some records are read-only and must stay excluded from batch mutations.',
+      },
+    ],
+    states: [
+      {
+        title: { zh: '未勾选', en: 'No selection' },
+        text: {
+          zh: '顶部工具栏保持安静，仅展示列显隐入口，不提前占据批量按钮空间。',
+          en: 'The toolbar stays quiet with only the column-visibility trigger until rows are selected.',
+        },
+      },
+      {
+        title: { zh: '批量已选', en: 'Rows selected' },
+        text: {
+          zh: '工具栏左侧浮现已选计数 Badge、批量标记就绪、批量删除与取消选择按钮。',
+          en: 'A contextual bar appears with the selected count Badge, mark-ready, bulk-delete, and clear-selection actions.',
+        },
+      },
+      {
+        title: { zh: '只读行保护', en: 'Read-only safeguard' },
+        text: {
+          zh: '只读行的行选复选框禁用，全选不会将其纳入批量操作集合。',
+          en: 'Read-only rows keep disabled checkboxes so select-all never includes them.',
+        },
+      },
+      {
+        title: { zh: '批量删除确认', en: 'Bulk delete confirmation' },
+        text: {
+          zh: '批量删除必须经 ConfirmDialog 写明受影响条数，取消回焦，确认后清空勾选并播报结果。',
+          en: 'Bulk delete opens ConfirmDialog naming the affected count; cancel returns focus, and confirm clears selection and announces the outcome.',
+        },
+      },
+    ],
+    keyboard: [
+      {
+        title: { zh: '全选与半选', en: 'Select all and indeterminate' },
+        text: {
+          zh: '表头全选复选框以 aria-checked="mixed" 表达部分选中，方向键与空格可完成逐行勾选。',
+          en: 'The header checkbox exposes aria-checked="mixed" for partial selection, and every row checkbox is reachable by keyboard.',
+        },
+      },
+      {
+        title: { zh: '日期筛选与列设置', en: 'Date filter and column menu' },
+        text: {
+          zh: 'DateRangePicker 与列显隐浮层均支持键盘打开、Escape 关闭并无滚动回焦。',
+          en: 'Both DateRangePicker and the column-visibility popover open by keyboard and dismiss on Escape with scroll-safe focus return.',
+        },
+      },
+    ],
+    components: ['data-table', 'date-range-picker', 'confirm-dialog', 'badge', 'button', 'inline-alert'],
+    adoptedIn: [{ href: '#/resources', label: { zh: '资源库 · 批量操作与日期筛选', en: 'Resources · Batch actions & date filter' } }],
+    related: ['resource-browser', 'destructive-confirmation'],
+  },
+  {
+    id: 'multi-step-wizard',
+    title: patternTitles['multi-step-wizard'],
+    summary: {
+      zh: '用 Steps 把较长的创建或发布流程拆为分步表单：每步独立校验、允许回退修改且保留草稿，末步汇总核对后再提交。',
+      en: 'Split longer creation or publishing flows into steps with Steps: validate each step independently, allow back-navigation with draft preservation, and review before submitting.',
+    },
+    group: 'forms',
+    whenToUse: [
+      {
+        zh: '表单字段较多且存在先后依赖，拆分为 2–4 个清晰阶段能降低一次填写负担。',
+        en: 'A form has enough fields or sequential decisions that 2 to 4 clear stages reduce cognitive load.',
+      },
+      {
+        zh: '提交前需要给用户一个集中核对摘要的确认步骤。',
+        en: 'Users benefit from a consolidated review step before committing.',
+      },
+      {
+        zh: '简单 2–3 字段创建优先使用单步对话框，不为了分步而分步。',
+        en: 'Prefer a single-step dialog when only 2–3 simple fields are needed.',
+      },
+    ],
+    states: [
+      {
+        title: { zh: '步骤推进', en: 'Step progression' },
+        text: {
+          zh: 'Steps 标示当前步与已完成步，下一步按钮推动流程前进。',
+          en: 'Steps highlights the current and completed stages while Next advances the flow.',
+        },
+      },
+      {
+        title: { zh: '当前步校验失败', en: 'Step validation error' },
+        text: {
+          zh: '必填或格式错误时停留在当前步，Steps 标为 error 态，错误以 FormField alert 播报并聚焦出错字段。',
+          en: 'Validation errors keep the user on the current step, mark Steps as error, announce via FormField alert, and focus the invalid field.',
+        },
+      },
+      {
+        title: { zh: '回退保草稿', en: 'Back with preserved draft' },
+        text: {
+          zh: '点击上一步或已完成步骤节点可随时回到前面修改，已填写内容不丢失。',
+          en: 'Clicking Back or any completed step lets users revisit earlier inputs without losing their draft.',
+        },
+      },
+      {
+        title: { zh: '末步核对确认', en: 'Final review & submit' },
+        text: {
+          zh: '使用 DescriptionList 呈现完整摘要，提交失败时原地展示 InlineAlert 并保留全部草稿。',
+          en: 'DescriptionList summarizes all fields; save failures show InlineAlert in place while keeping the draft intact.',
+        },
+      },
+    ],
+    keyboard: [
+      {
+        title: { zh: '步骤导航', en: 'Step navigation' },
+        text: {
+          zh: '已完成步骤为可聚焦原生按钮，支持 Enter / Space 跳回；未来步骤不可跳过校验直接激活。',
+          en: 'Completed steps render as focusable buttons activated with Enter or Space, while future steps cannot bypass validation.',
+        },
+      },
+      {
+        title: { zh: '对话框焦点管理', en: 'Dialog focus management' },
+        text: {
+          zh: '打开聚焦首字段，Escape 取消并回到触发入口；校验失败时焦点立即回到出错控件。',
+          en: 'Opening focuses the first field, Escape closes and returns focus to the trigger, and validation errors move focus straight to the invalid control.',
+        },
+      },
+    ],
+    components: ['steps', 'dialog', 'form-field', 'input', 'select', 'tag-input', 'checkbox', 'description-list', 'button'],
+    adoptedIn: [{ href: '#/resources', label: { zh: '资源库 · 分步新建向导', en: 'Resources · Guided create wizard' } }],
+    related: ['create-resource-dialog', 'settings-form'],
   },
 ];
 

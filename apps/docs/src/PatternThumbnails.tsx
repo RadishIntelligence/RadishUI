@@ -111,6 +111,33 @@ function renderPatternThumb(id: PatternId): ReactNode {
           <span className="ct-btn ct-btn--soft pt-btn-xs" />
         </div>
       </div>;
+    case 'batch-table-actions':
+      return <div className="pt-panel">
+        <div className="pt-browser__bar">
+          <span className="ct-dot ct-dot--accent" />
+          <span className="ct-line ct-line--sm" />
+          <span className="ct-btn ct-btn--soft pt-btn-xs pt-push" />
+          <span className="pt-btn-danger" />
+        </div>
+        <div className="pt-browser__list">
+          <span className="pt-row is-on"><i className="ct-dot ct-dot--accent" /><span className="ct-line ct-line--md" /></span>
+          <span className="pt-row is-on"><i className="ct-dot ct-dot--accent" /><span className="ct-line ct-line--sm" /></span>
+          <span className="pt-row"><i className="ct-dot" /><span className="ct-line ct-line--md" /></span>
+        </div>
+      </div>;
+    case 'multi-step-wizard':
+      return <div className="pt-panel">
+        <div className="ct-row-tight">
+          <span className="ct-dot ct-dot--accent" /><span className="ct-line ct-line--xs" />
+          <span className="ct-dot ct-dot--accent" /><span className="ct-line ct-line--xs" />
+          <span className="ct-dot" />
+        </div>
+        <span className="pt-input pt-input--wide"><span className="ct-line ct-line--md" /></span>
+        <div className="pt-footer">
+          <span className="ct-btn ct-btn--outline pt-btn-xs pt-push" />
+          <span className="ct-btn ct-btn--primary pt-btn-xs" />
+        </div>
+      </div>;
   }
 }
 

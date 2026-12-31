@@ -1,4 +1,4 @@
-import { Card, DescriptionList, StatusBadge, Tag, TypographyText } from '@radishintelligence/radish-ui-react';
+import { Card, DescriptionList, StatusBadge, Table, Tag, TypographyText } from '@radishintelligence/radish-ui-react';
 import { ArrowUpRight, Boxes, Code2, Layers, Package } from 'lucide-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
@@ -132,6 +132,42 @@ export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: 
         </ul>
       </Card>
     </div>
+    <Card className="platform-detail-card platform-matrix-card">
+      <div className="platform-detail-head">
+        <h3>{t('运行时与产物支持矩阵', 'Runtime & artifact support matrix')}</h3>
+        <Tag>v{siteVersion}</Tag>
+      </div>
+      <Table label={t('运行时与产物支持矩阵', 'Runtime and artifact support matrix')} stickyHeader={false} density="compact">
+        <thead>
+          <tr>
+            <th scope="col">{t('包 / 平台', 'Package / platform')}</th>
+            <th scope="col">{t('当前状态', 'Status')}</th>
+            <th scope="col">{t('产物格式', 'Artifact formats')}</th>
+            <th scope="col">{t('验证范围', 'Verified scope')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>radish-ui-tokens</code></td>
+            <td><StatusBadge tone="success">{t('已建立', 'Established')}</StatusBadge></td>
+            <td>CSS / Tailwind v4 / DTCG JSON / TS</td>
+            <td>{t('224 组 WCAG 2.1 对比度门禁', '224 WCAG 2.1 contrast pairs')}</td>
+          </tr>
+          <tr>
+            <td><code>radish-ui-react</code></td>
+            <td><StatusBadge tone="success">{t('受限发行', 'Restricted')}</StatusBadge></td>
+            <td>ESM / DTS / <code>@layer radish</code></td>
+            <td>{t('React 19 客户端 + Node SSR 烟雾', 'React 19 client + Node SSR smoke')}</td>
+          </tr>
+          <tr>
+            <td>Flutter</td>
+            <td><StatusBadge tone="neutral">{t('暂缓', 'Deferred')}</StatusBadge></td>
+            <td>{t('待试点确认', 'Pending pilot')}</td>
+            <td>{t('需真实试点与独立验收', 'Requires real pilot & verification')}</td>
+          </tr>
+        </tbody>
+      </Table>
+    </Card>
     <Card className="platform-detail-card platform-theme-card">
       <div className="platform-detail-head">
         <h3>{t('主题初始化与 theme-color 同步', 'Theme initialization & theme-color sync')}</h3>

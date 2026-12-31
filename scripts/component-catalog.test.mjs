@@ -28,9 +28,9 @@ test('component catalog has unique, routable ids and known groups', () => {
 
 test('component status follows real-page adoption', () => {
   assert.deepEqual(componentCatalog.filter(component => component.status === 'preview').map(component => component.id), [
-    'input-otp', 'multi-select', 'cascader', 'color-picker', 'calendar', 'date-picker', 'date-range-picker',
+    'input-otp', 'multi-select', 'cascader', 'color-picker', 'calendar', 'date-picker',
     'time-picker', 'tree-select', 'checkbox-group', 'rate', 'transfer', 'accordion', 'context-menu',
-    'hover-card', 'skeleton', 'steps', 'nav-menu', 'tree', 'data-table', 'image',
+    'hover-card', 'nav-menu', 'tree', 'image',
   ]);
   // Component pages and interactive playgrounds are documentation showcases, not real
   // workbench adoption: exclude them so only real site pages (workbench, document,
@@ -59,7 +59,7 @@ test('component status follows real-page adoption', () => {
 });
 
 test('pattern catalog composes stable components and keeps bilingual copy', () => {
-  assert.equal(patternCatalog.length, 6);
+  assert.equal(patternCatalog.length, 8);
   assert.deepEqual(patternCatalog.map(pattern => pattern.id), [
     'resource-browser',
     'settings-form',
@@ -67,6 +67,8 @@ test('pattern catalog composes stable components and keeps bilingual copy', () =
     'destructive-confirmation',
     'async-state-recovery',
     'inline-draft-safeguard',
+    'batch-table-actions',
+    'multi-step-wizard',
   ]);
   assert.equal(new Set(patternCatalog.map(pattern => pattern.id)).size, patternCatalog.length);
   assert.ok(patternGroups.length >= 3);

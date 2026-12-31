@@ -4,7 +4,9 @@ export type PatternId =
   | 'create-resource-dialog'
   | 'destructive-confirmation'
   | 'async-state-recovery'
-  | 'inline-draft-safeguard';
+  | 'inline-draft-safeguard'
+  | 'batch-table-actions'
+  | 'multi-step-wizard';
 
 export interface PatternTitle {
   zh: string;
@@ -19,6 +21,8 @@ export const patternTitles: Record<PatternId, PatternTitle> = {
   'destructive-confirmation': { zh: '破坏性确认', en: 'Destructive confirmation' },
   'async-state-recovery': { zh: '异步加载与异常恢复', en: 'Async loading & recovery' },
   'inline-draft-safeguard': { zh: '轻量确认与草稿保护', en: 'Inline safeguard & draft reset' },
+  'batch-table-actions': { zh: '批量勾选与筛选操作栏', en: 'Batch table actions' },
+  'multi-step-wizard': { zh: '多步表单向导', en: 'Multi-step wizard' },
 };
 
 export function findPatternTitle(id: string) {

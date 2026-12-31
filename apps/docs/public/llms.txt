@@ -8,7 +8,7 @@
 - 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
 - 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。
 - 条目：71 个（57 个组件 + 14 个页面原语）
-- 模式：6
+- 模式：8
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
 
@@ -68,7 +68,7 @@
 
 - 页面：https://ui.radishx.com/#/patterns/async-state-recovery
 - 摘要：严格区分加载中、空数据、读取失败与 404 缺失态，不把错误伪装成空列表，并提供就地重试与恢复入口。
-- 组合：Spin、Result、Empty、Button、Card、InlineAlert
+- 组合：Spin、Skeleton、Result、Empty、Button、Card、InlineAlert
 - 采用：资源库 · 读取与异常恢复（#/resources）
 - 采用：文档 · 缺失资源兜底（#/document/welcome）
 - 相关模式：资源浏览、破坏性确认
@@ -80,6 +80,22 @@
 - 组合：Popconfirm、Badge、Button、InputNumber、Switch、FormField
 - 采用：外观与偏好 · 恢复默认（#/settings）
 - 相关模式：设置表单、破坏性确认
+
+### 批量勾选与筛选操作栏
+
+- 页面：https://ui.radishx.com/#/patterns/batch-table-actions
+- 摘要：在数据表中结合日期区间筛选、列显隐与行多选，按勾选态浮现批量操作栏，并保护只读行与破坏性批量删除。
+- 组合：DataTable、DateRangePicker、ConfirmDialog、Badge、Button、InlineAlert
+- 采用：资源库 · 批量操作与日期筛选（#/resources）
+- 相关模式：资源浏览、破坏性确认
+
+### 多步表单向导
+
+- 页面：https://ui.radishx.com/#/patterns/multi-step-wizard
+- 摘要：用 Steps 把较长的创建或发布流程拆为分步表单：每步独立校验、允许回退修改且保留草稿，末步汇总核对后再提交。
+- 组合：Steps、Dialog、FormField、Input、Select、TagInput、Checkbox、DescriptionList、Button
+- 采用：资源库 · 分步新建向导（#/resources）
+- 相关模式：新建资源对话框、设置表单
 
 ## 操作（Actions）
 
@@ -721,7 +737,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### DateRangePicker
 
 - 页面：https://ui.radishx.com/#/components/date-range-picker
-- 站内状态：preview
+- 站内状态：stable
 - 摘要：双月联动日期区间选择器，支持悬停区间预览、快捷预设、自动起止排序与窄屏单月自适应。
 - 导入：
 
@@ -1763,7 +1779,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Skeleton
 
 - 页面：https://ui.radishx.com/#/components/skeleton
-- 站内状态：preview
+- 站内状态：stable
 - 摘要：静态占位，aria-hidden；由外层 aria-busy / status 说明加载中。
 - 导入：
 
@@ -2085,7 +2101,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Steps
 
 - 页面：https://ui.radishx.com/#/components/steps
-- 站内状态：preview
+- 站内状态：stable
 - 摘要：多步骤流程条：支持水平 / 垂直 / 点状形态、错误与完成状态、可点击切换及窄屏自动纵向折叠。
 - 导入：
 
@@ -2348,7 +2364,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### DataTable
 
 - 页面：https://ui.radishx.com/#/components/data-table
-- 站内状态：preview
+- 站内状态：stable
 - 摘要：声明式企业级数据表格：支持列排序、表头筛选、左右固定列、行多选、可展开行、树形子行与内置空态/加载态。
 - 导入：
 
