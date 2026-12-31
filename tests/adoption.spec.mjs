@@ -105,18 +105,23 @@ test('资源库实战采用：DataTable 批量操作与列显隐、DateRangePick
   await colPop.getByRole('checkbox', { name: '创建者' }).check();
   await expect(table.locator('thead')).toContainText('创建者');
   await page.keyboard.press('Escape');
+  await expect(colPop).toBeHidden();
 
   // 3. DateRangePicker preset filters by updatedAt range
   await page.locator('.resource-date-filter').click();
   await page.locator('.rd-range-picker__preset', { hasText: '10 月底' }).click();
+  await expect(page.locator('.rd-range-picker__popover')).toBeHidden();
   await expect(table.locator('tbody tr')).toHaveCount(5);
   await page.locator('.resource-date-filter').getByRole('button', { name: '清除' }).click();
   await expect(table.locator('tbody tr')).toHaveCount(12);
 
   // 3b. MultiSelect tag filter & ContextMenu right-click actions
   await page.locator('.resource-tag-filter').click();
-  await page.locator('.rd-multiselect__content [role="option"]', { hasText: '发布' }).first().click();
+  const tagMenu = page.locator('.rd-multiselect__content');
+  await expect(tagMenu).toBeVisible();
+  await tagMenu.locator('[role="option"]', { hasText: '发布' }).first().click();
   await page.keyboard.press('Escape');
+  await expect(tagMenu).toBeHidden();
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await page.locator('.resource-tag-filter').getByRole('button', { name: '清除' }).click();
   await expect(table.locator('tbody tr')).toHaveCount(12);

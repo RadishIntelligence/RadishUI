@@ -225,6 +225,12 @@ export function DateRangePicker({
         sideOffset={6}
         collisionPadding={12}
         onCloseAutoFocus={event => {
+          const active = document.activeElement;
+          const content = event.currentTarget instanceof Node ? event.currentTarget : null;
+          if (active && active !== document.body && active !== triggerRef.current && (!content || !content.contains(active))) {
+            event.preventDefault();
+            return;
+          }
           if (triggerRef.current?.isConnected) {
             event.preventDefault();
             triggerRef.current.focus({ preventScroll: true });
