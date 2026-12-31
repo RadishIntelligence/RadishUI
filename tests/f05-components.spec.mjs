@@ -45,6 +45,12 @@ test('F-05 Phase 1：ConfigProvider、Badge、AvatarGroup、Spin、Popconfirm、
   await spinDelayEx.getByRole('button', { name: '延迟 400ms 显示' }).click();
   await expect(spinDelayEx.locator('.rd-spin__overlay')).toBeHidden();
   await expect(spinDelayEx.locator('.rd-spin__overlay')).toBeVisible();
+  const spinBounds = await spinDelayEx.evaluate(ex => {
+    const c = ex.querySelector('.rd-spin--container')?.getBoundingClientRect();
+    const b = ex.querySelector('.rd-spin__action button')?.getBoundingClientRect();
+    return Boolean(c && b && b.top >= c.top - 1 && b.bottom <= c.bottom + 1);
+  });
+  expect(spinBounds).toBe(true);
   await spinDelayEx.getByRole('button', { name: '取消等待' }).click();
   await expect(spinDelayEx.locator('.rd-spin__overlay')).toBeHidden();
 

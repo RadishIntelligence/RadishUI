@@ -62,7 +62,7 @@ export function Spin({
     return <div {...props} className={`rd-spin rd-spin--standalone ${className}`.trim()}>{indicator}</div>;
   }
 
-  return <div {...props} className={`rd-spin rd-spin--container ${className}`.trim()} aria-busy={visible || undefined} data-spinning={visible ? '' : undefined}>
+  return <div {...props} className={`rd-spin rd-spin--container ${className}`.trim()} aria-busy={visible || undefined} data-spinning={visible ? '' : undefined} data-has-action={action ? '' : undefined}>
     <div className="rd-spin__content" inert={visible || undefined}>{children}</div>
     {visible && <div className="rd-spin__overlay">{indicator}</div>}
   </div>;
