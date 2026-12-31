@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type FocusEvent, type ReactNode } from 'react';
 import { Accordion as AccordionPrimitive, Switch as SwitchPrimitive, Tabs as TabsPrimitive, ToggleGroup as ToggleGroupPrimitive } from 'radix-ui';
 import { useRadishConfig } from './ConfigProvider';
-import { useFieldContext } from './Fields';
+import { useFieldContext, useFormContext } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 import { CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from './Icons';
 import { useSlidingIndicator } from './useSlidingIndicator';
 
@@ -21,6 +22,7 @@ export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'typ
 }
 export function Checkbox({ indeterminate = false, children, className = '', checked, disabled, name, value, onChange, ref, ...props }: CheckboxProps) {
   const group = useContext(CheckboxGroupContext);
+  const form = useFormContext();
   const inputRef = useRef<HTMLInputElement>(null);
   const assignRef = (node: HTMLInputElement | null) => {
     inputRef.current = node;
@@ -33,7 +35,7 @@ export function Checkbox({ indeterminate = false, children, className = '', chec
 
   const inGroup = group !== undefined && typeof value === 'string';
   const resolvedChecked = inGroup ? group.values.includes(value) : checked;
-  const resolvedDisabled = inGroup ? (disabled || group.disabled) : disabled;
+  const resolvedDisabled = inGroup ? (disabled ?? group.disabled ?? false) : resolveSelectionDisabled(disabled, form);
   const resolvedName = inGroup ? (name ?? group.name) : name;
 
   return <label className={`rd-checkbox ${className}`.trim()} data-indeterminate={indeterminate || undefined}>
@@ -100,12 +102,14 @@ export function CheckboxGroup({
   children,
   label,
   name,
-  disabled = false,
+  disabled,
   orientation = 'vertical',
   className = '',
   id: suppliedId,
 }: CheckboxGroupProps) {
   const field = useFieldContext();
+  const form = useFormContext();
+  const resolvedDisabled = resolveSelectionDisabled(disabled, form);
   const generatedId = useId();
   const [uncontrolled, setUncontrolled] = useState<string[]>(() => [...defaultValue]);
   const isControlled = value !== undefined;
@@ -120,7 +124,7 @@ export function CheckboxGroup({
     onValueChange?.(next);
   }
 
-  return <CheckboxGroupContext.Provider value={{ values: currentValues, disabled, name, toggle }}>
+  return <CheckboxGroupContext.Provider value={{ values: currentValues, disabled: resolvedDisabled, name, toggle }}>
     <div
       id={options ? undefined : groupId}
       role="group"
@@ -141,8 +145,10 @@ export function CheckboxGroup({
 }
 
 export interface SwitchProps extends ComponentProps<typeof SwitchPrimitive.Root> {}
-export function Switch({ className = '', ...props }: SwitchProps) {
-  return <SwitchPrimitive.Root {...props} className={`rd-switch ${className}`}>
+export function Switch({ className = '', disabled, ...props }: SwitchProps) {
+  const form = useFormContext();
+  const resolvedDisabled = resolveSelectionDisabled(disabled, form);
+  return <SwitchPrimitive.Root {...props} disabled={resolvedDisabled} className={`rd-switch ${className}`}>
     <SwitchPrimitive.Thumb className="rd-switch-thumb" />
   </SwitchPrimitive.Root>;
 }

@@ -1,6 +1,6 @@
 {
   "name": "@radishintelligence/radish-ui-tokens",
-  "version": "26.12.2",
+  "version": "26.12.3",
   "type": "module",
   "description": "RadishUI semantic tokens: JSON source and generated CSS.",
   "license": "SEE LICENSE IN LICENSE",
@@ -15,12 +15,24 @@
   },
   "files": [
     "dist/tokens.css",
+    "dist/tailwind.css",
+    "dist/tokens.dtcg.json",
+    "dist/index.js",
+    "dist/index.d.ts",
     "src/tokens.json",
     "README.md",
     "LICENSE"
   ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
     "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./dtcg.json": "./dist/tokens.dtcg.json",
     "./json": "./src/tokens.json",
     "./package.json": "./package.json"
   },

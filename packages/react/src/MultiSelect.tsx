@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import { Popover as PopoverPrimitive } from 'radix-ui';
 import { SearchableList } from './Command';
 import { useRadishConfig } from './ConfigProvider';
-import { useFieldContext, type FieldSurface } from './Fields';
+import { useFieldContext, useFormContext, type FieldSurface } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 import { ChevronDownIcon, XIcon } from './Icons';
 
 export interface MultiSelectOption {
@@ -67,12 +68,13 @@ export function MultiSelect({
   clearable = true,
   clearLabel,
   label,
-  disabled = false,
+  disabled: disabledProp,
   surface = 'outline',
   id,
   className = '',
 }: MultiSelectProps) {
   const field = useFieldContext();
+  const disabled = resolveSelectionDisabled(disabledProp, useFormContext());
   const { locale } = useRadishConfig();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');

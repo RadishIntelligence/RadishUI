@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, lstatSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname, relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { checkDocuments } from './check-docs.mjs';
+export { markdownTargets } from './check-docs.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const CLAUDE_ENTRY_TEMPLATE = '# Claude Code Entry\n\nSee @AGENTS.md\n';
@@ -11,6 +14,7 @@ export const AGENTS_MAX_BYTES = 20480;
 const required = [
   'AGENTS.md', 'CLAUDE.md', 'README.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md',
   '.editorconfig', '.gitattributes', '.gitignore', '.node-version', 'package-lock.json',
+  '.radish-layout/check.sh', '.radish-layout/policy.tsv',
   'docs/README.md', 'docs/STANDARDS.md', 'docs/planning/current.md', 'docs/planning/roadmap.md', 'docs/planning/topics.md',
   'docs/features/token-foundation.md', 'docs/features/react-button.md', 'docs/features/docs-preview.md',
   'docs/development/collaboration.md',
@@ -98,9 +102,8 @@ function extractFrontmatter(source) {
   return fields;
 }
 
-export function checkDocFrontmatter(file, source, collector) {
+export function checkDocFrontmatter(file, source, collector, fields = extractFrontmatter(source)) {
   const target = collector ?? createErrorCollector();
-  const fields = extractFrontmatter(source);
   if (!fields) return target.errors;
   if (Object.hasOwn(fields, 'maintenance')) {
     target.check(
@@ -138,13 +141,14 @@ export function checkDocFrontmatter(file, source, collector) {
   return target.errors;
 }
 
-export function markdownTargets(source) {
-  // 检查文档内普通内联链接和引用定义；跳过围栏代码，不解析外部 URL 或标题锚点。
-  const prose = source.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, '');
-  return [
-    ...prose.matchAll(/!?\[[^\]\n]*\]\((<[^>]+>|[^\s)]+)(?:\s+["'][^\n]*?["'])?\)/g),
-    ...prose.matchAll(/^ {0,3}\[[^\]\n]+\]:\s*(<[^>]+>|\S+)/gm),
-  ].map((match) => match[1].replace(/^<|>$/g, ''));
+export function checkDocumentation(sources, exists, collector) {
+  const documents = new Map();
+  for (const [file, source] of sources) {
+    const fields = extractFrontmatter(source);
+    if (file.startsWith('docs/')) checkDocFrontmatter(file, source, collector, fields);
+    documents.set(file, { source, fields });
+  }
+  checkDocuments(documents, exists, collector);
 }
 
 export function checkRuleset(ruleset) {
@@ -214,12 +218,13 @@ export function checkWorkflow(source) {
   }
   for (const line of [
     'fetch-depth: 0',
+    'bash .radish-layout/check.sh --audit',
     'PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}',
     'PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}',
     'node scripts/check-repo.mjs --base-ref "$PR_BASE_SHA" --head-ref "$PR_HEAD_SHA"',
     'npm run check:repo', 'npm run test:repo',
   ]) assert(jobs['repo-hygiene'].includes(line), `Repo Hygiene 缺少 ${line}`);
-  for (const command of ['npm ci', 'npm run test:react', 'npm run test:workbench', 'npm run test:catalog', 'npm run check:tokens', 'npm run check:notices', 'npm run type-check', 'npm run build --workspace @radishintelligence/radish-ui-docs', 'npm run test:interaction']) {
+  for (const command of ['npm ci', 'npm run test:react', 'npm run test:workbench', 'npm run test:catalog', 'npm run check:tokens', 'npm run check:search', 'npm run check:notices', 'npm run type-check', 'npm run release:check', 'npm run build --workspace @radishintelligence/radish-ui-docs', 'npm run test:interaction']) {
     assert(jobs['web-build'].includes(`      - run: ${command}\n`), `Web Build 缺少 ${command}`);
   }
   const aggregate = jobs['candidate-quality'];
@@ -318,6 +323,7 @@ function main() {
     collector.run(() => checkAgentEntries(read('AGENTS.md'), read('CLAUDE.md')));
   }
   const files = new Set(git(['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter(Boolean));
+  const markdown = new Map();
   for (const file of files) {
     if (!has(file)) continue; // 已删除的非必需文件不再读取。
     if (lstatSync(resolve(root, file)).isSymbolicLink()) {
@@ -332,22 +338,9 @@ function main() {
       continue;
     }
     collector.run(() => checkText(file, source));
-    if (file.startsWith('docs/') && file.endsWith('.md')) {
-      checkDocFrontmatter(file, source, collector);
-    }
-    if (file.endsWith('.md')) for (const target of markdownTargets(source)) {
-      if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(target)) continue;
-      const path = decodeURIComponent(target.split(/[?#]/)[0]);
-      if (!path) continue;
-      const destination = resolve(root, dirname(file), path);
-      const inside = relative(root, destination);
-      if (inside.startsWith('..') || inside.startsWith('/')) {
-        collector.errors.push(`${file}：链接超出仓库 ${target}`);
-        continue;
-      }
-      collector.check(existsSync(destination), `${file}：无效相对链接 ${target}`);
-    }
+    if (file.endsWith('.md')) markdown.set(file, source);
   }
+  checkDocumentation(markdown, has, collector);
   const rulesetFiles = [
     '.github/rulesets/master-protection.json',
     '.github/rulesets/shared-branch-protection.json',
@@ -390,8 +383,9 @@ function main() {
       const expectedScripts = {
         'check:repo': 'node scripts/check-repo.mjs',
         'test:repo': 'node --test scripts/check-repo.test.mjs',
+        'test:interaction': 'node scripts/run-interaction.mjs',
         'test:react': 'node --test scripts/react-logic.test.mjs',
-        'test:workbench': 'node --test scripts/workbench.test.mjs',
+        'test:workbench': 'node --test scripts/workbench.test.mjs scripts/run-interaction.test.mjs scripts/visual-diff.test.mjs',
         'check:notices': 'node scripts/generate-notices.mjs --check',
         check: 'npm run check:repo && npm run test:repo && npm run test:react && npm run test:workbench && npm run test:catalog && npm run check:tokens && npm run check:search && npm run check:notices && npm run type-check',
         build: 'npm run check && npm run build --workspace @radishintelligence/radish-ui-docs',

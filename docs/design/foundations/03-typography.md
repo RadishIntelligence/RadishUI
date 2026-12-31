@@ -1,6 +1,10 @@
+---
+maintenance: living
+---
+
 # 03 字体与排版
 
-Web 范例使用 OFL 字体包 `@fontsource-variable/inter` / `@fontsource-variable/jetbrains-mono` 5.3.0，字体族为 `'Inter Variable'` / `'JetBrains Mono Variable'`，CJK 回退系统。组件包消费时的字体依赖方式与 Flutter 字体另行确认；不复制字体文件进仓库。
+[React 组件包](../../../packages/react/README.md)使用语义字体 token，消费方可提供 Inter 与 JetBrains Mono，缺失时使用系统回退栈。展示站自行加载两套 Fontsource 可变字体，CJK 回退系统。Flutter 字体方案随平台试点另行确认。
 
 | 角色 | Workbench 候选 | 说明 |
 | --- | --- | --- |
@@ -14,7 +18,7 @@ Web 范例使用 OFL 字体包 `@fontsource-variable/inter` / `@fontsource-varia
 
 - Sans：`'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif`。
 - Mono：`'JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace`。
-- Web 范例已引入 `@fontsource-variable` 字体包（OFL-1.1）；CJK 使用系统字体。组件包发行时是否把字体包作为 dependency / peer / 可选资源，仍需单独确认。
+- `@fontsource-variable/inter` 与 `@fontsource-variable/jetbrains-mono` 仅由展示站引入。共享包不打包字体，版本与许可见[依赖说明](../../development/third-party-dependencies.md)。
 - 中文、English、数字、代码、长名称与 200% 基础字号共同检查；不通过负字距、超小字号或 `vw` 字号硬塞。
 
 以上保留早期 Workbench 候选的角色参考。当前现代圆角 Web 实施的具名字级与 rem 映射以 [F-01](../../features/token-foundation.md)为准（`font-size-xs / sm / base / body / lg / xl / 2xl / title`，覆盖 `12px–28px`），正文随可用宽度编排；展示型大标题字阶仍由各产品 Brand 层自行决定。Brand 可在大标题使用少量衬线；表单、按钮、列表和工作面正文使用无衬线。代码、路径、标识与对齐数值使用 Mono 栈。

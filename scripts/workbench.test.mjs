@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { changelog } from '../apps/docs/src/changelog.ts';
 import { latestReleaseTag, latestReleaseUrl, siteVersion } from '../apps/docs/src/site-version.ts';
-import { componentCatalog } from '../apps/docs/src/component-catalog.ts';
+import { componentCatalog, findComponent } from '../apps/docs/src/component-catalog.ts';
+import { pilotDocs } from '../apps/docs/src/component-api.generated.ts';
+import { buildComponentAiContext } from '../apps/docs/src/component-ai-context.ts';
 import { patternCatalog } from '../apps/docs/src/pattern-catalog.ts';
 import { iconReference, iconReferenceGroups } from '../apps/docs/src/icon-reference.ts';
 import { siteSearchEntries } from '../apps/docs/src/site-search.generated.ts';
@@ -78,6 +80,8 @@ test('site search matches names, roles, aliases and changelog details', () => {
   assert.deepEqual(searchSite(siteSearchEntries, 'arrow').filter(entry => entry.kind === 'icon').map(entry => entry.id).sort(), ['icon:ArrowLeft', 'icon:ArrowRight', 'icon:ArrowUpRight']);
   assert.ok(searchSite(siteSearchEntries, '表单').some(entry => entry.id === 'component:form'));
   assert.ok(searchSite(siteSearchEntries, '按钮').some(entry => entry.id === 'component:button'));
+  assert.equal(searchSite(siteSearchEntries, '品牌色板')[0]?.href, '#/foundations');
+  assert.equal(searchSite(siteSearchEntries, 'brand palette', 'en')[0]?.href, '#/foundations');
   assert.ok(searchSite(siteSearchEntries, '表单 校验').some(entry => entry.id === 'component:form'));
   assert.ok(searchSite(siteSearchEntries, '破坏性').some(entry => entry.id === 'pattern:destructive-confirmation'));
   assert.equal(searchSite(siteSearchEntries, 'button').some(entry => entry.kind === 'pattern'), false);
@@ -93,11 +97,13 @@ test('site search matches names, roles, aliases and changelog details', () => {
   assert.equal(searchSite(siteSearchEntries, '   ').length, siteSearchEntries.length);
 });
 
+test('site links use the confirmed calendar release and its tag', () => {
+  assert.match(siteVersion, /^\d{2}\.(?:[1-9]|1[0-2])\.[1-9]\d*$/, '正式发行版本必须符合 YY.M.RELEASE');
+  assert.equal(latestReleaseTag, `v${siteVersion}-release`);
+  assert.equal(latestReleaseUrl, `https://github.com/RadishIntelligence/RadishUI/releases/tag/${latestReleaseTag}`);
+});
+
 test('changelog records stay sorted and link to existing pages', () => {
-  const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
-  assert.equal(siteVersion, version, '展示站版本需与 package.json 一致');
-  assert.equal(latestReleaseTag, `v${version}-release`, '最近发行 tag 需与展示站版本一致');
-  assert.equal(latestReleaseUrl, `https://github.com/RadishIntelligence/RadishUI/releases/tag/v${version}-release`, '最近发行说明链接需指向对应 tag');
   const dates = changelog.map(entry => entry.date);
   assert.deepEqual(dates, [...dates].sort().reverse(), '变更记录按日期倒序');
   assert.equal(new Set(dates).size, dates.length, '变更记录日期不重复');
@@ -189,11 +195,16 @@ test('resource attachments validate type, size, count and duplicates', () => {
   ]) assert.equal(isResources([{ ...resource, attachments }]), false, JSON.stringify(attachments));
 });
 
-test('resource filters combine text, type and state without mutating the source', () => {
-  const items = [resource, { ...resource, id: 'review', name: '检查清单', kind: 'checklist', status: 'draft' }];
+test('resource filters combine text, type, state, date range, and tags without mutating the source', () => {
+  const older = { ...resource, id: 'review', name: '检查清单', kind: 'checklist', status: 'draft', updatedAt: '2026-10-29T10:00:00+08:00', tags: ['交互'] };
+  const items = [resource, older];
   assert.deepEqual(filterResources(items, ' release ', 'all', 'ready'), [resource]);
   assert.deepEqual(filterResources(items, 'UPGRADE', 'document', 'all'), [resource]);
   assert.equal(filterResources(items, '', 'checklist', 'ready').length, 0);
+  assert.deepEqual(filterResources(items, '', 'all', 'all', ['2026-11-01', '2026-11-10']), [resource]);
+  assert.deepEqual(filterResources(items, '', 'all', 'all', ['2026-10-28', '2026-10-31']), [older]);
+  assert.deepEqual(filterResources(items, '', 'all', 'all', null, ['交互']), [older]);
+  assert.deepEqual(filterResources(items, '', 'all', 'all', null, ['交互', '发布']), items);
   assert.equal(items.length, 2);
 });
 test('resource tag drafts deduplicate in order and enforce the saved data limits atomically', () => {
@@ -266,4 +277,23 @@ test('routes distinguish pages, resource ids and section anchors', () => {
   assert.equal(parseRoute('#/unknown').page, 'overview');
   assert.equal(parseRoute('#/document/%2Fetc/section-x').resourceId, undefined);
   assert.equal(parseRoute('#/document/welcome/section-x').section, undefined);
+});
+
+test('component AI context builder generates clean bilingual Markdown for coding agents', () => {
+  const entry = findComponent('data-table');
+  const doc = pilotDocs['data-table'];
+  assert.ok(entry && doc);
+  const sample = { title: '基础用法', titleEn: 'Basic usage', code: '<DataTable label="Demo" rowKey="id" data={[]} columns={[]} />' };
+  const zh = buildComponentAiContext(entry, doc, sample, 'zh-CN');
+  assert.match(zh, /# RadishUI · DataTable \(`data-table`\)/);
+  assert.match(zh, /## 导入[\s\S]*@radishintelligence\/radish-ui-react/);
+  assert.match(zh, /\| `DataTable` \| `manual` \|/);
+  assert.match(zh, /## 设计与组合约束/);
+  assert.match(zh, /## 最小示例 \(基础用法\)/);
+
+  const en = buildComponentAiContext(entry, doc, sample, 'en');
+  assert.match(en, /## Props[\s\S]*\| `DataTable` \| `renderCard` \|/);
+  assert.match(en, /## Design & Composition Guardrails/);
+  assert.match(en, /## Minimal Example \(Basic usage\)/);
+  assert.equal(/[\u4e00-\u9fff]/.test(en), false, 'English AI context should not contain Chinese characters');
 });

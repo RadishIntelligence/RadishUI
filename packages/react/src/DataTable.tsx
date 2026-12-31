@@ -4,10 +4,11 @@ import { Button } from './Button';
 import { useRadishConfig } from './ConfigProvider';
 import { Checkbox } from './Controls';
 import { Empty } from './Empty';
-import { ChevronRightIcon, FilterIcon } from './Icons';
+import { ChevronRightIcon, ColumnsIcon, FilterIcon } from './Icons';
 import { Spin } from './Spin';
-import { Table, TableSelectCheckbox, TableSortButton, type TableDensity, type TableSortDirection } from './Table';
+import { Table, TableSelectCheckbox, TableSortButton, type TableDensity } from './Table';
 import {
+  areColumnKeyListsEqual,
   collectAllDataTableRows,
   computeDataTableSelection,
   flattenDataTableRows,
@@ -15,9 +16,17 @@ import {
   hasTreeRows,
   nextSortState,
   processDataTableRows,
+  resolveDefaultVisibleColumnKeys,
+  resolveVisibleColumns,
   toggleDataTableSelectAll,
   toggleDataTableSelectRow,
+  toggleVisibleColumnKey,
+  updateFilterMap,
+  type DataTableFilterValues,
+  type DataTableSortState,
 } from './dataTableLogic';
+
+export type { DataTableFilterValues, DataTableSortState };
 
 export interface DataTableFilterOption {
   /** 筛选项展示文案。 */
@@ -49,6 +58,10 @@ export interface DataTableColumn<T = Record<string, unknown>> {
   onFilter?: (value: string, record: T) => boolean;
   /** 固定列位置（水平滚动时吸顶左或右边缘）。 */
   fixed?: 'left' | 'right';
+  /** 是否允许在列显隐工具栏中隐藏该列，默认 true；设为 false 时始终显示。 */
+  hideable?: boolean;
+  /** 非受控列显隐模式下初始是否隐藏该列，默认 false。 */
+  defaultHidden?: boolean;
 }
 
 export interface DataTableRowSelection<T = Record<string, unknown>> {
@@ -94,6 +107,28 @@ export interface DataTableProps<T = Record<string, unknown>> {
   density?: TableDensity;
   /** 横向最小滚动宽度（像素或 CSS 长度），配合固定列使用。 */
   scrollX?: number | string;
+  /** 受控排序状态；传入后由外部维护排序，搭配 onSortChange 使用。 */
+  sort?: DataTableSortState;
+  /** 表头排序变化回调（客户端与服务端模式均会触发）。 */
+  onSortChange?: (sort: DataTableSortState) => void;
+  /** 受控表头筛选映射（键为列 key）；传入后由外部维护筛选状态。 */
+  filters?: Readonly<Record<string, readonly string[]>>;
+  /** 表头筛选应用或重置回调（清空某列时会移除对应键）。 */
+  onFilterChange?: (filters: DataTableFilterValues) => void;
+  /** 服务端模式：跳过本地排序与筛选并原样渲染 data，表头交互仍触发回调。 */
+  manual?: boolean;
+  /** 窄容器卡片渲染函数；容器宽 ≤ 560px 时通过 @container 自动切换为卡片列表。 */
+  renderCard?: (record: T, index: number) => ReactNode;
+  /** 启用顶部列显隐工具栏；允许按列勾选显示/隐藏并一键重置，至少保留一列可见。 */
+  columnVisibility?: boolean;
+  /** 受控可见列 key 列表；与 onVisibleColumnKeysChange 搭配使用。 */
+  visibleColumnKeys?: readonly string[];
+  /** 非受控初始可见列 key 列表；未传时取所有未标记 defaultHidden 的列。 */
+  defaultVisibleColumnKeys?: readonly string[];
+  /** 可见列变化回调。 */
+  onVisibleColumnKeysChange?: (keys: string[]) => void;
+  /** 表格顶部工具栏左侧自定义内容（如批量操作、统计或筛选入口）。 */
+  toolbar?: ReactNode;
   /** 附加类名。 */
   className?: string;
 }
@@ -160,6 +195,66 @@ function ColumnFilterPopover({
   </PopoverPrimitive.Root>;
 }
 
+function ColumnVisibilityPopover<T>({
+  columns,
+  visibleKeys,
+  isDefault,
+  onToggle,
+  onReset,
+}: {
+  columns: readonly DataTableColumn<T>[];
+  visibleKeys: readonly string[];
+  isDefault: boolean;
+  onToggle: (key: string, visible: boolean) => void;
+  onReset: () => void;
+}) {
+  const { locale } = useRadishConfig();
+  const visibleSet = new Set(visibleKeys);
+  const visibleCount = visibleKeys.length;
+  const hiddenCount = columns.length - visibleCount;
+
+  return <PopoverPrimitive.Root>
+    <PopoverPrimitive.Trigger asChild>
+      <Button
+        size="sm"
+        variant="secondary"
+        className="rd-datatable__columns-btn"
+        data-active={hiddenCount > 0 ? '' : undefined}
+        aria-label={locale.dataTable.columnVisibility}>
+        <ColumnsIcon size={14} />
+        <span>{locale.dataTable.columns}</span>
+        {hiddenCount > 0 && (
+          <span className="rd-datatable__columns-count" aria-hidden="true">
+            {visibleCount}/{columns.length}
+          </span>
+        )}
+      </Button>
+    </PopoverPrimitive.Trigger>
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content className="rd-popover rd-datatable__columns-popover" align="end" sideOffset={6} collisionPadding={12}>
+        <div className="rd-datatable__columns-list" role="group" aria-label={locale.dataTable.columnVisibility}>
+          {columns.map(col => {
+            const checked = visibleSet.has(col.key);
+            const locked = col.hideable === false || (checked && visibleCount <= 1);
+            return <Checkbox
+              key={col.key}
+              checked={checked}
+              disabled={locked}
+              onChange={event => onToggle(col.key, event.target.checked)}>
+              {col.title}
+            </Checkbox>;
+          })}
+        </div>
+        <div className="rd-datatable__columns-footer">
+          <Button size="sm" variant="ghost" disabled={isDefault} onClick={onReset}>
+            {locale.dataTable.resetColumns}
+          </Button>
+        </div>
+      </PopoverPrimitive.Content>
+    </PopoverPrimitive.Portal>
+  </PopoverPrimitive.Root>;
+}
+
 export function DataTable<T = Record<string, unknown>>({
   label,
   columns,
@@ -173,17 +268,48 @@ export function DataTable<T = Record<string, unknown>>({
   stickyHeader = true,
   density,
   scrollX,
+  sort,
+  onSortChange,
+  filters,
+  onFilterChange,
+  manual = false,
+  renderCard,
+  columnVisibility = false,
+  visibleColumnKeys,
+  defaultVisibleColumnKeys,
+  onVisibleColumnKeysChange,
+  toolbar,
   className = '',
 }: DataTableProps<T>) {
   const { locale } = useRadishConfig();
-  const [sortState, setSortState] = useState<{ key: string; direction: TableSortDirection }>({ key: '', direction: 'none' });
-  const [filterMap, setFilterMap] = useState<Record<string, string[]>>({});
+  const [internalSort, setInternalSort] = useState<DataTableSortState>({ key: '', direction: 'none' });
+  const [internalFilters, setInternalFilters] = useState<DataTableFilterValues>({});
+  const [internalVisibleKeys, setInternalVisibleKeys] = useState<string[] | null>(null);
   const [expandedRowKeys, setExpandedRowKeys] = useState<string[]>(() =>
     expandable?.defaultExpandedRowKeys ? [...expandable.defaultExpandedRowKeys] : [],
   );
   const [treeExpandedKeys, setTreeExpandedKeys] = useState<string[]>(() =>
     expandable?.defaultExpandedRowKeys ? [...expandable.defaultExpandedRowKeys] : [],
   );
+
+  const isSortControlled = sort !== undefined;
+  const activeSort = isSortControlled ? sort : internalSort;
+  const isFilterControlled = filters !== undefined;
+  const activeFilters = isFilterControlled ? filters : internalFilters;
+
+  const defaultKeys = useMemo(
+    () => defaultVisibleColumnKeys
+      ? resolveVisibleColumns(columns, defaultVisibleColumnKeys).map(col => col.key)
+      : resolveDefaultVisibleColumnKeys(columns),
+    [columns, defaultVisibleColumnKeys],
+  );
+  const isVisibilityControlled = visibleColumnKeys !== undefined;
+  const visibleColumns = useMemo(
+    () => resolveVisibleColumns(columns, isVisibilityControlled ? visibleColumnKeys : (internalVisibleKeys ?? defaultKeys)),
+    [columns, isVisibilityControlled, visibleColumnKeys, internalVisibleKeys, defaultKeys],
+  );
+  const normalizedVisibleKeys = useMemo(() => visibleColumns.map(col => col.key), [visibleColumns]);
+  const isDefaultVisible = areColumnKeyListsEqual(normalizedVisibleKeys, defaultKeys);
 
   const hasTreeData = useMemo(
     () => hasTreeRows(data, childrenColumnName),
@@ -196,8 +322,8 @@ export function DataTable<T = Record<string, unknown>>({
   );
 
   const processedData = useMemo(
-    () => processDataTableRows(data, columns, filterMap, sortState),
-    [data, columns, filterMap, sortState],
+    () => processDataTableRows(data, columns, activeFilters, activeSort, manual),
+    [data, columns, activeFilters, activeSort, manual],
   );
 
   const flattenedRows = useMemo(
@@ -211,7 +337,15 @@ export function DataTable<T = Record<string, unknown>>({
   );
 
   function toggleSort(colKey: string) {
-    setSortState(prev => nextSortState(prev, colKey));
+    const next = nextSortState(activeSort, colKey);
+    if (!isSortControlled) setInternalSort(next);
+    onSortChange?.(next);
+  }
+
+  function applyFilter(colKey: string, values: readonly string[]) {
+    const next = updateFilterMap(activeFilters, colKey, values);
+    if (!isFilterControlled) setInternalFilters(next);
+    onFilterChange?.(next);
   }
 
   function toggleRowExpand(key: string) {
@@ -245,12 +379,44 @@ export function DataTable<T = Record<string, unknown>>({
     rowSelection.onChange(keys, rows);
   }
 
-  const totalColSpan = columns.length + (rowSelection ? 1 : 0) + (expandable ? 1 : 0);
+  function toggleColumnVisible(colKey: string, visible: boolean) {
+    const next = toggleVisibleColumnKey(columns, normalizedVisibleKeys, colKey, visible);
+    if (!isVisibilityControlled) setInternalVisibleKeys(next);
+    onVisibleColumnKeysChange?.(next);
+  }
+
+  function resetColumnVisibility() {
+    if (!isVisibilityControlled) setInternalVisibleKeys(null);
+    onVisibleColumnKeysChange?.([...defaultKeys]);
+  }
+
+  const totalColSpan = visibleColumns.length + (rowSelection ? 1 : 0) + (expandable ? 1 : 0);
   const tableStyle: CSSProperties | undefined = scrollX !== undefined
     ? { minWidth: typeof scrollX === 'number' ? `${scrollX}px` : scrollX }
     : undefined;
+  const emptyNode = typeof emptyText === 'string' || emptyText === undefined
+    ? <Empty title={emptyText ?? locale.dataTable.empty} align="center" />
+    : emptyText;
+  const rootCls = `rd-datatable ${renderCard ? 'rd-datatable--cards' : ''} ${className}`.trim();
+  const showToolbar = Boolean(toolbar) || columnVisibility;
 
-  return <Spin spinning={loading} className={`rd-datatable ${className}`.trim()}>
+  return <Spin spinning={loading} className={rootCls}>
+    {showToolbar && (
+      <div className="rd-datatable__toolbar" data-has-start={toolbar ? '' : undefined}>
+        <div className="rd-datatable__toolbar-start">{toolbar}</div>
+        {columnVisibility && (
+          <div className="rd-datatable__toolbar-end">
+            <ColumnVisibilityPopover
+              columns={columns}
+              visibleKeys={normalizedVisibleKeys}
+              isDefault={isDefaultVisible}
+              onToggle={toggleColumnVisible}
+              onReset={resetColumnVisibility}
+            />
+          </div>
+        )}
+      </div>
+    )}
     <div className="rd-datatable__scroll">
       <Table label={label} stickyHeader={stickyHeader} density={density} style={tableStyle}>
         <thead>
@@ -266,8 +432,8 @@ export function DataTable<T = Record<string, unknown>>({
                 />
               </th>
             )}
-            {columns.map(col => {
-              const direction = sortState.key === col.key ? sortState.direction : 'none';
+            {visibleColumns.map(col => {
+              const direction = activeSort.key === col.key ? activeSort.direction : 'none';
               const style: CSSProperties = {
                 width: col.width !== undefined ? (typeof col.width === 'number' ? `${col.width}px` : col.width) : undefined,
                 textAlign: col.align,
@@ -286,8 +452,8 @@ export function DataTable<T = Record<string, unknown>>({
                     <ColumnFilterPopover
                       title={typeof col.title === 'string' ? col.title : col.key}
                       options={col.filters}
-                      activeValues={filterMap[col.key] ?? []}
-                      onApply={next => setFilterMap(prev => ({ ...prev, [col.key]: next }))}
+                      activeValues={activeFilters[col.key] ?? []}
+                      onApply={next => applyFilter(col.key, next)}
                     />
                   )}
                 </div>
@@ -299,9 +465,7 @@ export function DataTable<T = Record<string, unknown>>({
           {flattenedRows.length === 0 ? (
             <tr>
               <td colSpan={totalColSpan} className="rd-datatable__empty-cell">
-                {typeof emptyText === 'string' || emptyText === undefined
-                  ? <Empty title={emptyText ?? locale.dataTable.empty} align="center" />
-                  : emptyText}
+                {emptyNode}
               </td>
             </tr>
           ) : flattenedRows.map(({ record, key, level, hasChildren }, index) => {
@@ -337,7 +501,7 @@ export function DataTable<T = Record<string, unknown>>({
                     />
                   </td>
                 )}
-                {columns.map((col, colIndex) => {
+                {visibleColumns.map((col, colIndex) => {
                   const rawValue = getFieldValue(record, col.dataIndex);
                   const content = col.render ? col.render(rawValue, record, index) : (rawValue as ReactNode);
                   const style: CSSProperties = { textAlign: col.align };
@@ -377,5 +541,28 @@ export function DataTable<T = Record<string, unknown>>({
         </tbody>
       </Table>
     </div>
+    {renderCard && (
+      <div className="rd-datatable__cards" role="list" aria-label={label}>
+        {flattenedRows.length === 0 ? (
+          <div className="rd-datatable__cards-empty">{emptyNode}</div>
+        ) : flattenedRows.map(({ record, key }, index) => {
+          const isSelected = selectedKeySet.has(key);
+          const rowDisabled = Boolean(rowSelection?.getCheckboxDisabled?.(record));
+          return <div key={key} role="listitem" className="rd-datatable__card" data-selected={isSelected ? '' : undefined}>
+            {rowSelection && (
+              <div className="rd-datatable__card-select">
+                <TableSelectCheckbox
+                  checked={isSelected}
+                  disabled={rowDisabled}
+                  label={`${locale.dataTable.selectRow} ${key}`}
+                  onCheckedChange={checked => handleSelectOne(record, key, checked)}
+                />
+              </div>
+            )}
+            <div className="rd-datatable__card-body">{renderCard(record, index)}</div>
+          </div>;
+        })}
+      </div>
+    )}
   </Spin>;
 }

@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="163" viewBox="0 0 152 163">
+  <svg viewBox="0 0 256 256" width="96" height="96" x="28" y="12">
+    <defs>
+      <linearGradient id="rdui09-a-dark-vertical-glint" gradientUnits="userSpaceOnUse" x1="69" y1="28" x2="124" y2="218">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".95" />
+        <stop offset=".38" stop-color="#e8ffff" stop-opacity=".26" />
+        <stop offset=".73" stop-color="#ffffff" stop-opacity=".12" />
+        <stop offset="1" stop-color="#ffffff" stop-opacity=".34" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-seam" gradientUnits="userSpaceOnUse" x1="95" y1="30" x2="132" y2="214">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".85" />
+        <stop offset=".36" stop-color="#f5ffff" stop-opacity=".30" />
+        <stop offset=".64" stop-color="#c9ffff" stop-opacity=".15" />
+        <stop offset="1" stop-color="#f0ffff" stop-opacity=".46" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-plate" gradientUnits="userSpaceOnUse" x1="105" y1="1" x2="129" y2="254">
+        <stop offset="0" stop-color="#3b3557" stop-opacity="1" />
+        <stop offset=".55" stop-color="#201e35" stop-opacity="1" />
+        <stop offset="1" stop-color="#111229" stop-opacity="1" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-rim" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="133" y2="253">
+        <stop offset="0" stop-color="#eef7ff" stop-opacity=".69" />
+        <stop offset=".36" stop-color="#c9dcff" stop-opacity=".36" />
+        <stop offset=".72" stop-color="#aec4f7" stop-opacity=".38" />
+        <stop offset="1" stop-color="#b1c8ef" stop-opacity=".46" />
+      </linearGradient>
+      <radialGradient id="rdui09-a-dark-vertical-tint" gradientUnits="userSpaceOnUse" cx="128" cy="144" r="114">
+        <stop offset="0" stop-color="#eb678f" stop-opacity=".24" />
+        <stop offset="1" stop-color="#eb678f" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="rdui09-a-dark-vertical-shine" gradientUnits="userSpaceOnUse" x1="90" y1="4" x2="118" y2="100">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".27" />
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-pearl" gradientUnits="userSpaceOnUse" x1="60" y1="41" x2="146" y2="206">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="0.5" stop-color="#f1f7ff" stop-opacity="1" />
+        <stop offset="1" stop-color="#c2deff" stop-opacity="1" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-stack0" gradientUnits="userSpaceOnUse" x1="83" y1="49" x2="170" y2="118">
+        <stop offset="0" stop-color="#5fe4ff" stop-opacity="1" />
+        <stop offset="0.5" stop-color="#6097ff" stop-opacity="1" />
+        <stop offset="1" stop-color="#4553ea" stop-opacity="1" />
+      </linearGradient>
+      <filter id="rdui09-a-dark-vertical-blur5" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="5" />
+      </filter>
+      <linearGradient id="rdui09-a-dark-vertical-lower0" gradientUnits="userSpaceOnUse" x1="64" y1="102" x2="194" y2="106">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-stack1" gradientUnits="userSpaceOnUse" x1="83" y1="49" x2="170" y2="118">
+        <stop offset="0" stop-color="#efbeff" stop-opacity="1" />
+        <stop offset="0.5" stop-color="#c46bfd" stop-opacity="1" />
+        <stop offset="1" stop-color="#7a46e8" stop-opacity="1" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-lower1" gradientUnits="userSpaceOnUse" x1="64" y1="102" x2="194" y2="106">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-stack2" gradientUnits="userSpaceOnUse" x1="83" y1="49" x2="170" y2="118">
+        <stop offset="0" stop-color="#ffe8af" stop-opacity="1" />
+        <stop offset="0.5" stop-color="#ff9383" stop-opacity="1" />
+        <stop offset="1" stop-color="#ff4f76" stop-opacity="1" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-glare" gradientUnits="userSpaceOnUse" x1="95" y1="42" x2="107" y2="102">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".37" />
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-gleam" gradientUnits="userSpaceOnUse" x1="48" y1="71" x2="175" y2="53">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.78" />
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="rdui09-a-dark-vertical-lower2" gradientUnits="userSpaceOnUse" x1="64" y1="102" x2="194" y2="106">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+        <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <g id="rdui09-a-dark-vertical-plate-layer">
+      <path d="M95 3H161C194 3 211 4 229 19C247 34 253 53 253 90V166C253 203 247 222 229 237C211 252 194 253 161 253H95C62 253 45 252 27 237C9 222 3 203 3 166V90C3 53 9 34 27 19C45 4 62 3 95 3Z" fill="url(#rdui09-a-dark-vertical-plate)" />
+      <path d="M95 3H161C194 3 211 4 229 19C247 34 253 53 253 90V166C253 203 247 222 229 237C211 252 194 253 161 253H95C62 253 45 252 27 237C9 222 3 203 3 166V90C3 53 9 34 27 19C45 4 62 3 95 3Z" fill="url(#rdui09-a-dark-vertical-tint)" />
+      <path d="M95 3H161C194 3 211 4 229 19C247 34 253 53 253 90V166C253 203 247 222 229 237C211 252 194 253 161 253H95C62 253 45 252 27 237C9 222 3 203 3 166V90C3 53 9 34 27 19C45 4 62 3 95 3Z" fill="none" stroke="#091227" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" opacity="0.93" />
+      <g transform="translate(128 128) scale(0.983) translate(-128 -128)">
+        <path d="M95 3H161C194 3 211 4 229 19C247 34 253 53 253 90V166C253 203 247 222 229 237C211 252 194 253 161 253H95C62 253 45 252 27 237C9 222 3 203 3 166V90C3 53 9 34 27 19C45 4 62 3 95 3Z" fill="none" stroke="url(#rdui09-a-dark-vertical-rim)" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+      </g>
+      <g transform="translate(128 128) scale(0.964) translate(-128 -128)">
+        <path d="M95 3H161C194 3 211 4 229 19C247 34 253 53 253 90V166C253 203 247 222 229 237C211 252 194 253 161 253H95C62 253 45 252 27 237C9 222 3 203 3 166V90C3 53 9 34 27 19C45 4 62 3 95 3Z" fill="none" stroke="url(#rdui09-a-dark-vertical-shine)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+      </g>
+    </g>
+    <g id="rdui09-a-dark-vertical-symbol">
+      <g transform="translate(128 128) scale(1) translate(-128 -128)">
+        <g transform="translate(0 -2)">
+          <g transform="translate(0 84)">
+            <g opacity="0.38" filter="url(#rdui09-a-dark-vertical-blur5)" transform="translate(0 8)">
+              <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="#100f25" />
+            </g>
+            <g transform="translate(0 5)">
+              <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="#4935ac" />
+            </g>
+            <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="url(#rdui09-a-dark-vertical-stack0)" />
+            <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="none" stroke="url(#rdui09-a-dark-vertical-seam)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+            <path d="M54 97L111 125Q129 134 145 125L204 96" fill="none" stroke="url(#rdui09-a-dark-vertical-lower0)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+          </g>
+          <g transform="translate(0 42)">
+            <g opacity="0.38" filter="url(#rdui09-a-dark-vertical-blur5)" transform="translate(0 8)">
+              <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="#100f25" />
+            </g>
+            <g transform="translate(0 5)">
+              <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="#7d277c" />
+            </g>
+            <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="url(#rdui09-a-dark-vertical-stack1)" />
+            <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="none" stroke="url(#rdui09-a-dark-vertical-seam)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+            <path d="M54 97L111 125Q129 134 145 125L204 96" fill="none" stroke="url(#rdui09-a-dark-vertical-lower1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+          </g>
+          <g transform="translate(0 0)">
+            <g opacity="0.38" filter="url(#rdui09-a-dark-vertical-blur5)" transform="translate(0 8)">
+              <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="#100f25" />
+            </g>
+            <g transform="translate(0 5)">
+              <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="#b83849" />
+            </g>
+            <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="url(#rdui09-a-dark-vertical-stack2)" />
+            <path d="M111 45Q128 37 145 45L213 78Q228 86 213 94L145 128Q128 136 111 128L43 94Q28 86 43 78Z" fill="none" stroke="url(#rdui09-a-dark-vertical-seam)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+            <path d="M43 78L111 45Q128 37 145 45L184 64L129 92Q118 98 103 96L40 91Q31 84 43 78Z" fill="url(#rdui09-a-dark-vertical-glare)" />
+            <path d="M50 77L113 47Q128 40 143 47L184 67" fill="none" stroke="url(#rdui09-a-dark-vertical-gleam)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+            <path d="M54 97L111 125Q129 134 145 125L204 96" fill="none" stroke="url(#rdui09-a-dark-vertical-lower2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg>
+  <svg width="127" height="26.6884057971" viewBox="0 0 138 29" x="12.5" y="124.3115942029">
+    <g transform="translate(1.0539 1) scale(0.7034632)">
+      <path fill="#FFFAF1" d="M0 2.304L11.808 2.304Q14.208 2.304 16.464 2.808Q18.72 3.312 20.472 4.464Q22.224 5.616 23.28 7.488Q24.336 9.36 24.336 12.048Q24.336 15.744 22.248 18.072Q20.16 20.4 16.56 21.216L25.632 36.288L18.336 36.288L10.464 21.888L6.048 21.888L6.048 36.288L0 36.288ZM10.992 16.944Q12.288 16.944 13.584 16.752Q14.88 16.56 15.912 16.032Q16.944 15.504 17.616 14.52Q18.288 13.536 18.288 12Q18.288 10.608 17.664 9.72Q17.04 8.832 16.08 8.304Q15.12 7.776 13.896 7.584Q12.672 7.392 11.52 7.392L6.048 7.392L6.048 16.944Z" />
+      <path fill="#FFFAF1" d="M44.232 33.36L44.088 33.36Q43.224 34.896 41.304 35.88Q39.384 36.864 36.936 36.864Q35.544 36.864 34.032 36.504Q32.52 36.144 31.248 35.304Q29.976 34.464 29.136 33.096Q28.296 31.728 28.296 29.712Q28.296 27.12 29.76 25.584Q31.224 24.048 33.528 23.232Q35.832 22.416 38.64 22.152Q41.448 21.888 44.136 21.888L44.136 21.312Q44.136 19.152 42.576 18.12Q41.016 17.088 38.856 17.088Q37.032 17.088 35.352 17.856Q33.672 18.624 32.568 19.728L29.592 16.224Q31.56 14.4 34.128 13.488Q36.696 12.576 39.336 12.576Q42.408 12.576 44.4 13.44Q46.392 14.304 47.544 15.696Q48.696 17.088 49.152 18.816Q49.608 20.544 49.608 22.272L49.608 36.288L44.232 36.288ZM44.136 25.776L42.84 25.776Q41.448 25.776 39.912 25.896Q38.376 26.016 37.08 26.424Q35.784 26.832 34.92 27.576Q34.056 28.32 34.056 29.616Q34.056 30.432 34.416 30.984Q34.776 31.536 35.352 31.872Q35.928 32.208 36.648 32.352Q37.368 32.496 38.088 32.496Q41.064 32.496 42.6 30.912Q44.136 29.328 44.136 26.592Z" />
+      <path fill="#FFFAF1" d="M80.352 36.288L74.88 36.288L74.88 32.832L74.784 32.832Q73.584 34.848 71.448 35.904Q69.312 36.96 66.864 36.96Q64.224 36.96 62.136 35.976Q60.048 34.992 58.584 33.336Q57.12 31.68 56.328 29.448Q55.536 27.216 55.536 24.672Q55.536 22.128 56.352 19.92Q57.168 17.712 58.656 16.08Q60.144 14.448 62.208 13.512Q64.272 12.576 66.72 12.576Q68.304 12.576 69.552 12.936Q70.8 13.296 71.736 13.824Q72.672 14.352 73.344 14.976Q74.016 15.6 74.448 16.176L74.592 16.176L74.592 0L80.352 0ZM61.392 24.672Q61.392 26.016 61.8 27.36Q62.208 28.704 63.024 29.76Q63.84 30.816 65.088 31.488Q66.336 32.16 68.016 32.16Q69.6 32.16 70.848 31.512Q72.096 30.864 72.984 29.808Q73.872 28.752 74.328 27.432Q74.784 26.112 74.784 24.768Q74.784 23.424 74.328 22.08Q73.872 20.736 72.984 19.68Q72.096 18.624 70.848 17.952Q69.6 17.28 68.016 17.28Q66.336 17.28 65.088 17.928Q63.84 18.576 63.024 19.632Q62.208 20.688 61.8 22.008Q61.392 23.328 61.392 24.672Z" />
+      <path fill="#FFFAF1" d="M88.056 13.248L93.816 13.248L93.816 36.288L88.056 36.288ZM87.24 5.424Q87.24 4.032 88.272 3Q89.304 1.968 90.888 1.968Q92.472 1.968 93.552 2.952Q94.632 3.936 94.632 5.424Q94.632 6.912 93.552 7.896Q92.472 8.88 90.888 8.88Q89.304 8.88 88.272 7.848Q87.24 6.816 87.24 5.424Z" />
+      <path fill="#FFFAF1" d="M114.048 19.392Q113.28 18.384 111.936 17.64Q110.592 16.896 109.008 16.896Q107.616 16.896 106.464 17.472Q105.312 18.048 105.312 19.392Q105.312 20.736 106.584 21.288Q107.856 21.84 110.304 22.416Q111.6 22.704 112.92 23.184Q114.24 23.664 115.32 24.456Q116.4 25.248 117.072 26.424Q117.744 27.6 117.744 29.28Q117.744 31.392 116.952 32.856Q116.16 34.32 114.84 35.232Q113.52 36.144 111.768 36.552Q110.016 36.96 108.144 36.96Q105.456 36.96 102.912 35.976Q100.368 34.992 98.688 33.168L102.48 29.616Q103.44 30.864 104.976 31.68Q106.512 32.496 108.384 32.496Q109.008 32.496 109.656 32.352Q110.304 32.208 110.856 31.896Q111.408 31.584 111.744 31.056Q112.08 30.528 112.08 29.76Q112.08 28.32 110.76 27.696Q109.44 27.072 106.8 26.448Q105.504 26.16 104.28 25.704Q103.056 25.248 102.096 24.504Q101.136 23.76 100.56 22.656Q99.984 21.552 99.984 19.92Q99.984 18 100.776 16.608Q101.568 15.216 102.864 14.328Q104.16 13.44 105.792 13.008Q107.424 12.576 109.152 12.576Q111.648 12.576 114.024 13.44Q116.4 14.304 117.792 16.08Z" />
+      <path fill="#FFFAF1" d="M136.152 12.576Q138.408 12.576 140.016 13.368Q141.624 14.16 142.656 15.456Q143.688 16.752 144.168 18.432Q144.648 20.112 144.648 21.888L144.648 36.288L138.888 36.288L138.888 23.616Q138.888 22.608 138.744 21.528Q138.6 20.448 138.144 19.56Q137.688 18.672 136.848 18.096Q136.008 17.52 134.616 17.52Q133.224 17.52 132.216 18.048Q131.208 18.576 130.536 19.464Q129.864 20.352 129.528 21.456Q129.192 22.56 129.192 23.712L129.192 36.288L123.432 36.288L123.432 0L129.192 0L129.192 16.464L129.288 16.464Q129.624 15.744 130.272 15.048Q130.92 14.352 131.784 13.8Q132.648 13.248 133.752 12.912Q134.856 12.576 136.152 12.576Z" />
+      <path fill="#FFD46B" d="M179.328 23.808Q179.328 26.88 178.272 29.352Q177.216 31.824 175.392 33.552Q173.568 35.28 171.072 36.216Q168.576 37.152 165.648 37.152Q162.72 37.152 160.224 36.216Q157.728 35.28 155.88 33.552Q154.032 31.824 153 29.352Q151.968 26.88 151.968 23.808L151.968 2.304L158.016 2.304L158.016 23.568Q158.016 25.056 158.4 26.52Q158.784 27.984 159.672 29.136Q160.56 30.288 162.024 31.008Q163.488 31.728 165.648 31.728Q167.808 31.728 169.272 31.008Q170.736 30.288 171.624 29.136Q172.512 27.984 172.896 26.52Q173.28 25.056 173.28 23.568L173.28 2.304L179.328 2.304Z" />
+      <path fill="#FFD46B" d="M187.128 2.304L193.176 2.304L193.176 36.288L187.128 36.288Z" />
+    </g>
+  </svg>
+</svg>

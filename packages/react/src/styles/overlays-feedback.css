@@ -24,7 +24,7 @@
 .rd-confirm > :last-child { margin-bottom: 0; }
 .rd-dialog-body { min-height: 0; overflow: auto; padding: 0 var(--rd-space-4) var(--rd-space-4); overscroll-behavior: contain; }
 .rd-dialog-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--rd-space-2); padding: var(--rd-space-3) var(--rd-space-4); border-top: 1px solid var(--rd-border-soft); background: color-mix(in srgb, var(--rd-bg-muted) 45%, var(--rd-bg-surface)); border-radius: 0 0 var(--rd-radius-panel) var(--rd-radius-panel); }
-.rd-drawer--bottom .rd-dialog-footer { border-radius: 0; }
+.rd-drawer--bottom .rd-dialog-footer { border-radius: 0; padding-bottom: calc(var(--rd-space-3) + env(safe-area-inset-bottom, 0px)); }
 .rd-drawer { left: auto; right: 8px; top: 8px; bottom: 8px; transform: none; width: min(400px, calc(100vw - 16px)); max-height: none; }
 .rd-drawer[data-drawer-size="sm"] { width: min(320px, calc(100vw - 16px)); }
 .rd-drawer[data-drawer-size="lg"] { width: min(560px, calc(100vw - 16px)); }
@@ -48,6 +48,7 @@
 .rd-drawer--bottom[data-state="closed"] { animation: rd-sheet-out 150ms var(--rd-ease-exit) forwards; pointer-events: none; }
 .rd-drawer--bottom .rd-dialog-header { padding: var(--rd-space-3) var(--rd-space-4); }
 .rd-drawer--bottom .rd-dialog-body { padding-bottom: calc(var(--rd-space-4) + env(safe-area-inset-bottom, 0px)); }
+.rd-drawer--bottom:has(.rd-dialog-footer) .rd-dialog-body { padding-bottom: var(--rd-space-4); }
 @media (min-width: 481px) {
   .rd-drawer--bottom { left: 50%; right: auto; width: min(560px, calc(100vw - 32px)); transform: translateX(-50%); }
 }
@@ -105,10 +106,14 @@
 
 .rd-spin--standalone { display: inline-flex; align-items: center; justify-content: center; }
 .rd-spin--container { position: relative; min-width: 0; }
+.rd-spin--container[data-has-action] { display: grid; min-height: 120px; }
+.rd-spin--container[data-has-action] > .rd-spin__content { display: grid; }
 .rd-spin__content { transition: opacity var(--rd-motion-base) var(--rd-ease-enter); }
 .rd-spin--container[data-spinning] > .rd-spin__content { opacity: .48; pointer-events: none; user-select: none; }
-.rd-spin__overlay { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; border-radius: inherit; background: color-mix(in srgb, var(--rd-bg-surface) 58%, transparent); backdrop-filter: blur(2px); }
+.rd-spin__overlay { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: var(--rd-space-3); border-radius: inherit; background: color-mix(in srgb, var(--rd-bg-surface) 58%, transparent); backdrop-filter: blur(2px); }
 .rd-spin__indicator { display: inline-flex; flex-direction: column; align-items: center; gap: var(--rd-space-2); color: var(--rd-text-action); }
+.rd-spin__status { display: inline-flex; flex-direction: column; align-items: center; gap: var(--rd-space-2); }
+.rd-spin__action { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: var(--rd-space-2); }
 .rd-spin__ring { display: block; box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--rd-action-primary) 22%, transparent); border-top-color: var(--rd-action-primary); animation: rd-spin .75s linear infinite; }
 .rd-spin__indicator--sm .rd-spin__ring { width: 14px; height: 14px; }
 .rd-spin__indicator--md .rd-spin__ring { width: 20px; height: 20px; }
@@ -295,7 +300,7 @@
 .rd-command__item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 450; }
 .rd-command__item[data-selected] .rd-command__item-label { font-weight: 550; }
 .rd-command__item-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
-.rd-command__shortcut { flex-shrink: 0; padding: 1px 6px; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-xs); background: var(--rd-bg-muted); color: var(--rd-text-secondary); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); line-height: 1.45; }
+.rd-command__shortcut { flex-shrink: 0; }
 .rd-command__check { flex-shrink: 0; color: var(--rd-text-action); }
 .rd-command__empty { padding: var(--rd-space-6) var(--rd-space-3); text-align: center; color: var(--rd-text-secondary); font-size: var(--rd-font-size-sm); }
 

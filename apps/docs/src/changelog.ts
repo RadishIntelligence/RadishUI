@@ -29,6 +29,56 @@ export interface ChangelogEntry {
  */
 export const changelog: readonly ChangelogEntry[] = [
   {
+    date: '2026-12-31',
+    kind: 'components',
+    title: {
+      zh: '26.12.3 发行批次：高频组件深化、Kbd 原语、7 项实战晋级与三端视觉闭环',
+      en: '26.12.3 release batch: component deepening, Kbd primitive, 7 real-page promotions & cross-browser visual loop',
+    },
+    items: [
+      {
+        zh: '深化 Form 表单级 disabled / readOnly 上下文透传（子控件显式属性优先）、DataTable 列显隐工具栏与窄容器卡片态精简、DatePicker 手输解析与只读模式，并新增纯服务端安全原语 Kbd（接入侧栏与 Command 快捷提示）。',
+        en: 'Added Form-level disabled/readOnly propagation (with child prop precedence), DataTable column-visibility toolbar and compact card mode, DatePicker manual text parsing and read-only mode, plus the server-safe Kbd primitive adopted in the shell and Command.',
+        href: '#/components/kbd',
+      },
+      {
+        zh: 'DataTable、DateRangePicker、Skeleton、Steps、MultiSelect、ContextMenu 与 Accordion 接入资源库、文档与平台接入页真实任务并晋级 stable（目录更新为 71 项：57 内部稳定 / 14 预览）；模式库由 6 项扩充至 8 项（新增批量勾选操作栏与多步表单向导）。',
+        en: 'Adopted DataTable, DateRangePicker, Skeleton, Steps, MultiSelect, ContextMenu, and Accordion across Resources, Document, and Platforms pages and promoted them to stable (71 entries: 57 stable / 14 preview); expanded patterns from 6 to 8 scenarios.',
+        href: '#/resources',
+      },
+      {
+        zh: '新增零外部依赖的代表页可控视觉基线与 PNG 像素比对脚本（24 份标本），并完成 Firefox 159.0.1 与 Safari 27.3 定向跨端复验，同步修复 Spin 遮罩操作区短容器溢出与 Safari API 表格默认值列断字。',
+        en: 'Added a zero-dependency 24-specimen visual baseline & PNG pixel-diff CLI, completed targeted Firefox 159.0.1 and Safari 27.3 verification, and fixed Spin overlay action overflow and Safari API table default-value wrapping.',
+        href: '#/platforms',
+      },
+    ],
+  },
+  {
+    date: '2026-12-30',
+    kind: 'engineering',
+    title: {
+      zh: '样式级联层隔离、SSR / WCAG 自动门禁、多格式 Token 与 AI 上下文复制',
+      en: '@layer radish isolation, SSR / WCAG gates, multi-format tokens & AI context copy',
+    },
+    items: [
+      {
+        zh: '组件包接入 @layer radish 级联层隔离、preserveModules 按模块 ESM 与自动 \'use client\' 指令边界，并接入无 DOM Node renderToString SSR 烟雾门禁与 Token 224 组 WCAG 2.1 对比度硬门禁。',
+        en: 'Wrapped component styles in @layer radish, enabled preserveModules ESM with automatic per-module \'use client\' directives, and added Node renderToString SSR smoke and 224-pair Token WCAG 2.1 contrast gates.',
+        href: '#/platforms',
+      },
+      {
+        zh: 'DataTable 新增服务端受控排序/筛选协议（sort / filters / manual）与 @container 窄容器卡片降级；Pagination、Transfer、Form 与 Upload 同步升级为容器查询，Spin 补齐等待取消插槽与底层 inert 阻断。',
+        en: 'Enhanced DataTable with controlled manual server sorting/filtering and @container card fallback, upgraded Pagination/Transfer/Form/Upload to container queries, and added Spin cancel actions with inert masking.',
+        href: '#/components/data-table',
+      },
+      {
+        zh: '@radishintelligence/radish-ui-tokens 扩展单源多格式导出（CSS 变量、Tailwind CSS v4 @theme、W3C DTCG JSON 与 TS 常量）；预览组件 Props Playground 全覆盖（39 项），全部组件页新增一键复制双语 AI 上下文 Markdown。',
+        en: 'Expanded @radishintelligence/radish-ui-tokens to output CSS variables, Tailwind v4 @theme, W3C DTCG JSON, and TS constants; achieved full preview Playground coverage (39 total) and added one-click bilingual AI context Markdown copy on every component page.',
+        href: '#/catalog',
+      },
+    ],
+  },
+  {
     date: '2026-12-26',
     kind: 'engineering',
     title: {

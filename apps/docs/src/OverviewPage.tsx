@@ -8,6 +8,7 @@ import type { Locale, Translate } from './model';
 import { componentCatalog, groupLabel } from './component-catalog';
 import { accentPresets, type AccentPreset } from './ThemeStudio';
 import { copyText } from './CopyButton';
+import { BrandArt } from './BrandMark';
 import { siteVersion } from './site-version';
 import './site-pages.css';
 
@@ -316,9 +317,16 @@ export function OverviewPage({
     </a></Card>)}</div>
     <div className="overview-footer-spacer" aria-hidden="true" />
     <footer className="overview-footer">
-      <span>{t(`工作区最新 / next · v${siteVersion}`, `Workspace latest / next · v${siteVersion}`)}</span>
-      <span>{t('React 19 · 语义 Token · 零冗余依赖', 'React 19 · Semantic tokens · Zero extra deps')}</span>
-      <a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a>
+      <BrandArt
+        variant={locale === 'en' ? 'sig-english' : 'sig-bilingual'}
+        className="overview-footer-signature"
+        alt={t('萝卜智能', 'Radish Intelligence')}
+      />
+      <div className="overview-footer-meta">
+        <span>{t(`工作区最新 / next · v${siteVersion}`, `Workspace latest / next · v${siteVersion}`)}</span>
+        <span>{t('React 19 · 语义 Token · 零冗余依赖', 'React 19 · Semantic tokens · Zero extra deps')}</span>
+        <a href="https://github.com/RadishIntelligence/RadishUI">{t('项目文档', 'Project docs')} ↗</a>
+      </div>
     </footer>
   </section>;
 }

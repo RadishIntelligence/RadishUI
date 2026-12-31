@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './interaction-fixtures.mjs';
 
 test('新增模式：异步加载与异常恢复（Spin / Empty / Result）全状态切换与恢复', async ({ page }) => {
   await page.goto('/#/patterns/async-state-recovery');
@@ -56,6 +56,29 @@ test('新增模式：轻量确认与草稿保护（Badge / Popconfirm 原地确�
   await expect(pop).toBeHidden();
   await expect(pageSize).toHaveValue('20');
   await expect(statusBadge).toHaveText('所有更改已保存');
+});
+
+test('新增模式：批量勾选与筛选操作栏（DataTable / DateRangePicker / ConfirmDialog）与多步表单向导（Steps）', async ({ page }) => {
+  await page.goto('/#/patterns/batch-table-actions');
+  const batchRoot = page.locator('[data-pattern="batch-table-actions"]');
+  await expect(batchRoot).toBeVisible();
+  const batchEx = batchRoot.locator('[data-example="batch-toolbar"]');
+  await expect(batchEx.getByRole('checkbox', { name: '选择此行 b-4' })).toBeDisabled();
+  await batchEx.getByRole('button', { name: '标记已就绪' }).click();
+  await expect(batchEx).toContainText('已将 1 项标记为已就绪');
+
+  await page.goto('/#/patterns/multi-step-wizard');
+  const wizRoot = page.locator('[data-pattern="multi-step-wizard"]');
+  await expect(wizRoot).toBeVisible();
+  const wizEx = wizRoot.locator('[data-example="guided-wizard"]');
+  await wizEx.getByRole('button', { name: '下一步' }).click();
+  await expect(wizEx.getByRole('alert')).toHaveText('请输入资源名称。');
+  await wizEx.getByLabel('资源名称').fill('模式向导验证');
+  await wizEx.getByRole('button', { name: '下一步' }).click();
+  await wizEx.getByRole('button', { name: '下一步' }).click();
+  await expect(wizEx.locator('dl.rd-description-list')).toContainText('模式向导验证');
+  await wizEx.getByRole('button', { name: '确认创建' }).click();
+  await expect(wizEx).toContainText('已创建「模式向导验证」');
 });
 
 test('扩展 Props Playground：Popconfirm、Spin、Timeline 与 Drawer 实时属性与重置', async ({ page }) => {
@@ -204,4 +227,67 @@ test('扩展预览组件 Props Playground：DateRangePicker、TreeSelect、Trans
   const cgPg = page.locator('[data-playground="checkbox-group"]');
   await expect(cgPg).toBeVisible();
   await expect(cgPg.locator('.rd-checkbox-group--horizontal')).toBeVisible();
+});
+
+test('收口全部预览组件 Props Playground（21/21）与组件详情一键复制 AI 上下文', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__radishCopied = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: text => {
+          window.__radishCopied = String(text);
+          return Promise.resolve();
+        },
+      },
+    });
+  });
+
+  // 1. Calendar playground + AI context copy button
+  await page.goto('/#/components/calendar');
+  const calPg = page.locator('[data-playground="calendar"]');
+  await expect(calPg).toBeVisible();
+  await calPg.getByRole('switch', { name: '限制可选范围' }).click();
+  await expect(calPg.locator('.doc-playground__code')).toContainText('minDate="2026-12-05"');
+
+  const copyAiBtn = page.locator('[data-copy-ai-context]');
+  await copyAiBtn.click();
+  await expect(copyAiBtn).toContainText('已复制 AI 上下文');
+  const copiedText = await page.evaluate(() => window.__radishCopied);
+  expect(copiedText).toContain('# RadishUI · Calendar (`calendar`)');
+  expect(copiedText).toContain('## API 契约');
+  expect(copiedText).toContain('## 设计与组合约束');
+
+  // 2. InputOTP playground
+  await page.goto('/#/components/input-otp');
+  const otpPg = page.locator('[data-playground="input-otp"]');
+  await expect(otpPg).toBeVisible();
+  await otpPg.getByRole('switch', { name: '校验错误态' }).click();
+  await expect(otpPg.locator('.doc-playground__stage')).toContainText('验证码已失效');
+
+  // 3. Accordion playground
+  await page.goto('/#/components/accordion');
+  const accPg = page.locator('[data-playground="accordion"]');
+  await expect(accPg).toBeVisible();
+  await accPg.getByRole('combobox', { name: '展开模式' }).click();
+  await page.getByRole('option', { name: 'multiple', exact: true }).click();
+  await expect(accPg.locator('.doc-playground__code')).toContainText('type="multiple"');
+
+  // 4. ContextMenu, HoverCard & Skeleton playgrounds
+  await page.goto('/#/components/context-menu');
+  const cmPg = page.locator('[data-playground="context-menu"]');
+  await expect(cmPg).toBeVisible();
+  await cmPg.getByRole('switch', { name: '禁用菜单' }).click();
+  await expect(cmPg.locator('.doc-playground__code')).toContainText('disabled');
+
+  await page.goto('/#/components/hover-card');
+  const hcPg = page.locator('[data-playground="hover-card"]');
+  await expect(hcPg).toBeVisible();
+  await hcPg.getByRole('switch', { name: '显示箭头' }).click();
+  await expect(hcPg.locator('.doc-playground__code')).toContainText('arrow={false}');
+
+  await page.goto('/#/components/skeleton');
+  const skPg = page.locator('[data-playground="skeleton"]');
+  await expect(skPg).toBeVisible();
+  await expect(skPg.locator('.doc-playground__canvas .rd-skeleton')).toHaveCount(3);
 });

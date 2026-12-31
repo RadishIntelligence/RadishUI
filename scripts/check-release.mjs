@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,7 +33,11 @@ const packages = [
   },
   {
     id: 'tokens', dir: 'packages/tokens', name: '@radishintelligence/radish-ui-tokens',
-    required: ['package.json', 'LICENSE', 'README.md', 'dist/tokens.css', 'src/tokens.json'],
+    required: [
+      'package.json', 'LICENSE', 'README.md',
+      'dist/tokens.css', 'dist/tailwind.css', 'dist/tokens.dtcg.json', 'dist/index.js', 'dist/index.d.ts',
+      'src/tokens.json',
+    ],
     sourceForbidden: false,
   },
 ];
@@ -50,6 +54,7 @@ if (publish) {
 }
 
 run('npm', ['run', 'build', '--workspace', '@radishintelligence/radish-ui-react']);
+run('node', ['--test', 'scripts/ssr-smoke.test.mjs']);
 run('node', ['scripts/generate-tokens.mjs', '--check']);
 
 assert.equal(rootPackage.private, true, '根 workspace 必须保持 private');
@@ -81,19 +86,40 @@ assert.equal(react.exports?.['./styles.css'], './dist/styles.css');
 assert.equal(react.peerDependencies?.react, '^19.0.0');
 assert.equal(react.peerDependencies?.['react-dom'], '^19.0.0');
 assert.equal(react.dependencies?.['@radishintelligence/radish-ui-tokens'], version);
-const js = read('packages/react/dist/index.js');
-const imports = [...js.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((match) => match[1]);
-for (const specifier of new Set(imports)) assert(allowedImports.has(specifier), `产物包含未预期的依赖：${specifier}`);
-assert(!js.includes('@radishintelligence/radish-ui-tokens'), 'tokens 只应通过 CSS 接入');
-assert(js.length < 400000, `JS 产物大于预期（${js.length} B），可能误打包依赖`);
+const distJsFiles = readdirSync(resolve(root, 'packages/react/dist'))
+  .filter((name) => name.endsWith('.js'))
+  .sort();
+assert(distJsFiles.includes('index.js'), 'packages/react/dist 缺少入口 index.js');
+assert(distJsFiles.length > 10, `按模块 ESM 输出过少（${distJsFiles.length} 个），请确认 preserveModules 未失效`);
+let totalJsBytes = 0;
+for (const name of distJsFiles) {
+  const code = read(`packages/react/dist/${name}`);
+  totalJsBytes += code.length;
+  const imports = [...code.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((match) => match[1]);
+  for (const specifier of new Set(imports)) {
+    if (specifier.startsWith('./') || specifier.startsWith('../')) continue;
+    assert(allowedImports.has(specifier), `${name} 包含未预期的依赖：${specifier}`);
+  }
+  assert(!code.includes('@radishintelligence/radish-ui-tokens'), `${name} 不应直接引用 tokens，tokens 只应通过 CSS 接入`);
+}
+assert(totalJsBytes < 450000, `JS 产物总大小大于预期（${totalJsBytes} B），可能误打包依赖`);
 const styles = read('packages/react/dist/styles.css');
 assert.equal(styles.split('\n').find((line) => line.trim()).trim(), "@import '@radishintelligence/radish-ui-tokens/tokens.css';");
+assert(styles.includes('@layer radish {'), 'dist/styles.css 必须将组件样式收敛在 @layer radish 内');
 assert(read('packages/tokens/dist/tokens.css').includes('--rd-action-primary'));
 assert(existsSync(resolve(root, 'packages/react/dist/index.d.ts')));
 assert(read('packages/react/dist/index.d.ts').includes('export'));
 
 const tokens = manifest('packages/tokens/package.json');
+assert.equal(tokens.main, './dist/index.js');
+assert.equal(tokens.types, './dist/index.d.ts');
+assert.equal(tokens.exports?.['.']?.import, './dist/index.js');
+assert.equal(tokens.exports?.['.']?.types, './dist/index.d.ts');
 assert.equal(tokens.exports?.['./tokens.css'], './dist/tokens.css');
+assert.equal(tokens.exports?.['./tailwind.css'], './dist/tailwind.css');
+assert.equal(tokens.exports?.['./dtcg.json'], './dist/tokens.dtcg.json');
 assert.equal(tokens.exports?.['./json'], './src/tokens.json');
+assert(read('packages/tokens/dist/tailwind.css').includes('@theme {'));
+assert(read('packages/tokens/dist/tokens.dtcg.json').includes('"$value"'));
 
 console.log(`Release check passed (${publish ? 'publish' : 'pre-release'} mode).`);

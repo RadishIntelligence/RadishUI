@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
-import { useFieldContext } from './Fields';
+import { useFieldContext, useFormContext } from './Fields';
+import { resolveFormControlState } from './formControlLogic';
 import { StarIcon } from './Icons';
 
 export type RateSize = 'sm' | 'md' | 'lg';
@@ -45,8 +46,8 @@ export function Rate({
   count = 5,
   allowHalf = false,
   allowClear = true,
-  readOnly = false,
-  disabled = false,
+  readOnly,
+  disabled,
   character,
   tooltips,
   label,
@@ -55,13 +56,15 @@ export function Rate({
   className = '',
 }: RateProps) {
   const field = useFieldContext();
+  const form = useFormContext();
+  const { disabled: resolvedDisabled, readOnly: resolvedReadOnly } = resolveFormControlState({ disabled, readOnly }, form);
   const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const [hoverValue, setHoverValue] = useState<number | null>(null);
 
   const isControlled = value !== undefined;
   const currentValue = isControlled ? value : uncontrolled;
   const displayValue = hoverValue ?? currentValue;
-  const interactive = !readOnly && !disabled;
+  const interactive = !resolvedReadOnly && !resolvedDisabled;
   const step = allowHalf ? 0.5 : 1;
 
   function commit(next: number) {
@@ -110,7 +113,7 @@ export function Rate({
     <div
       id={id ?? field?.id}
       role="slider"
-      tabIndex={disabled ? -1 : 0}
+      tabIndex={resolvedDisabled ? -1 : 0}
       aria-label={label}
       aria-labelledby={!label ? field?.labelId : undefined}
       aria-describedby={field?.describedBy}
@@ -119,11 +122,11 @@ export function Rate({
       aria-valuemax={count}
       aria-valuenow={currentValue}
       aria-valuetext={activeTooltip ? `${currentValue} / ${count} (${activeTooltip})` : `${currentValue} / ${count}`}
-      aria-readonly={readOnly || undefined}
-      aria-disabled={disabled || undefined}
+      aria-readonly={resolvedReadOnly || undefined}
+      aria-disabled={resolvedDisabled || undefined}
       data-size={size}
-      data-disabled={disabled || undefined}
-      data-readonly={readOnly || undefined}
+      data-disabled={resolvedDisabled || undefined}
+      data-readonly={resolvedReadOnly || undefined}
       className="rd-rate"
       onKeyDown={handleKeyDown}
       onMouseLeave={() => {

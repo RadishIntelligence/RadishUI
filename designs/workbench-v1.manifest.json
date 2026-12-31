@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "date": "2026-11-04",
   "status": "pending-owner-visual-review",
-  "document": "designs/radish-ui-workbench-v1.pen",
+  "document": "../../HistoricalAssets/RadishUI/design-sources/radish-ui-workbench-v1.pen",
   "generator": "Existing Pen App via Pencil MCP",
   "nativeQA": {
     "nodes": 932,

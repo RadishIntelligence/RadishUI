@@ -1,15 +1,18 @@
-import type { RefObject } from 'react';
-import { Card, Drawer, IconButton, StatusBadge, TableOfContents } from '@radishintelligence/radish-ui-react';
-import { ListTree } from 'lucide-react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { Button, Card, Drawer, IconButton, Spin, StatusBadge, TableOfContents } from '@radishintelligence/radish-ui-react';
+import { Check, Copy, ListTree } from 'lucide-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
+import { copyText } from './CopyButton';
+import { buildComponentAiContext } from './component-ai-context';
 import { DocCode, ExamplePreview, useDocOutline } from './doc-tools';
 import { siteVersion } from './site-version';
 import { findComponent, type ComponentEntry } from './component-catalog';
 import { pilotDocs } from './component-api.generated';
 import { highlightedCode } from './component-code.generated';
 import { behaviorSourceLabels, behaviorTopicLabels } from './component-api-types';
-import { pilotExamples } from './component-pilot-examples';
+import type { PilotExample } from './component-pilot-examples';
+import { getCachedExamples, hasComponentExamples, loadComponentExamples } from './example-loader';
 import { ComponentPlayground, hasComponentPlayground } from './ComponentPlayground';
 import './component-site.css';
 
@@ -25,7 +28,29 @@ function RelatedLink({ entry }: { entry: ComponentEntry }) {
 export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id: string; section?: string; scrollRoot: RefObject<HTMLElement | null>; t: Translate; locale: Locale }) {
   const entry = findComponent(id);
   const doc = pilotDocs[id];
-  const examples = pilotExamples[id];
+  const hasExamples = hasComponentExamples(id);
+  const [examples, setExamples] = useState<readonly PilotExample[] | undefined>(() => getCachedExamples(id));
+  const [aiCopied, setAiCopied] = useState(false);
+  const aiTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => { if (aiTimerRef.current !== undefined) window.clearTimeout(aiTimerRef.current); }, []);
+  useEffect(() => { setAiCopied(false); }, [id]);
+
+  useEffect(() => {
+    const cached = getCachedExamples(id);
+    if (cached) {
+      setExamples(cached);
+      return;
+    }
+    setExamples(undefined);
+    if (!hasExamples) return;
+    let cancelled = false;
+    void loadComponentExamples(id).then(loaded => {
+      if (!cancelled) setExamples(loaded);
+    });
+    return () => { cancelled = true; };
+  }, [id, hasExamples]);
+
   const showPlayground = Boolean(entry && hasComponentPlayground(entry.id));
   const related = (doc?.related ?? []).map(relatedId => findComponent(relatedId)).filter((item): item is ComponentEntry => Boolean(item));
   const sectionIds = [
@@ -38,7 +63,7 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
   ];
   const { outlineOpen, setOutlineOpen, activeSection, scrollToSection } = useDocOutline({ sectionIds, section, scrollRoot, id });
 
-  if (!entry || !entry.detail || !doc || !examples) {
+  if (!entry || !entry.detail || !doc || !hasExamples) {
     return <section className="component-doc">
       <PageHeader title={t('组件未找到', 'Component not found')} back={{ href: '#/catalog', label: t('组件目录', 'Component catalog') }} />
       <p className="component-doc__summary">{t('这个组件还没有独立文档页，或链接已过期。', 'This component does not have a dedicated page yet, or the link is out of date.')}</p>
@@ -69,6 +94,20 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
       }
     }} />;
 
+  async function handleCopyAiContext() {
+    if (!entry || !doc) return;
+    try {
+      const loadedExamples = examples ?? (hasExamples ? await loadComponentExamples(entry.id) : undefined);
+      const markdown = buildComponentAiContext(entry, doc, loadedExamples?.[0], locale);
+      await copyText(markdown);
+      setAiCopied(true);
+      if (aiTimerRef.current !== undefined) window.clearTimeout(aiTimerRef.current);
+      aiTimerRef.current = window.setTimeout(() => setAiCopied(false), 1800);
+    } catch {
+      setAiCopied(false);
+    }
+  }
+
   return <section className="component-doc" data-component={entry.id}>
     <PageHeader title={entry.name}
       breadcrumb={[
@@ -77,6 +116,14 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
       ]}
       breadcrumbLabel={t('面包屑导航', 'Breadcrumb')}
       actions={<div className="component-doc__actions">
+        <Button
+          size="sm"
+          variant="secondary"
+          data-copy-ai-context=""
+          onClick={handleCopyAiContext}>
+          {aiCopied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+          {aiCopied ? t('已复制 AI 上下文', 'Copied AI context') : t('复制 AI 上下文', 'Copy AI context')}
+        </Button>
         <IconButton className="component-doc__outline-trigger" label={t('本页内容', 'On this page')} title={t('本页内容', 'On this page')}
           aria-haspopup="dialog" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(true)}><ListTree /></IconButton>
         <StatusBadge className={`component-doc__status${entry.status === 'preview' ? ' is-preview' : ''}`}
@@ -106,7 +153,7 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
 
         <section className="doc-section" aria-labelledby="doc-examples">
           <h2 id="doc-examples">{t('示例', 'Examples')}</h2>
-          {examples.map(example => {
+          {examples ? examples.map(example => {
             const title = locale === 'en' ? example.titleEn : example.title;
             return <article className="doc-example" key={`${entry.id}-${example.id}`} data-example={example.id}>
               <div className="doc-example__head">
@@ -118,7 +165,7 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
                 <DocCode code={example.code} html={highlightedCode[`${entry.id}/${example.id}`]} label={t(`复制 ${example.title} 代码`, `Copy ${title} code`)} t={t} />
               </div>
             </article>;
-          })}
+          }) : <div className="page-loading"><Spin size="sm" tip={t('正在加载示例…', 'Loading examples…')} /></div>}
         </section>
 
         <section className="doc-section" aria-labelledby="doc-api">

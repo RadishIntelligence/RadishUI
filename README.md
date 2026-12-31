@@ -2,19 +2,18 @@
 
 Radish 家族共享设计系统：集中维护视觉基础、通用组件与可运行的界面范例，让设计改进通过版本升级服务多个产品。
 
-RadishUI 展示站是设计系统与演示工作台的统一 Web 入口，包含 Bento 实景首页、全站浮动 Theme Studio、站点搜索、视觉基础、70 条目可视缩略图组件目录、交互式 Props Playground、企业级综合演练场、模式目录、图标参考、变更记录、平台与接入，以及资源库、文档与偏好设置三页 Workbench 演示工作台。本地 `dev` 现已覆盖 **70 个目录条目**（56 个组件与 14 个页面/全局原语；按站内真实页面采用诚实分为 49 内部稳定 / 21 预览），后续顺位见[当前规划](docs/planning/current.md)。Flutter 暂为预留目录。
+展示站将设计系统与 Workbench 放在一个 Web 入口。可从组件目录查阅双语 API，在 Theme Studio 和 Props Playground 试用主题与参数，通过模式页和综合演练场查看组合，再到资源库、文档和偏好页验证实际用法。Flutter 适配暂缓，边界见[规划文档](docs/planning/flutter-boundary.md)。
 
-React 组件和语义 token 的首版 `26.12.1` 已通过受限 GitHub Packages 发布。认证、安装与支持范围见 [RadishUI 26.12.1 发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)。
+React 组件和语义 token 通过受限 GitHub Packages 发行。最近确认的版本为 [`26.12.2`](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)。工作区文档反映最新代码，使用前核对消费方锁文件和对应发行说明。
 
-组件站 1.0（P0–P5）已于 2026-11-25 内部收口；2026-12-19 至 2026-12-26 期间，本地 `dev` 在零新增运行依赖前提下（内置 29 个基础 UI SVG 图标与纯原生 `Intl` 日期引擎）陆续完成 [F-04 框架级演进（M1–M3）](docs/features/v2-framework-evolution.md)、[F-05 Antd 级高标准组件库建设（Phase 1–6）](docs/features/antd-parity-roadmap.md)、8 项高频组件采用深化（49 内部稳定 / 21 预览）、活跃源码体量超标清零、模式库（6 项）与 Props Playground（32 项）扩展、Node 24 纯逻辑单测门禁（`test:react` 15/15）与 21 项预览组件无障碍/键盘打磨，并完成 Chrome（59/59）、Firefox 159.0.1 与 Safari 27.3 跨端验证及真实 200% 整页缩放实测。目标下一版受限发行已定为 `26.12.2`（`v26.12.2-release`），实际发版、外部采用、Flutter 与部署仍按任务另行确认。
+[中文](apps/docs/public/llms.txt)与[英文](apps/docs/public/llms-en.txt)机器说明列出工作区版本、最近确认发行和各条目状态。[内部稳定](docs/features/component-quality.md)表示本站真实页面采用。[产品升级](docs/features/product-adoption.md)按具体版本、页面和回滚路径独立验证。另见[平台与验收边界](docs/architecture/overview.md#平台边界)和[当前规划](docs/planning/current.md)。
 
 ## 项目结构
 
 ```text
 apps/docs/            React + Vite 组件目录、文档与展示
-packages/tokens/      JSON token 来源与生成的 CSS
+packages/tokens/      JSON token 来源与多格式产物（CSS / Tailwind v4 / DTCG / TS）
 packages/react/       React 组件与样式
-packages/flutter/     Flutter 接入边界，尚无可运行包
 scripts/              仓库、模型、token 与第三方声明检查
 docs/                 规划、架构、协作、部署与开发记录
 ```
@@ -34,7 +33,7 @@ npm run dev
 npm run build
 ```
 
-构建包含仓库与治理自测、复合组件纯逻辑单测（`test:react`）、工作面模型测试、目录契约测试、token 与第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建。`npm run pack:verify` 检查两份 tarball。发行批次在干净工作区用 `npm run release:check -- --publish --expect-version <version>` 校验包契约。修改 token 后执行 `npm run tokens:generate`，调整运行时依赖后执行 `npm run notices:generate`。
+构建包含仓库与治理自测、复合组件纯逻辑与 WCAG 对比度单测（`test:react`）、工作面与交互调度测试、目录契约测试、token 与第三方声明核对、TypeScript 和 Vite 静态构建，输出为 `apps/docs/dist`。组件包产物用 `npm run build:packages` 构建，`npm run test:ssr` 在无 DOM 的 Node 24 环境下验证 71 项组件 SSR 烟雾与按模块 `'use client'` 边界，`npm run release:check` 与 `npm run pack:verify` 核对双包契约与 tarball。发行批次在干净工作区用 `npm run release:check -- --publish --expect-version <version>` 校验包契约。修改 token 后执行 `npm run tokens:generate`，调整运行时依赖后执行 `npm run notices:generate`。
 
 ## 协作与接入
 
@@ -48,7 +47,7 @@ npm run build
 
 ## 文档与托管
 
-在线工程预览 [ui.radishx.com](https://ui.radishx.com/) 由 `master` 自动部署。生产版本与核验见[部署说明](docs/deployment/hosting.md#2026-11-08-单一-web-入口晋级)，页面实现与验收见[三代表页专题](docs/features/workbench-preview.md)。
+[展示站](https://ui.radishx.com/) 由 `master` 自动部署。[生产记录](docs/deployment/hosting.md#production-evidence)绑定对应提交。工作区可能含发行后的页面改动，组件消费说明见 [React](packages/react/README.md) 与 [tokens](packages/tokens/README.md)。
 
 [整体规划](docs/planning/roadmap.md) · [专题地图](docs/planning/topics.md) · [当前规划](docs/planning/current.md) · [文档索引](docs/README.md) · [架构](docs/architecture/overview.md) · [协作方式](docs/development/collaboration.md) · [仓库治理](docs/development/repository-governance.md) · [设计系统契约](docs/development/design-system.md) · [版本策略](docs/development/versioning.md) · [贡献指南](CONTRIBUTING.md) · [部署说明](docs/deployment/hosting.md)
 

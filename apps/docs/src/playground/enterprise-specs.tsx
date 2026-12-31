@@ -97,7 +97,7 @@ function DataTableStage({ state, locale }: { state: PlaygroundState; locale: Loc
     : { ready: 'Ready', review: 'Review', failed: 'Failed' };
 
   const columns: readonly DataTableColumn<TaskRow>[] = [
-    { key: 'name', title: zh ? '任务' : 'Task', dataIndex: 'name', sortable: true },
+    { key: 'name', title: zh ? '任务' : 'Task', dataIndex: 'name', sortable: true, hideable: false },
     {
       key: 'status',
       title: zh ? '状态' : 'Status',
@@ -129,6 +129,7 @@ function DataTableStage({ state, locale }: { state: PlaygroundState; locale: Loc
       rowKey="id"
       density={state.density as TableDensity}
       loading={Boolean(state.loading)}
+      columnVisibility={Boolean(state.columnVisibility)}
       emptyText={zh ? '暂无匹配任务记录' : 'No matching task records'}
       rowSelection={state.selectable ? {
         selectedRowKeys: selected,
@@ -362,7 +363,7 @@ export const enterprisePlaygrounds: Record<string, PlaygroundSpec> = {
   },
 
   'data-table': {
-    defaults: { density: 'standard', loading: false, selectable: true, empty: false },
+    defaults: { density: 'standard', loading: false, selectable: true, columnVisibility: true, empty: false },
     controls: [
       {
         key: 'density', kind: 'select', zh: '行高密度', en: 'Density',
@@ -370,6 +371,7 @@ export const enterprisePlaygrounds: Record<string, PlaygroundSpec> = {
       },
       { key: 'loading', kind: 'boolean', zh: '加载遮罩', en: 'Loading' },
       { key: 'selectable', kind: 'boolean', zh: '行多选', en: 'Row selection' },
+      { key: 'columnVisibility', kind: 'boolean', zh: '列显隐工具栏', en: 'Column visibility' },
       { key: 'empty', kind: 'boolean', zh: '空数据态', en: 'Empty data' },
     ],
     render: (state, _setState, locale) => <DataTableStage state={state} locale={locale} />,
@@ -377,6 +379,7 @@ export const enterprisePlaygrounds: Record<string, PlaygroundSpec> = {
       ['label', '任务列表'],
       ['density', s.density, 'standard'],
       ['loading', s.loading, false],
+      ['columnVisibility', s.columnVisibility, false],
     ])} columns={columns} data={${s.empty ? '[]' : 'rows'}} rowKey="id"${
       s.selectable ? ' rowSelection={{ selectedRowKeys, onChange }}' : ''
     } />`,
@@ -387,8 +390,10 @@ export const enterprisePlaygrounds: Record<string, PlaygroundSpec> = {
       value: '2026-12-25',
       surface: 'outline',
       weekStartsOn: '1',
+      allowInput: false,
       showToday: true,
       clearable: true,
+      readOnly: false,
       disabled: false,
     },
     controls: [
@@ -400,8 +405,10 @@ export const enterprisePlaygrounds: Record<string, PlaygroundSpec> = {
         key: 'weekStartsOn', kind: 'select', zh: '周起始日', en: 'Week starts on',
         options: [{ value: '1', label: '1 (Mon)' }, { value: '0', label: '0 (Sun)' }],
       },
+      { key: 'allowInput', kind: 'boolean', zh: '允许手输', en: 'Allow input' },
       { key: 'showToday', kind: 'boolean', zh: '今天快捷项', en: 'Show today' },
       { key: 'clearable', kind: 'boolean', zh: '可清除', en: 'Clearable' },
+      { key: 'readOnly', kind: 'boolean', zh: '只读', en: 'Read-only' },
       { key: 'disabled', kind: 'boolean', zh: '禁用', en: 'Disabled' },
     ],
     render: (state, setState, locale) => <div style={{ width: 'min(100%, 260px)' }}>
@@ -411,8 +418,10 @@ export const enterprisePlaygrounds: Record<string, PlaygroundSpec> = {
         onValueChange={next => setState({ value: next ?? '' })}
         surface={state.surface as 'outline' | 'filled'}
         weekStartsOn={Number(state.weekStartsOn) as 0 | 1}
+        allowInput={Boolean(state.allowInput)}
         showToday={Boolean(state.showToday)}
         clearable={Boolean(state.clearable)}
+        readOnly={Boolean(state.readOnly)}
         disabled={Boolean(state.disabled)}
       />
     </div>,
@@ -420,8 +429,10 @@ export const enterprisePlaygrounds: Record<string, PlaygroundSpec> = {
       ['value', String(s.value) || undefined],
       ['surface', s.surface, 'outline'],
       ['weekStartsOn', Number(s.weekStartsOn), 1],
+      ['allowInput', s.allowInput, false],
       ['showToday', s.showToday, true],
       ['clearable', s.clearable, true],
+      ['readOnly', s.readOnly, false],
       ['disabled', s.disabled, false],
     ])} onValueChange={setDate} />`,
   },

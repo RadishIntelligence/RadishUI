@@ -7,7 +7,8 @@ import {
   stepCascaderKeyboard,
 } from './cascaderLogic';
 import { useRadishConfig } from './ConfigProvider';
-import { useFieldContext, type FieldSurface } from './Fields';
+import { useFieldContext, useFormContext, type FieldSurface } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, XIcon } from './Icons';
 
 export interface CascaderOption {
@@ -69,12 +70,13 @@ export function Cascader({
   emptyText,
   clearable = true,
   label,
-  disabled = false,
+  disabled: disabledProp,
   surface = 'outline',
   id,
   className = '',
 }: CascaderProps) {
   const field = useFieldContext();
+  const disabled = resolveSelectionDisabled(disabledProp, useFormContext());
   const { locale } = useRadishConfig();
   const [open, setOpen] = useState(false);
   const [uncontrolled, setUncontrolled] = useState<string[]>(() => [...defaultValue]);

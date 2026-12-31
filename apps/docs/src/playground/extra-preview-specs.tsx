@@ -1,0 +1,271 @@
+import { useState } from 'react';
+import {
+  Accordion,
+  Button,
+  Calendar,
+  ContextMenu,
+  HoverCard,
+  InputOTP,
+  Kbd,
+  Skeleton,
+  StatusBadge,
+  type AccordionItem,
+  type KbdSize,
+  type MenuItem,
+} from '@radishintelligence/radish-ui-react';
+import type { Locale } from '../model';
+import { propsToJsx, type PlaygroundSpec, type PlaygroundState } from './types';
+
+function CalendarStage({ state, locale }: { state: PlaygroundState; locale: Locale }) {
+  const [value, setValue] = useState<string | null>('2026-12-30');
+  const weekStartsOn = Number(state.weekStartsOn) === 0 ? 0 : 1;
+  return <div style={{ display: 'grid', gap: 8, justifyItems: 'center' }}>
+    <Calendar
+      value={value}
+      onValueChange={setValue}
+      weekStartsOn={weekStartsOn}
+      showToday={Boolean(state.showToday)}
+      minDate={Boolean(state.restrictRange) ? '2026-12-05' : undefined}
+      maxDate={Boolean(state.restrictRange) ? '2026-12-28' : undefined}
+      label={locale === 'en' ? 'Release calendar' : '发布日历'}
+    />
+    <span className="doc-example-note">{locale === 'en' ? `Selected: ${value ?? 'None'}` : `当前日期：${value ?? '未选'}`}</span>
+  </div>;
+}
+
+function InputOTPStage({ state, locale }: { state: PlaygroundState; locale: Locale }) {
+  const length = Number(state.length);
+  const [value, setValue] = useState('2408');
+  return <div style={{ display: 'grid', gap: 8, justifyItems: 'center' }}>
+    <InputOTP
+      value={value.slice(0, length)}
+      onValueChange={setValue}
+      length={length}
+      label={locale === 'en' ? 'Verification code' : '一次性验证码'}
+      required={Boolean(state.required)}
+      disabled={Boolean(state.disabled)}
+      error={Boolean(state.hasError) ? (locale === 'en' ? 'Code has expired.' : '验证码已失效，请重新获取。') : undefined}
+    />
+  </div>;
+}
+
+function AccordionStage({ state, locale }: { state: PlaygroundState; locale: Locale }) {
+  const isMultiple = state.type === 'multiple';
+  const items: readonly AccordionItem[] = [
+    {
+      value: 'tokens',
+      label: locale === 'en' ? 'Semantic token layer' : '语义 Token 与级联层',
+      content: locale === 'en'
+        ? 'All component styles live inside @layer radish so consumer overrides remain predictable.'
+        : '全部组件样式收敛在 @layer radish 内，避免压过消费方自定义规则。',
+    },
+    {
+      value: 'ssr',
+      label: locale === 'en' ? 'SSR & module boundaries' : '按模块 ESM 与 SSR 边界',
+      content: locale === 'en'
+        ? 'Client modules emit per-module use client directives while pure display primitives stay server-safe.'
+        : '客户端模块按文件输出 use client 指令，纯展示原语保持服务端安全。',
+    },
+    {
+      value: 'disabled',
+      label: locale === 'en' ? 'Locked archive item' : '只读归档条目',
+      content: locale === 'en' ? 'Disabled section content.' : '禁用项说明内容。',
+      disabled: Boolean(state.disableLast),
+    },
+  ];
+
+  return <div style={{ width: '100%', maxWidth: 420 }}>
+    {isMultiple ? (
+      <Accordion key="multiple" type="multiple" defaultValue={['tokens']} items={items} />
+    ) : (
+      <Accordion
+        key={`single-${String(state.collapsible)}`}
+        type="single"
+        collapsible={Boolean(state.collapsible)}
+        defaultValue="tokens"
+        items={items}
+      />
+    )}
+  </div>;
+}
+
+function ContextMenuStage({ state, locale }: { state: PlaygroundState; locale: Locale }) {
+  const [lastAction, setLastAction] = useState<string>(locale === 'en' ? 'None' : '尚未触发');
+  const items: readonly MenuItem[] = [
+    { id: 'copy', label: locale === 'en' ? 'Copy link' : '复制链接', onSelect: () => setLastAction(locale === 'en' ? 'Copied link' : '已复制链接') },
+    { id: 'rename', label: locale === 'en' ? 'Rename item' : '重命名', onSelect: () => setLastAction(locale === 'en' ? 'Renamed' : '触发重命名') },
+    { id: 'delete', label: locale === 'en' ? 'Delete' : '删除条目', danger: true, separatorBefore: true, onSelect: () => setLastAction(locale === 'en' ? 'Deleted' : '触发删除') },
+  ];
+
+  return <div style={{ display: 'grid', gap: 8, width: '100%', maxWidth: 360 }}>
+    <ContextMenu
+      items={items}
+      label={Boolean(state.showLabel) ? (locale === 'en' ? 'Item actions' : '条目操作') : undefined}
+      disabled={Boolean(state.disabled)}>
+      <div style={{
+        padding: '24px 16px',
+        textAlign: 'center',
+        borderRadius: 'var(--rd-radius-control)',
+        border: '1px dashed var(--rd-border-control)',
+        background: 'var(--rd-bg-surface)',
+        fontSize: 'var(--rd-font-size-sm)',
+      }}>
+        {locale === 'en' ? 'Right-click this surface' : '在此区域右键打开菜单'}
+      </div>
+    </ContextMenu>
+    <span className="doc-example-note">{locale === 'en' ? `Last action: ${lastAction}` : `最近触发：${lastAction}`}</span>
+  </div>;
+}
+
+function HoverCardStage({ state, locale }: { state: PlaygroundState; locale: Locale }) {
+  return <HoverCard
+    side={state.side as 'top' | 'right' | 'bottom' | 'left'}
+    align={state.align as 'start' | 'center' | 'end'}
+    arrow={Boolean(state.arrow)}
+    openDelay={Number(state.openDelay)}
+    trigger={<Button size="sm" variant="secondary">{locale === 'en' ? 'Hover or focus preview' : '悬停或聚焦查看摘要'}</Button>}>
+    <div style={{ display: 'grid', gap: 6, maxWidth: 240 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <strong>@radishintelligence/radish-ui-react</strong>
+        <StatusBadge tone="success">26.12.2</StatusBadge>
+      </div>
+      <span className="doc-example-note">
+        {locale === 'en' ? '70 shared entries with semantic tokens and per-module ESM.' : '70 项共享组件条目、语义 Token 与按模块 ESM 输出。'}
+      </span>
+    </div>
+  </HoverCard>;
+}
+
+function SkeletonStage({ state }: { state: PlaygroundState }) {
+  const width = Number(state.width);
+  const height = Number(state.height);
+  const rows = Number(state.rows);
+  return <div style={{ display: 'grid', gap: 8, width: '100%', maxWidth: 320 }}>
+    {Array.from({ length: rows }, (_, idx) => (
+      <Skeleton
+        key={idx}
+        width={idx === rows - 1 && rows > 1 ? Math.max(80, Math.round(width * 0.72)) : width}
+        height={height}
+      />
+    ))}
+  </div>;
+}
+
+export const extraPreviewPlaygrounds: Record<string, PlaygroundSpec> = {
+  calendar: {
+    defaults: { weekStartsOn: '1', showToday: true, restrictRange: false },
+    controls: [
+      { key: 'weekStartsOn', kind: 'select', zh: '周起始日', en: 'Week starts on', options: [{ value: '1', label: 'Monday (1)' }, { value: '0', label: 'Sunday (0)' }] },
+      { key: 'showToday', kind: 'boolean', zh: '显示今天按钮', en: 'Show today' },
+      { key: 'restrictRange', kind: 'boolean', zh: '限制可选范围', en: 'Min / max range' },
+    ],
+    render: (state, _setState, locale) => <CalendarStage state={state} locale={locale} />,
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['weekStartsOn', Number(state.weekStartsOn), 1],
+        ['showToday', Boolean(state.showToday), true],
+        ['minDate', Boolean(state.restrictRange) ? '2026-12-05' : undefined],
+        ['maxDate', Boolean(state.restrictRange) ? '2026-12-28' : undefined],
+      ]);
+      return `<Calendar value={date} onValueChange={setDate}${attrs} />`;
+    },
+  },
+  'input-otp': {
+    defaults: { length: 6, required: false, disabled: false, hasError: false },
+    controls: [
+      { key: 'length', kind: 'number', zh: '验证码位数', en: 'Length', min: 4, max: 8, step: 1 },
+      { key: 'required', kind: 'boolean', zh: '必填标记', en: 'Required' },
+      { key: 'disabled', kind: 'boolean', zh: '禁用态', en: 'Disabled' },
+      { key: 'hasError', kind: 'boolean', zh: '校验错误态', en: 'Error state' },
+    ],
+    render: (state, _setState, locale) => <InputOTPStage state={state} locale={locale} />,
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['length', Number(state.length), 6],
+        ['required', Boolean(state.required), false],
+        ['disabled', Boolean(state.disabled), false],
+        ['error', Boolean(state.hasError) ? '验证码已失效，请重新获取。' : undefined],
+      ]);
+      return `<InputOTP label="一次性验证码" value={code} onValueChange={setCode}${attrs} />`;
+    },
+  },
+  accordion: {
+    defaults: { type: 'single', collapsible: true, disableLast: false },
+    controls: [
+      { key: 'type', kind: 'select', zh: '展开模式', en: 'Type', options: [{ value: 'single', label: 'single' }, { value: 'multiple', label: 'multiple' }] },
+      { key: 'collapsible', kind: 'boolean', zh: '单选可全部收起', en: 'Collapsible' },
+      { key: 'disableLast', kind: 'boolean', zh: '禁用末项', en: 'Disable last item' },
+    ],
+    render: (state, _setState, locale) => <AccordionStage state={state} locale={locale} />,
+    formatCode: state => {
+      const isMultiple = state.type === 'multiple';
+      const attrs = propsToJsx([
+        ['type', String(state.type), 'single'],
+        ['collapsible', isMultiple ? undefined : Boolean(state.collapsible), false],
+      ]);
+      return `<Accordion${attrs} items={items} />`;
+    },
+  },
+  'context-menu': {
+    defaults: { showLabel: true, disabled: false },
+    controls: [
+      { key: 'showLabel', kind: 'boolean', zh: '显示分组标题', en: 'Group label' },
+      { key: 'disabled', kind: 'boolean', zh: '禁用菜单', en: 'Disabled' },
+    ],
+    render: (state, _setState, locale) => <ContextMenuStage state={state} locale={locale} />,
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['label', Boolean(state.showLabel) ? '条目操作' : undefined],
+        ['disabled', Boolean(state.disabled), false],
+      ]);
+      return `<ContextMenu items={items}${attrs}><div>右键区域</div></ContextMenu>`;
+    },
+  },
+  'hover-card': {
+    defaults: { side: 'bottom', align: 'center', arrow: true, openDelay: 200 },
+    controls: [
+      { key: 'side', kind: 'select', zh: '弹出方位', en: 'Side', options: [{ value: 'top', label: 'top' }, { value: 'right', label: 'right' }, { value: 'bottom', label: 'bottom' }, { value: 'left', label: 'left' }] },
+      { key: 'align', kind: 'select', zh: '对齐方式', en: 'Align', options: [{ value: 'start', label: 'start' }, { value: 'center', label: 'center' }, { value: 'end', label: 'end' }] },
+      { key: 'arrow', kind: 'boolean', zh: '显示箭头', en: 'Arrow' },
+      { key: 'openDelay', kind: 'number', zh: '展开延迟 (ms)', en: 'Open delay (ms)', min: 0, max: 600, step: 50 },
+    ],
+    render: (state, _setState, locale) => <HoverCardStage state={state} locale={locale} />,
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['side', String(state.side), 'bottom'],
+        ['align', String(state.align), 'center'],
+        ['arrow', Boolean(state.arrow), true],
+        ['openDelay', Number(state.openDelay), 300],
+      ]);
+      return `<HoverCard trigger={<Button size="sm">悬停查看</Button>}${attrs}><div>摘要内容</div></HoverCard>`;
+    },
+  },
+  skeleton: {
+    defaults: { width: 240, height: 18, rows: 3 },
+    controls: [
+      { key: 'width', kind: 'number', zh: '宽度 (px)', en: 'Width (px)', min: 100, max: 320, step: 20 },
+      { key: 'height', kind: 'number', zh: '高度 (px)', en: 'Height (px)', min: 12, max: 48, step: 4 },
+      { key: 'rows', kind: 'number', zh: '占位行数', en: 'Rows', min: 1, max: 5, step: 1 },
+    ],
+    render: state => <SkeletonStage state={state} />,
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['width', Number(state.width)],
+        ['height', Number(state.height)],
+      ]);
+      return `<Skeleton${attrs} />`;
+    },
+  },
+  kbd: {
+    defaults: { size: 'md', label: '⌘K' },
+    controls: [
+      {
+        key: 'size', kind: 'select', zh: '尺寸', en: 'Size',
+        options: [{ value: 'sm', label: 'sm' }, { value: 'md', label: 'md' }],
+      },
+      { key: 'label', kind: 'text', zh: '按键文案', en: 'Key label' },
+    ],
+    render: state => <Kbd size={state.size as KbdSize}>{String(state.label || '⌘K')}</Kbd>,
+    formatCode: state => `<Kbd${propsToJsx([['size', state.size, 'md']])}>${String(state.label || '⌘K')}</Kbd>`,
+  },
+};

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import {
-  Button, Card, Form, FormField, type FormLayout, FormList, IconButton, Input, Textarea,
+  Button, Card, DatePicker, Form, FormField, type FormLayout, FormList, IconButton, Input, Select, Switch, Textarea,
   ToggleGroup,
 } from '@radishintelligence/radish-ui-react';
 import type { PilotExample } from '../component-pilot-examples';
@@ -200,6 +200,46 @@ function FormListDemo() {
       )}
     />
     <p className="doc-example-note">当前共 {members.length} 位协作者（最少 1 项，最多 4 项）</p>
+  </div>;
+}
+
+function FormPropagationDemo() {
+  const [mode, setMode] = useState<'editable' | 'readonly' | 'disabled'>('readonly');
+  const [title, setTitle] = useState('RadishUI 发布清单');
+  const [channel, setChannel] = useState('stable');
+  const [date, setDate] = useState<string | null>('2026-12-31');
+  const [notify, setNotify] = useState(true);
+  const [note, setNote] = useState('允许单独编辑备注');
+
+  return <div className="doc-example-stack">
+    <ToggleGroup label="表单模式" value={mode}
+      onValueChange={next => { if (next) setMode(next as 'editable' | 'readonly' | 'disabled'); }}
+      items={[
+        { value: 'editable', label: '可编辑' },
+        { value: 'readonly', label: '整表只读' },
+        { value: 'disabled', label: '整表禁用' },
+      ]} />
+    <Form disabled={mode === 'disabled'} readOnly={mode === 'readonly'} onValidSubmit={() => {}}>
+      <FormField label="发布名称">
+        <Input value={title} onChange={event => setTitle(event.target.value)} />
+      </FormField>
+      <FormField label="通道">
+        <Select value={channel} onValueChange={setChannel} options={[
+          { value: 'stable', label: '稳定通道' },
+          { value: 'preview', label: '预览通道' },
+        ]} />
+      </FormField>
+      <FormField label="目标日期">
+        <DatePicker allowInput value={date} onValueChange={setDate} />
+      </FormField>
+      <div className="doc-example-row">
+        <Switch checked={notify} onCheckedChange={setNotify} aria-label="同步通知团队" />
+        <span className="doc-example-note">同步通知团队</span>
+      </div>
+      <FormField label="覆写例外（始终可编辑）">
+        <Input disabled={false} readOnly={false} value={note} onChange={event => setNote(event.target.value)} />
+      </FormField>
+    </Form>
   </div>;
 }
 
@@ -455,6 +495,19 @@ function validate() {
   )}
 />`,
       preview: <FormListDemo />,
+    },
+    {
+      id: 'propagation',
+      title: '表单级 disabled / readOnly 透传',
+      titleEn: 'Form-level disabled and readOnly propagation',
+      description: '在 Form 上统一设置 disabled 或 readOnly，自动透传到各类字段控件；子控件显式传入属性时优先生效。',
+      descriptionEn: 'Set disabled or readOnly once on Form to propagate across field controls; explicit child props always take precedence.',
+      code: `<Form readOnly={isReadOnly} disabled={isDisabled}>
+  <FormField label="发布名称"><Input value={title} onChange={onTitleChange} /></FormField>
+  <FormField label="通道"><Select value={channel} onValueChange={setChannel} options={channels} /></FormField>
+  <FormField label="覆写例外"><Input disabled={false} readOnly={false} value={note} onChange={onNoteChange} /></FormField>
+</Form>`,
+      preview: <FormPropagationDemo />,
     },
   ],
   'icon-button': [

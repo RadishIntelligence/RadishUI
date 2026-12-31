@@ -3,7 +3,8 @@ import { Popover as PopoverPrimitive } from 'radix-ui';
 import { CalendarMonthGrid } from './Calendar';
 import { useRadishConfig } from './ConfigProvider';
 import { addMonths, formatMonthYearHeader, orderDateRange, parseIsoDate, stepCalendarGridDate, todayIsoDate, type CalendarCell } from './dateUtils';
-import { useFieldContext, type FieldSurface } from './Fields';
+import { useFieldContext, useFormContext, type FieldSurface } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon, XIcon } from './Icons';
 
 export type DateRange = readonly [string, string];
@@ -63,12 +64,13 @@ export function DateRangePicker({
   endPlaceholder,
   clearable = true,
   label,
-  disabled = false,
+  disabled: disabledProp,
   surface = 'outline',
   id,
   className = '',
 }: DateRangePickerProps) {
   const field = useFieldContext();
+  const disabled = resolveSelectionDisabled(disabledProp, useFormContext());
   const { locale } = useRadishConfig();
   const [open, setOpen] = useState(false);
   const [uncontrolled, setUncontrolled] = useState<DateRange | null>(defaultValue);
@@ -223,6 +225,12 @@ export function DateRangePicker({
         sideOffset={6}
         collisionPadding={12}
         onCloseAutoFocus={event => {
+          const active = document.activeElement;
+          const content = event.currentTarget instanceof Node ? event.currentTarget : null;
+          if (active && active !== document.body && active !== triggerRef.current && (!content || !content.contains(active))) {
+            event.preventDefault();
+            return;
+          }
           if (triggerRef.current?.isConnected) {
             event.preventDefault();
             triggerRef.current.focus({ preventScroll: true });

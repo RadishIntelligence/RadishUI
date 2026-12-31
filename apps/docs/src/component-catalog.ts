@@ -10,7 +10,7 @@ export interface ComponentEntry {
   /** 英文摘要，与 `summary` 同源维护；英文切换下由目录、组件页与搜索展示。 */
   summaryEn: string;
   /**
-   * 生命周期来源：`stable` 已被工作台或站内真实页面采用；`preview` 只有组件页示例。
+   * `stable` 已被工作台或站内真实页面采用。`preview` 尚无真实页面采用，示例和演练场不计入。
    * `test:catalog` 扫描站内真实页面的导入，保持状态与实际承载一致。
    */
   status: ComponentStatus;
@@ -83,7 +83,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Searchable single-select combobox supporting groups, keyword filtering, keyboard navigation, and FormField context.',
   },
   {
-    id: 'multi-select', name: 'MultiSelect', group: 'fields', status: 'preview', detail: true,
+    id: 'multi-select', name: 'MultiSelect', group: 'fields', status: 'stable', detail: true,
     summary: '可搜索多选标签下拉，支持分组过滤、+N 溢出折叠、Backspace 回删末项、一键清空与 FormField 关联。',
     summaryEn: 'Searchable multi-select tag dropdown with grouped filtering, +N overflow folding, Backspace removal, one-click clear, and FormField context.',
   },
@@ -113,7 +113,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Single-date picker built on Calendar with ISO local date values, disabled bounds, custom formatting, and one-click clear.',
   },
   {
-    id: 'date-range-picker', name: 'DateRangePicker', group: 'fields', status: 'preview', detail: true,
+    id: 'date-range-picker', name: 'DateRangePicker', group: 'fields', status: 'stable', detail: true,
     summary: '双月联动日期区间选择器，支持悬停区间预览、快捷预设、自动起止排序与窄屏单月自适应。',
     summaryEn: 'Dual-month date range picker with hover preview highlighting, preset shortcuts, automatic endpoint ordering, and narrow-screen fallback.',
   },
@@ -156,6 +156,11 @@ export const componentCatalog: readonly ComponentEntry[] = [
     id: 'tag', name: 'Tag', group: 'selection', status: 'stable', detail: true,
     summary: '中性标签文本；纯展示，状态语义用 StatusBadge 而不是 Tag。',
     summaryEn: 'Neutral tag text; purely presentational, so use StatusBadge rather than Tag for status semantics.',
+  },
+  {
+    id: 'kbd', name: 'Kbd', group: 'selection', status: 'stable', detail: true,
+    summary: '键盘快捷键帽原语，采用原生 <kbd> 与等宽字体，支持 sm / md 尺寸与明暗/高对比语义。',
+    summaryEn: 'Keyboard shortcut cap primitive using native <kbd> with monospace styling, sm / md sizes, and light, dark, and high-contrast semantics.',
   },
   {
     id: 'toggle-group', name: 'ToggleGroup', group: 'selection', status: 'stable', detail: true,
@@ -208,7 +213,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Confirmation built on Dialog; initial focus is on cancel, and loading blocks dismissal.',
   },
   {
-    id: 'accordion', name: 'Accordion', group: 'feedback', status: 'preview', detail: true,
+    id: 'accordion', name: 'Accordion', group: 'feedback', status: 'stable', detail: true,
     summary: '单选 / 多选折叠面板；标题按钮与内容区域由 Radix 维护。',
     summaryEn: 'Single- or multiple-open accordion; Radix maintains the trigger buttons and content regions.',
   },
@@ -233,7 +238,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Inline popover confirmation supporting warning, danger, and info tones plus automatic async Promise loading states.',
   },
   {
-    id: 'context-menu', name: 'ContextMenu', group: 'feedback', status: 'preview', detail: true,
+    id: 'context-menu', name: 'ContextMenu', group: 'feedback', status: 'stable', detail: true,
     summary: '右键上下文菜单，复用 MenuItem 契约（图标、链接、禁用、危险与分隔线）与对称进出动效。',
     summaryEn: 'Right-click context menu sharing the MenuItem contract (icons, links, disabled, danger, separators) and symmetric overlay motion.',
   },
@@ -258,7 +263,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Outcome status view with built-in icons for success, info, warning, error, 404, 403, and 500 plus actions and detail content.',
   },
   {
-    id: 'skeleton', name: 'Skeleton', group: 'feedback', status: 'preview', detail: true,
+    id: 'skeleton', name: 'Skeleton', group: 'feedback', status: 'stable', detail: true,
     summary: '静态占位，aria-hidden；由外层 aria-busy / status 说明加载中。',
     summaryEn: 'Static placeholder with aria-hidden; the surrounding aria-busy / status communicates loading.',
   },
@@ -303,7 +308,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Inline command list and ⌘K CommandDialog palette with grouping, shortcut hints, keyboard navigation, and scroll-safe focus return.',
   },
   {
-    id: 'steps', name: 'Steps', group: 'navigation', status: 'preview', detail: true,
+    id: 'steps', name: 'Steps', group: 'navigation', status: 'stable', detail: true,
     summary: '多步骤流程条：支持水平 / 垂直 / 点状形态、错误与完成状态、可点击切换及窄屏自动纵向折叠。',
     summaryEn: 'Multi-step progress indicator supporting horizontal, vertical, and dot variants, error/finish states, step click navigation, and mobile stacking.',
   },
@@ -338,7 +343,7 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Hierarchical tree view with expand motion, cascaded check/indeterminate state, search highlighting, and full tree keyboard navigation.',
   },
   {
-    id: 'data-table', name: 'DataTable', group: 'primitives', status: 'preview', detail: true,
+    id: 'data-table', name: 'DataTable', group: 'primitives', status: 'stable', detail: true,
     summary: '声明式企业级数据表格：支持列排序、表头筛选、左右固定列、行多选、可展开行、树形子行与内置空态/加载态。',
     summaryEn: 'Declarative data table engine with sorting, column filters, left/right fixed columns, row selection, expandable rows, tree rows, and built-in loading/empty states.',
   },

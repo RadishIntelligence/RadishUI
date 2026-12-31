@@ -1,4 +1,11 @@
+---
+maintenance: frozen
+status: done
+---
+
 # F-05 Antd 级高标准组件库长期建设计划（Phase 1–6）
+
+> 历史记录。F-05 记录 2026-12-22 至 23 日 Phase 1–6 的实施和验收。目录状态按 [C-03](component-quality.md) 判定，示例维护见 [E-03](component-site-1.md)。本文中的版本、数量和后续事项均按当时范围理解。
 
 2026-12-22 立项：按萝卜SAMA 战略决定，RadishUI 不再满足于轻量基础组件集，而是正式进入长期深度建设周期——**以 Ant Design（antd）的企业级能力广度与工程深度为功能标尺，结合既有高审美参考体系（shadcn/ui、Radix Themes、Linear / Vercel Geist、HeroUI Pro、beUI Pro、Bencho、BoardUI）的视觉材质与物理动效，打磨旗舰级 React 设计系统与组件库**。
 

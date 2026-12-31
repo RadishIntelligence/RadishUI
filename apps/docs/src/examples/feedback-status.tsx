@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 import {
-  Avatar, AvatarGroup, Badge, Button, Card, DescriptionList, Empty, InlineAlert, Progress, Result,
+  Avatar, AvatarGroup, Badge, Button, Card, DescriptionList, Empty, InlineAlert, Kbd, Progress, Result,
   Skeleton, Spin, StatusBadge, Tag, Toast, toast,
 } from '@radishintelligence/radish-ui-react';
 import type { PilotExample } from '../component-pilot-examples';
@@ -216,10 +216,17 @@ function SpinDelay() {
   const [loading, setLoading] = useState(false);
   return <div className="doc-example-stack">
     <div className="doc-example-row">
-      <Button size="sm" variant="secondary" onClick={() => setLoading(v => !v)}>{loading ? '关闭加载' : '延迟 300ms 显示'}</Button>
+      <Button size="sm" variant="secondary" disabled={loading} onClick={() => setLoading(true)}>
+        {loading ? '等待响应中…' : '延迟 400ms 显示'}
+      </Button>
     </div>
-    <Spin spinning={loading} delay={300} tip="等待响应…">
-      <Card tone="muted" padding="sm"><span className="doc-example-note">短于 300ms 的请求不会触发遮罩闪烁。</span></Card>
+    <Spin
+      spinning={loading}
+      delay={400}
+      tip="等待响应…"
+      action={<Button size="sm" variant="secondary" onClick={() => setLoading(false)}>取消等待</Button>}
+    >
+      <Card tone="muted" padding="sm"><span className="doc-example-note">短于 400ms 的请求不触发遮罩闪烁；进入等待后可通过取消入口立即停止。</span></Card>
     </Spin>
   </div>;
 }
@@ -307,6 +314,31 @@ function TagLong() {
 
 function TagInline() {
   return <p>筛选条件：<Tag>文档</Tag> <Tag>清单</Tag>，共 2 项。</p>;
+}
+
+function KbdBasic() {
+  return <div className="doc-example-row">
+    <Kbd>⌘</Kbd>
+    <Kbd>K</Kbd>
+    <Kbd>Shift</Kbd>
+    <Kbd>Enter</Kbd>
+    <Kbd>Esc</Kbd>
+  </div>;
+}
+
+function KbdSizes() {
+  return <div className="doc-example-row">
+    <Kbd size="sm">⌘K</Kbd>
+    <Kbd size="md">⌘K</Kbd>
+    <Kbd size="sm">Ctrl</Kbd>
+    <Kbd size="md">Ctrl</Kbd>
+  </div>;
+}
+
+function KbdInline() {
+  return <p className="doc-example-note">
+    按 <Kbd size="sm">⌘</Kbd> + <Kbd size="sm">K</Kbd> 打开快捷命令面板，按 <Kbd size="sm">Esc</Kbd> 关闭并返回焦点。
+  </p>;
 }
 
 function StatusBadgeTones() {
@@ -685,6 +717,46 @@ const [count, setCount] = useState(0);
       preview: <TagInline />,
     },
   ],
+  kbd: [
+    {
+      id: 'basic',
+      title: '常用按键与组合键',
+      titleEn: 'Common keys and chords',
+      description: '使用原生 <kbd> 呈现单键或组合键帽，自动遵循明暗与高对比语义。',
+      descriptionEn: 'Uses native <kbd> to render individual keys or key chords with light, dark, and high-contrast styling.',
+      code: `<div>
+  <Kbd>⌘</Kbd>
+  <Kbd>K</Kbd>
+  <Kbd>Shift</Kbd>
+  <Kbd>Enter</Kbd>
+  <Kbd>Esc</Kbd>
+</div>`,
+      preview: <KbdBasic />,
+    },
+    {
+      id: 'sizes',
+      title: '尺寸档位',
+      titleEn: 'Sizes',
+      description: 'md 用于常规快捷键说明，sm 适合嵌入菜单项、工具栏与行内文本。',
+      descriptionEn: 'Use md for shortcut guides and sm inside menu items, toolbars, and inline text.',
+      code: `<div>
+  <Kbd size="sm">⌘K</Kbd>
+  <Kbd size="md">⌘K</Kbd>
+  <Kbd size="sm">Ctrl</Kbd>
+  <Kbd size="md">Ctrl</Kbd>
+</div>`,
+      preview: <KbdSizes />,
+    },
+    {
+      id: 'inline',
+      title: '行内快捷键提示',
+      titleEn: 'Inline shortcut hints',
+      description: '与正文混排时垂直居中，辅助说明键盘操作路径。',
+      descriptionEn: 'Aligns cleanly with inline copy to hint at keyboard workflows.',
+      code: `<p>按 <Kbd size="sm">⌘</Kbd> + <Kbd size="sm">K</Kbd> 打开快捷命令面板，按 <Kbd size="sm">Esc</Kbd> 关闭。</p>`,
+      preview: <KbdInline />,
+    },
+  ],
   'status-badge': [
     {
       id: 'tones',
@@ -797,11 +869,16 @@ const [count, setCount] = useState(0);
     },
     {
       id: 'delay',
-      title: '延迟防闪烁',
-      titleEn: 'Anti-flicker delay',
-      description: '设置 delay（毫秒）使快速完成的请求不出现短暂闪屏。',
-      descriptionEn: 'Set delay in milliseconds so fast requests do not flash a spinner.',
-      code: `<Spin spinning={loading} delay={300} tip="等待响应…">
+      title: '400ms 防闪烁与取消入口',
+      titleEn: '400ms anti-flicker delay & cancel action',
+      description: '按家族动效规范设置 delay={400} 避免短请求闪烁，并通过 action 提供遮罩内可聚焦的取消入口。',
+      descriptionEn: 'Use delay={400} per family motion rules to avoid flashing on fast responses, and pass action for a focusable cancel button inside the overlay.',
+      code: `<Spin
+  spinning={loading}
+  delay={400}
+  tip="等待响应…"
+  action={<Button size="sm" variant="secondary" onClick={() => setLoading(false)}>取消等待</Button>}
+>
   <Card tone="muted" padding="sm">内容区域</Card>
 </Spin>`,
       preview: <SpinDelay />,

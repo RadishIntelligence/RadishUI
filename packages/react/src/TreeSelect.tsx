@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Popover as PopoverPrimitive } from 'radix-ui';
 import { useRadishConfig } from './ConfigProvider';
-import { useFieldContext, type FieldSurface } from './Fields';
+import { useFieldContext, useFormContext, type FieldSurface } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 import { ChevronDownIcon, XIcon } from './Icons';
 import { Tree, type TreeNode } from './Tree';
 import { flattenTreeLabels, removeTreeSelectKey, toTreeKeyArray } from './treeLogic';
@@ -51,12 +52,13 @@ export function TreeSelect({
   placeholder,
   clearable = true,
   label,
-  disabled = false,
+  disabled: disabledProp,
   surface = 'outline',
   id,
   className = '',
 }: TreeSelectProps) {
   const field = useFieldContext();
+  const disabled = resolveSelectionDisabled(disabledProp, useFormContext());
   const { locale } = useRadishConfig();
   const [open, setOpen] = useState(false);
   const [uncontrolled, setUncontrolled] = useState<string[]>(() => toTreeKeyArray(defaultValue));

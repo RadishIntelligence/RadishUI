@@ -3,7 +3,8 @@ import { Popover as PopoverPrimitive } from 'radix-ui';
 import { Button } from './Button';
 import { useRadishConfig } from './ConfigProvider';
 import { buildTimeStepList, formatTimeString, nearestStepValue, pad2, parseTimeString } from './dateUtils';
-import { useFieldContext, type FieldSurface } from './Fields';
+import { useFieldContext, useFormContext, type FieldSurface } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 import { ClockIcon, XIcon } from './Icons';
 
 export interface TimePickerProps {
@@ -51,12 +52,13 @@ export function TimePicker({
   placeholder,
   clearable = true,
   label,
-  disabled = false,
+  disabled: disabledProp,
   surface = 'outline',
   id,
   className = '',
 }: TimePickerProps) {
   const field = useFieldContext();
+  const disabled = resolveSelectionDisabled(disabledProp, useFormContext());
   const { locale } = useRadishConfig();
   const [open, setOpen] = useState(false);
   const [uncontrolled, setUncontrolled] = useState<string | null>(defaultValue);

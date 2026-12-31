@@ -1,4 +1,11 @@
+---
+maintenance: frozen
+status: done
+---
+
 # 最小工程与首次部署
+
+> 历史记录。G-03 只记录 P0 初始化和首次部署。现行规则见[仓库治理](../development/repository-governance.md)、[托管](../deployment/hosting.md)与[发行](release.md)。本文中的版本、数量和后续事项均按当时范围理解。
 
 归属：[G：工程协作与交付](../planning/topics.md#engineering)，子专题 G-03；这是已完成的 P0 跨专题集成基线，验收事实见 [2026-W45](../devlogs/2026-W45.md)。本次文档整合不重开初始化任务。后续 token、Button、展示和部署的详细变更分别由专题地图指定来源维护，不在这里复制新任务状态。
 

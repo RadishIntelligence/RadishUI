@@ -5,11 +5,15 @@ export interface DataTableSortState {
   direction: DataTableSortDirection;
 }
 
+export type DataTableFilterValues = Record<string, string[]>;
+
 export interface DataTableColumnLogic<T = Record<string, unknown>> {
   key: string;
   dataIndex?: keyof T & string;
   sorter?: (a: T, b: T) => number;
   onFilter?: (value: string, record: T) => boolean;
+  hideable?: boolean;
+  defaultHidden?: boolean;
 }
 
 export interface FlattenedDataRow<T> {
@@ -48,6 +52,22 @@ export function nextSortState(prev: DataTableSortState, colKey: string): DataTab
   return { key: '', direction: 'none' };
 }
 
+export function updateFilterMap(
+  prev: Readonly<Record<string, readonly string[]>>,
+  colKey: string,
+  values: readonly string[],
+): DataTableFilterValues {
+  const next: DataTableFilterValues = {};
+  for (const [key, list] of Object.entries(prev)) {
+    if (key === colKey) continue;
+    const cleaned = [...new Set(list)];
+    if (cleaned.length > 0) next[key] = cleaned;
+  }
+  const normalized = [...new Set(values)];
+  if (normalized.length > 0) next[colKey] = normalized;
+  return next;
+}
+
 export function hasTreeRows<T>(data: readonly T[], childrenColumnName: string): boolean {
   return data.some(record => {
     const childList = (record as Record<string, unknown>)[childrenColumnName];
@@ -60,8 +80,10 @@ export function processDataTableRows<T>(
   columns: readonly DataTableColumnLogic<T>[],
   filterMap: Readonly<Record<string, readonly string[]>>,
   sortState: DataTableSortState,
+  manual = false,
 ): T[] {
   let rows = [...data];
+  if (manual) return rows;
   for (const col of columns) {
     const activeValues = filterMap[col.key];
     if (!activeValues || activeValues.length === 0) continue;
@@ -191,4 +213,46 @@ export function toggleDataTableSelectRow<T>(
     ? (selectedKeySet.has(key) ? [...selectedRowKeys] : [...selectedRowKeys, key])
     : selectedRowKeys.filter(existing => existing !== key);
   return { keys: nextKeys, rows: resolveSelectedRecords(allRecords, nextKeys) };
+}
+
+export function resolveDefaultVisibleColumnKeys<T>(
+  columns: readonly Pick<DataTableColumnLogic<T>, 'key' | 'hideable' | 'defaultHidden'>[],
+): string[] {
+  if (columns.length === 0) return [];
+  const defaults = columns
+    .filter(col => col.hideable === false || !col.defaultHidden)
+    .map(col => col.key);
+  return defaults.length > 0 ? defaults : [columns[0].key];
+}
+
+export function resolveVisibleColumns<C extends Pick<DataTableColumnLogic, 'key' | 'hideable'>>(
+  columns: readonly C[],
+  visibleKeys: readonly string[] | undefined,
+): C[] {
+  if (columns.length === 0) return [];
+  if (visibleKeys === undefined) return [...columns];
+  const keySet = new Set(visibleKeys);
+  const filtered = columns.filter(col => col.hideable === false || keySet.has(col.key));
+  return filtered.length > 0 ? filtered : [columns[0]];
+}
+
+export function toggleVisibleColumnKey<T>(
+  columns: readonly Pick<DataTableColumnLogic<T>, 'key' | 'hideable'>[],
+  currentKeys: readonly string[],
+  targetKey: string,
+  visible: boolean,
+): string[] {
+  const target = columns.find(col => col.key === targetKey);
+  const active = new Set(resolveVisibleColumns(columns, currentKeys).map(col => col.key));
+  if (!target) return columns.filter(col => active.has(col.key)).map(col => col.key);
+  if (visible) {
+    active.add(targetKey);
+  } else if (target.hideable !== false && active.size > 1) {
+    active.delete(targetKey);
+  }
+  return columns.filter(col => active.has(col.key)).map(col => col.key);
+}
+
+export function areColumnKeyListsEqual(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((key, index) => key === b[index]);
 }

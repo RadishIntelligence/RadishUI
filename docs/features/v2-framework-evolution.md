@@ -1,4 +1,11 @@
+---
+maintenance: frozen
+status: done
+---
+
 # F-04 框架级视觉与组件体系演进（M1–M4）
+
+> 历史记录。F-04 的 M1–M3 已完成，M4 并入 [F-05 Phase 6](antd-parity-roadmap.md)。主题与控件的维护入口为 [F-01](token-foundation.md) 和 [C-02](react-workbench-components.md)。本文中的版本、数量和后续事项均按当时范围理解。
 
 2026-12-19 立项：按萝卜SAMA 决定，暂不向更多兄弟项目扩散、暂不启动 Flutter / Tauri，集中把 RadishUI 本体从「工程 Demo 观感」升级到「成熟、克制、富有高级感的产品级 UI 框架」。
 

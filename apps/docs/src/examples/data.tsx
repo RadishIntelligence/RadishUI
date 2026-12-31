@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Copy, ListChecks, Pencil } from 'lucide-react';
 import {
-  Button, Card, DataTable, type DataTableColumn, IconButton, Image, Statistic, StatusBadge, Table,
-  TableSelectCheckbox, TableSortButton, type TableSortDirection, Timeline, type TimelineItem,
-  ToggleGroup, Tree, Typography,
+  Button, Card, DataTable, type DataTableColumn, type DataTableFilterValues, type DataTableSortState,
+  IconButton, Image, Statistic, StatusBadge, Table, TableSelectCheckbox, TableSortButton,
+  type TableSortDirection, Timeline, type TimelineItem, ToggleGroup, Tree, Typography,
 } from '@radishintelligence/radish-ui-react';
 import type { PilotExample } from '../component-pilot-examples';
 import { repoTreeNodes } from './shared';
@@ -199,6 +199,71 @@ function DataTableStatesDemo() {
       data={empty ? [] : packageRows.slice(0, 2)}
       columns={packageColumns.slice(0, 3)}
       emptyText="当前筛选条件下暂无模块记录"
+    />
+  </div>;
+}
+
+function DataTableControlledResponsiveDemo() {
+  const [sort, setSort] = useState<DataTableSortState>({ key: '', direction: 'none' });
+  const [filters, setFilters] = useState<DataTableFilterValues>({});
+  const sortLabel = sort.direction === 'none' ? '默认顺序' : `${sort.key}:${sort.direction}`;
+  const filterEntries = Object.entries(filters);
+  const filterLabel = filterEntries.length === 0
+    ? '无'
+    : filterEntries.map(([key, values]) => `${key}=${values.join(',')}`).join(' · ');
+
+  return <div className="doc-example-stack">
+    <DataTable
+      label="服务端受控与窄容器卡片数据表"
+      rowKey="id"
+      data={packageRows}
+      columns={packageColumns.slice(0, 3)}
+      sort={sort}
+      onSortChange={setSort}
+      filters={filters}
+      onFilterChange={setFilters}
+      manual
+      renderCard={row => (
+        <div style={{ display: 'grid', gap: 4 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <strong>{row.name}</strong>
+            <StatusBadge tone={row.status === '稳定' ? 'success' : 'info'}>{row.status}</StatusBadge>
+          </div>
+          <span className="doc-example-note">{row.layer} · {row.count} 项 · {row.note}</span>
+        </div>
+      )}
+    />
+    <p className="doc-example-note" data-dt-query-summary="">
+      远端查询参数：sort={sortLabel} · filters={filterLabel}
+    </p>
+  </div>;
+}
+
+const visibilityColumns: readonly DataTableColumn<PackageRow>[] = [
+  { key: 'name', title: '模块', dataIndex: 'name', sortable: true, hideable: false },
+  { key: 'layer', title: '分层', dataIndex: 'layer' },
+  { key: 'count', title: '条目数', dataIndex: 'count', align: 'right', sortable: true },
+  {
+    key: 'status',
+    title: '状态',
+    dataIndex: 'status',
+    render: v => <StatusBadge tone={v === '稳定' ? 'success' : 'info'}>{String(v)}</StatusBadge>,
+  },
+  { key: 'note', title: '备注', dataIndex: 'note', defaultHidden: true },
+];
+
+function DataTableColumnVisibilityDemo() {
+  const [visibleKeys, setVisibleKeys] = useState<string[]>(['name', 'layer', 'count', 'status']);
+  return <div className="doc-example-stack">
+    <DataTable
+      label="支持列显隐的数据表"
+      rowKey="id"
+      data={packageRows}
+      columns={visibilityColumns}
+      columnVisibility
+      visibleColumnKeys={visibleKeys}
+      onVisibleColumnKeysChange={setVisibleKeys}
+      toolbar={<span className="doc-example-note">当前显示 {visibleKeys.length} / {visibilityColumns.length} 列</span>}
     />
   </div>;
 }
@@ -495,6 +560,33 @@ export const dataExamples: Record<string, readonly PilotExample[]> = {
       descriptionEn: 'Integrates Spin loading overlays and Empty placeholders out of the box.',
       code: `<DataTable label="状态演示表格" rowKey="id" loading={loading} data={rows} columns={cols} emptyText="当前筛选条件下暂无模块记录" />`,
       preview: <DataTableStatesDemo />,
+    },
+    {
+      id: 'controlled-responsive',
+      title: '服务端受控排序筛选与窄容器卡片降级',
+      titleEn: 'Controlled server-side query and narrow-container card fallback',
+      description: '配合 sort / filters / manual 将排序与筛选交由外部查询处理；传入 renderCard 后在容器宽 ≤ 560px 时自动切换为卡片列表。',
+      descriptionEn: 'Use sort, filters, and manual for server-driven queries; provide renderCard to switch automatically to cards at container width <= 560px.',
+      code: `<DataTable label="服务端受控表格" rowKey="id" data={rows} columns={cols} sort={sort} onSortChange={setSort} filters={filters} onFilterChange={setFilters} manual renderCard={row => <div>{row.name}</div>} />`,
+      preview: <DataTableControlledResponsiveDemo />,
+    },
+    {
+      id: 'column-visibility',
+      title: '列显隐工具栏与受控列配置',
+      titleEn: 'Column visibility toolbar and controlled columns',
+      description: '开启 columnVisibility 后在顶部呈现列设置面板，支持 hideable 锁定核心列、defaultHidden 默认隐藏与一键重置，且至少保留一列可见。',
+      descriptionEn: 'Enable columnVisibility to show a top column settings popover supporting hideable locks, defaultHidden columns, reset, and at-least-one-column protection.',
+      code: `<DataTable
+  label="支持列显隐的数据表"
+  rowKey="id"
+  data={packageRows}
+  columns={visibilityColumns}
+  columnVisibility
+  visibleColumnKeys={visibleKeys}
+  onVisibleColumnKeysChange={setVisibleKeys}
+  toolbar={<span>当前显示 {visibleKeys.length} 列</span>}
+/>`,
+      preview: <DataTableColumnVisibilityDemo />,
     },
   ],
   timeline: [

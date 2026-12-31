@@ -90,6 +90,7 @@ export interface RadishLocale {
     nextDecade: string;
     selectMonth: string;
     selectYear: string;
+    openCalendar: string;
   };
   timePicker: {
     placeholder: string;
@@ -113,6 +114,9 @@ export interface RadishLocale {
     filter: string;
     resetFilter: string;
     applyFilter: string;
+    columns: string;
+    columnVisibility: string;
+    resetColumns: string;
     empty: string;
   };
   transfer: {
@@ -230,6 +234,7 @@ export const zhCN: RadishLocale = {
     nextDecade: '下一十年',
     selectMonth: '选择月份',
     selectYear: '选择年份',
+    openCalendar: '打开日历面板',
   },
   timePicker: {
     placeholder: '请选择时间',
@@ -253,6 +258,9 @@ export const zhCN: RadishLocale = {
     filter: '筛选此列',
     resetFilter: '重置',
     applyFilter: '确定',
+    columns: '列设置',
+    columnVisibility: '显示或隐藏列',
+    resetColumns: '重置默认',
     empty: '暂无数据',
   },
   transfer: {
@@ -370,6 +378,7 @@ export const enUS: RadishLocale = {
     nextDecade: 'Next decade',
     selectMonth: 'Select month',
     selectYear: 'Select year',
+    openCalendar: 'Open calendar',
   },
   timePicker: {
     placeholder: 'Select time',
@@ -393,6 +402,9 @@ export const enUS: RadishLocale = {
     filter: 'Filter column',
     resetFilter: 'Reset',
     applyFilter: 'Apply',
+    columns: 'Columns',
+    columnVisibility: 'Toggle columns',
+    resetColumns: 'Reset',
     empty: 'No data',
   },
   transfer: {

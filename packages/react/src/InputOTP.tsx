@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useFormContext } from './Fields';
+import { resolveFormControlState } from './formControlLogic';
 
 function sanitizeDigits(value: string) {
   return value.replace(/\D/g, '');
@@ -19,6 +21,8 @@ export interface InputOTPProps {
   error?: string;
   /** 禁用全部输入位与隐藏字段。 */
   disabled?: boolean;
+  /** 只读模式；保留聚焦与浏览，阻止键入、粘贴与退格修改。 */
+  readOnly?: boolean;
   /** 显示必填标记，并以 group aria-required 表达。 */
   required?: boolean;
   /** 挂载后聚焦第一个空位。 */
@@ -35,7 +39,9 @@ export interface InputOTPProps {
   onEnterPress?(): void;
 }
 
-export function InputOTP({ value, onValueChange, label, length = 6, hint, error, disabled = false, required = false, autoFocus = false, autoComplete = 'one-time-code', name, id, className = '', onEnterPress }: InputOTPProps) {
+export function InputOTP({ value, onValueChange, label, length = 6, hint, error, disabled, readOnly, required = false, autoFocus = false, autoComplete = 'one-time-code', name, id, className = '', onEnterPress }: InputOTPProps) {
+  const form = useFormContext();
+  const { disabled: resolvedDisabled, readOnly: resolvedReadOnly, locked } = resolveFormControlState({ disabled, readOnly }, form);
   const count = Math.max(1, Math.floor(length));
   const generatedId = useId();
   const labelId = `${generatedId}-label`;
@@ -51,12 +57,12 @@ export function InputOTP({ value, onValueChange, label, length = 6, hint, error,
   const currentDigits = () => Array.from({ length: count }, (_, index) => inputRefs.current[index]?.value ?? digits[index]);
 
   useEffect(() => {
-    if (!autoFocus || disabled) return;
+    if (!autoFocus || resolvedDisabled) return;
     const firstEmpty = digits.findIndex(digit => digit === '');
     const target = inputRefs.current[firstEmpty >= 0 ? firstEmpty : count - 1];
     target?.focus();
     target?.select();
-  }, [autoFocus, disabled, count]);
+  }, [autoFocus, resolvedDisabled, count]);
 
   const focusInput = (index: number) => {
     if (index < 0 || index >= count) return;
@@ -80,6 +86,7 @@ export function InputOTP({ value, onValueChange, label, length = 6, hint, error,
   };
 
   const handleChange = (index: number, nextValue: string) => {
+    if (locked) return;
     const incoming = sanitizeDigits(nextValue);
     if (incoming.length === 0) {
       const nextDigits = currentDigits();
@@ -99,6 +106,14 @@ export function InputOTP({ value, onValueChange, label, length = 6, hint, error,
 
   const handleKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.nativeEvent.isComposing) return;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); focusInput(index - 1); return; }
+    if (event.key === 'ArrowRight') { event.preventDefault(); focusInput(index + 1); return; }
+    if (event.key === 'Home') { event.preventDefault(); focusInput(0); return; }
+    if (event.key === 'End') { event.preventDefault(); focusInput(count - 1); return; }
+    if (locked) {
+      if (event.key === 'Backspace' || event.key === 'Delete' || event.key.length === 1) event.preventDefault();
+      return;
+    }
     if (event.key === 'Backspace') {
       event.preventDefault();
       const nextDigits = currentDigits();
@@ -119,10 +134,6 @@ export function InputOTP({ value, onValueChange, label, length = 6, hint, error,
       emit(nextDigits);
       return;
     }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); focusInput(index - 1); return; }
-    if (event.key === 'ArrowRight') { event.preventDefault(); focusInput(index + 1); return; }
-    if (event.key === 'Home') { event.preventDefault(); focusInput(0); return; }
-    if (event.key === 'End') { event.preventDefault(); focusInput(count - 1); return; }
     if (event.key === 'Enter') {
       // A provided callback owns the Enter action; without one the browser's form
       // submission stays available to the caller.
@@ -137,6 +148,7 @@ export function InputOTP({ value, onValueChange, label, length = 6, hint, error,
 
   const handlePaste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
+    if (locked) return;
     fillDigits(index, event.clipboardData.getData('text'));
   };
 
@@ -154,7 +166,8 @@ export function InputOTP({ value, onValueChange, label, length = 6, hint, error,
         maxLength={1}
         autoComplete={index === 0 ? autoComplete : undefined}
         value={digit}
-        disabled={disabled}
+        disabled={resolvedDisabled}
+        readOnly={resolvedReadOnly}
         aria-label={`${label}，第 ${index + 1} 位`}
         aria-describedby={error || hint ? descriptionId : undefined}
         aria-invalid={error ? true : undefined}
@@ -169,7 +182,7 @@ export function InputOTP({ value, onValueChange, label, length = 6, hint, error,
         }}
       />)}
     </div>
-    {name && <input type="hidden" name={name} value={digits.join('')} disabled={disabled} />}
+    {name && <input type="hidden" name={name} value={digits.join('')} disabled={resolvedDisabled} />}
     {error ? <p className="rd-field-error" id={descriptionId} role="alert">{error}</p> : hint ? <p className="rd-field-hint" id={descriptionId}>{hint}</p> : null}
   </div>;
 }

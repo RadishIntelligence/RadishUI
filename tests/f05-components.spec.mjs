@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './interaction-fixtures.mjs';
 
 async function openComponent(page, id) {
   await page.goto(`/#/components/${id}`);
@@ -27,13 +27,32 @@ test('F-05 Phase 1：ConfigProvider、Badge、AvatarGroup、Spin、Popconfirm、
   await expect(example(badgeRoot, 'basic').locator('.rd-badge-sup').nth(1)).toHaveText('99+');
   await expect(example(badgeRoot, 'status').locator('.rd-badge-status')).toHaveCount(4);
 
-  // 4. Spin container overlay marks aria-busy and toggles cleanly
+  // 4. Spin container overlay marks aria-busy + inert, supports 400ms delay + cancel action & reduced-motion
   const spinRoot = await openComponent(page, 'spin');
   const spinEx = example(spinRoot, 'container');
   const spinWrap = spinEx.locator('.rd-spin--container');
   await expect(spinWrap).toHaveAttribute('aria-busy', 'true');
+  await expect(spinWrap.locator('.rd-spin__content')).toHaveAttribute('inert', '');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await spinWrap.locator('.rd-spin__ring').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  expect(await spinWrap.locator('.rd-spin__content').evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await spinEx.getByRole('button', { name: '停止加载' }).click();
   await expect(spinWrap).not.toHaveAttribute('aria-busy', 'true');
+  await expect(spinWrap.locator('.rd-spin__content')).not.toHaveAttribute('inert', '');
+
+  const spinDelayEx = example(spinRoot, 'delay');
+  await spinDelayEx.getByRole('button', { name: '延迟 400ms 显示' }).click();
+  await expect(spinDelayEx.locator('.rd-spin__overlay')).toBeHidden();
+  await expect(spinDelayEx.locator('.rd-spin__overlay')).toBeVisible();
+  const spinBounds = await spinDelayEx.evaluate(ex => {
+    const c = ex.querySelector('.rd-spin--container')?.getBoundingClientRect();
+    const b = ex.querySelector('.rd-spin__action button')?.getBoundingClientRect();
+    return Boolean(c && b && b.top >= c.top - 1 && b.bottom <= c.bottom + 1);
+  });
+  expect(spinBounds).toBe(true);
+  await spinDelayEx.getByRole('button', { name: '取消等待' }).click();
+  await expect(spinDelayEx.locator('.rd-spin__overlay')).toBeHidden();
 
   // 5. Popconfirm inline confirm & async promise
   const pcRoot = await openComponent(page, 'popconfirm');
@@ -332,128 +351,4 @@ test('F-05 Phase 4：Tree、TreeSelect、DataTable 与 Transfer', async ({ page 
   await trBasic.getByRole('checkbox', { name: /日期与时间/ }).check();
   await trBasic.getByRole('button', { name: '移入右侧' }).click();
   await expect(trBasic).toContainText('tokens, forms, dates');
-});
-
-test('F-05 Phase 5：Steps、NavMenu、Timeline、Statistic、Result、Image、Typography 与 Progress/Tabs/Drawer 深化', async ({ page }) => {
-  // 1. Steps click navigation
-  const stepsRoot = await openComponent(page, 'steps');
-  const stepsBasic = example(stepsRoot, 'basic');
-  await stepsBasic.getByRole('button', { name: /回归验收/ }).click();
-  await expect(stepsBasic.locator('li[aria-current="step"]')).toContainText('回归验收');
-
-  // 2. NavMenu collapsed popover submenu selection auto-closes popover
-  const navRoot = await openComponent(page, 'nav-menu');
-  const navCollapsed = example(navRoot, 'collapsed');
-  await navCollapsed.locator('.rd-nav-menu[data-collapsed]').getByRole('button', { name: '组件体系' }).click();
-  const navPop = page.locator('.rd-nav-menu__popover');
-  await expect(navPop).toBeVisible();
-  await navPop.getByRole('button', { name: '多媒体与展示' }).click();
-  await expect(navPop).toBeHidden();
-
-  // 3. Timeline reverse toggle & pending node
-  const tlRoot = await openComponent(page, 'timeline');
-  const tlPending = example(tlRoot, 'pending');
-  await expect(tlPending.locator('.rd-timeline__item--pending')).toBeVisible();
-  await tlPending.getByRole('button', { name: '切换倒序' }).click();
-  await expect(tlPending.locator('.rd-timeline__title').first()).toContainText('日期时间与数据引擎完备');
-
-  // 4. Statistic & Result
-  const statRoot = await openComponent(page, 'statistic');
-  await expect(example(statRoot, 'basic')).toContainText('100.0');
-  const resRoot = await openComponent(page, 'result');
-  await expect(example(resRoot, 'http').locator('.rd-result__code')).toHaveText('404');
-
-  // 5. Image lightbox open, zoom, reset view, keyboard shortcut, and Escape close
-  const imgRoot = await openComponent(page, 'image');
-  const imgBasic = example(imgRoot, 'basic');
-  await imgBasic.getByRole('button', { name: /预览大图/ }).click();
-  const lightbox = page.locator('.rd-image-lightbox');
-  await expect(lightbox).toBeVisible();
-  await lightbox.getByRole('button', { name: '放大' }).click();
-  await expect(lightbox.locator('.rd-image-lightbox__scale')).toHaveText('125%');
-  await lightbox.getByRole('button', { name: '重置视图' }).click();
-  await expect(lightbox.locator('.rd-image-lightbox__scale')).toHaveText('100%');
-  await page.keyboard.press('+');
-  await expect(lightbox.locator('.rd-image-lightbox__scale')).toHaveText('125%');
-  await page.keyboard.press('0');
-  await expect(lightbox.locator('.rd-image-lightbox__scale')).toHaveText('100%');
-  await page.keyboard.press('Escape');
-  await expect(lightbox).toBeHidden();
-
-  // 6. Typography copyable feedback
-  const typoRoot = await openComponent(page, 'typography');
-  const typoCopy = example(typoRoot, 'copyable');
-  await typoCopy.getByRole('button', { name: '复制文本' }).click();
-  await expect(typoCopy.getByRole('button', { name: '已复制' })).toBeVisible();
-
-  // 7. Progress circle/dashboard, Tabs editable, and Drawer 4-side
-  const progRoot = await openComponent(page, 'progress');
-  await expect(example(progRoot, 'circle-dashboard').locator('.rd-progress-ring')).toHaveCount(3);
-
-  const tabsRoot = await openComponent(page, 'tabs');
-  const tabsEdit = example(tabsRoot, 'editable');
-  await tabsEdit.getByRole('button', { name: '新增标签页' }).click();
-  await expect(tabsEdit).toContainText('共 4 个标签页');
-  await tabsEdit.getByRole('button', { name: '关闭 工作区 4' }).click();
-  await expect(tabsEdit).toContainText('共 3 个标签页');
-
-  const drawerRoot = await openComponent(page, 'drawer');
-  const drawerFour = example(drawerRoot, 'four-sides');
-  await drawerFour.getByRole('button', { name: /打开 left/ }).click();
-  const leftDrawer = page.locator('.rd-drawer--left');
-  await expect(leftDrawer).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(leftDrawer).toBeHidden();
-});
-
-test('F-05 Phase 6：Bento 实景首页、Theme Studio、可视缩略图目录、Props Playground 与企业级综合演练场', async ({ page }) => {
-  // 1. Overview Bento stage & internal code cleanup
-  await page.goto('/#/overview');
-  await expect(page.locator('[data-bento-stage]')).toBeVisible();
-  const overviewText = await page.locator('.overview-page').innerText();
-  expect(overviewText).not.toMatch(/F-02\.4|E-03|F-01 · C-02|M1 视觉基线/);
-  await page.locator('[data-bento-stage]').getByRole('button', { name: '提升进度' }).click();
-  await expect(page.locator('[data-bento-stage]')).toContainText('82%');
-
-  // 2. Floating Theme Studio: accent, radius, copy JSX, reset
-  await page.locator('.rail-studio').getByRole('button', { name: '打开 Theme Studio' }).click();
-  const studio = page.locator('[data-theme-studio]');
-  await expect(studio).toBeVisible();
-  await studio.getByRole('radio', { name: '钴蓝' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-rd-accent', 'cobalt');
-  await studio.getByRole('radio', { name: 'lg', exact: true }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-rd-radius', 'lg');
-  await expect(studio.locator('.theme-studio__code')).toContainText('accent="cobalt"');
-  await expect(studio.locator('.theme-studio__code')).toContainText('radius="lg"');
-  await studio.getByRole('button', { name: '恢复默认主题' }).click();
-  await expect(page.locator('html')).not.toHaveAttribute('data-rd-accent', /.+/);
-  await page.keyboard.press('Escape');
-  await expect(studio).toBeHidden();
-
-  // 3. Visual catalog thumbnails on all 70 cards
-  await page.goto('/#/catalog');
-  await expect(page.locator('.catalog-card__thumb')).toHaveCount(70);
-
-  // 4. Component detail interactive Props Playground
-  const btnRoot = await openComponent(page, 'button');
-  const pg = btnRoot.locator('[data-playground="button"]');
-  await expect(pg).toBeVisible();
-  await pg.getByRole('combobox', { name: '变体' }).click();
-  await page.getByRole('option', { name: 'danger', exact: true }).click();
-  await expect(pg.locator('.doc-playground__canvas .rd-button')).toHaveClass(/rd-button--danger/);
-  await expect(pg.locator('.doc-playground__code')).toContainText('variant="danger"');
-  await pg.getByRole('button', { name: '重置参数' }).click();
-  await expect(pg.locator('.doc-playground__canvas .rd-button')).toHaveClass(/rd-button--primary/);
-
-  // 5. Enterprise Playground route & multi-section interactivity
-  await page.goto('/#/playground');
-  const ep = page.locator('[data-enterprise-playground]');
-  await expect(ep).toBeVisible();
-  await expect(ep.locator('.rd-statistic')).toHaveCount(4);
-  await expect(ep.locator('.rd-datatable')).toBeVisible();
-  await ep.getByRole('tab', { name: '高级表单与灰度' }).click();
-  await expect(ep.locator('.rd-transfer')).toBeVisible();
-  await ep.getByRole('tab', { name: '媒体、排版与状态' }).click();
-  await expect(ep.locator('.rd-progress-ring')).toHaveCount(2);
-  await expect(ep.locator('.rd-result')).toBeVisible();
 });

@@ -1,3 +1,7 @@
+---
+maintenance: frozen
+---
+
 # 现代圆角：代表页探索
 
 2026-11-04。状态：**所有者暂定本版作为首轮 Web 实施起点，运行效果继续评审**。承接所有者对本地参考 `ref-01` 至 `ref-29` 的明确偏好：美式、现代、微圆角、胶囊感。这里维护原生设计与转译依据；token、组件、真实页面分别归 F-01、C-02、E-02，尚未冻结正式发行 token 或公共 API。
@@ -59,7 +63,7 @@
 
 另有 1200×720 的控件与选择器状态板：[浅色](../../../assets/design-baselines/candidates/2026-11-04-modern/controls-light.png) / [深色](../../../assets/design-baselines/candidates/2026-11-04-modern/controls-dark.png)，展示主次按钮、图标按钮、保存中、分段、搜索、焦点、状态、保存反馈、选择器展开、不可用原因与多页分页。合计 14 张原生 PNG。
 
-- [原生设计源](../../../designs/radish-ui-workbench-v1.pen)：通过现有 Pen App / Pencil MCP 保存，新画板均以 `MR /` 命名。
+- 原生设计源（已原样归档至仓外 `../../HistoricalAssets/RadishUI/design-sources/radish-ui-workbench-v1.pen`）：通过现有 Pen App / Pencil MCP 保存，新画板均以 `MR /` 命名。
 - [本轮清单](../../../designs/modern-rounded-v1.manifest.json)：14 个 frame ID、尺寸、主题和导出；与旧 Workbench 清单分别维护。
 - [本轮候选变量](../../../designs/modern-rounded-v1.variables.json)：原生 `mr-*` 变量，不影响旧画板的 `ui-*`，不参与运行时生成。
 - [指定色彩对照](../../../designs/modern-rounded-v1.contrast.json)：38 组实色对照。会话预览使用原生导出的 WebP；仓库 PNG 保留原尺寸供复核。

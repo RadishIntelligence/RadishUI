@@ -18,6 +18,7 @@ export { Dialog, Drawer, Menu, ContextMenu, HoverCard, Popover, Tooltip, type Di
 export { InlineAlert, Toast, Toaster, toast, type InlineAlertProps, type ToastProps, type ToasterProps, type ToastOptions, type ToastTone, type ToastPosition, type ToastAction, type ToastFunction } from './Feedback';
 export { Empty, type EmptyProps } from './Empty';
 export { Avatar, AvatarGroup, Badge, Skeleton, Tag, type AvatarProps, type AvatarGroupProps, type BadgeProps, type BadgeTone, type SkeletonProps, type TagProps } from './Display';
+export { Kbd, type KbdProps, type KbdSize } from './Kbd';
 export { InputOTP, type InputOTPProps } from './InputOTP';
 export { TagInput, type TagInputProps } from './TagInput';
 export { Upload, type UploadFile, type UploadProps } from './Upload';
@@ -43,7 +44,16 @@ export { DateRangePicker, type DateRangePickerProps, type DateRange, type DateRa
 export { TimePicker, type TimePickerProps } from './TimePicker';
 export { Tree, type TreeProps, type TreeNode } from './Tree';
 export { TreeSelect, type TreeSelectProps } from './TreeSelect';
-export { DataTable, type DataTableProps, type DataTableColumn, type DataTableFilterOption, type DataTableRowSelection, type DataTableExpandable } from './DataTable';
+export {
+  DataTable,
+  type DataTableProps,
+  type DataTableColumn,
+  type DataTableFilterOption,
+  type DataTableFilterValues,
+  type DataTableSortState,
+  type DataTableRowSelection,
+  type DataTableExpandable,
+} from './DataTable';
 export { Transfer, type TransferProps, type TransferItem } from './Transfer';
 export { Steps, type StepsProps, type StepItem, type StepStatus, type StepsOrientation, type StepsVariant } from './Steps';
 export { NavMenu, type NavMenuProps, type NavMenuItem } from './NavMenu';

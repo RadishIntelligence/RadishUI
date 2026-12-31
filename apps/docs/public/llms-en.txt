@@ -1,15 +1,33 @@
 # RadishUI
 
-> RadishUI is the React design system and component documentation site from RadishIntelligence. The React and tokens packages are published as 26.12.2 (latest) on restricted GitHub Packages; configure the @radishintelligence registry and read credentials before importing.
+> RadishUI is the React design system and component documentation site from RadishIntelligence. The latest confirmed release of the React and tokens packages is 26.12.2 on restricted GitHub Packages. Configure the @radishintelligence registry and read credentials before importing.
 
-- Docs channel: Workspace latest / next (latest release: 26.12.2, https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)
-- Version boundary: This file reflects Workspace latest / next and may include components, page primitives, or props not yet shipped in the stable release package (26.12.2). Before calling newer primitives or props, verify the actual installed version of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project's `package.json`.
-- Entries: 70 (56 components + 14 page primitives)
-- Patterns: 6
+- Docs channel: Workspace latest / next
+- Workspace package version: 26.12.3
+- Latest confirmed release: 26.12.2 (https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release)
+- Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
+- Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
+- Entries: 71 (57 components + 14 page primitives)
+- Patterns: 8
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
 
-This file is generated from `apps/docs/src/component-catalog.ts`, the props types / JSDoc / destructured defaults in `packages/react/src`, the API fallbacks in `component-api.ts`, and the behavior declarations in `component-behavior.ts`; run `npm run llms:generate` to update it, and `npm run test:catalog` checks drift.
+Releases come from `site-version.ts` and the workspace version from the root `package.json`. Entries use `component-catalog.ts`, React props, JSDoc and defaults in `packages/react/src`, API fallbacks in `component-api.ts`, and behavior in `component-behavior.ts`. Run `npm run llms:generate` to update and `npm run test:catalog` to check for drift.
+
+## Design & Composition Rules
+
+Follow these rules when composing pages with RadishUI so generated screens stay restrained, consistent, and free of redundant chrome:
+
+- **DR-01 (No filler subtitles)**: Omit generic descriptive subtitles under page, section, and group headings. Keep explanatory copy only for first-time setup prerequisites, error recovery steps, or irreversible impact.
+- **DR-18 (Strict hint admission)**: Leave `hint` and `description` empty by default on controls, switches, and buttons. Write one short factual sentence only when it communicates (1) irreversible or invisible consequences, (2) hard constraints the label/options cannot show (length, format, uniqueness, scope), or (3) how to fix an error. Never restate the label, default option, or disabled state.
+- **Single primary action per region**: Keep at most one `Button variant="primary"` (or `danger` in destructive confirmation) per toolbar, card, or dialog footer; layer secondary actions with `secondary`, `soft`, or `ghost`.
+- **DR-02 (Flat static content, legible interactive affordance)**: Render read-only attributes and metadata flat in layout (such as `DescriptionList` with `Separator`) rather than wrapping them as clickable cards. Give interactive entries and grouped navigation a clear surface, border, or shared rail so affordance never depends on hover alone.
+- **DR-06 & DR-08 (Purposeful containers, task-focused toolbars)**: Never nest cards inside cards, never wrap every list row in its own `Card`, and never add decorative KPI strips or filler blocks to pad whitespace. Keep search, filters, and primary actions tied to the page task.
+- **Semantic status independence**: Keep `accent` (brand/action) separate from business states (`success`, `warning`, `danger`, `info`), and pair color with text or icons so state never relies on color alone.
+- **DR-15 (Fixed single-screen workbenches)**: For scanning/selection workbenches (tables, queues), keep the header, toolbar, and `Pagination` visible while only the main data region scrolls. Reading and form pages may scroll as a whole, with one primary scroll owner per page.
+- **DR-16 & container-aware responsiveness**: Reflow by available width rather than device labels, and verify both `fine` and `coarse` pointers (at least 44×44px touch targets; text inputs and selects keep visual height as hit area). `Pagination`, `Transfer`, `Form` (`layout="horizontal"`), and `Upload` file lists use `@container` queries and adapt automatically inside drawers, sidebars, or split panes.
+- **DR-19 (Label alignment)**: Align field labels with the first line of their control—vertically centered for single-line inputs/selects/switches, top-aligned for multi-line or grouped controls (`Textarea`, `Upload`, card selectors).
+- **Tokens & boundaries**: Express theme, accent, radius, and density through `--rd-*` semantic tokens, `<Theme>`, `size`, and `variant` instead of overriding shared control heights/padding in page CSS or duplicating components. Keep HTTP, auth, routing, and domain state in the consuming app, and distinguish loading, empty, and error states explicitly (`Spin`, `Empty`, `Result`, `InlineAlert`).
 
 ## Patterns
 
@@ -50,7 +68,7 @@ This file is generated from `apps/docs/src/component-catalog.ts`, the props type
 
 - Page: https://ui.radishx.com/#/patterns/async-state-recovery
 - Summary: Separate loading, empty data, load errors, and 404 views without disguising errors as empty lists, offering in-place retry and recovery.
-- Composition: Spin, Result, Empty, Button, Card, InlineAlert
+- Composition: Spin, Skeleton, Result, Empty, Button, Card, InlineAlert
 - Adopted in: Resources · Loading & error recovery (#/resources)
 - Adopted in: Documents · Missing resource fallback (#/document/welcome)
 - Related patterns: Resource browser, Destructive confirmation
@@ -63,11 +81,28 @@ This file is generated from `apps/docs/src/component-catalog.ts`, the props type
 - Adopted in: Preferences · Restore defaults (#/settings)
 - Related patterns: Settings form, Destructive confirmation
 
+### Batch table actions
+
+- Page: https://ui.radishx.com/#/patterns/batch-table-actions
+- Summary: Combine date-range filtering, column visibility, and row selection in a DataTable with a contextual batch bar that protects read-only rows and confirms bulk deletes.
+- Composition: DataTable, DateRangePicker, ConfirmDialog, Badge, Button, InlineAlert
+- Adopted in: Resources · Batch actions & date filter (#/resources)
+- Related patterns: Resource browser, Destructive confirmation
+
+### Multi-step wizard
+
+- Page: https://ui.radishx.com/#/patterns/multi-step-wizard
+- Summary: Split longer creation or publishing flows into steps with Steps: validate each step independently, allow back-navigation with draft preservation, and review before submitting.
+- Composition: Steps, Dialog, FormField, Input, Select, TagInput, Checkbox, DescriptionList, Button
+- Adopted in: Resources · Guided create wizard (#/resources)
+- Related patterns: Create-resource dialog, Settings form
+
 ## Actions
 
 ### Button
 
 - Page: https://ui.radishx.com/#/components/button
+- Site status: stable
 - Summary: Seven action variants (including soft / outline / danger-soft) and sm / md / lg sizes; loading keeps focus and blocks repeated activation.
 - Import:
 
@@ -102,6 +137,7 @@ Related: IconButton, Dialog
 ### IconButton
 
 - Page: https://ui.radishx.com/#/components/icon-button
+- Site status: stable
 - Summary: Icon-only button with a required label; ghost by default, inheriting Button's sizes, loading, and focus behavior.
 - Import:
 
@@ -137,6 +173,7 @@ Related: Button, Tooltip
 ### FormField
 
 - Page: https://ui.radishx.com/#/components/form-field
+- Site status: stable
 - Summary: Associates field labels, hints, and errors; Input / Textarea / Select read the field context automatically.
 - Import:
 
@@ -167,6 +204,7 @@ Related: Input, Textarea, Select
 ### Form
 
 - Page: https://ui.radishx.com/#/components/form
+- Site status: stable
 - Summary: Native form semantics and submission gate supporting vertical / horizontal / inline layouts, dynamic FormList rows, and first-error focus without rendering error copy.
 - Import:
 
@@ -182,6 +220,8 @@ Props:
 - `Form.onInvalid` — type `(errors: FormErrors) => void` — Runs when validation fails so the caller can sync error state.
 - `Form.layout` — type `FormLayout`; default `'vertical'` — Sets the form layout mode: vertical stacking, horizontal label alignment, or wrapping inline filters.
 - `Form.labelWidth` — type `number | string` — Sets the label column width in horizontal layout (px number or CSS length); falls back to vertical stacking on narrow screens.
+- `Form.disabled` — type `boolean` — Disables form field controls inside the Form and blocks submission; explicit child disabled props take precedence.
+- `Form.readOnly` — type `boolean` — Marks editable controls inside the Form read-only, locks selection controls, and blocks submission; explicit child props take precedence.
 - `Form.children` — type `ReactNode`; required — Renders the fields and the action area.
 - `Form.className` — type `string`; default `''` — Adds a class name; other native form props pass through while onSubmit / noValidate are handled by Form.
 - `FormList.items` — type `readonly T[]`; required — Provides the controlled array of dynamic list entries.
@@ -203,13 +243,14 @@ Behavior and accessibility:
 - Keyboard · Browser-native: Pressing Enter in a single-line input triggers form submission, and Form handles the submit event.
 - Focus · RadishUI: When validation fails, focus moves to the first invalid field in DOM order; removing a FormList item moves focus to the adjacent remove button or the add button.
 - ARIA · Browser-native: The native form provides form semantics; field errors use FormField role=alert, and FormList groups dynamic rows with role=group and indexed action labels.
-- Known limitations · RadishUI: Form does not compute validation rules or render error text; horizontal layout automatically stacks vertically below 640px.
+- Known limitations · RadishUI: Form does not compute validation rules or render error text; form-level disabled and readOnly propagate to field controls (explicit child props win) without auto-disabling generic Buttons, and horizontal layout stacks vertically below 640px.
 
 Related: FormField, Input, CheckboxGroup
 
 ### Input
 
 - Page: https://ui.radishx.com/#/components/input
+- Site status: stable
 - Summary: Single-line text input with outline / filled surfaces, affixes, one-click clear, showCount character counter, and Input.Password visibility toggle.
 - Import:
 
@@ -265,6 +306,7 @@ Related: FormField, Textarea, InputOTP
 ### InputNumber
 
 - Page: https://ui.radishx.com/#/components/input-number
+- Site status: stable
 - Summary: Controlled numeric input and stepping: min / max / step, arrow keys, and clamping on blur; the up and down buttons stay out of the Tab order.
 - Import:
 
@@ -306,6 +348,7 @@ Related: FormField, Input, Pagination
 ### Textarea
 
 - Page: https://ui.radishx.com/#/components/textarea
+- Site status: stable
 - Summary: Multiline text input supporting showCount character counts, read-only, disabled, and field errors while preserving vertical resize.
 - Import:
 
@@ -341,6 +384,7 @@ Related: FormField, Input
 ### InputOTP
 
 - Page: https://ui.radishx.com/#/components/input-otp
+- Site status: preview
 - Summary: Six-digit verification code input with automatic advance, paste handling, and per-cell error association; an Enter callback can take over submission.
 - Import:
 
@@ -357,7 +401,8 @@ Props:
 - `length` — type `number`; default `6` — Sets the number of digits; values below 1 are treated as 1.
 - `hint` — type `string` — Shows description text that is hidden when an error is present.
 - `error` — type `string` — Shows error text with role=alert and associates it with every digit input.
-- `disabled` — type `boolean`; default `false` — Disables all digit inputs and the hidden field.
+- `disabled` — type `boolean` — Disables all digit inputs and the hidden field.
+- `readOnly` — type `boolean` — Keeps digit inputs focusable for inspection while blocking typing, paste, and deletion.
 - `required` — type `boolean`; default `false` — Shows the required marker and expresses required through group aria-required.
 - `autoFocus` — type `boolean`; default `false` — Focuses the first empty slot after mount.
 - `autoComplete` — type `string`; default `'one-time-code'` — Sets autocomplete only on the first input so the browser can autofill the verification code.
@@ -379,6 +424,7 @@ Related: Input, FormField
 ### Select
 
 - Page: https://ui.radishx.com/#/components/select
+- Site status: stable
 - Summary: Controlled select supporting option groups, leading icons, keyboard highlighting, and field association; sm for chrome, md for forms.
 - Import:
 
@@ -416,6 +462,7 @@ Related: FormField, RadioGroup
 ### Combobox
 
 - Page: https://ui.radishx.com/#/components/combobox
+- Site status: stable
 - Summary: Searchable single-select combobox supporting groups, keyword filtering, keyboard navigation, and FormField context.
 - Import:
 
@@ -433,7 +480,7 @@ Props:
 - `Combobox.searchPlaceholder` — type `string`; default `'搜索选项…'` — Sets the placeholder for the search input inside the popover.
 - `Combobox.emptyText` — type `string`; default `'没有匹配的选项'` — Sets the message shown when no option matches the search query.
 - `Combobox.label` — type `string` — Sets the accessible name for standalone usage; optional inside FormField.
-- `Combobox.disabled` — type `boolean`; default `false` — Disables the combobox trigger.
+- `Combobox.disabled` — type `boolean` — Disables the combobox trigger.
 - `Combobox.size` — type `'sm' | 'md'`; default `'md'` — Use sm for compact chrome toolbars and md for standard forms.
 - `Combobox.surface` — type `FieldSurface`; default `'outline'` — Sets the surface treatment: outline by default, or filled for softer controls.
 - `Combobox.id` — type `string` — Overrides the trigger id; linked automatically inside FormField.
@@ -458,6 +505,7 @@ Related: Select, Command, FormField
 ### MultiSelect
 
 - Page: https://ui.radishx.com/#/components/multi-select
+- Site status: stable
 - Summary: Searchable multi-select tag dropdown with grouped filtering, +N overflow folding, Backspace removal, one-click clear, and FormField context.
 - Import:
 
@@ -479,7 +527,7 @@ Props:
 - `MultiSelect.clearable` — type `boolean`; default `true` — Shows a one-click clear control when at least one option is selected.
 - `MultiSelect.clearLabel` — type `string` — Accessible name for the clear control; defaults to ConfigProvider locale.
 - `MultiSelect.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `MultiSelect.disabled` — type `boolean`; default `false` — Disables interaction and removes the trigger from the Tab order.
+- `MultiSelect.disabled` — type `boolean` — Disables interaction and removes the trigger from the Tab order.
 - `MultiSelect.surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `MultiSelect.id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `MultiSelect.className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -502,6 +550,7 @@ Related: Combobox, Select, TagInput
 ### Cascader
 
 - Page: https://ui.radishx.com/#/components/cascader
+- Site status: preview
 - Summary: Multi-level hierarchical cascader supporting click or hover expansion, change-on-select, cross-column keyboard navigation, and custom path display.
 - Import:
 
@@ -524,7 +573,7 @@ Props:
 - `Cascader.emptyText` — type `string` — Empty message when options are empty; defaults to ConfigProvider locale.
 - `Cascader.clearable` — type `boolean`; default `true` — Shows a one-click clear control when a path is selected.
 - `Cascader.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `Cascader.disabled` — type `boolean`; default `false` — Disables interaction and removes the trigger from the Tab order.
+- `Cascader.disabled` — type `boolean` — Disables interaction and removes the trigger from the Tab order.
 - `Cascader.surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `Cascader.id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `Cascader.className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -544,6 +593,7 @@ Related: Select, MultiSelect, FormField
 ### Slider
 
 - Page: https://ui.radishx.com/#/components/slider
+- Site status: stable
 - Summary: Single-value and range slider supporting stepping, arrow-key nudging, coarse-pointer hit targets, and FormField validation.
 - Import:
 
@@ -562,7 +612,7 @@ Props:
 - `max` — type `number`; default `100` — Sets the maximum numeric bound.
 - `step` — type `number`; default `1` — Sets the step increment.
 - `minStepsBetweenThumbs` — type `number`; default `0` — Sets the minimum step distance enforced between thumbs in a range slider.
-- `disabled` — type `boolean`; default `false` — Disables pointer and keyboard interaction.
+- `disabled` — type `boolean` — Disables pointer and keyboard interaction.
 - `orientation` — type `'horizontal' | 'vertical'`; default `'horizontal'` — Sets horizontal or vertical slider orientation.
 - `label` — type `string | readonly string[]` — Provides accessible names for each thumb, either a single string or an array for range thumbs.
 - `className` — type `string`; default `''` — Adds a class name.
@@ -579,6 +629,7 @@ Related: InputNumber, Progress, FormField
 ### ColorPicker
 
 - Page: https://ui.radishx.com/#/components/color-picker
+- Site status: preview
 - Summary: Zero-dependency native color picker with a 2D HSV saturation/value board, hue bar, validated HEX input, and preset swatches.
 - Import:
 
@@ -595,7 +646,7 @@ Props:
 - `presets` — type `readonly string[]` — Optional array of preset HEX swatches; defaults to 8 built-in swatches, or pass an empty array to hide.
 - `showText` — type `boolean`; default `true` — Displays the current HEX color text alongside the swatch in the trigger.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the color panel.
+- `disabled` — type `boolean` — Disables the trigger and prevents opening the color panel.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -611,6 +662,7 @@ Related: Theme, Input, Popover
 ### Calendar
 
 - Page: https://ui.radishx.com/#/components/calendar
+- Site status: preview
 - Summary: Zero-dependency native Intl calendar supporting day, month, and decade views, disabled rules, and grid keyboard navigation.
 - Import:
 
@@ -643,6 +695,7 @@ Related: DatePicker, DateRangePicker, ConfigProvider
 ### DatePicker
 
 - Page: https://ui.radishx.com/#/components/date-picker
+- Site status: preview
 - Summary: Single-date picker built on Calendar with ISO local date values, disabled bounds, custom formatting, and one-click clear.
 - Import:
 
@@ -662,17 +715,20 @@ Props:
 - `weekStartsOn` — type `0 | 1`; default `1` — First day of the week: 0 for Sunday, 1 for Monday.
 - `showToday` — type `boolean`; default `true` — Shows the footer Today shortcut inside the calendar popover.
 - `formatDate` — type `(value: string, locale: string) => string` — Custom formatter for the selected ISO date shown in the trigger.
+- `allowInput` — type `boolean`; default `false` — Enables direct keyboard date entry (YYYY-MM-DD, YYYY/M/D, YYYY.M.D, YYYYMMDD), committing on Enter or blur and reverting invalid or disabled dates.
+- `parseDate` — type `(text: string) => string | null` — Custom parser for manual date input returning an ISO YYYY-MM-DD string or null.
 - `placeholder` — type `string` — Placeholder shown when no date is selected; defaults to ConfigProvider locale.
 - `clearable` — type `boolean`; default `true` — Shows a one-click clear control when a date is selected.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the popover.
+- `disabled` — type `boolean` — Disables the trigger and prevents opening the popover; inherits Form disabled when omitted.
+- `readOnly` — type `boolean` — Read-only mode keeping focus and copy while blocking edits, clearing, and calendar opening; inherits Form readOnly when omitted.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `className` — type `string`; default `''` — Adds a class name to the trigger.
 
 Behavior and accessibility:
 
-- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown, the popover inherits full Calendar grid navigation, and Escape closes with scroll-safe focus return.
+- Keyboard · RadishUI: The trigger opens on Enter / Space / ArrowDown; with allowInput enabled, users can type dates directly (YYYY-MM-DD, YYYY/M/D, YYYY.M.D, YYYYMMDD), commit on Enter or blur with safe fallback for invalid or disabled dates, and revert on Escape.
 - ARIA · RadishUI: The trigger exposes role="combobox" and aria-haspopup="dialog", inherits FormField bindings, and keeps the clear control independent without nested buttons.
 - Known limitations · RadishUI: Displays tabular YYYY-MM-DD by default; pass formatDate for custom display strings, and pair with TimePicker when time selection is needed.
 
@@ -681,6 +737,7 @@ Related: Calendar, DateRangePicker, TimePicker
 ### DateRangePicker
 
 - Page: https://ui.radishx.com/#/components/date-range-picker
+- Site status: stable
 - Summary: Dual-month date range picker with hover preview highlighting, preset shortcuts, automatic endpoint ordering, and narrow-screen fallback.
 - Import:
 
@@ -703,7 +760,7 @@ Props:
 - `DateRangePicker.endPlaceholder` — type `string` — Placeholder for the end date segment; defaults to ConfigProvider locale.
 - `DateRangePicker.clearable` — type `boolean`; default `true` — Shows a one-click clear control when a range is selected.
 - `DateRangePicker.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `DateRangePicker.disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the range popover.
+- `DateRangePicker.disabled` — type `boolean` — Disables the trigger and prevents opening the range popover.
 - `DateRangePicker.surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `DateRangePicker.id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `DateRangePicker.className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -721,6 +778,7 @@ Related: DatePicker, Calendar, TimePicker
 ### TimePicker
 
 - Page: https://ui.radishx.com/#/components/time-picker
+- Site status: preview
 - Summary: Native multi-column time picker supporting hour, minute, and second step lists, quick now fill, arrow-key navigation, and one-click clear.
 - Import:
 
@@ -742,7 +800,7 @@ Props:
 - `placeholder` — type `string` — Placeholder shown when no time is selected; defaults to ConfigProvider locale.
 - `clearable` — type `boolean`; default `true` — Shows a one-click clear control when a time is selected.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `disabled` — type `boolean`; default `false` — Disables the trigger and prevents opening the time popover.
+- `disabled` — type `boolean` — Disables the trigger and prevents opening the time popover.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -758,6 +816,7 @@ Related: DatePicker, DateRangePicker, FormField
 ### TreeSelect
 
 - Page: https://ui.radishx.com/#/components/tree-select
+- Site status: preview
 - Summary: Hierarchical tree dropdown supporting single or cascaded multi-select, live search highlighting, +N tag folding, and FormField context.
 - Import:
 
@@ -779,7 +838,7 @@ Props:
 - `placeholder` — type `string` — Placeholder shown when nothing is selected; defaults to ConfigProvider locale.
 - `clearable` — type `boolean`; default `true` — Shows a one-click clear control when a selection exists.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
-- `disabled` — type `boolean`; default `false` — Disables interaction and prevents opening the dropdown.
+- `disabled` — type `boolean` — Disables interaction and prevents opening the dropdown.
 - `surface` — type `FieldSurface`; default `'outline'` — Sets the trigger surface: outline or filled.
 - `id` — type `string` — Sets the trigger id, inherited automatically inside FormField.
 - `className` — type `string`; default `''` — Adds a class name to the trigger.
@@ -795,6 +854,7 @@ Related: Tree, MultiSelect, Cascader
 ### TagInput
 
 - Page: https://ui.radishx.com/#/components/tag-input
+- Site status: stable
 - Summary: Tag drafts with deduplication and removal; Enter or the add button commits a draft, and Backspace on an empty input removes the last tag.
 - Import:
 
@@ -814,6 +874,7 @@ Props:
 - `removeLabel` — type `(tag: string) => string`; required — Sets the accessible name for each remove button.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
 - `disabled` — type `boolean`; default `false` — Disables input, adding, and removal.
+- `readOnly` — type `boolean` — Keeps the input readable and copyable while disabling adding and removing tags.
 
 Behavior and accessibility:
 
@@ -828,6 +889,7 @@ Related: Tag, FormField, Input
 ### Upload
 
 - Page: https://ui.radishx.com/#/components/upload
+- Site status: stable
 - Summary: File attachment field: select or drop files, list names / sizes with removal; the caller owns type, size, count validation and progress.
 - Import:
 
@@ -846,7 +908,7 @@ Props:
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated automatically.
 - `accept` — type `string` — Sets the native accept hint for the system picker; the caller still owns type validation.
 - `multiple` — type `boolean`; default `true` — Allows selecting more than one file at a time; defaults to true.
-- `disabled` — type `boolean`; default `false` — Disables selection, dropping, and removal.
+- `disabled` — type `boolean` — Disables selection, dropping, and removal.
 - `required` — type `boolean` — Marks the native picker as required; inherits FormField’s required value when omitted.
 - `className` — type `string`; default `''` — Adds a class name without changing the field structure.
 
@@ -864,6 +926,7 @@ Related: FormField, Button
 ### RadioGroup
 
 - Page: https://ui.radishx.com/#/components/radio-group
+- Site status: stable
 - Summary: Single choice among a few options; arrow keys move and select, and FormField associates the label and error automatically.
 - Import:
 
@@ -898,6 +961,7 @@ Related: FormField, Checkbox, Select
 ### Avatar
 
 - Page: https://ui.radishx.com/#/components/avatar
+- Site status: stable
 - Summary: Initial- or image-based avatar and AvatarGroup stacking (with max and +N overflow pill), three sizes; purely presentational and stays out of the Tab order.
 - Import:
 
@@ -934,6 +998,7 @@ Related: Badge, Tag, Skeleton
 ### Badge
 
 - Page: https://ui.radishx.com/#/components/badge
+- Site status: stable
 - Summary: Numeric badge, 99+ overflow cap, status dot, and inline status indicator across six semantic tones, distinct from StatusBadge.
 - Import:
 
@@ -965,6 +1030,7 @@ Related: StatusBadge, Avatar, Tag
 ### Tag
 
 - Page: https://ui.radishx.com/#/components/tag
+- Site status: stable
 - Summary: Neutral tag text; purely presentational, so use StatusBadge rather than Tag for status semantics.
 - Import:
 
@@ -988,9 +1054,37 @@ Behavior and accessibility:
 
 Related: StatusBadge, TagInput
 
+### Kbd
+
+- Page: https://ui.radishx.com/#/components/kbd
+- Site status: stable
+- Summary: Keyboard shortcut cap primitive using native <kbd> with monospace styling, sm / md sizes, and light, dark, and high-contrast semantics.
+- Import:
+
+```ts
+import { Kbd } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `children` — type `ReactNode`; required — Renders the keyboard key or shortcut combination label (e.g., ⌘K, Shift, Enter).
+- `size` — type `KbdSize`; default `'md'` — Sets the keycap size: sm for menus, tooltips, and rails, or md (default) for body copy and shortcut panels.
+- `className` — type `string`; default `''` — Adds a class name.
+- `Other props` — type `ComponentPropsWithoutRef<'kbd'>` — Passes through other native kbd props.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Purely presentational keycap primitive; it stays out of Tab order and does not register keyboard listeners.
+- ARIA · Browser-native: Renders a semantic native <kbd> element; split multi-key chords into adjacent Kbd elements or clear separators.
+- Known limitations · RadishUI: Intended for concise key names and shortcut hints; use Button or Command for interactive triggers.
+
+Related: Command, Tooltip, Tag
+
 ### ToggleGroup
 
 - Page: https://ui.radishx.com/#/components/toggle-group
+- Site status: stable
 - Summary: Segmented single- or multi-select toggle; in single mode, arrow keys select, and multi-select expresses state with aria-pressed.
 - Import:
 
@@ -1028,6 +1122,7 @@ Related: Tabs, RadioGroup
 ### Checkbox
 
 - Page: https://ui.radishx.com/#/components/checkbox
+- Site status: stable
 - Summary: Native checkbox and keyboard behavior supporting indeterminate state and CheckboxGroup context integration.
 - Import:
 
@@ -1062,6 +1157,7 @@ Related: CheckboxGroup, RadioGroup, Switch, FormField
 ### CheckboxGroup
 
 - Page: https://ui.radishx.com/#/components/checkbox-group
+- Site status: preview
 - Summary: Controlled or uncontrolled checkbox group supporting declarative options, composed Checkbox children, vertical/horizontal layout, and FormField semantics.
 - Import:
 
@@ -1079,7 +1175,7 @@ Props:
 - `CheckboxGroup.children` — type `ReactNode` — Composes Checkbox items inside the group context when options is not provided.
 - `CheckboxGroup.label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
 - `CheckboxGroup.name` — type `string` — Sets the shared form field name passed down to group checkboxes.
-- `CheckboxGroup.disabled` — type `boolean`; default `false` — Disables all checkboxes in the group.
+- `CheckboxGroup.disabled` — type `boolean` — Disables all checkboxes in the group.
 - `CheckboxGroup.orientation` — type `'vertical' | 'horizontal'`; default `'vertical'` — Sets vertical or wrapping horizontal layout for the options.
 - `CheckboxGroup.className` — type `string`; default `''` — Adds a class name to the group container.
 - `CheckboxGroup.id` — type `string` — Sets the id for the first option or group container, inherited automatically inside FormField.
@@ -1098,6 +1194,7 @@ Related: Checkbox, RadioGroup, FormField
 ### Rate
 
 - Page: https://ui.radishx.com/#/components/rate
+- Site status: preview
 - Summary: Star or custom-character rating supporting half steps, clear-on-repeat, read-only display, semantic tooltips, and keyboard stepping.
 - Import:
 
@@ -1115,8 +1212,8 @@ Props:
 - `count` — type `number`; default `5` — Total number of rating items.
 - `allowHalf` — type `boolean`; default `false` — Enables 0.5 half-star increments for pointer and keyboard input.
 - `allowClear` — type `boolean`; default `true` — Allows clicking the current value again to reset the rating to 0.
-- `readOnly` — type `boolean`; default `false` — Displays the rating without accepting interactive changes.
-- `disabled` — type `boolean`; default `false` — Disables the control and removes it from the Tab order.
+- `readOnly` — type `boolean` — Displays the rating without accepting interactive changes.
+- `disabled` — type `boolean` — Disables the control and removes it from the Tab order.
 - `character` — type `ReactNode` — Custom icon or character replacing the default star.
 - `tooltips` — type `readonly string[]` — Optional descriptive labels per rating level.
 - `label` — type `string` — Sets the accessible name when used standalone; inside FormField the field label is associated instead.
@@ -1135,6 +1232,7 @@ Related: Slider, RadioGroup, FormField
 ### Transfer
 
 - Page: https://ui.radishx.com/#/components/transfer
+- Site status: preview
 - Summary: Dual-pane transfer list with select-all indeterminate checkboxes, per-pane search, disabled items, and vertical stacking on narrow screens.
 - Import:
 
@@ -1172,6 +1270,7 @@ Related: CheckboxGroup, MultiSelect, Tree
 ### Switch
 
 - Page: https://ui.radishx.com/#/components/switch
+- Site status: stable
 - Summary: Boolean switch that applies immediately; Space / Enter toggles, and the caller associates the label explicitly.
 - Import:
 
@@ -1206,6 +1305,7 @@ Related: Checkbox, RadioGroup
 ### Tabs
 
 - Page: https://ui.radishx.com/#/components/tabs
+- Site status: stable
 - Summary: tab / tabpanel association, arrow keys, vertical orientation, and editable add/remove tabs; the list wraps on narrow screens.
 - Import:
 
@@ -1247,6 +1347,7 @@ Related: ToggleGroup, Accordion
 ### StatusBadge
 
 - Page: https://ui.radishx.com/#/components/status-badge
+- Site status: stable
 - Summary: neutral / info / success / warning / danger status labels; the caller provides the text and icon.
 - Import:
 
@@ -1275,6 +1376,7 @@ Related: Tag, InlineAlert
 ### Dialog
 
 - Page: https://ui.radishx.com/#/components/dialog
+- Site status: stable
 - Summary: Controlled dialog with Escape, focus containment, initial focus, and focus return on close.
 - Import:
 
@@ -1311,6 +1413,7 @@ Related: ConfirmDialog, Drawer
 ### ConfirmDialog
 
 - Page: https://ui.radishx.com/#/components/confirm-dialog
+- Site status: stable
 - Summary: Confirmation built on Dialog; initial focus is on cancel, and loading blocks dismissal.
 - Import:
 
@@ -1346,6 +1449,7 @@ Related: Dialog, Button
 ### Accordion
 
 - Page: https://ui.radishx.com/#/components/accordion
+- Site status: stable
 - Summary: Single- or multiple-open accordion; Radix maintains the trigger buttons and content regions.
 - Import:
 
@@ -1378,6 +1482,7 @@ Related: Tabs, Menu
 ### Drawer
 
 - Page: https://ui.radishx.com/#/components/drawer
+- Site status: stable
 - Summary: Four-sided (right, left, top, bottom) drawer with sm / md / lg sizes sharing the Dialog contract.
 - Import:
 
@@ -1416,6 +1521,7 @@ Related: Dialog, ConfirmDialog
 ### Menu
 
 - Page: https://ui.radishx.com/#/components/menu
+- Site status: stable
 - Summary: Named menu on a trigger, supporting disabled items, danger items, links, and separators; focus is maintained by the behavior foundation.
 - Import:
 
@@ -1453,6 +1559,7 @@ Related: Dialog, Tooltip
 ### Popover
 
 - Page: https://ui.radishx.com/#/components/popover
+- Site status: stable
 - Summary: Lightweight interactive overlay supporting side, alignment, arrow, collision avoidance, and symmetric motion; Escape or outside click closes and returns focus.
 - Import:
 
@@ -1488,6 +1595,7 @@ Related: Menu, Tooltip, Dialog
 ### Popconfirm
 
 - Page: https://ui.radishx.com/#/components/popconfirm
+- Site status: stable
 - Summary: Inline popover confirmation supporting warning, danger, and info tones plus automatic async Promise loading states.
 - Import:
 
@@ -1522,6 +1630,7 @@ Related: ConfirmDialog, Popover, Button
 ### ContextMenu
 
 - Page: https://ui.radishx.com/#/components/context-menu
+- Site status: stable
 - Summary: Right-click context menu sharing the MenuItem contract (icons, links, disabled, danger, separators) and symmetric overlay motion.
 - Import:
 
@@ -1549,6 +1658,7 @@ Related: Menu, Popover
 ### HoverCard
 
 - Page: https://ui.radishx.com/#/components/hover-card
+- Site status: preview
 - Summary: Rich preview card shown on hover or focus with configurable open/close delays, placement, and symmetric motion.
 - Import:
 
@@ -1580,6 +1690,7 @@ Related: Popover, Tooltip, Avatar
 ### InlineAlert
 
 - Page: https://ui.radishx.com/#/components/inline-alert
+- Site status: stable
 - Summary: Persistent contextual alert; danger is announced with alert, and the other tones with status.
 - Import:
 
@@ -1606,6 +1717,7 @@ Related: Toast, Tooltip, Input
 ### Empty
 
 - Page: https://ui.radishx.com/#/components/empty
+- Site status: stable
 - Summary: Empty-result or first-use state: icon, title, description, and action; start or center alignment, and it can fill the list area.
 - Import:
 
@@ -1637,6 +1749,7 @@ Related: InlineAlert, Skeleton
 ### Result
 
 - Page: https://ui.radishx.com/#/components/result
+- Site status: stable
 - Summary: Outcome status view with built-in icons for success, info, warning, error, 404, 403, and 500 plus actions and detail content.
 - Import:
 
@@ -1666,6 +1779,7 @@ Related: Empty, InlineAlert, Button
 ### Skeleton
 
 - Page: https://ui.radishx.com/#/components/skeleton
+- Site status: stable
 - Summary: Static placeholder with aria-hidden; the surrounding aria-busy / status communicates loading.
 - Import:
 
@@ -1696,6 +1810,7 @@ Related: Avatar, InlineAlert
 ### Progress
 
 - Page: https://ui.radishx.com/#/components/progress
+- Site status: stable
 - Summary: Linear, circular, and dashboard progress indicators supporting determinate/indeterminate modes, five semantic tones, and custom formatting.
 - Import:
 
@@ -1730,6 +1845,7 @@ Related: Skeleton, StatusBadge, Slider
 ### Spin
 
 - Page: https://ui.radishx.com/#/components/spin
+- Site status: stable
 - Summary: Standalone spinner and container loading overlay with anti-flicker delay, tip copy, aria-busy, and reduced-motion fallback.
 - Import:
 
@@ -1743,6 +1859,7 @@ Props:
 - `spinning` — type `boolean`; default `true` — Controls whether the loading indicator or overlay is active.
 - `size` — type `SpinSize`; default `'md'` — Sets the spinner ring size: sm 14px, md 20px, or lg 28px.
 - `tip` — type `ReactNode` — Renders optional loading text below the spinner.
+- `action` — type `ReactNode` — Renders an interactive waiting action (such as Cancel or Retry) that stays focusable inside the overlay.
 - `delay` — type `number`; default `0` — Delays showing the spinner in milliseconds to prevent flicker on fast requests.
 - `label` — type `string` — Sets the accessible name; defaults to tip text or ConfigProvider locale.
 - `children` — type `ReactNode` — Wraps a region so Spin renders a translucent loading overlay above it.
@@ -1751,15 +1868,16 @@ Props:
 
 Behavior and accessibility:
 
-- Keyboard · Browser-native: Standalone spinners stay out of the Tab order; container overlays disable pointer interaction below and mark aria-busy.
+- Keyboard · RadishUI: Standalone spinners stay out of the Tab order; container overlays set inert on underlying content to block pointer and keyboard re-submission while keeping the action slot focusable, and mark aria-busy.
 - ARIA · RadishUI: Announces loading via role="status" and aria-live="polite", naming itself from tip or the ConfigProvider locale.
-- Known limitations · RadishUI: Stops spinning under reduced motion while remaining visible; prefer Progress when total completion percentage is known.
+- Known limitations · RadishUI: Disables ring rotation and opacity fade under reduced motion while keeping tip copy and the action slot; prefer Progress when total completion percentage is known.
 
 Related: Progress, Skeleton
 
 ### Toast
 
 - Page: https://ui.radishx.com/#/components/toast
+- Site status: stable
 - Summary: Provides the stacked Toaster queue and imperative toast() API (with semantic tones and action buttons) alongside the controlled Toast; F8 enters, closing returns focus, and items dismiss automatically.
 - Import:
 
@@ -1805,6 +1923,7 @@ Related: InlineAlert, Button
 ### Tooltip
 
 - Page: https://ui.radishx.com/#/components/tooltip
+- Site status: stable
 - Summary: Short text hint that supplements an accessible name; it does not replace a label, field help, or a required action entry point.
 - Import:
 
@@ -1832,6 +1951,7 @@ Related: Menu, InlineAlert
 ### Pagination
 
 - Page: https://ui.radishx.com/#/components/pagination
+- Site status: stable
 - Summary: Page numbers, page size, and jump; desktop / mobile sizing follows density, and single-page states use progressive disclosure.
 - Import:
 
@@ -1865,6 +1985,7 @@ Related: TableOfContents, Select
 ### TableOfContents
 
 - Page: https://ui.radishx.com/#/components/table-of-contents
+- Site status: stable
 - Summary: Document outline with aria-current on the current section; hrefFor and onNavigate leave navigation to the page.
 - Import:
 
@@ -1894,6 +2015,7 @@ Related: Pagination, Tabs
 ### Breadcrumb
 
 - Page: https://ui.radishx.com/#/components/breadcrumb
+- Site status: stable
 - Summary: Hierarchical path navigation with native nav / ol semantics; marks the active item with aria-current="page" and supports links, button callbacks, and custom separators.
 - Import:
 
@@ -1924,6 +2046,7 @@ Related: TableOfContents, Pagination
 ### Command
 
 - Page: https://ui.radishx.com/#/components/command
+- Site status: stable
 - Summary: Inline command list and ⌘K CommandDialog palette with grouping, shortcut hints, keyboard navigation, and scroll-safe focus return.
 - Import:
 
@@ -1978,6 +2101,7 @@ Related: Combobox, Dialog, Menu
 ### Steps
 
 - Page: https://ui.radishx.com/#/components/steps
+- Site status: stable
 - Summary: Multi-step progress indicator supporting horizontal, vertical, and dot variants, error/finish states, step click navigation, and mobile stacking.
 - Import:
 
@@ -2013,6 +2137,7 @@ Related: Timeline, Progress, Tabs
 ### NavMenu
 
 - Page: https://ui.radishx.com/#/components/nav-menu
+- Site status: preview
 - Summary: Collapsible multi-level sidebar navigation menu supporting nested submenus, badges, links, and collapsed popover submenus.
 - Import:
 
@@ -2054,6 +2179,7 @@ Related: Breadcrumb, Menu, Tree
 ### Card
 
 - Page: https://ui.radishx.com/#/components/card
+- Site status: stable
 - Summary: Content surface with default, muted, and app roles, supporting interactive elevation, asChild, and CardHeader / CardBody / CardFooter slots.
 - Import:
 
@@ -2093,6 +2219,7 @@ Related: Section, Table
 ### Section
 
 - Page: https://ui.radishx.com/#/components/section
+- Site status: stable
 - Summary: Page section: title, eyebrow, description, and sm / md sizes.
 - Import:
 
@@ -2123,6 +2250,7 @@ Related: Card, Table
 ### DescriptionList
 
 - Page: https://ui.radishx.com/#/components/description-list
+- Site status: stable
 - Summary: Metadata description list: native dl semantics with label / value pairs; narrow-column layout for secondary information, where values can be a status or a tag.
 - Import:
 
@@ -2150,6 +2278,7 @@ Related: Card, Section, Table
 ### Table
 
 - Page: https://ui.radishx.com/#/components/table
+- Site status: stable
 - Summary: Native table with an accessible name, optional sticky header, component density, and composable sort / row-selection primitives.
 - Import:
 
@@ -2187,6 +2316,7 @@ Related: TableOfContents, Card
 ### Tree
 
 - Page: https://ui.radishx.com/#/components/tree
+- Site status: preview
 - Summary: Hierarchical tree view with expand motion, cascaded check/indeterminate state, search highlighting, and full tree keyboard navigation.
 - Import:
 
@@ -2234,6 +2364,7 @@ Related: TreeSelect, Cascader, DataTable
 ### DataTable
 
 - Page: https://ui.radishx.com/#/components/data-table
+- Site status: stable
 - Summary: Declarative data table engine with sorting, column filters, left/right fixed columns, row selection, expandable rows, tree rows, and built-in loading/empty states.
 - Import:
 
@@ -2256,6 +2387,17 @@ Props:
 - `DataTable.stickyHeader` — type `boolean`; default `true` — Keeps the table header pinned while scrolling vertically.
 - `DataTable.density` — type `TableDensity` — Component-level density override (compact, standard, or spacious).
 - `DataTable.scrollX` — type `number | string` — Minimum horizontal table width to enable horizontal scrolling with fixed columns.
+- `DataTable.sort` — type `DataTableSortState` — Controlled sort state paired with onSortChange for server-side or synced sorting.
+- `DataTable.onSortChange` — type `(sort: DataTableSortState) => void` — Called whenever header sort state changes in both client and manual modes.
+- `DataTable.filters` — type `Readonly<Record<string, readonly string[]>>` — Controlled column filter map keyed by column key.
+- `DataTable.onFilterChange` — type `(filters: DataTableFilterValues) => void` — Called when column filters are applied or reset; cleared keys are removed.
+- `DataTable.manual` — type `boolean`; default `false` — Server-side mode: skips local sorting and filtering while preserving header state and callbacks.
+- `DataTable.renderCard` — type `(record: T, index: number) => ReactNode` — Optional card renderer; switches from table to stacked cards at container width <= 560px via @container.
+- `DataTable.columnVisibility` — type `boolean`; default `false` — Shows a built-in column visibility toolbar popover with per-column toggles, reset, and at-least-one-column protection.
+- `DataTable.visibleColumnKeys` — type `readonly string[]` — Controlled list of visible column keys paired with onVisibleColumnKeysChange.
+- `DataTable.defaultVisibleColumnKeys` — type `readonly string[]` — Initial uncontrolled list of visible column keys; defaults to all columns without defaultHidden.
+- `DataTable.onVisibleColumnKeysChange` — type `(keys: string[]) => void` — Called whenever visible columns are toggled or reset.
+- `DataTable.toolbar` — type `ReactNode` — Optional custom content rendered on the left side of the table toolbar.
 - `DataTable.className` — type `string`; default `''` — Adds a class name to the DataTable root.
 - `DataTableColumn.key` — type `string`; required — Unique column key.
 - `DataTableColumn.title` — type `ReactNode`; required — Column header content.
@@ -2268,18 +2410,21 @@ Props:
 - `DataTableColumn.filters` — type `readonly DataTableFilterOption[]` — Header filter popover options.
 - `DataTableColumn.onFilter` — type `(value: string, record: T) => boolean` — Custom filter predicate per active filter value.
 - `DataTableColumn.fixed` — type `'left' | 'right'` — Pins the column to the left or right edge during horizontal scroll.
+- `DataTableColumn.hideable` — type `boolean` — Whether the column can be hidden in the column visibility menu (defaults to true).
+- `DataTableColumn.defaultHidden` — type `boolean` — Hides the column initially in uncontrolled column visibility mode (defaults to false).
 
 Behavior and accessibility:
 
 - Keyboard · RadishUI: Sort buttons, header filter popovers, selection checkboxes, and row expand triggers are fully keyboard-focusable, and filter popovers dismiss on Escape.
 - ARIA · RadishUI: Builds on native Table caption, aria-sort, aria-expanded, and aria-checked="mixed", with Spin aria-busy loading and Empty placeholders.
-- Known limitations · RadishUI: Provides built-in client-side sorting and filtering; pair with Pagination and controlled data for server-side workflows.
+- Known limitations · RadishUI: Supports client or manual server-side sort/filters, columnVisibility with reset and a one-column guard, and renderCard card fallback at container width <= 560px.
 
 Related: Table, Pagination, Spin, Empty
 
 ### Timeline
 
 - Page: https://ui.radishx.com/#/components/timeline
+- Site status: stable
 - Summary: Vertical timeline supporting six semantic dot tones, custom icons, reverse ordering, and a pending loading tail node.
 - Import:
 
@@ -2312,6 +2457,7 @@ Related: Steps, DescriptionList, Badge
 ### Statistic
 
 - Page: https://ui.radishx.com/#/components/statistic
+- Site status: stable
 - Summary: Metric figure primitive with localized number formatting, precision, affixes, trend pills, and loading skeleton.
 - Import:
 
@@ -2343,6 +2489,7 @@ Related: Card, Progress, Skeleton
 ### Image
 
 - Page: https://ui.radishx.com/#/components/image
+- Site status: preview
 - Summary: Media image with a built-in lightbox preview supporting zoom, rotation, error fallback, and scroll-safe focus return.
 - Import:
 
@@ -2375,6 +2522,7 @@ Related: Avatar, Dialog, Card
 ### Typography
 
 - Page: https://ui.radishx.com/#/components/typography
+- Site status: stable
 - Summary: Typography primitives providing Title, Text, and Paragraph with semantic tones, inline code, multi-line ellipsis, and one-click copy.
 - Import:
 
@@ -2416,6 +2564,7 @@ Related: Section, DescriptionList, Tag
 ### Separator
 
 - Page: https://ui.radishx.com/#/components/separator
+- Site status: stable
 - Summary: Horizontal or vertical semantic divider, with decorative controlling whether the separator role is exposed to assistive technology.
 - Import:
 
@@ -2442,6 +2591,7 @@ Related: Section, Card
 ### Theme
 
 - Page: https://ui.radishx.com/#/components/theme
+- Site status: stable
 - Summary: Runtime theme configuration shell that declaratively sets light/dark mode, accent, radius, and density with nested isolation and asChild support.
 - Import:
 
@@ -2472,6 +2622,7 @@ Related: Card, Button
 ### ConfigProvider
 
 - Page: https://ui.radishx.com/#/components/config-provider
+- Site status: stable
 - Summary: Global configuration and locale provider switching built-in zhCN / enUS component dictionaries, default control size, and scoped theme options.
 - Import:
 
@@ -2501,6 +2652,7 @@ Related: Theme, Pagination, Popconfirm
 ### ScrollArea
 
 - Page: https://ui.radishx.com/#/components/scroll-area
+- Site status: stable
 - Summary: Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling with hover or persistent visibility.
 - Import:
 

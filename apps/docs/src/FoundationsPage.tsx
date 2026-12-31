@@ -5,6 +5,7 @@ import type { Translate } from './model';
 import { componentCatalog, groupLabel } from './component-catalog';
 import { PageHeader } from './PageHeader';
 import { copyText } from './CopyButton';
+import { BrandPalette } from './BrandPalette';
 import './foundations.css';
 
 const colorTokens = [
@@ -113,30 +114,39 @@ export function FoundationsPage({
         { label: t('视觉基础', 'Foundations') },
       ]}
       breadcrumbLabel={t('面包屑导航', 'Breadcrumb')}
-      actions={<Popover
-        align="end"
-        arrow
-        ariaLabel={t('当前主题预设', 'Current theme preset')}
-        trigger={<Button variant="secondary" size="sm"><SlidersHorizontal size={15} />{t('当前预设', 'Active preset')}</Button>}>
-        <div className="foundation-preset-popover">
-          <strong>{t('当前运行时预设', 'Active runtime preset')}</strong>
-          <code className="foundation-preset-code">{presetSnippet}</code>
-          <div className="foundation-preset-actions">
-            <Button size="sm" variant="secondary" onClick={async () => {
-              try {
-                await copyText(presetSnippet);
-                setCopiedPreset(true);
-                window.setTimeout(() => setCopiedPreset(false), 1600);
-              } catch {
-                // Clipboard may be unavailable outside secure contexts.
-              }
-            }}>{copiedPreset ? <Check size={14} /> : <Copy size={14} />}{copiedPreset ? t('已复制', 'Copied') : t('复制标签', 'Copy tag')}</Button>
-            {(accent !== 'jade' || radius !== 'md') && <Button size="sm" variant="ghost" onClick={() => { handleAccentChange('jade'); handleRadiusChange('md'); }}>
-              {t('恢复默认', 'Reset')}
-            </Button>}
+      actions={<>
+        <Button variant="ghost" size="sm" onClick={() => {
+          const palette = document.getElementById('brand-palette');
+          palette?.scrollIntoView({ block: 'start' });
+          palette?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus({ preventScroll: true });
+        }}>
+          <Palette size={15} aria-hidden="true" />{t('品牌色板', 'Brand palette')}
+        </Button>
+        <Popover
+          align="end"
+          arrow
+          ariaLabel={t('当前主题预设', 'Current theme preset')}
+          trigger={<Button variant="secondary" size="sm"><SlidersHorizontal size={15} />{t('当前预设', 'Active preset')}</Button>}>
+          <div className="foundation-preset-popover">
+            <strong>{t('当前运行时预设', 'Active runtime preset')}</strong>
+            <code className="foundation-preset-code">{presetSnippet}</code>
+            <div className="foundation-preset-actions">
+              <Button size="sm" variant="secondary" onClick={async () => {
+                try {
+                  await copyText(presetSnippet);
+                  setCopiedPreset(true);
+                  window.setTimeout(() => setCopiedPreset(false), 1600);
+                } catch {
+                  // Clipboard may be unavailable outside secure contexts.
+                }
+              }}>{copiedPreset ? <Check size={14} /> : <Copy size={14} />}{copiedPreset ? t('已复制', 'Copied') : t('复制标签', 'Copy tag')}</Button>
+              {(accent !== 'jade' || radius !== 'md') && <Button size="sm" variant="ghost" onClick={() => { handleAccentChange('jade'); handleRadiusChange('md'); }}>
+                {t('恢复默认', 'Reset')}
+              </Button>}
+            </div>
           </div>
-        </div>
-      </Popover>}
+        </Popover>
+      </>}
     />
 
     <Section eyebrow="01 / Color" title={t('语义颜色', 'Semantic color')}
@@ -173,6 +183,8 @@ export function FoundationsPage({
         </Theme>)}
       </div>
     </Section>
+
+    <BrandPalette t={t} />
 
     <Section eyebrow="02 / Type" title={t('字体与字阶', 'Type & scale')}
       description={t('Inter Variable 负责界面与正文，系统 CJK 回退；JetBrains Mono Variable 负责代码、路径与数值。', 'Inter Variable handles UI and body, with system CJK fallback. JetBrains Mono Variable handles code, paths, and figures.')}>

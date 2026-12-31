@@ -1,4 +1,4 @@
-import { Card, DescriptionList, StatusBadge, Tag, TypographyText } from '@radishintelligence/radish-ui-react';
+import { Accordion, Card, DescriptionList, StatusBadge, Table, Tag, TypographyText } from '@radishintelligence/radish-ui-react';
 import { ArrowUpRight, Boxes, Code2, Layers, Package } from 'lucide-react';
 import type { Locale, Translate } from './model';
 import { PageHeader } from './PageHeader';
@@ -40,12 +40,12 @@ export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: 
       icon: Layers,
       title: 'Flutter',
       text: t(
-        '预留主题与组件适配目录；等真实试点、范围和产物格式确认。',
-        'Reserved theme and component adapter directory, pending a real pilot, scope, and output format.',
+        '规划中的主题与组件适配边界；等真实试点、范围和产物格式确认后再建立代码目录。',
+        'Planned theme and component adapter boundary; code directory will be created once a real pilot, scope, and output format are confirmed.',
       ),
       status: t('待建设', 'Planned'),
       tone: 'neutral' as const,
-      href: 'https://github.com/RadishIntelligence/RadishUI/tree/master/packages/flutter',
+      href: 'https://github.com/RadishIntelligence/RadishUI/blob/master/docs/planning/flutter-boundary.md',
     },
   ] as const;
 
@@ -132,6 +132,42 @@ export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: 
         </ul>
       </Card>
     </div>
+    <Card className="platform-detail-card platform-matrix-card">
+      <div className="platform-detail-head">
+        <h3>{t('运行时与产物支持矩阵', 'Runtime & artifact support matrix')}</h3>
+        <Tag>v{siteVersion}</Tag>
+      </div>
+      <Table label={t('运行时与产物支持矩阵', 'Runtime and artifact support matrix')} stickyHeader={false} density="compact">
+        <thead>
+          <tr>
+            <th scope="col">{t('包 / 平台', 'Package / platform')}</th>
+            <th scope="col">{t('当前状态', 'Status')}</th>
+            <th scope="col">{t('产物格式', 'Artifact formats')}</th>
+            <th scope="col">{t('验证范围', 'Verified scope')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>radish-ui-tokens</code></td>
+            <td><StatusBadge tone="success">{t('已建立', 'Established')}</StatusBadge></td>
+            <td>CSS / Tailwind v4 / DTCG JSON / TS</td>
+            <td>{t('224 组 WCAG 2.1 对比度门禁', '224 WCAG 2.1 contrast pairs')}</td>
+          </tr>
+          <tr>
+            <td><code>radish-ui-react</code></td>
+            <td><StatusBadge tone="success">{t('受限发行', 'Restricted')}</StatusBadge></td>
+            <td>ESM / DTS / <code>@layer radish</code></td>
+            <td>{t('React 19 客户端 + Node SSR 烟雾', 'React 19 client + Node SSR smoke')}</td>
+          </tr>
+          <tr>
+            <td>Flutter</td>
+            <td><StatusBadge tone="neutral">{t('暂缓', 'Deferred')}</StatusBadge></td>
+            <td>{t('待试点确认', 'Pending pilot')}</td>
+            <td>{t('需真实试点与独立验收', 'Requires real pilot & verification')}</td>
+          </tr>
+        </tbody>
+      </Table>
+    </Card>
     <Card className="platform-detail-card platform-theme-card">
       <div className="platform-detail-head">
         <h3>{t('主题初始化与 theme-color 同步', 'Theme initialization & theme-color sync')}</h3>
@@ -142,6 +178,41 @@ export function PlatformsPage({ t, locale = 'zh-CN' }: { t: Translate; locale?: 
         html={themeHighlightedCode[locale === 'en' ? 'en' : 'zh']}
         label={t('复制主题初始化范例', 'Copy theme initialization snippet')}
         t={t}
+      />
+    </Card>
+    <Card className="platform-detail-card platform-faq-card">
+      <div className="platform-detail-head">
+        <h3>{t('接入与升级常见问题', 'Adoption & upgrade FAQ')}</h3>
+      </div>
+      <Accordion
+        type="single"
+        collapsible
+        items={[
+          {
+            value: 'pin-version',
+            label: t('如何锁定版本并在需要时安全回滚？', 'How do consumers pin versions and roll back safely?'),
+            content: t(
+              '在消费工程的 package.json 中固定精确日历版本（如 26.12.2），通过 GitHub Packages 作用域配置安装；若新版本出现兼容性问题，切回上一锁定版本即可恢复，不依赖运行时动态拉取。',
+              'Pin exact calendar versions (such as 26.12.2) in package.json with scoped GitHub Packages auth; rolling back only requires restoring the previous pinned version.',
+            ),
+          },
+          {
+            value: 'css-layer',
+            label: t('组件样式如何与 Tailwind CSS v4 或业务样式共存？', 'How do component styles coexist with Tailwind CSS v4 or custom CSS?'),
+            content: t(
+              '组件样式全部声明在 @layer radish 级联层内，消费方的未分层样式或 Tailwind 工具类优先级天然高于组件默认样式；同时 @radishintelligence/radish-ui-tokens/tailwind.css 提供开箱即用的 @theme 映射。',
+              'All component styles live inside @layer radish so unlayered consumer overrides and Tailwind utilities win predictably, and @radishintelligence/radish-ui-tokens/tailwind.css exposes ready-to-use @theme mappings.',
+            ),
+          },
+          {
+            value: 'ssr-flutter',
+            label: t('当前对 SSR / RSC 与 Flutter 的支持边界是什么？', 'What are the current boundaries for SSR / RSC and Flutter?'),
+            content: t(
+              'React 包已按模块自动标记 \'use client\' 并通过全部 71 项组件的无 DOM Node renderToString 烟雾门禁，但完整框架级 RSC 水合仍待真实项目验证；Flutter 端处于暂缓状态，待真实试点与产物格式确认后再启动。',
+              'The React package emits per-module \'use client\' directives and passes a 71-component Node renderToString smoke gate, while full framework RSC hydration awaits real app verification; Flutter remains deferred until a real pilot is confirmed.',
+            ),
+          },
+        ]}
       />
     </Card>
     <div className="platform-footer-spacer" aria-hidden="true" />

@@ -4,7 +4,7 @@
   "status": "pending-owner-visual-review",
   "direction": "modern-rounded",
   "revision": "fluid-reading-column",
-  "document": "designs/radish-ui-workbench-v1.pen",
+  "document": "../../HistoricalAssets/RadishUI/design-sources/radish-ui-workbench-v1.pen",
   "generator": "Existing Pen App via Pencil MCP",
   "baselineCommit": "c6eba89",
   "scope": "12 main combinations + 2 controls boards; static design only",

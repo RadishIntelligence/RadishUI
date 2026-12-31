@@ -1,7 +1,13 @@
-# P4 发行准备评估
+---
+maintenance: frozen
+status: done
+---
 
-状态：首版 `26.12.1` 于 2026-12-02 完成受限 GitHub Packages 发布。React 与 tokens 的 `next` 和 `latest` 均指向 `26.12.1`，认证消费验收已通过。[发行记录](../devlogs/2026-W49.md#26121-发行执行) · [首版发行说明](https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.1-release)
-归属：[G 工程协作与交付](../planning/topics.md#engineering)；正式发行子专题在包名、渠道与支持矩阵决策成立后另立，不在本页预建执行授权。
+# P4 首版发行准备评估与门禁
+
+本页保留首版 `26.12.1` 的渠道决策、迁移前盘点与候选方案。第 0–7 节按 2026-12-02 当时的输入理解，包括旧包名、待决事项与一次性迁移步骤。首版已完成受限发行，结果见[首次执行记录](../devlogs/2026-W49.md#26121-发行执行)。
+
+本页归属 [G 工程协作与交付](../planning/topics.md#engineering)。后续发行按 [G-04 受限组件包发行手册](release.md)执行。
 
 ## 0. 已确认决策（2026-12-02）
 
@@ -20,7 +26,7 @@
 - 非目标：本批不发布 npm、不改 `private` / `version` / 包导出、不创建 tag / Release、不新增依赖、不改产品仓、不切换产品采用。
 - 依据：[整体规划 P4](../planning/roadmap.md)、[版本策略](../development/versioning.md)、[设计系统契约](../development/design-system.md#版本产品采用与回滚)、[根 LICENSE](../../LICENSE)、[架构边界](../architecture/overview.md)。
 
-## 2. 当前状态盘点
+## 2. 首版迁移前状态盘点
 
 > 以下盘点记录 2026-12-02 迁移前状态（`@radish-ui/*`）；同日 P4-B 已迁移到 `@radishintelligence/radish-ui-*` 并生成 dist 产物，进展见 4.3 与第 5 节。
 
@@ -130,7 +136,7 @@ P4-B 已采用以下方案（不新增构建依赖）：
 
 2026-12-02 进展：阶段 1（构建与包产物）已完成——包名迁移、ESM / 声明 / 样式构建、包元数据、`npm pack` 与消费者 smoke；阶段 2 的受限 registry 认证安装待 P4-C。
 
-## 6. 待所有者决策
+## 6. 首版决策清单（当时记录）
 
 1. **分发渠道**：已确认受限 registry（优先 GitHub Packages），不采用公共 npm / 首版 tarball。
 2. **包名**：已确认统一 `@radishintelligence/radish-ui-*`；P4-B 已完成迁移。
@@ -148,25 +154,9 @@ P4-B 已采用以下方案（不新增构建依赖）：
 
 <a id="p4c-release-gates-2026-12-02"></a>
 
-## 8. P4-C 发布门禁与操作手册（2026-12-02）
+## 8. P4-C 发布门禁与操作手册
 
-- 执行结果（2026-12-02）：`next` 发布、认证消费验收、`latest` 提升与 `v26.12.1-release` tag / Release 均已完成，见[发行记录](../devlogs/2026-W49.md#26121-发行执行)；以下门禁与步骤保留为操作流程。
-- 发行环境仅允许 `master` 上的运行，由所有者 `laugh0608` 审批。仓库允许 Actions，发布和消费者检查分别使用仓库 `GITHUB_TOKEN` 的 `packages: write` 与 `packages: read`。
-- 本批只交付门禁、手动发布工作流与操作手册；未执行 registry 认证安装、`next` 发布、tag / Release。当前 GH CLI 登录 token 的 scope 不含 `write:packages`，本机也没有 npm GitHub Packages 认证；实际发布需在 GitHub Actions 的 `npm-release` 环境由所有者触发。
-- 2026-12-02 发行批次准备（本地）：版本提升到 `26.12.1`（四个 workspace 与 lockfile 同步），`@radishintelligence/radish-ui-react` / `-tokens` 移除 `private: true`（展示站包保持）；门禁 `npm run release:check -- --publish --expect-version 26.12.1` 在提交 `de99385` 的干净工作区通过（React 21 文件 / 31,141 B，tokens 5 文件 / 4,216 B）。未推送、未配置 `npm-release`、未认证 registry、未 dispatch、未发布，未创建 tag / Release。
-- 本地门禁：
-  - `npm run release:check`：构建 React 包、检查 tokens CSS、`npm pack --dry-run --json --ignore-scripts` 内容；校验包名 / 版本 / license / exports / types / files / `publishConfig` / `dist/index.js` 外部依赖 / styles 的 tokens 导入；发行前要求 `private: true`。
-  - `npm run release:check -- --publish --expect-version 26.12.1`：发行批次门禁；要求 `private` 已移除、工作区干净、版本与 `--expect-version` 一致。
-  - `npm run check`、`npm run test:interaction`、`npm run pack:verify`：与 PR 门禁相同的基线。
-- 发布工作流：`.github/workflows/release.yml`，仅 `workflow_dispatch`；`npm-release` Environment 由所有者审批；输入 `version` / `dist_tag`（`next` / `latest`）/ `dry_run`（默认 `true`）。使用 `GITHUB_TOKEN`（`packages: write`）先发布 tokens，再发布 React。`latest` 入口要求双包的 `next` 已指向目标版本，并用 `npm dist-tag add` 提升原版本。正式运行后，独立的 `packages: read` job 在临时目录认证安装对应 dist-tag，校验包版本、类型、CSS、构建与消费者回滚。Git tag 和 GitHub Release 另行创建。`check-repo` 校验两项任务的合同。
-- 发布顺序（发行批次）：
-  1. 版本提升到 `26.12.1`，四个 workspace 版本 + lockfile 同步；移除两包 `private: true`；提交。
-  2. `npm run release:check -- --publish --expect-version 26.12.1`、`npm run check`、`npm run test:interaction`。
-  3. 推送 / 合并到 `master`（按停止线单独授权；工作流需在默认分支可见），在 Actions 手动 dispatch，先 `dry_run: true` 验证，再 `dry_run: false`、`dist_tag: next`。
-  4. 等待 `next` 运行中的 `Registry Consumer` 成功。流水线使用仓库的 `GITHUB_TOKEN`；外部获授权的消费者配置 `@radishintelligence:registry=https://npm.pkg.github.com`，通过持有 `read:packages` 的 classic PAT 安装 `@radishintelligence/radish-ui-react@next`，并保留变更前的锁文件。
-  5. 用相同版本、`dist_tag: latest` 和 `dry_run: false` 调度提升双包的 dist-tag。`Registry Consumer` 通过后，在发版提交上创建 `v26.12.1-release` tag 和 GitHub Release。
-- 回滚：`npm deprecate` 问题版本 + 发布补丁；已有上一稳定版时，`npm dist-tag` 指回上一稳定版。首次采用前没有包版本可降级，消费者还原接入提交及锁文件并执行 `npm ci`。删除已发布版本须另行取得所有者授权，并核对 GitHub Packages 当时的删除条件。版本号不重用。
-- 后续发行的推送、合并、Environment 配置、调度、tag 与 Release 均须按本次任务的具体授权执行。
+现行门禁、操作顺序、消费验收与失败恢复已迁至 [G-04 受限组件包发行手册](release.md)。首版执行过程见 [P4-C 发布门禁](../devlogs/2026-W49.md#p4-c-发布门禁)和 [26.12.1 发行执行](../devlogs/2026-W49.md#26121-发行执行)。
 
 ## 9. 证据与引用
 

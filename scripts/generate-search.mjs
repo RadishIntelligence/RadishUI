@@ -40,8 +40,8 @@ const pageEntries = [
   {
     id: 'page:foundations', kind: 'page', group: { zh: '设计', en: 'Design' },
     title: { zh: '视觉基础', en: 'Foundations' },
-    description: { zh: '语义 token、颜色、排版、间距与动效基础。', en: 'Semantic tokens, color, typography, spacing, and motion.' },
-    href: '#/foundations', keywords: ['token', '颜色', '排版', '间距', '动效', 'color', 'typography', 'spacing', 'motion'],
+    description: { zh: '语义颜色、组织标识候选色、排版、间距与动效。', en: 'Semantic colors, proposed brand palette, typography, spacing, and motion.' },
+    href: '#/foundations', keywords: ['token', 'tokens', '颜色', '品牌色板', '组织标识', '候选色', 'brand palette', '排版', '间距', '动效', 'color', 'typography', 'spacing', 'motion'],
   },
   {
     id: 'page:icons', kind: 'page', group: { zh: '参考', en: 'Reference' },
@@ -89,8 +89,10 @@ const patternAliases = {
   'settings-form': ['设置', '偏好', '未保存', '保存', '表单', 'dirty', 'save'],
   'create-resource-dialog': ['新建', '创建', '对话框', '标签', '附件', '上传', 'dialog', 'create', 'upload'],
   'destructive-confirmation': ['删除', '确认', '危险', '放弃', 'confirm', 'danger'],
-  'async-state-recovery': ['加载', '失败', '重试', '恢复', '404', 'spin', 'result', 'error', 'loading', 'recovery'],
+  'async-state-recovery': ['加载', '失败', '重试', '恢复', '404', 'spin', 'skeleton', 'result', 'error', 'loading', 'recovery'],
   'inline-draft-safeguard': ['气泡确认', '恢复默认', '草稿', 'popconfirm', 'badge', 'draft', 'reset'],
+  'batch-table-actions': ['批量', '勾选', '多选', '操作栏', '列显隐', '日期筛选', 'datatable', 'batch', 'bulk'],
+  'multi-step-wizard': ['向导', '多步', '分步', '流程', 'steps', 'wizard', 'stepper'],
 };
 
 // Component summaries are behavior prose; add a small explicit set of common Chinese aliases
@@ -161,6 +163,7 @@ const componentAliases = {
   avatar: ['头像', '头像组'],
   badge: ['角标', '徽章', '红点', '未读数'],
   tag: ['标签'],
+  kbd: ['快捷键', '键盘', '按键', '热键', 'shortcut'],
   'status-badge': ['状态', '徽标'],
 };
 

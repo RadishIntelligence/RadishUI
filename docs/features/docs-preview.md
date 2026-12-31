@@ -1,4 +1,11 @@
+---
+maintenance: frozen
+status: done
+---
+
 # E-01：展示与交互范例
+
+> 历史记录。E-01 记录首次展示与交互范例。现行页面归 [E-02](workbench-preview.md)，目录与深链归 [E-03](component-site-1.md)。本文中的版本、数量和后续事项均按当时范围理解。
 
 主要归属：[展示、页面范例与产品采用](../planning/topics.md#examples)。协同 F-01、C-01、G-02；阶段为 P0 工程基线。架构依据为[展示站职责](../architecture/overview.md)。
 

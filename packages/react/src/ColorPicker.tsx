@@ -12,7 +12,8 @@ import {
   type HsvColor,
 } from './colorLogic';
 import { useRadishConfig } from './ConfigProvider';
-import { useFieldContext, type FieldSurface } from './Fields';
+import { useFieldContext, useFormContext, type FieldSurface } from './Fields';
+import { resolveSelectionDisabled } from './formControlLogic';
 import { ChevronDownIcon } from './Icons';
 
 export interface ColorPickerProps {
@@ -50,13 +51,14 @@ export function ColorPicker({
   presets,
   showText = true,
   label,
-  disabled = false,
+  disabled: disabledProp,
   surface = 'outline',
   id,
   className = '',
 }: ColorPickerProps) {
   const resolvedPresets = presets ?? defaultPresets;
   const field = useFieldContext();
+  const disabled = resolveSelectionDisabled(disabledProp, useFormContext());
   const { locale } = useRadishConfig();
   const [open, setOpen] = useState(false);
   const [uncontrolled, setUncontrolled] = useState(() => normalizeHex(defaultValue) ?? DEFAULT_COLOR_HEX);

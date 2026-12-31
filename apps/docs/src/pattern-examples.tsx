@@ -1,9 +1,10 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
-  Badge, Button, Card, Checkbox, ConfirmDialog, DescriptionList, Dialog, Drawer, Empty,
-  Form, FormField, InlineAlert, Input, InputNumber, Popconfirm, RadioGroup, Result,
-  Select, Spin, StatusBadge, Switch, Table, Tabs, TabsContent, TabsList, Tag, TagInput,
-  Textarea, ToggleGroup, Upload, type UploadFile,
+  Badge, Button, Card, Checkbox, ConfirmDialog, DataTable, DateRangePicker, DescriptionList,
+  Dialog, Drawer, Empty, Form, FormField, InlineAlert, Input, InputNumber, Popconfirm, RadioGroup,
+  Result, Select, Skeleton, Spin, StatusBadge, Steps, Switch, Table, Tabs, TabsContent, TabsList,
+  Tag, TagInput, Textarea, ToggleGroup, Upload, type DataTableColumn, type DateRange,
+  type UploadFile,
 } from '@radishintelligence/radish-ui-react';
 import { Search } from 'lucide-react';
 import type { PatternId } from './pattern-catalog';
@@ -223,7 +224,11 @@ function AsyncStateRecoveryExample() {
     />
     {notice && <InlineAlert tone="success">{notice}</InlineAlert>}
     <Card tone="muted" padding="md">
-      {view === 'loading' && <Spin tip="正在读取本地资源…" />}
+      {view === 'loading' && <div className="doc-example-stack" role="status" aria-busy="true">
+        <Spin tip="正在读取本地资源…" />
+        <Skeleton width="72%" height={14} />
+        <Skeleton width="100%" height={14} />
+      </div>}
       {view === 'ready' && <DescriptionList items={[
         { label: '当前状态', value: <Badge tone="success" text="已就绪" /> },
         { label: '记录数', value: '12 项共享资源' },
@@ -289,6 +294,162 @@ function InlineDraftSafeguardExample() {
       />
       <Button size="sm" disabled={!dirty} onClick={() => setSaved({ ...draft })}>保存更改</Button>
     </div>
+  </div>;
+}
+
+interface BatchRow { id: string; name: string; updatedAt: string; status: 'ready' | 'draft' | 'readonly' }
+
+const initialBatchRows: readonly BatchRow[] = [
+  { id: 'b-1', name: '控件状态检查表', updatedAt: '2026-11-04', status: 'draft' },
+  { id: 'b-2', name: 'Spacing scale', updatedAt: '2026-11-03', status: 'draft' },
+  { id: 'b-3', name: 'Button 使用规范', updatedAt: '2026-11-02', status: 'ready' },
+  { id: 'b-4', name: '只读资源说明', updatedAt: '2026-10-28', status: 'readonly' },
+];
+
+function BatchTableActionsExample() {
+  const [rows, setRows] = useState<BatchRow[]>([...initialBatchRows]);
+  const [range, setRange] = useState<DateRange | null>(null);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>(['b-1']);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [notice, setNotice] = useState('勾选非只读行后出现批量操作栏。');
+
+  const visible = rows.filter(row => !range || (row.updatedAt >= range[0] && row.updatedAt <= range[1]));
+  const columns: readonly DataTableColumn<BatchRow>[] = [
+    { key: 'name', title: '资源名称', dataIndex: 'name', hideable: false, sortable: true },
+    {
+      key: 'status',
+      title: '状态',
+      dataIndex: 'status',
+      render: val => <Badge tone={val === 'ready' ? 'success' : val === 'draft' ? 'warning' : 'neutral'} text={val === 'ready' ? '已就绪' : val === 'draft' ? '草稿' : '只读'} />,
+    },
+    { key: 'updatedAt', title: '更新日期', dataIndex: 'updatedAt', sortable: true },
+  ];
+
+  const markReady = () => {
+    const set = new Set(selectedKeys);
+    setRows(cur => cur.map(row => set.has(row.id) && row.status !== 'readonly' ? { ...row, status: 'ready' } : row));
+    setNotice(`已将 ${selectedKeys.length} 项标记为已就绪。`);
+    setSelectedKeys([]);
+  };
+
+  const deleteSelected = () => {
+    const set = new Set(selectedKeys);
+    setRows(cur => cur.filter(row => !set.has(row.id)));
+    setNotice(`已删除 ${selectedKeys.length} 项。`);
+    setSelectedKeys([]);
+    setConfirmOpen(false);
+  };
+
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <div style={{ width: 'min(100%, 240px)' }}>
+        <DateRangePicker
+          label="更新日期区间"
+          value={range}
+          onValueChange={setRange}
+          presets={[
+            { label: '11 月初', value: ['2026-11-01', '2026-11-05'] },
+            { label: '全部记录', value: ['2026-10-28', '2026-11-05'] },
+          ]}
+        />
+      </div>
+      {rows.length < initialBatchRows.length && (
+        <Button size="sm" variant="secondary" onClick={() => { setRows([...initialBatchRows]); setSelectedKeys([]); setNotice('已恢复演示条目。'); }}>恢复演示条目</Button>
+      )}
+    </div>
+    <DataTable
+      label="批量操作示例表"
+      rowKey="id"
+      data={visible}
+      columns={columns}
+      columnVisibility
+      rowSelection={{
+        selectedRowKeys: selectedKeys,
+        onChange: keys => setSelectedKeys(keys),
+        getCheckboxDisabled: row => row.status === 'readonly',
+      }}
+      toolbar={selectedKeys.length > 0 ? (
+        <div className="doc-example-row">
+          <Badge tone="accent" count={selectedKeys.length} />
+          <Button size="sm" variant="secondary" onClick={markReady}>标记已就绪</Button>
+          <Button size="sm" variant="danger-soft" onClick={() => setConfirmOpen(true)}>批量删除</Button>
+          <Button size="sm" variant="ghost" onClick={() => setSelectedKeys([])}>取消选择</Button>
+        </div>
+      ) : undefined}
+    />
+    <ConfirmDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      title={`删除选中的 ${selectedKeys.length} 项资源？`}
+      description="删除后无法撤销，只读条目不会被包含。"
+      confirmLabel="确认批量删除"
+      cancelLabel="取消"
+      tone="danger"
+      onConfirm={deleteSelected}
+    />
+    <p className="doc-example-note">{notice}</p>
+  </div>;
+}
+
+function MultiStepWizardExample() {
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
+  const [kind, setKind] = useState('document');
+  const [tags, setTags] = useState<string[]>(['发布']);
+  const [tagDraft, setTagDraft] = useState('');
+  const [ready, setReady] = useState(true);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const nameRef = useRef<HTMLInputElement>(null);
+
+  const next = () => {
+    if (step === 0) {
+      if (!name.trim()) { setError('请输入资源名称。'); nameRef.current?.focus(); return; }
+      setError(''); setStep(1); return;
+    }
+    if (step === 1) setStep(2);
+  };
+
+  const finish = () => {
+    setDone(`已创建「${name.trim()}」（${ready ? '已就绪' : '草稿'}）`);
+    setStep(0); setName(''); setError('');
+  };
+
+  return <div className="doc-example-stack">
+    <Steps
+      label="新建向导步骤"
+      current={step}
+      status={step === 0 && error ? 'error' : 'process'}
+      items={[{ title: '基本信息' }, { title: '标签与状态' }, { title: '核对创建' }]}
+      onStepClick={idx => { if (idx < step) setStep(idx); }}
+    />
+    {step === 0 && <>
+      <FormField id="pat-wiz-name" label="资源名称" required error={error}>
+        <Input ref={nameRef} value={name} placeholder="例如：版本发布清单" onChange={e => { setName(e.target.value); setError(''); }} />
+      </FormField>
+      <FormField label="资源类型">
+        <Select value={kind} onValueChange={setKind} options={[{ value: 'document', label: '文档' }, { value: 'checklist', label: '清单' }]} />
+      </FormField>
+    </>}
+    {step === 1 && <>
+      <FormField label="标签">
+        <TagInput value={tags} onValueChange={setTags} draft={tagDraft} onDraftChange={setTagDraft}
+          onAdd={() => { if (tagDraft.trim()) { setTags(c => [...c, tagDraft.trim()]); setTagDraft(''); } }}
+          addLabel="添加" removeLabel={tag => `移除 ${tag}`} />
+      </FormField>
+      <Checkbox checked={ready} onChange={e => setReady(e.target.checked)}>创建后标记为已就绪</Checkbox>
+    </>}
+    {step === 2 && <DescriptionList items={[
+      { label: '名称', value: name.trim() },
+      { label: '类型', value: kind === 'document' ? '文档' : '清单' },
+      { label: '状态', value: ready ? '已就绪' : '草稿' },
+      { label: '标签', value: tags.join('、') || '无' },
+    ]} />}
+    <div className="doc-example-row">
+      {step > 0 && <Button size="sm" variant="secondary" onClick={() => setStep(c => c - 1)}>上一步</Button>}
+      {step < 2 ? <Button size="sm" onClick={next}>下一步</Button> : <Button size="sm" onClick={finish}>确认创建</Button>}
+    </div>
+    {done && <InlineAlert tone="success">{done}</InlineAlert>}
   </div>;
 }
 
@@ -519,7 +680,11 @@ export function AsyncStateRecovery() {
       { value: 'not-found', label: '404 缺失' },
     ]} />
     <Card tone="muted" padding="md">
-      {view === 'loading' && <Spin tip="正在读取本地资源…" />}
+      {view === 'loading' && <div className="doc-example-stack" role="status" aria-busy="true">
+        <Spin tip="正在读取本地资源…" />
+        <Skeleton width="72%" height={14} />
+        <Skeleton width="100%" height={14} />
+      </div>}
       {view === 'empty' && <Empty title="还没有资源" action={<Button size="sm" variant="secondary">新建资源</Button>} />}
       {view === 'error' && <Result status="error" title="资源未能载入" subTitle="请重试或恢复默认数据。"
         extra={<Button size="sm" onClick={() => setView('loading')}>重试</Button>} />}
@@ -563,6 +728,69 @@ export function InlineDraftSafeguard() {
   </div>;
 }`,
       preview: <InlineDraftSafeguardExample />,
+    },
+  ],
+  'batch-table-actions': [
+    {
+      id: 'batch-toolbar',
+      title: '日期筛选、列显隐与批量勾选操作栏',
+      titleEn: 'Date filtering, column visibility, and batch action bar',
+      description: '组合 DateRangePicker 与 DataTable 行多选、列显隐和顶部批量操作栏，屏蔽只读行并以 ConfirmDialog 保护批量删除。',
+      descriptionEn: 'Compose DateRangePicker and DataTable row selection, column visibility, and a contextual batch bar while locking read-only rows and confirming bulk deletes.',
+      code: `import { useState } from 'react';
+import { Badge, Button, ConfirmDialog, DataTable, DateRangePicker } from '@radishintelligence/radish-ui-react';
+
+export function BatchTableActions() {
+  const [range, setRange] = useState(null);
+  const [selectedKeys, setSelectedKeys] = useState(['b-1']);
+  return <>
+    <DateRangePicker label="更新日期区间" value={range} onValueChange={setRange} />
+    <DataTable
+      label="批量操作示例表"
+      rowKey="id"
+      data={rows}
+      columns={columns}
+      columnVisibility
+      rowSelection={{
+        selectedRowKeys: selectedKeys,
+        onChange: keys => setSelectedKeys(keys),
+        getCheckboxDisabled: row => row.status === 'readonly',
+      }}
+      toolbar={selectedKeys.length > 0 && <>
+        <Badge tone="accent" count={selectedKeys.length} />
+        <Button size="sm" variant="secondary" onClick={markReady}>标记已就绪</Button>
+        <Button size="sm" variant="danger-soft" onClick={openConfirm}>批量删除</Button>
+      </>}
+    />
+  </>;
+}`,
+      preview: <BatchTableActionsExample />,
+    },
+  ],
+  'multi-step-wizard': [
+    {
+      id: 'guided-wizard',
+      title: '三步校验向导与汇总确认',
+      titleEn: 'Three-step validated wizard with review',
+      description: '用 Steps 串联基本信息、标签状态与核对确认三步，出错拦截停留当前步，已完成步骤支持点击回退并保留草稿。',
+      descriptionEn: 'Drive basics, tags/status, and final review with Steps: validation halts on the current step, and completed steps allow back-navigation with draft preservation.',
+      code: `import { useState } from 'react';
+import { Button, Checkbox, DescriptionList, FormField, Input, Select, Steps, TagInput } from '@radishintelligence/radish-ui-react';
+
+export function MultiStepWizard() {
+  const [step, setStep] = useState(0);
+  return <>
+    <Steps
+      label="新建向导步骤"
+      current={step}
+      status={step === 0 && error ? 'error' : 'process'}
+      items={[{ title: '基本信息' }, { title: '标签与状态' }, { title: '核对创建' }]}
+      onStepClick={idx => { if (idx < step) setStep(idx); }}
+    />
+    {/* 按当前 step 渲染字段或 DescriptionList 汇总，底部提供上一步 / 下一步 / 确认创建 */}
+  </>;
+}`,
+      preview: <MultiStepWizardExample />,
     },
   ],
 };

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './interaction-fixtures.mjs';
 
 // Browser-level regression assertions for the generated component site. Each test drives
 // a shipped page; shared-component keyboard and focus rules come from the behavior
@@ -17,9 +17,29 @@ const example = (root, id) => root.locator(`[data-example="${id}"]`);
 test('模式目录、详情深链与窄屏目录', async ({ page }) => {
   await page.goto('/#/patterns');
   await expect(page.getByRole('heading', { level: 1, name: '模式' })).toBeVisible();
-  await expect(page.locator('a.catalog-card[href^="#/patterns/"]')).toHaveCount(6);
+  await expect(page.locator('a.catalog-card[href^="#/patterns/"]')).toHaveCount(8);
+  await expect(page.locator('.pattern-card__thumb')).toHaveCount(8);
   await expect(page.locator('.catalog-group')).toHaveCount(3);
   await expect(page.locator('a.catalog-card[href="#/patterns/resource-browser"]')).toBeVisible();
+  const cardLayout = await page.evaluate(() => {
+    const body = document.querySelector('.pattern-card .catalog-card__body');
+    const style = body ? getComputedStyle(body) : null;
+    const formsCards = [...document.querySelectorAll('.catalog-group:nth-of-type(2) .pattern-card')].map(el => el.getBoundingClientRect());
+    const firstRow = formsCards.slice(0, 3);
+    return {
+      paddingLeft: style ? parseFloat(style.paddingLeft) : 0,
+      paddingTop: style ? parseFloat(style.paddingTop) : 0,
+      chipCount: document.querySelectorAll('.pattern-card__chip').length,
+      formsCount: formsCards.length,
+      formsSameRow: firstRow.length === 3 && Math.max(...firstRow.map(r => r.top)) - Math.min(...firstRow.map(r => r.top)) < 2,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    };
+  });
+  expect(cardLayout.paddingLeft, '模式卡片正文缺少左内边距').toBeGreaterThanOrEqual(12);
+  expect(cardLayout.paddingTop, '模式卡片正文缺少上内边距').toBeGreaterThanOrEqual(10);
+  expect(cardLayout.chipCount, '模式卡片缺少组成组件芯片').toBeGreaterThan(10);
+  expect(cardLayout.formsSameRow, '表单与设置 3 张模式卡应在 1440 桌面排满 3 列').toBe(true);
+  expect(cardLayout.overflow, '模式页在 1440 下横向溢出').toBe(false);
   await page.goto('/#/patterns/resource-browser');
   const root = page.locator('[data-pattern="resource-browser"]');
   await expect(root).toBeVisible();
@@ -110,7 +130,7 @@ test('模式示例：新建资源对话框与破坏性确认', async ({ page }) 
 
 async function componentIds(page) {
   await page.goto('/#/catalog');
-  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 70);
+  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 71);
   const hrefs = await page.locator('a.catalog-card[href^="#/components/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
   return [...new Set(hrefs.map(href => href.replace('#/components/', '')))];
 }
@@ -247,7 +267,7 @@ test.describe('强制颜色', () => {
 test('全部组件页可加载，结构、行为表与高亮齐全', async ({ page }) => {
   test.setTimeout(120_000);
   const ids = await componentIds(page);
-  expect(ids.length).toBe(70);
+  expect(ids.length).toBe(71);
   const failures = [];
   for (const id of ids) {
     const errors = [];
@@ -379,7 +399,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 141 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 146 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('4 个结果');
@@ -428,19 +448,33 @@ test('变更记录页展示当前版本并链接到组件页', async ({ page }) 
   await releaseLink.focus();
   await expect(releaseLink).toBeFocused();
   const entries = page.locator('.changelog-entry');
-  await expect(entries).toHaveCount(16);
-  await expect(entries.first()).toContainText('2026-12-26');
-  const componentLink = page.locator('.changelog-entry a[href="#/components/description-list"]').first();
+  await expect(entries).toHaveCount(5);
+  await expect(entries.first()).toContainText('2026-12-31');
+  const pagination = page.locator('.changelog-pagination .rd-pagination');
+  await expect(pagination).toBeVisible();
+  await expect(pagination.locator('.rd-pagination__summary')).toHaveText('共 18 条记录');
+  await pagination.getByRole('button', { name: '第 2 页' }).click();
+  await expect(entries).toHaveCount(5);
+  await expect(entries.first()).toContainText('2026-12-22');
+  await pagination.getByRole('button', { name: '第 4 页' }).click();
+  await expect(entries).toHaveCount(3);
+  await expect(entries.last()).toContainText('2026-11-17');
+  await pagination.getByRole('combobox', { name: '每页条数' }).click();
+  await page.getByRole('option', { name: '10 条/页' }).click();
+  await expect(entries).toHaveCount(10);
+  await expect(entries.first()).toContainText('2026-12-31');
+  const componentLink = page.locator('.changelog-entry a[href="#/components/data-table"]').first();
   await expect(componentLink).toBeVisible();
   await componentLink.click();
-  await expect(page).toHaveURL(/#\/components\/description-list$/);
-  await expect(page.locator('[data-component="description-list"]')).toBeVisible();
+  await expect(page).toHaveURL(/#\/components\/data-table$/);
+  await expect(page.locator('[data-component="data-table"]')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/changelog');
   await expect(page.locator('.changelog-page')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   expect(overflow, '变更记录页在 390 下横向溢出').toBe(false);
-  await expect(page.locator('.changelog-entry')).toHaveCount(16);
+  await expect(page.locator('.changelog-entry')).toHaveCount(5);
+  await expect(page.locator('.changelog-pagination .rd-pagination')).toBeVisible();
 });
 
 test('图标参考页可搜索、点击复制多种格式且窄屏无溢出', async ({ page }) => {
@@ -516,7 +550,7 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
   await page.getByRole('button', { name: '清空输入' }).click();
-  await expect(page.locator('a.catalog-card')).toHaveCount(70);
+  await expect(page.locator('a.catalog-card')).toHaveCount(71);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的资源');
@@ -526,20 +560,20 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
 
 test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await page.goto('/#/catalog');
-  const previewCard = page.locator('a.catalog-card[href="#/components/accordion"]');
+  const previewCard = page.locator('a.catalog-card[href="#/components/transfer"]');
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
-  await expect(page.locator('.catalog-footnote')).toContainText('49 个条目已由站内真实页面采用');
-  await expect(page.locator('.catalog-footnote')).toContainText('21 个条目仅有组件页示例');
+  await expect(page.locator('.catalog-footnote')).toContainText('57 个条目已由站内真实页面采用');
+  await expect(page.locator('.catalog-footnote')).toContainText('14 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
   await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
-  const preview = await openComponent(page, 'accordion');
+  const preview = await openComponent(page, 'transfer');
   await expect(preview.locator('.component-doc__status')).toHaveText('预览');
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
-  await expect(page.locator('.changelog-version')).toContainText('49 个内部稳定');
-  await expect(page.locator('.changelog-version')).toContainText('21 个预览');
+  await expect(page.locator('.changelog-version')).toContainText('57 个内部稳定');
+  await expect(page.locator('.changelog-version')).toContainText('14 个预览');
 });
 
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
@@ -733,7 +767,7 @@ test('工作台窄屏资源详情使用底部抽屉', async ({ page }) => {
 test('工作台 800–1099 资源详情保持侧向抽屉', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto('/#/resources');
-  await page.getByRole('table').getByRole('button').first().click();
+  await page.locator('.resource-table .resource-select').first().click();
   const side = page.locator('.rd-drawer:not(.rd-drawer--bottom)');
   await expect(side).toBeVisible();
   await expect(page.locator('.rd-drawer--bottom')).toHaveCount(0);
@@ -757,13 +791,13 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(buttonCard.locator('.catalog-card__group')).toHaveCount(0);
   expect(await buttonCard.locator('.catalog-card__summary').innerText(), 'Button 摘要仍是中文').not.toMatch(chinese);
   await expect(page.locator('.catalog-group__head h2').first()).toHaveText('Actions');
-  const accordionCard = page.locator('a.catalog-card[href="#/components/accordion"]');
-  await expect(accordionCard.locator('.catalog-card__status')).toHaveText('Preview');
+  const previewCard = page.locator('a.catalog-card[href="#/components/transfer"]');
+  await expect(previewCard.locator('.catalog-card__status')).toHaveText('Preview');
 
-  await page.goto('/#/components/accordion');
-  const accordion = page.locator('[data-component="accordion"]');
-  await expect(accordion.locator('.component-doc__status')).toHaveText('Preview');
-  await expect(accordion.locator('.component-doc__status-note')).toContainText('component-page examples');
+  await page.goto('/#/components/transfer');
+  const previewDoc = page.locator('[data-component="transfer"]');
+  await expect(previewDoc.locator('.component-doc__status')).toHaveText('Preview');
+  await expect(previewDoc.locator('.component-doc__status-note')).toContainText('component-page examples');
 
   await page.goto('/#/components/button');
   const root = page.locator('[data-component="button"]');
@@ -788,7 +822,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('141 entries');
+  await expect(page.locator('.search-count')).toHaveText('146 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(6);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
@@ -857,6 +891,28 @@ test('示例一体化舞台使用共享 Select 切换嵌套明暗与密度', asy
   await expect(preview).toHaveAttribute('data-rd-density', 'compact');
 });
 
+test('组织标识候选色在本页切换底色并复制 HEX，保留全局预设', async ({ page }) => {
+  await page.goto('/#/foundations');
+  await page.getByRole('button', { name: '品牌色板', exact: true }).click();
+  const study = page.locator('#brand-palette');
+  const light = study.locator('[data-rd-theme="light"] .brand-print');
+  const dark = study.locator('[data-rd-theme="dark"] .brand-print');
+  await expect(study.getByRole('radio', { name: '候选底色' })).toBeFocused();
+  await expect(light).toHaveCSS('background-color', 'rgb(255, 250, 241)');
+  await expect(dark).toHaveCSS('background-color', 'rgb(32, 41, 57)');
+  await page.keyboard.press('ArrowRight');
+  await expect(study.getByRole('radio', { name: '界面底色' })).toBeChecked();
+  await expect(light).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(dark).toHaveCSS('background-color', 'rgb(20, 26, 24)');
+  await expect(page.locator('html')).toHaveAttribute('data-rd-theme', 'light');
+  await expect(page.locator('html')).not.toHaveAttribute('data-rd-accent', /.+/);
+  await study.getByRole('button', { name: /复制柔和胡萝卜橙/ }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('#F28B48');
+  await study.getByRole('button', { name: /复制全部/ }).click();
+  const colors = ['#F3EBDD', '#29483E', '#83AD68', '#527F69', '#F28B48', '#FFFAF1', '#202939'];
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(colors.join('\n'));
+});
+
 test('目录分组筛选、多角色代码高亮与色块点击复制', async ({ page }) => {
   await page.goto('/#/catalog');
   const filterGroup = page.getByRole('radiogroup', { name: '按分组筛选组件' });
@@ -865,7 +921,7 @@ test('目录分组筛选、多角色代码高亮与色块点击复制', async ({
   await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
   await expect(page.locator('.catalog-card')).toHaveCount(2);
   await page.getByRole('button', { name: '清除', exact: true }).click();
-  await expect(page.locator('.catalog-count')).toHaveText('70 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('71 个组件');
 
   const buttonRoot = await openComponent(page, 'button');
   await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
@@ -1247,7 +1303,7 @@ test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Ta
   await page.getByRole('button', { name: '清空输入' }).click();
   await expect(catalogInput).toHaveValue('');
   await expect(catalogInput).toBeFocused();
-  await expect(page.locator('.catalog-count')).toHaveText('70 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('71 个组件');
 
   // 2. Select groups & leading icons
   const selectRoot = await openComponent(page, 'select');

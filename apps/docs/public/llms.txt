@@ -1,15 +1,33 @@
 # RadishUI
 
-> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。React 与 tokens 包已通过受限 GitHub Packages 发布 26.12.2（latest）；导入前需配置 @radishintelligence registry 与读取凭据。
+> RadishUI 是 RadishIntelligence 的 React 设计系统与组件文档站。React 与 tokens 包最近确认的受限 GitHub Packages 发行版本为 26.12.2。导入前需配置 @radishintelligence registry 与读取凭据。
 
-- 文档通道：工作区最新 / next（最近正式发行：26.12.2，https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release）
-- 版本边界：本文件反映当前工作区（工作区最新 / next），可能包含尚未进入稳定发行包（如 26.12.2）的新组件、页面原语或属性。消费方 Agent 调用新原语或属性前，请先核对目标项目 `package.json` 中实际安装的 `@radishintelligence/radish-ui-react` 与 `@radishintelligence/radish-ui-tokens` 版本。
-- 条目：70 个（56 个组件 + 14 个页面原语）
-- 模式：6
+- 文档通道：工作区最新 / next
+- 工作区包版本：26.12.3
+- 最近确认发行：26.12.2（https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.2-release）
+- 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
+- 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。
+- 条目：71 个（57 个组件 + 14 个页面原语）
+- 模式：8
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
 
-本文件由 `apps/docs/src/component-catalog.ts`、`packages/react/src` 的 props 类型 / JSDoc / 解构默认值、`component-api.ts` 的 API 回退与 `component-behavior.ts` 的行为声明生成；运行 `npm run llms:generate` 更新，`npm run test:catalog` 检查漂移。
+确认发行取自 `site-version.ts`，工作区版本取自根 `package.json`。组件条目由 `component-catalog.ts`、`packages/react/src` 的 props 类型、JSDoc、解构默认值、`component-api.ts` 的 API 回退与 `component-behavior.ts` 的行为声明生成。运行 `npm run llms:generate` 更新，`npm run test:catalog` 检查漂移。
+
+## 设计与组合约束（Design & Composition Rules）
+
+使用 RadishUI 组合页面时遵循以下规范，避免冗余文案、线框堆砌与窄容器错位：
+
+- **DR-01（标题下不放泛泛副标题）**：页面、区域与分组标题下方默认不配介绍性副标题；仅在首次向导前提、错误恢复指引或不可逆影响说明时保留。
+- **DR-18（控件说明准入制）**：控件、开关、按钮的 `hint` / `description` 默认留空。仅当表达以下三类信息时写一句事实说明：（1）不可逆或不可见后果；（2）标签和选项表达不了的硬约束（长度、格式、唯一性、生效范围）；（3）失败后的具体改法。禁止复述标签、默认选项或禁用态。
+- **单区域唯一主操作**：同一工具栏、卡片或弹窗底栏至多保留 1 个 `Button variant="primary"`（破坏性确认中使用 `danger`）；其余操作通过 `secondary`、`soft`、`ghost` 分层。
+- **DR-02（静态平铺、交互可辨）**：只读属性、参数和小列表直接平铺（如 `DescriptionList` 搭配 `Separator`），不包成伪卡片；独立入口与成组导航通过清晰底板、边界或控件样式表达可操作性，不能仅靠 hover 才可发现。
+- **DR-06 与 DR-08（容器有职责、工具栏收敛到任务）**：禁止卡片套卡片、禁止为每条列表行逐条套 `Card`，不为填满空白追加装饰性 KPI 卡带；搜索、筛选与主操作围绕当前主任务组织。
+- **状态语义独立**：主题主轴（`accent`）与业务状态（`success` / `warning` / `danger` / `info`）严格解耦，所有状态表达均配文字或图标，不只靠颜色区分。
+- **DR-15（工作台固定单屏）**：以扫描与选择为主的工作台默认固定单屏——标题、筛选工具栏与 `Pagination` 保持可见，仅主列表区滚动；阅读与表单页可整页滚动，同一页面只保留一个主要滚动所有者。
+- **DR-16 与容器自适应**：按可用宽度重排而非按设备型号判断，同时校验 `fine` / `coarse` 指针（触屏命中区至少 44×44px，文本输入与选择器按控件视觉高度例外）。`Pagination`、`Transfer`、`Form`（`layout="horizontal"`）与 `Upload` 文件列表内置 `@container` 容器查询，放入 Drawer、侧栏或分栏时自动重排。
+- **DR-19（标签对齐首行）**：字段标签对齐控件首行——单行控件（输入框、下拉、开关）垂直居中，多行或成组高控件（`Textarea`、`Upload`、主题选择卡）贴顶对齐。
+- **Token 与职责边界**：外观、主题色、圆角与密度统一通过 `--rd-*` 语义 token、`<Theme>`、`size` 与 `variant` 表达，禁止页面 CSS 硬写尺寸覆盖共享控件变量或复制平行组件实现。HTTP、鉴权、路由与业务状态留在消费方，加载、空态与错误通过 `Spin` / `Empty` / `Result` / `InlineAlert` 显式区分，不把请求失败伪装成空列表。
 
 ## 模式（Patterns）
 
@@ -50,7 +68,7 @@
 
 - 页面：https://ui.radishx.com/#/patterns/async-state-recovery
 - 摘要：严格区分加载中、空数据、读取失败与 404 缺失态，不把错误伪装成空列表，并提供就地重试与恢复入口。
-- 组合：Spin、Result、Empty、Button、Card、InlineAlert
+- 组合：Spin、Skeleton、Result、Empty、Button、Card、InlineAlert
 - 采用：资源库 · 读取与异常恢复（#/resources）
 - 采用：文档 · 缺失资源兜底（#/document/welcome）
 - 相关模式：资源浏览、破坏性确认
@@ -63,11 +81,28 @@
 - 采用：外观与偏好 · 恢复默认（#/settings）
 - 相关模式：设置表单、破坏性确认
 
+### 批量勾选与筛选操作栏
+
+- 页面：https://ui.radishx.com/#/patterns/batch-table-actions
+- 摘要：在数据表中结合日期区间筛选、列显隐与行多选，按勾选态浮现批量操作栏，并保护只读行与破坏性批量删除。
+- 组合：DataTable、DateRangePicker、ConfirmDialog、Badge、Button、InlineAlert
+- 采用：资源库 · 批量操作与日期筛选（#/resources）
+- 相关模式：资源浏览、破坏性确认
+
+### 多步表单向导
+
+- 页面：https://ui.radishx.com/#/patterns/multi-step-wizard
+- 摘要：用 Steps 把较长的创建或发布流程拆为分步表单：每步独立校验、允许回退修改且保留草稿，末步汇总核对后再提交。
+- 组合：Steps、Dialog、FormField、Input、Select、TagInput、Checkbox、DescriptionList、Button
+- 采用：资源库 · 分步新建向导（#/resources）
+- 相关模式：新建资源对话框、设置表单
+
 ## 操作（Actions）
 
 ### Button
 
 - 页面：https://ui.radishx.com/#/components/button
+- 站内状态：stable
 - 摘要：七档操作层级（含 soft / outline / danger-soft）与 sm / md / lg 三档尺寸；loading 保留焦点并拦截重复激活。
 - 导入：
 
@@ -102,6 +137,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### IconButton
 
 - 页面：https://ui.radishx.com/#/components/icon-button
+- 站内状态：stable
 - 摘要：纯图标按钮，label 必填；默认 ghost，继承 Button 的尺寸、loading 与焦点。
 - 导入：
 
@@ -137,6 +173,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### FormField
 
 - 页面：https://ui.radishx.com/#/components/form-field
+- 站内状态：stable
 - 摘要：字段标签、说明与错误关联；Input / Textarea / Select 自动读取字段上下文。
 - 导入：
 
@@ -167,6 +204,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Form
 
 - 页面：https://ui.radishx.com/#/components/form
+- 站内状态：stable
 - 摘要：原生 form 语义与提交门禁：支持 vertical / horizontal / inline 布局、动态列表 FormList 与首个错误字段聚焦；不渲染错误文案。
 - 导入：
 
@@ -182,6 +220,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `Form.onInvalid` — 类型 `(errors: FormErrors) => void` — 校验未通过时回调，便于调用方同步错误状态。
 - `Form.layout` — 类型 `FormLayout`；默认 'vertical' — 表单布局模式：vertical 纵向堆叠、horizontal 标签左对齐、inline 单行筛选折行。
 - `Form.labelWidth` — 类型 `number | string` — horizontal 布局下的标签列宽（像素数字或 CSS 长度）；窄屏自动回退为纵向堆叠。
+- `Form.disabled` — 类型 `boolean` — 禁用表单内所有字段控件，并阻止提交；子控件显式传入 disabled 时优先。
+- `Form.readOnly` — 类型 `boolean` — 将表单内支持只读的控件设为只读，选择类控件退化为不可编辑，并阻止提交；子控件显式传入时优先。
 - `Form.children` — 类型 `ReactNode`；必填 — 字段与操作区。
 - `Form.className` — 类型 `string`；默认 '' — 附加类名；其余原生 form 属性透传，onSubmit / noValidate 由 Form 接管。
 - `FormList.items` — 类型 `readonly T[]`；必填 — 受控条目列表。
@@ -203,13 +243,14 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 键盘 · 浏览器原生：单行输入内按 Enter 触发表单提交，提交事件由 Form 接管。
 - 焦点 · RadishUI：校验未通过时把焦点移到 DOM 顺序中的第一个错误字段；FormList 移除条目后焦点移至相邻移除按钮或添加按钮。
 - ARIA · 浏览器原生：原生 form 提供表单语义；字段错误由 FormField 的 role=alert 播报，FormList 以 role=group 组织动态条目并提供带序号的操作标签。
-- 已知限制 · RadishUI：Form 不计算校验规则、不渲染错误文案；horizontal 布局在 640px 以下窄屏自动回退为纵向堆叠。
+- 已知限制 · RadishUI：Form 不计算校验规则、不渲染错误文案；支持表单级 disabled 与 readOnly 向下透传字段控件（子控件显式属性优先），但默认不自动禁用通用 Button，提交按钮状态由调用方按业务决定；horizontal 布局在 640px 以下窄屏自动回退为纵向堆叠。
 
 相关：FormField、Input、CheckboxGroup
 
 ### Input
 
 - 页面：https://ui.radishx.com/#/components/input
+- 站内状态：stable
 - 摘要：单行文本输入，支持 outline / filled 表面、前后缀、一键清除、showCount 字数统计与 Input.Password 密码显隐。
 - 导入：
 
@@ -265,6 +306,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### InputNumber
 
 - 页面：https://ui.radishx.com/#/components/input-number
+- 站内状态：stable
 - 摘要：受控数字输入与步进：min / max / step、方向键与失焦钳制；上下按钮不占 Tab。
 - 导入：
 
@@ -306,6 +348,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Textarea
 
 - 页面：https://ui.radishx.com/#/components/textarea
+- 站内状态：stable
 - 摘要：多行文本输入，支持 showCount 字数统计、只读、禁用与字段错误；保留垂直 resize。
 - 导入：
 
@@ -341,6 +384,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### InputOTP
 
 - 页面：https://ui.radishx.com/#/components/input-otp
+- 站内状态：preview
 - 摘要：六位验证码输入，自动前进、粘贴与逐格错误关联；Enter 回调可接管提交。
 - 导入：
 
@@ -357,7 +401,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `length` — 类型 `number`；默认 6 — 位数；小于 1 时按 1 处理。
 - `hint` — 类型 `string` — 说明文本；error 存在时不显示。
 - `error` — 类型 `string` — 错误文本；role=alert，并关联到每一位输入。
-- `disabled` — 类型 `boolean`；默认 false — 禁用全部输入位与隐藏字段。
+- `disabled` — 类型 `boolean` — 禁用全部输入位与隐藏字段。
+- `readOnly` — 类型 `boolean` — 只读模式；保留聚焦与浏览，阻止键入、粘贴与退格修改。
 - `required` — 类型 `boolean`；默认 false — 显示必填标记，并以 group aria-required 表达。
 - `autoFocus` — 类型 `boolean`；默认 false — 挂载后聚焦第一个空位。
 - `autoComplete` — 类型 `string`；默认 'one-time-code' — 仅第一位设置，供浏览器自动填充验证码。
@@ -379,6 +424,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Select
 
 - 页面：https://ui.radishx.com/#/components/select
+- 站内状态：stable
 - 摘要：受控选择器，支持选项分组、项前图标、键盘高亮与字段关联；chrome 用 sm，表单用 md。
 - 导入：
 
@@ -416,6 +462,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Combobox
 
 - 页面：https://ui.radishx.com/#/components/combobox
+- 站内状态：stable
 - 摘要：可搜索单选选择器，支持分组、关键词过滤、键盘高亮与 FormField 上下文关联。
 - 导入：
 
@@ -433,7 +480,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `Combobox.searchPlaceholder` — 类型 `string`；默认 '搜索选项…' — 浮层内搜索框占位文案。
 - `Combobox.emptyText` — 类型 `string`；默认 '没有匹配的选项' — 无匹配选项时的空态文案。
 - `Combobox.label` — 类型 `string` — 独立使用时为触发器提供可访问名称；FormField 内可省略。
-- `Combobox.disabled` — 类型 `boolean`；默认 false — 禁用选择器。
+- `Combobox.disabled` — 类型 `boolean` — 禁用选择器。
 - `Combobox.size` — 类型 `'sm' | 'md'`；默认 'md' — 尺寸：sm 用于工具条，md 用于表单。
 - `Combobox.surface` — 类型 `FieldSurface`；默认 'outline' — 表面样式：outline 默认描边，filled 柔底。
 - `Combobox.id` — 类型 `string` — 触发器自定义 id；在 FormField 内自动关联。
@@ -458,6 +505,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### MultiSelect
 
 - 页面：https://ui.radishx.com/#/components/multi-select
+- 站内状态：stable
 - 摘要：可搜索多选标签下拉，支持分组过滤、+N 溢出折叠、Backspace 回删末项、一键清空与 FormField 关联。
 - 导入：
 
@@ -479,7 +527,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `MultiSelect.clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮；有已选项且可用时显示。
 - `MultiSelect.clearLabel` — 类型 `string` — 清空按钮的可访问名称；未传时读取 ConfigProvider 语言包。
 - `MultiSelect.label` — 类型 `string` — 独立使用时提供可访问名称；FormField 内自动关联。
-- `MultiSelect.disabled` — 类型 `boolean`；默认 false — 禁用选择器。
+- `MultiSelect.disabled` — 类型 `boolean` — 禁用选择器。
 - `MultiSelect.surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式：outline 默认描边，filled 柔底。
 - `MultiSelect.id` — 类型 `string` — 触发器自定义 id；在 FormField 内自动继承。
 - `MultiSelect.className` — 类型 `string`；默认 '' — 附加类名。
@@ -502,6 +550,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Cascader
 
 - 页面：https://ui.radishx.com/#/components/cascader
+- 站内状态：preview
 - 摘要：多级树形联选面板，支持点击/悬停展开、任意级选中、方向键跨列导航与自定义路径渲染。
 - 导入：
 
@@ -524,7 +573,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `Cascader.emptyText` — 类型 `string` — 无可选项时的空态文案；未传时读取 ConfigProvider 语言包。
 - `Cascader.clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `Cascader.label` — 类型 `string` — 独立使用时提供可访问名称；FormField 内自动关联。
-- `Cascader.disabled` — 类型 `boolean`；默认 false — 禁用级联选择器。
+- `Cascader.disabled` — 类型 `boolean` — 禁用级联选择器。
 - `Cascader.surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式：outline 默认描边，filled 柔底。
 - `Cascader.id` — 类型 `string` — 触发器自定义 id；在 FormField 内自动继承。
 - `Cascader.className` — 类型 `string`；默认 '' — 附加类名。
@@ -544,6 +593,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Slider
 
 - 页面：https://ui.radishx.com/#/components/slider
+- 站内状态：stable
 - 摘要：单值与区间滑块，支持步进、方向键微调、触控热区与 FormField 错误关联。
 - 导入：
 
@@ -562,7 +612,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `max` — 类型 `number`；默认 100 — 最大值。
 - `step` — 类型 `number`；默认 1 — 步进间隔。
 - `minStepsBetweenThumbs` — 类型 `number`；默认 0 — 区间双滑块间的最小步数间隔。
-- `disabled` — 类型 `boolean`；默认 false — 禁用滑块。
+- `disabled` — 类型 `boolean` — 禁用滑块。
 - `orientation` — 类型 `'horizontal' | 'vertical'`；默认 'horizontal' — 滑块方向：水平或垂直。
 - `label` — 类型 `string | readonly string[]` — 每个滑块的可访问名称；单值传字符串，区间传字符串数组。
 - `className` — 类型 `string`；默认 '' — 附加类名。
@@ -579,6 +629,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### ColorPicker
 
 - 页面：https://ui.radishx.com/#/components/color-picker
+- 站内状态：preview
 - 摘要：零依赖纯原生颜色选择器，内置 2D HSV 色板、色相滑块、HEX 输入校验与预设色卡。
 - 导入：
 
@@ -595,7 +646,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `presets` — 类型 `readonly string[]` — 可选预设色卡列表（HEX 字符串）；未传时提供内置 8 色卡，传空数组隐藏。
 - `showText` — 类型 `boolean`；默认 true — 在触发器中同步显示当前 HEX 色值。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `disabled` — 类型 `boolean`；默认 false — 禁用颜色选择器。
+- `disabled` — 类型 `boolean` — 禁用颜色选择器。
 - `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `className` — 类型 `string`；默认 '' — 附加类名。
@@ -611,6 +662,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Calendar
 
 - 页面：https://ui.radishx.com/#/components/calendar
+- 站内状态：preview
 - 摘要：零外部日期库的纯原生 Intl 日历，支持月 / 年 / 十年视图切换、禁用规则与网格键盘导航。
 - 导入：
 
@@ -643,6 +695,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### DatePicker
 
 - 页面：https://ui.radishx.com/#/components/date-picker
+- 站内状态：preview
 - 摘要：基于 Calendar 的单日选择器，支持 ISO 本地日期值、禁用范围、自定义展示格式与一键清空。
 - 导入：
 
@@ -662,17 +715,20 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `weekStartsOn` — 类型 `0 | 1`；默认 1 — 每周起始日：0 为周日，1 为周一。
 - `showToday` — 类型 `boolean`；默认 true — 是否在日历底部显示「今天」快捷按钮。
 - `formatDate` — 类型 `(value: string, locale: string) => string` — 自定义触发器中已选日期的显示格式（默认 YYYY-MM-DD）。
+- `allowInput` — 类型 `boolean`；默认 false — 允许直接在触发器内键入日期文本（支持 YYYY-MM-DD、YYYY/M/D、YYYY.M.D、YYYYMMDD），按 Enter 或失焦校验提交，非法或禁用值自动回退。
+- `parseDate` — 类型 `(text: string) => string | null` — 自定义手输日期解析函数，返回 ISO YYYY-MM-DD 字符串或 null；未传时使用内置解析器。
 - `placeholder` — 类型 `string` — 未选择时的占位文案；未传时读取 ConfigProvider 语言包。
 - `clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `disabled` — 类型 `boolean`；默认 false — 禁用日期选择器。
+- `disabled` — 类型 `boolean` — 禁用日期选择器；未传时继承外层 Form 的 disabled。
+- `readOnly` — 类型 `boolean` — 只读模式；保留聚焦与文本复制，阻止编辑、清空与打开日历；未传时继承外层 Form 的 readOnly。
 - `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `className` — 类型 `string`；默认 '' — 附加类名。
 
 行为与可访问性：
 
-- 键盘 · RadishUI：触发器支持 Enter / Space / ArrowDown 展开日历浮层，浮层内沿用 Calendar 全套网格键盘导航，Escape 关闭并无滚动回焦。
+- 键盘 · RadishUI：默认触发器支持 Enter / Space / ArrowDown 展开日历浮层；开启 allowInput 后支持直接键入日期（YYYY-MM-DD、YYYY/M/D、YYYY.M.D、YYYYMMDD），按 Enter 或失焦校验提交、非法或禁用值自动回退，Escape 取消草稿并关闭回焦。
 - ARIA · RadishUI：触发器使用 role="combobox" 与 aria-haspopup="dialog"，自动继承 FormField 的标签、说明与错误态；清空按钮独立具名不嵌套按钮。
 - 已知限制 · RadishUI：默认展示等宽 YYYY-MM-DD，如需本地化长日期格式请传入 formatDate 回调；日期+时间联合选择可与 TimePicker 并列组合。
 
@@ -681,6 +737,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### DateRangePicker
 
 - 页面：https://ui.radishx.com/#/components/date-range-picker
+- 站内状态：stable
 - 摘要：双月联动日期区间选择器，支持悬停区间预览、快捷预设、自动起止排序与窄屏单月自适应。
 - 导入：
 
@@ -703,7 +760,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `DateRangePicker.endPlaceholder` — 类型 `string` — 结束日期占位文案；未传时读取 ConfigProvider 语言包。
 - `DateRangePicker.clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `DateRangePicker.label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `DateRangePicker.disabled` — 类型 `boolean`；默认 false — 禁用区间选择器。
+- `DateRangePicker.disabled` — 类型 `boolean` — 禁用区间选择器。
 - `DateRangePicker.surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `DateRangePicker.id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `DateRangePicker.className` — 类型 `string`；默认 '' — 附加类名。
@@ -721,6 +778,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### TimePicker
 
 - 页面：https://ui.radishx.com/#/components/time-picker
+- 站内状态：preview
 - 摘要：纯原生多列时间选择器，支持时 / 分 / 秒步进列、此刻快捷填充、键盘上下移动与一键清空。
 - 导入：
 
@@ -742,7 +800,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `placeholder` — 类型 `string` — 未选择时的占位文案；未传时读取 ConfigProvider 语言包。
 - `clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `disabled` — 类型 `boolean`；默认 false — 禁用时间选择器。
+- `disabled` — 类型 `boolean` — 禁用时间选择器。
 - `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `className` — 类型 `string`；默认 '' — 附加类名。
@@ -758,6 +816,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### TreeSelect
 
 - 页面：https://ui.radishx.com/#/components/tree-select
+- 站内状态：preview
 - 摘要：树形下拉选择器，支持单选与多选级联勾选、实时搜索高亮、+N 标签折叠与 FormField 关联。
 - 导入：
 
@@ -779,7 +838,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `placeholder` — 类型 `string` — 未选择时的占位文案；未传时读取 ConfigProvider 语言包。
 - `clearable` — 类型 `boolean`；默认 true — 启用一键清空按钮。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
-- `disabled` — 类型 `boolean`；默认 false — 禁用树选择器。
+- `disabled` — 类型 `boolean` — 禁用树选择器。
 - `surface` — 类型 `FieldSurface`；默认 'outline' — 触发器表面样式。
 - `id` — 类型 `string` — 触发器自定义 id；FormField 内自动继承。
 - `className` — 类型 `string`；默认 '' — 附加类名。
@@ -795,6 +854,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### TagInput
 
 - 页面：https://ui.radishx.com/#/components/tag-input
+- 站内状态：stable
 - 摘要：标签草稿与去重、删除；Enter / 按钮添加，空输入 Backspace 移除末项。
 - 导入：
 
@@ -814,6 +874,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `removeLabel` — 类型 `(tag: string) => string`；必填 — 每个删除按钮的可访问名称。
 - `label` — 类型 `string` — 独立使用时的可访问名称；在 FormField 内由字段标签关联。
 - `disabled` — 类型 `boolean`；默认 false — 禁用输入、添加与删除。
+- `readOnly` — 类型 `boolean` — 只读模式；保留输入框可选中复制，禁用新增与删除。
 
 行为与可访问性：
 
@@ -828,6 +889,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Upload
 
 - 页面：https://ui.radishx.com/#/components/upload
+- 站内状态：stable
 - 摘要：文件附件字段：选择或拖入文件，展示名称 / 大小并可移除；类型、大小、数量校验与进度由调用方维护。
 - 导入：
 
@@ -846,7 +908,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `label` — 类型 `string` — 独立使用时的可访问名称；在 FormField 内由字段标签关联。
 - `accept` — 类型 `string` — 系统文件选择器的 accept 提示；类型校验仍由调用方负责。
 - `multiple` — 类型 `boolean`；默认 true — 一次是否可以选择多个文件。
-- `disabled` — 类型 `boolean`；默认 false — 禁用选择、拖入与删除。
+- `disabled` — 类型 `boolean` — 禁用选择、拖入与删除。
 - `required` — 类型 `boolean` — 未传时继承 FormField 的 required。
 - `className` — 类型 `string`；默认 '' — 附加类名，不改变字段结构。
 
@@ -864,6 +926,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### RadioGroup
 
 - 页面：https://ui.radishx.com/#/components/radio-group
+- 站内状态：stable
 - 摘要：少量选项的单选；方向键移动即选中，FormField 内自动关联标签与错误。
 - 导入：
 
@@ -898,6 +961,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Avatar
 
 - 页面：https://ui.radishx.com/#/components/avatar
+- 站内状态：stable
 - 摘要：首字 / 图片头像与 AvatarGroup 叠堆（支持 max 与 +N 溢出胶囊），三档尺寸；纯展示不进入 Tab 顺序。
 - 导入：
 
@@ -934,6 +998,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Badge
 
 - 页面：https://ui.radishx.com/#/components/badge
+- 站内状态：stable
 - 摘要：数字角标、99+ 封顶、状态红点与行内状态点；六档语义色，区分于文字状态标签 StatusBadge。
 - 导入：
 
@@ -965,6 +1030,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Tag
 
 - 页面：https://ui.radishx.com/#/components/tag
+- 站内状态：stable
 - 摘要：中性标签文本；纯展示，状态语义用 StatusBadge 而不是 Tag。
 - 导入：
 
@@ -988,9 +1054,37 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：StatusBadge、TagInput
 
+### Kbd
+
+- 页面：https://ui.radishx.com/#/components/kbd
+- 站内状态：stable
+- 摘要：键盘快捷键帽原语，采用原生 <kbd> 与等宽字体，支持 sm / md 尺寸与明暗/高对比语义。
+- 导入：
+
+```ts
+import { Kbd } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `children` — 类型 `ReactNode`；必填 — 快捷键或组合键内容（如 ⌘K、Ctrl、Enter）。
+- `size` — 类型 `KbdSize`；默认 'md' — 键帽尺寸档位：sm 紧凑（常用于菜单、提示与侧栏），md 标准（默认）。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+- `其余属性` — 类型 `ComponentPropsWithoutRef<'kbd'>` — 原生 kbd 属性透传。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：纯展示键帽原语，不进入 Tab 顺序，也不绑定全局快捷键监听。
+- ARIA · 浏览器原生：渲染为原生语义 <kbd> 元素，组合键建议拆分为多个 Kbd 或配可读分隔符以便辅助技术识别。
+- 已知限制 · RadishUI：仅承载简短键名与组合键提示；交互操作请使用 Button 或 Command。
+
+相关：Command、Tooltip、Tag
+
 ### ToggleGroup
 
 - 页面：https://ui.radishx.com/#/components/toggle-group
+- 站内状态：stable
 - 摘要：单选 / 多选的分段切换；单选方向键即选中，多选以 aria-pressed 表达。
 - 导入：
 
@@ -1028,6 +1122,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Checkbox
 
 - 页面：https://ui.radishx.com/#/components/checkbox
+- 站内状态：stable
 - 摘要：原生复选框与键盘行为，支持 indeterminate 半选态与 CheckboxGroup 上下文联动。
 - 导入：
 
@@ -1062,6 +1157,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### CheckboxGroup
 
 - 页面：https://ui.radishx.com/#/components/checkbox-group
+- 站内状态：preview
 - 摘要：受控/非受控多选复选组，支持 options 声明与 children 组合、水平/垂直排布、批量禁用与 FormField 语义关联。
 - 导入：
 
@@ -1079,7 +1175,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `CheckboxGroup.children` — 类型 `ReactNode` — 组合式 Checkbox 子项；传入 options 时可省略。
 - `CheckboxGroup.label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动由字段标签关联。
 - `CheckboxGroup.name` — 类型 `string` — 表单提交字段名；传递给组内复选框。
-- `CheckboxGroup.disabled` — 类型 `boolean`；默认 false — 禁用整组复选框。
+- `CheckboxGroup.disabled` — 类型 `boolean` — 禁用整组复选框。
 - `CheckboxGroup.orientation` — 类型 `'vertical' | 'horizontal'`；默认 'vertical' — 排列方向；horizontal 用于紧凑多选。
 - `CheckboxGroup.className` — 类型 `string`；默认 '' — 附加类名。
 - `CheckboxGroup.id` — 类型 `string` — 组内首项或容器 id；FormField 内自动继承。
@@ -1098,6 +1194,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Rate
 
 - 页面：https://ui.radishx.com/#/components/rate
+- 站内状态：preview
 - 摘要：星级与自定义符号评分，支持 0.5 半星、再次点击清除、只读展示、语义提示与键盘微调。
 - 导入：
 
@@ -1115,8 +1212,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `count` — 类型 `number`；默认 5 — 评分总星数，默认 5。
 - `allowHalf` — 类型 `boolean`；默认 false — 是否允许 0.5 半星评分。
 - `allowClear` — 类型 `boolean`；默认 true — 再次点击当前分值时允许清空为 0。
-- `readOnly` — 类型 `boolean`；默认 false — 只读展示模式，不响应点击与键盘变更。
-- `disabled` — 类型 `boolean`；默认 false — 禁用评分控件。
+- `readOnly` — 类型 `boolean` — 只读展示模式，不响应点击与键盘变更。
+- `disabled` — 类型 `boolean` — 禁用评分控件。
 - `character` — 类型 `ReactNode` — 自定义评分图标或字符（默认星形图标）。
 - `tooltips` — 类型 `readonly string[]` — 每档语义提示文案（如 ['很差', '较差', '一般', '满意', '极佳']）。
 - `label` — 类型 `string` — 独立使用时的可访问名称；FormField 内自动关联。
@@ -1135,6 +1232,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Transfer
 
 - 页面：https://ui.radishx.com/#/components/transfer
+- 站内状态：preview
 - 摘要：左右双栏穿梭框，支持全选半选联动、双栏搜索过滤、禁用条目与窄屏垂直堆叠自适应。
 - 导入：
 
@@ -1172,6 +1270,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Switch
 
 - 页面：https://ui.radishx.com/#/components/switch
+- 站内状态：stable
 - 摘要：即时布尔开关；Space / Enter 切换，标签由调用方显式关联。
 - 导入：
 
@@ -1206,6 +1305,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Tabs
 
 - 页面：https://ui.radishx.com/#/components/tabs
+- 站内状态：stable
 - 摘要：tab / tabpanel 关联、方向键、垂直排布与可编辑增删标签；列表在窄屏可换行。
 - 导入：
 
@@ -1247,6 +1347,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### StatusBadge
 
 - 页面：https://ui.radishx.com/#/components/status-badge
+- 站内状态：stable
 - 摘要：neutral / info / success / warning / danger 状态标签；文字与图标由调用方提供。
 - 导入：
 
@@ -1275,6 +1376,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Dialog
 
 - 页面：https://ui.radishx.com/#/components/dialog
+- 站内状态：stable
 - 摘要：受控对话框，Escape、焦点约束、初始焦点与关闭回焦。
 - 导入：
 
@@ -1311,6 +1413,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### ConfirmDialog
 
 - 页面：https://ui.radishx.com/#/components/confirm-dialog
+- 站内状态：stable
 - 摘要：基于 Dialog 的确认组合；初始焦点取消，loading 时拦截关闭。
 - 导入：
 
@@ -1346,6 +1449,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Accordion
 
 - 页面：https://ui.radishx.com/#/components/accordion
+- 站内状态：stable
 - 摘要：单选 / 多选折叠面板；标题按钮与内容区域由 Radix 维护。
 - 导入：
 
@@ -1378,6 +1482,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Drawer
 
 - 页面：https://ui.radishx.com/#/components/drawer
+- 站内状态：stable
 - 摘要：与 Dialog 同一合同的四方位（右 / 左 / 顶 / 底）抽屉与 sm / md / lg 三档尺寸；适合辅助内容与移动编排。
 - 导入：
 
@@ -1416,6 +1521,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Menu
 
 - 页面：https://ui.radishx.com/#/components/menu
+- 站内状态：stable
 - 摘要：触发器具名菜单，支持禁用、危险项、链接与分隔；焦点由行为基础维护。
 - 导入：
 
@@ -1453,6 +1559,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Popover
 
 - 页面：https://ui.radishx.com/#/components/popover
+- 站内状态：stable
 - 摘要：轻交互浮层面板，支持方位、对齐、箭头、碰撞避让与对称进出动效；Escape 或点击外部关闭并回焦。
 - 导入：
 
@@ -1488,6 +1595,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Popconfirm
 
 - 页面：https://ui.radishx.com/#/components/popconfirm
+- 站内状态：stable
 - 摘要：原地轻量气泡确认，支持 warning / danger / info 语义与异步 Promise 自动 loading 拦截关闭。
 - 导入：
 
@@ -1522,6 +1630,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### ContextMenu
 
 - 页面：https://ui.radishx.com/#/components/context-menu
+- 站内状态：stable
 - 摘要：右键上下文菜单，复用 MenuItem 契约（图标、链接、禁用、危险与分隔线）与对称进出动效。
 - 导入：
 
@@ -1549,6 +1658,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### HoverCard
 
 - 页面：https://ui.radishx.com/#/components/hover-card
+- 站内状态：preview
 - 摘要：富内容悬停预览卡片，支持展开/收起延迟、方位对齐与对称进出动效。
 - 导入：
 
@@ -1580,6 +1690,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### InlineAlert
 
 - 页面：https://ui.radishx.com/#/components/inline-alert
+- 站内状态：stable
 - 摘要：持久的上下文提示；danger 用 alert，其余状态用 status 播报。
 - 导入：
 
@@ -1606,6 +1717,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Empty
 
 - 页面：https://ui.radishx.com/#/components/empty
+- 站内状态：stable
 - 摘要：空结果 / 首次使用提示：图标、标题、说明与操作；行内与居中两种对齐，可填满列表区域。
 - 导入：
 
@@ -1637,6 +1749,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Result
 
 - 页面：https://ui.radishx.com/#/components/result
+- 站内状态：stable
 - 摘要：结果状态页：支持 success / info / warning / error / 404 / 403 / 500 内置图标、说明、操作区与明细区域。
 - 导入：
 
@@ -1666,6 +1779,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Skeleton
 
 - 页面：https://ui.radishx.com/#/components/skeleton
+- 站内状态：stable
 - 摘要：静态占位，aria-hidden；由外层 aria-busy / status 说明加载中。
 - 导入：
 
@@ -1696,6 +1810,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Progress
 
 - 页面：https://ui.radishx.com/#/components/progress
+- 站内状态：stable
 - 摘要：线性、环形与仪表盘进度指示，支持确定态与不定态、五档语义色阶及自定义数值格式。
 - 导入：
 
@@ -1730,6 +1845,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Spin
 
 - 页面：https://ui.radishx.com/#/components/spin
+- 站内状态：stable
 - 摘要：独立加载指示器与容器级半透明遮罩，支持延迟防闪烁、提示文案、aria-busy 与减少动效降级。
 - 导入：
 
@@ -1743,6 +1859,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `spinning` — 类型 `boolean`；默认 true — 是否处于加载中状态。
 - `size` — 类型 `SpinSize`；默认 'md' — 指示器尺寸：sm 14px、md 20px、lg 28px。
 - `tip` — 类型 `ReactNode` — 可选加载提示文案。
+- `action` — 类型 `ReactNode` — 等待期间的可交互操作入口（如取消或重试按钮），在遮罩态下保持可聚焦。
 - `delay` — 类型 `number`；默认 0 — 延迟显示加载态的毫秒数，避免短请求闪烁。
 - `label` — 类型 `string` — 加载指示器的可访问名称；默认跟随 ConfigProvider 语言包。
 - `children` — 类型 `ReactNode` — 包裹的目标容器；传入时以半透明遮罩覆盖在内容之上。
@@ -1751,15 +1868,16 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 行为与可访问性：
 
-- 键盘 · 浏览器原生：独立指示器不进入 Tab 顺序；容器遮罩态下禁用底层指针交互并标记 aria-busy。
+- 键盘 · RadishUI：独立指示器不进入 Tab 顺序；容器遮罩态下对底层内容设置 inert 以拦截鼠标与键盘误触，同时保持 action 取消/重试入口可聚焦，并标记 aria-busy。
 - ARIA · RadishUI：通过 role="status" 与 aria-live="polite" 播报加载状态，名称默认读取 tip 或 ConfigProvider 语言包。
-- 已知限制 · RadishUI：减少动效模式下圆环停止旋转但保持可见；明确总时长进度请优先使用 Progress。
+- 已知限制 · RadishUI：减少动效模式下省去旋转与淡入，保留提示文案与 action 入口；明确总时长进度请优先使用 Progress。
 
 相关：Progress、Skeleton
 
 ### Toast
 
 - 页面：https://ui.radishx.com/#/components/toast
+- 站内状态：stable
 - 摘要：提供堆叠队列 Toaster 与命令式 toast() API（含语义层级与操作按钮），并保留受控单条 Toast 兼容；F8 进入、关闭回焦并自动消失。
 - 导入：
 
@@ -1805,6 +1923,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Tooltip
 
 - 页面：https://ui.radishx.com/#/components/tooltip
+- 站内状态：stable
 - 摘要：短文字提示，补充可访问名称；不替代 label、字段帮助或必要操作入口。
 - 导入：
 
@@ -1832,6 +1951,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Pagination
 
 - 页面：https://ui.radishx.com/#/components/pagination
+- 站内状态：stable
 - 摘要：页码、页大小与跳页；桌面 / 移动尺度随密度，单页渐进披露。
 - 导入：
 
@@ -1865,6 +1985,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### TableOfContents
 
 - 页面：https://ui.radishx.com/#/components/table-of-contents
+- 站内状态：stable
 - 摘要：文档目录，当前章节用 aria-current；hrefFor 与 onNavigate 交回页面处理。
 - 导入：
 
@@ -1894,6 +2015,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Breadcrumb
 
 - 页面：https://ui.radishx.com/#/components/breadcrumb
+- 站内状态：stable
 - 摘要：层级路径导航，原生 nav / ol 语义；当前页用 aria-current="page"，支持链接、按钮回调与自定义分隔符。
 - 导入：
 
@@ -1924,6 +2046,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Command
 
 - 页面：https://ui.radishx.com/#/components/command
+- 站内状态：stable
 - 摘要：内嵌命令列表与 ⌘K 快捷命令面板 CommandDialog，支持分组、快捷键提示、键盘导航与无滚动回焦。
 - 导入：
 
@@ -1978,6 +2101,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Steps
 
 - 页面：https://ui.radishx.com/#/components/steps
+- 站内状态：stable
 - 摘要：多步骤流程条：支持水平 / 垂直 / 点状形态、错误与完成状态、可点击切换及窄屏自动纵向折叠。
 - 导入：
 
@@ -2013,6 +2137,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### NavMenu
 
 - 页面：https://ui.radishx.com/#/components/nav-menu
+- 站内状态：preview
 - 摘要：多级可折叠侧栏导航菜单：支持嵌套子菜单、角标、链接项及收起态浮层子菜单。
 - 导入：
 
@@ -2054,6 +2179,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Card
 
 - 页面：https://ui.radishx.com/#/components/card
+- 站内状态：stable
 - 摘要：内容表面：默认、muted 与 app 三种角色，支持交互态、asChild 与 CardHeader / CardBody / CardFooter 复合插槽。
 - 导入：
 
@@ -2093,6 +2219,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Section
 
 - 页面：https://ui.radishx.com/#/components/section
+- 站内状态：stable
 - 摘要：页面分区：标题、eyebrow、说明与 sm / md 两档。
 - 导入：
 
@@ -2123,6 +2250,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### DescriptionList
 
 - 页面：https://ui.radishx.com/#/components/description-list
+- 站内状态：stable
 - 摘要：元数据描述列表：原生 dl 语义、标签 / 值成对；窄栏次要信息排版，值可为状态或标签。
 - 导入：
 
@@ -2150,6 +2278,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Table
 
 - 页面：https://ui.radishx.com/#/components/table
+- 站内状态：stable
 - 摘要：原生表格：可访问名称、可选吸顶表头、组件级密度与可组合列排序 / 多选复选框原语。
 - 导入：
 
@@ -2187,6 +2316,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Tree
 
 - 页面：https://ui.radishx.com/#/components/tree
+- 站内状态：preview
 - 摘要：树形控件：支持展开动效、级联勾选与半选联动、搜索关键词高亮与完整 tree 键盘导航。
 - 导入：
 
@@ -2234,6 +2364,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### DataTable
 
 - 页面：https://ui.radishx.com/#/components/data-table
+- 站内状态：stable
 - 摘要：声明式企业级数据表格：支持列排序、表头筛选、左右固定列、行多选、可展开行、树形子行与内置空态/加载态。
 - 导入：
 
@@ -2256,6 +2387,17 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `DataTable.stickyHeader` — 类型 `boolean`；默认 true — 表头吸顶。
 - `DataTable.density` — 类型 `TableDensity` — 表格密度覆盖。
 - `DataTable.scrollX` — 类型 `number | string` — 横向最小滚动宽度（像素或 CSS 长度），配合固定列使用。
+- `DataTable.sort` — 类型 `DataTableSortState` — 受控排序状态；传入后由外部维护排序，搭配 onSortChange 使用。
+- `DataTable.onSortChange` — 类型 `(sort: DataTableSortState) => void` — 表头排序变化回调（客户端与服务端模式均会触发）。
+- `DataTable.filters` — 类型 `Readonly<Record<string, readonly string[]>>` — 受控表头筛选映射（键为列 key）；传入后由外部维护筛选状态。
+- `DataTable.onFilterChange` — 类型 `(filters: DataTableFilterValues) => void` — 表头筛选应用或重置回调（清空某列时会移除对应键）。
+- `DataTable.manual` — 类型 `boolean`；默认 false — 服务端模式：跳过本地排序与筛选并原样渲染 data，表头交互仍触发回调。
+- `DataTable.renderCard` — 类型 `(record: T, index: number) => ReactNode` — 窄容器卡片渲染函数；容器宽 ≤ 560px 时通过
+- `DataTable.columnVisibility` — 类型 `boolean`；默认 false — 启用顶部列显隐工具栏；允许按列勾选显示/隐藏并一键重置，至少保留一列可见。
+- `DataTable.visibleColumnKeys` — 类型 `readonly string[]` — 受控可见列 key 列表；与 onVisibleColumnKeysChange 搭配使用。
+- `DataTable.defaultVisibleColumnKeys` — 类型 `readonly string[]` — 非受控初始可见列 key 列表；未传时取所有未标记 defaultHidden 的列。
+- `DataTable.onVisibleColumnKeysChange` — 类型 `(keys: string[]) => void` — 可见列变化回调。
+- `DataTable.toolbar` — 类型 `ReactNode` — 表格顶部工具栏左侧自定义内容（如批量操作、统计或筛选入口）。
 - `DataTable.className` — 类型 `string`；默认 '' — 附加类名。
 - `DataTableColumn.key` — 类型 `string`；必填 — 列唯一标识。
 - `DataTableColumn.title` — 类型 `ReactNode`；必填 — 列标题。
@@ -2268,18 +2410,21 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `DataTableColumn.filters` — 类型 `readonly DataTableFilterOption[]` — 表头筛选选项列表。
 - `DataTableColumn.onFilter` — 类型 `(value: string, record: T) => boolean` — 自定义筛选断言；未传时按 dataIndex 字符串等价匹配。
 - `DataTableColumn.fixed` — 类型 `'left' | 'right'` — 固定列位置（水平滚动时吸顶左或右边缘）。
+- `DataTableColumn.hideable` — 类型 `boolean` — 是否允许在列显隐工具栏中隐藏该列，默认 true；设为 false 时始终显示。
+- `DataTableColumn.defaultHidden` — 类型 `boolean` — 非受控列显隐模式下初始是否隐藏该列，默认 false。
 
 行为与可访问性：
 
 - 键盘 · RadishUI：排序按钮、表头筛选浮层、全选/行选复选框与展开按钮均支持完整键盘聚焦与 Enter / Space 激活，筛选浮层 Escape 关闭回焦。
 - ARIA · RadishUI：复用原生 Table caption 与 aria-sort / aria-expanded / aria-checked="mixed"，加载态通过 Spin 暴露 aria-busy，空态通过 Empty 渲染可读提示。
-- 已知限制 · RadishUI：内置客户端排序与筛选，服务端分页/远程排序可搭配 Pagination 与受控 data 组合实现；水平滚动容器自动隔离左右固定列。
+- 已知限制 · RadishUI：支持客户端排序筛选、sort / filters / manual 服务端模式、columnVisibility 列显隐与重置，以及 renderCard 在容器宽 ≤ 560px 下的卡片降级。
 
 相关：Table、Pagination、Spin、Empty
 
 ### Timeline
 
 - 页面：https://ui.radishx.com/#/components/timeline
+- 站内状态：stable
 - 摘要：垂直时间轴：支持六档语义节点色、自定义图标、倒序排列与进行中加载尾节点。
 - 导入：
 
@@ -2312,6 +2457,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Statistic
 
 - 页面：https://ui.radishx.com/#/components/statistic
+- 站内状态：stable
 - 摘要：指标数值展示原语：内置本地化千分位与精度控制、前后缀、趋势涨跌胶囊与加载骨架。
 - 导入：
 
@@ -2343,6 +2489,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Image
 
 - 页面：https://ui.radishx.com/#/components/image
+- 站内状态：preview
 - 摘要：多媒体图片与内置预览灯箱：支持缩放、左右旋转、加载失败回退与无滚动回焦。
 - 导入：
 
@@ -2375,6 +2522,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Typography
 
 - 页面：https://ui.radishx.com/#/components/typography
+- 站内状态：stable
 - 摘要：排版增强原语：提供 Title / Text / Paragraph、七档语义色、行内代码、多行截断与一键复制。
 - 导入：
 
@@ -2416,6 +2564,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Separator
 
 - 页面：https://ui.radishx.com/#/components/separator
+- 站内状态：stable
 - 摘要：水平或垂直语义分隔线，支持 decorative 控制是否向辅助技术暴露分隔角色。
 - 导入：
 
@@ -2442,6 +2591,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Theme
 
 - 页面：https://ui.radishx.com/#/components/theme
+- 站内状态：stable
 - 摘要：运行时主题配置壳：声明式设置亮暗外观、主题色、圆角与密度，支持嵌套隔离与 asChild。
 - 导入：
 
@@ -2472,6 +2622,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### ConfigProvider
 
 - 页面：https://ui.radishx.com/#/components/config-provider
+- 站内状态：stable
 - 摘要：全局配置与国际化提供者：一键切换内置 zhCN / enUS 组件文案字典，支持默认尺寸与嵌套主题。
 - 导入：
 
@@ -2501,6 +2652,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### ScrollArea
 
 - 页面：https://ui.radishx.com/#/components/scroll-area
+- 站内状态：stable
 - 摘要：克制细轨道自定义滚动区域，支持垂直、水平与双向滚动以及悬停/常驻显示策略。
 - 导入：
 
