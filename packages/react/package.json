@@ -21,6 +21,7 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./llms.txt": "./dist/llms.txt",
     "./package.json": "./package.json"
   },
   "files": [

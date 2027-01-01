@@ -28,7 +28,7 @@ const pack = (name) => {
 const packages = [
   {
     id: 'react', dir: 'packages/react', name: '@radishintelligence/radish-ui-react',
-    required: ['package.json', 'LICENSE', 'README.md', 'dist/index.js', 'dist/index.d.ts', 'dist/styles.css'],
+    required: ['package.json', 'LICENSE', 'README.md', 'dist/index.js', 'dist/index.d.ts', 'dist/styles.css', 'dist/llms.txt'],
     sourceForbidden: true,
   },
   {
@@ -83,6 +83,7 @@ assert.equal(react.main, './dist/index.js');
 assert.equal(react.exports?.['.']?.types, './dist/index.d.ts');
 assert.equal(react.exports?.['.']?.import, './dist/index.js');
 assert.equal(react.exports?.['./styles.css'], './dist/styles.css');
+assert.equal(react.exports?.['./llms.txt'], './dist/llms.txt');
 assert.equal(react.peerDependencies?.react, '^19.0.0');
 assert.equal(react.peerDependencies?.['react-dom'], '^19.0.0');
 assert.equal(react.dependencies?.['@radishintelligence/radish-ui-tokens'], version);

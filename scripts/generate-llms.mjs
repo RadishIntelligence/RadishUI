@@ -88,6 +88,12 @@ function compositionRules(locale) {
       '- **DR-06 & DR-08 (Purposeful containers, task-focused toolbars)**: Never nest cards inside cards, '
         + 'never wrap every list row in its own `Card`, and never add decorative KPI strips or filler blocks to pad whitespace. '
         + 'Keep search, filters, and primary actions tied to the page task.',
+      '- **DR-12 (Card typography hierarchy — Large → Medium → Fine)**: Keep the primary title dominant and metadata secondary. '
+        + 'For card headers, place the main title on the left and a compact `Tag` or `StatusBadge` on the right (prefer `CardHeader`); '
+        + 'never stack a tiny `Tag` or eyebrow above a larger heading and medium body copy (creating a jarring small → large → medium inversion).',
+      '- **DR-17 (Unified toolbar control heights)**: Controls sitting in the same horizontal toolbar or filter row must share one height scale. '
+        + 'Pair `ToggleGroup` or `TabsList` at `size="md"` (34px) alongside `Input`, `Select`, or `Button` (34px); '
+        + 'reserve `size="sm"` for isolated compact chrome (such as a header theme switcher) or a fully small secondary row.',
       '- **Semantic status independence**: Keep `accent` (brand/action) separate from business states '
         + '(`success`, `warning`, `danger`, `info`), and pair color with text or icons so state never relies on color alone.',
       '- **DR-15 (Fixed single-screen workbenches)**: For scanning/selection workbenches (tables, queues), '
@@ -125,6 +131,12 @@ function compositionRules(locale) {
     '- **DR-06 与 DR-08（容器有职责、工具栏收敛到任务）**：禁止卡片套卡片、'
       + '禁止为每条列表行逐条套 `Card`，不为填满空白追加装饰性 KPI 卡带；'
       + '搜索、筛选与主操作围绕当前主任务组织。',
+    '- **DR-12（卡片信息层级：大 → 中 → 细）**：对象名称或主标题居主导，元信息退居辅助。'
+      + '卡片头部优先使用 `CardHeader` 或「主标题居左 + 精巧 `Tag` / `StatusBadge` 居右」的同行结构，'
+      + '禁止把更小的分类 `Tag` 或 eyebrow 单独压在主标题正上方，造成「小、大、中」视觉倒挂。',
+    '- **DR-17（同排控件高度对齐）**：同一工具栏或筛选行内的控件必须使用同一尺度。'
+      + '当 `ToggleGroup` / `TabsList` 与 `Input`、`Select` 或 `Button` 并排组合时，统一使用 `size="md"`（34px）保持齐平；'
+      + '`size="sm"` 仅用于顶栏极简开关（如主题切换）或整行紧凑副操作条。',
     '- **状态语义独立**：主题主轴（`accent`）与业务状态（`success` / `warning` / `danger` / `info`）严格解耦，'
       + '所有状态表达均配文字或图标，不只靠颜色区分。',
     '- **DR-15（工作台固定单屏）**：以扫描与选择为主的工作台默认固定单屏——'

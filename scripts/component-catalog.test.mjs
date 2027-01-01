@@ -496,7 +496,7 @@ test('llms.txt and llms-en.txt match generated component contracts', () => {
   assert.ok(english.includes('Workspace latest / next'));
   assert.ok(chinese.includes('## 设计与组合约束（Design & Composition Rules）'));
   assert.ok(english.includes('## Design & Composition Rules'));
-  for (const marker of ['DR-01', 'DR-18', '@container']) {
+  for (const marker of ['DR-01', 'DR-12', 'DR-17', 'DR-18', '@container']) {
     assert.ok(chinese.includes(marker), `llms.txt 缺少 ${marker}`);
     assert.ok(english.includes(marker), `llms-en.txt 缺少 ${marker}`);
   }
