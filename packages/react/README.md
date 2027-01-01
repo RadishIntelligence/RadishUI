@@ -32,7 +32,33 @@ import '@radishintelligence/radish-ui-tokens/tokens.css';
 - 字体由消费者提供 Inter / JetBrains 或回退；组件包不打包字体。
 - 组件内置 29 个轻量 UI 图标（SVG）与纯原生 `Intl` 日期时间引擎，不将 `lucide-react` 或外部日期库作为运行时强依赖；业务图标由消费方按需选用。
 - 提供 `<ConfigProvider locale={zhCN}>` 全局配置，英文可传 `enUS`。局部主题使用 `<Theme>`。
-- 随包提供 `./llms.txt`（`node_modules/@radishintelligence/radish-ui-react/dist/llms.txt`），汇总当前版本的组件 API、行为声明与设计组合约束（DR-01 / DR-12 / DR-17 / DR-18 等），方便接入项目与 AI 编程助手离线核对规范。
+- 随包提供 `./llms.txt`（`node_modules/@radishintelligence/radish-ui-react/dist/llms.txt`）、`skills/radish-ui/SKILL.md` 与 `radish-ui-audit` CLI，版本与当前依赖严格锁定，不侵入用户全局 Agent 配置。
+
+## 消费方规范接入与几何体检（零全局侵入）
+
+消费项目可在仓库内声明以下轻配置，无需修改用户的全局 Agent 目录即可自动获得与当前包版本对齐的设计铁律与反例检查：
+
+1. **Antigravity 工作区自动发现**（新增 `.agents/skills.json`）：
+
+```json
+{
+  "entries": [
+    { "path": "node_modules/@radishintelligence/radish-ui-react/skills" }
+  ]
+}
+```
+
+2. **跨工具通用**（在项目 `AGENTS.md` 任务路由中增加 1 行）：
+
+```markdown
+| 前端页面、组件组合与视觉调整 | `node_modules/@radishintelligence/radish-ui-react/skills/radish-ui/SKILL.md`、`dist/llms.txt` |
+```
+
+3. **DOM 几何体检 CLI**（需项目已安装 `@playwright/test` 或 `playwright`）：
+
+```bash
+npx radish-ui-audit --url http://127.0.0.1:4500/ --routes /,/about --viewports 1440x900,390x844 --themes light,dark
+```
 - 支持通过根节点属性或 `<Theme>` 切换 4 套官方主题色（`data-rd-accent="jade | slate | cobalt | amber"`，默认 `jade`）与 5 档全局圆角（`data-rd-radius="none | sm | md | lg | full"`，默认 `md` `8px`）。
 - 接入站点建议在首屏内联设置 `data-rd-theme` 并同步 `<meta name="theme-color">`（浅 `#F7F9F8` / 深 `#0D1110`），避免暗色首屏闪烁与浏览器栏色漂移；标准范例见展示站 `#/platforms`。
 

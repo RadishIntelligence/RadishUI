@@ -15,6 +15,9 @@
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "radish-ui-audit": "./skills/radish-ui/scripts/check-radish-ui-geometry.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -22,10 +25,12 @@
     },
     "./styles.css": "./dist/styles.css",
     "./llms.txt": "./dist/llms.txt",
+    "./skills/radish-ui/SKILL.md": "./skills/radish-ui/SKILL.md",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "skills",
     "README.md",
     "LICENSE"
   ],
