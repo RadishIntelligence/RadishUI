@@ -3,16 +3,19 @@ import {
   Accordion,
   Button,
   Calendar,
+  CodeBlock,
   ContextMenu,
   HoverCard,
   InputOTP,
   Kbd,
+  Resizable,
   Skeleton,
   Sparkline,
   StatusBadge,
   type AccordionItem,
   type KbdSize,
   type MenuItem,
+  type ResizableOrientation,
   type SparklineTone,
   type SparklineVariant,
 } from '@radishintelligence/radish-ui-react';
@@ -303,6 +306,73 @@ export const extraPreviewPlaygrounds: Record<string, PlaygroundSpec> = {
       ]);
       const rangeAttr = Boolean(state.highlightFocus) ? ' highlightRange={[7, 11]}' : '';
       return `<Sparkline data={series}${attrs}${rangeAttr} label="近 12 天趋势图" />`;
+    },
+  },
+  'code-block': {
+    defaults: { diff: false, showLineNumbers: true, wrapLines: false, copyable: true },
+    controls: [
+      { key: 'diff', kind: 'boolean', zh: 'Diff 模式', en: 'Diff mode' },
+      { key: 'showLineNumbers', kind: 'boolean', zh: '显示行号', en: 'Line numbers' },
+      { key: 'wrapLines', kind: 'boolean', zh: '自动换行', en: 'Wrap lines' },
+      { key: 'copyable', kind: 'boolean', zh: '允许复制', en: 'Copyable' },
+    ],
+    render: state => {
+      const isDiff = Boolean(state.diff);
+      const code = isDiff
+        ? ' const tone = "jade";\n-const scale = 0.975;\n+const scale = 0.985;\n export { tone, scale };'
+        : 'import { Button } from "@radishintelligence/radish-ui-react";\n\nexport const Save = () => <Button>保存</Button>;';
+      return <div style={{ width: '100%', maxWidth: 460 }}>
+        <CodeBlock
+          title={isDiff ? 'packages/react/src/Button.tsx' : 'src/Save.tsx'}
+          language={isDiff ? 'diff' : 'tsx'}
+          diff={isDiff}
+          showLineNumbers={Boolean(state.showLineNumbers)}
+          wrapLines={Boolean(state.wrapLines)}
+          copyable={Boolean(state.copyable)}
+          code={code}
+        />
+      </div>;
+    },
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['title', Boolean(state.diff) ? 'Button.tsx' : 'Save.tsx'],
+        ['language', Boolean(state.diff) ? 'diff' : 'tsx'],
+        ['diff', Boolean(state.diff), false],
+        ['showLineNumbers', Boolean(state.showLineNumbers), false],
+        ['wrapLines', Boolean(state.wrapLines), false],
+        ['copyable', Boolean(state.copyable), true],
+      ]);
+      return `<CodeBlock${attrs} code={snippet} />`;
+    },
+  },
+  resizable: {
+    defaults: { orientation: 'horizontal', disabled: false, stackOnNarrow: true },
+    controls: [
+      {
+        key: 'orientation', kind: 'select', zh: '方向', en: 'Orientation',
+        options: [{ value: 'horizontal', label: 'horizontal' }, { value: 'vertical', label: 'vertical' }],
+      },
+      { key: 'disabled', kind: 'boolean', zh: '禁用调节', en: 'Disabled' },
+      { key: 'stackOnNarrow', kind: 'boolean', zh: '窄容器堆叠', en: 'Stack on narrow' },
+    ],
+    render: (state, _setState, locale) => <div style={{ width: '100%', maxWidth: 460 }}>
+      <Resizable
+        orientation={state.orientation as ResizableOrientation}
+        disabled={Boolean(state.disabled)}
+        stackOnNarrow={Boolean(state.stackOnNarrow)}
+        defaultSize={45}
+        style={{ height: 160 }}
+        primary={<div style={{ padding: 12 }}>{locale === 'en' ? 'Primary pane' : '主面板'}</div>}
+        secondary={<div style={{ padding: 12 }}>{locale === 'en' ? 'Secondary pane' : '次面板'}</div>}
+      />
+    </div>,
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['orientation', String(state.orientation), 'horizontal'],
+        ['disabled', Boolean(state.disabled), false],
+        ['stackOnNarrow', Boolean(state.stackOnNarrow), true],
+      ]);
+      return `<Resizable${attrs} defaultSize={45} primary={<PaneA />} secondary={<PaneB />} />`;
     },
   },
 };

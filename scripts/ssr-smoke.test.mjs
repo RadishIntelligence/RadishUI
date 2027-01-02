@@ -27,6 +27,7 @@ const serverSafeModules = new Set([
   'Steps.js',
   'Timeline.js',
   'cascaderLogic.js',
+  'codeBlockLogic.js',
   'colorLogic.js',
   'dataTableLogic.js',
   'dateUtils.js',
@@ -34,6 +35,7 @@ const serverSafeModules = new Set([
   'formListLogic.js',
   'index.js',
   'pagination.js',
+  'resizableLogic.js',
   'sparklineLogic.js',
   'transferLogic.js',
   'treeLogic.js',
@@ -78,7 +80,7 @@ test('Node SSR 环境无浏览器全局对象，且 dist 按模块精确区分 u
   assert.ok(clientCount >= 38, `客户端模块数量不足：${clientCount}`);
 });
 
-test('全部 72 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
+test('全部 74 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
   const noop = () => {};
   const treeNodes = [{ key: 'root', label: 'RadishUI', children: [{ key: 'react', label: 'React' }] }];
   const tableColumns = [
@@ -162,7 +164,9 @@ test('全部 72 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
     ['separator', h(UI.Separator, null)],
     ['theme', h(UI.Theme, { theme: 'dark', accent: 'cobalt', radius: 'lg', density: 'compact' }, '主题内容')],
     ['config-provider', h(UI.ConfigProvider, { locale: UI.enUS, size: 'sm' }, h(UI.Spin, { spinning: true }))],
-    ['scroll-area', h(UI.ScrollArea, { height: 120 }, h('div', null, '滚动内容'))],
+    ['scroll-area', h(UI.ScrollArea, { height: 120, fade: true }, h('div', null, '滚动内容'))],
+    ['code-block', h(UI.CodeBlock, { title: 'Button.tsx', language: 'diff', diff: true, showLineNumbers: true, code: '-old\n+new' })],
+    ['resizable', h(UI.Resizable, { defaultSize: 45, primary: h('div', null, '左栏'), secondary: h('div', null, '右栏') })],
   ];
 
   for (const [id, element] of cases) {
@@ -236,4 +240,18 @@ test('全部 72 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
   assert.match(statHtml, /rd-sparkline--dot/);
   assert.match(statHtml, /role="img" aria-label="趋势点阵"/);
   assert.equal(renderStrict(h(UI.Sparkline, { data: [], label: '空序列' })), '');
+
+  // Verify CodeBlock & Resizable SSR HTML semantics
+  const codeHtml = renderStrict(
+    h(UI.ConfigProvider, { locale: UI.zhCN },
+      h(UI.CodeBlock, { title: 'patch.diff', language: 'diff', diff: true, showLineNumbers: true, code: '-a\n+b' }),
+    ),
+  );
+  assert.match(codeHtml, /rd-code-block__stat--add/);
+  assert.match(codeHtml, /data-diff="add"/);
+  const splitHtml = renderStrict(
+    h(UI.Resizable, { defaultSize: 42, handleLabel: '调整比例', primary: h('div', null, '左'), secondary: h('div', null, '右') }),
+  );
+  assert.match(splitHtml, /role="separator"/);
+  assert.match(splitHtml, /aria-valuenow="42"/);
 });

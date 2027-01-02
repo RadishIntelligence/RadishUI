@@ -309,6 +309,45 @@ test('收口全部预览组件 Props Playground（21/21）与组件详情一键�
   await expect(statDash.locator('.rd-sparkline')).toHaveCount(2);
 });
 
+test('CodeBlock 与 Resizable：Diff、折叠复制、键盘分栏与 Playground', async ({ page }) => {
+  // 1. CodeBlock diff, collapsible toggle, copy icon-swap & Playground
+  await page.goto('/#/components/code-block');
+  const cbPg = page.locator('[data-playground="code-block"]');
+  await expect(cbPg).toBeVisible();
+  await cbPg.getByRole('switch', { name: 'Diff 模式' }).click();
+  await expect(cbPg.locator('.rd-code-block__stat--add')).toContainText('+1');
+  await expect(cbPg.locator('.doc-playground__code')).toContainText('diff');
+  const cbDiff = page.locator('[data-example="diff"]');
+  await expect(cbDiff.locator('.rd-code-block__line[data-diff="add"]')).toHaveCount(2);
+  await expect(cbDiff.locator('.rd-code-block__line[data-diff="remove"]')).toHaveCount(1);
+  const cbCopy = cbDiff.locator('.rd-code-block__copy');
+  await cbCopy.click();
+  await expect(cbCopy).toHaveAttribute('data-copied', '');
+  await expect(cbCopy.locator('.rd-icon-swap__layer').nth(1)).toHaveAttribute('data-active', 'true');
+  const cbCollapse = page.locator('[data-example="collapsible"]');
+  await expect(cbCollapse.locator('.rd-code-block__line')).toHaveCount(5);
+  await cbCollapse.getByRole('button', { name: /展开其余/ }).click();
+  await expect(cbCollapse.locator('.rd-code-block__line')).toHaveCount(13);
+
+  // 2. Resizable keyboard stepping, preset control & Playground
+  await page.goto('/#/components/resizable');
+  const rsPg = page.locator('[data-playground="resizable"]');
+  await expect(rsPg).toBeVisible();
+  const rsHoriz = page.locator('[data-example="horizontal"]');
+  const handle = rsHoriz.getByRole('separator', { name: '调整对话与预览分栏比例' });
+  await expect(handle).toHaveAttribute('aria-valuenow', '42');
+  await handle.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(handle).toHaveAttribute('aria-valuenow', '47');
+  await page.keyboard.press('Shift+ArrowLeft');
+  await expect(handle).toHaveAttribute('aria-valuenow', '46');
+  await page.keyboard.press('Enter');
+  await expect(handle).toHaveAttribute('aria-valuenow', '42');
+  const rsCtrl = page.locator('[data-example="controlled"]');
+  await rsCtrl.getByRole('button', { name: '70 / 30' }).click();
+  await expect(rsCtrl.getByRole('separator')).toHaveAttribute('aria-valuenow', '70');
+});
+
 test('随包 radish-ui-audit 几何体检：检出多主按钮、卡片嵌套、文字裁切并尊重豁免标记', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.setContent(`<!doctype html><html><body style="margin:24px;font:14px/1.4 sans-serif">

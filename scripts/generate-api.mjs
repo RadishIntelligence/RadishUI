@@ -159,6 +159,8 @@ const typeMap = {
   theme: ['ThemeProps'],
   'config-provider': ['ConfigProviderProps'],
   'scroll-area': ['ScrollAreaProps'],
+  'code-block': ['CodeBlockProps'],
+  resizable: ['ResizableProps'],
 };
 
 const files = ts.sys.readDirectory(sourceRoot, ['.ts', '.tsx']);

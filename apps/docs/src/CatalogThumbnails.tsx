@@ -166,6 +166,19 @@ function renderThumb(id: string, group: ComponentGroupId): ReactNode {
       return <div className="ct-img"><span className="ct-img__sun" /><span className="ct-img__hill" /></div>;
     case 'typography':
       return <div className="ct-stack-xs"><span className="ct-typo-h">Aa</span><span className="ct-line ct-line--lg" /></div>;
+    case 'code-block':
+      return <div className="ct-code">
+        <div className="ct-code__head"><span className="ct-line ct-line--xs" /><span className="ct-dot ct-dot--success" /></div>
+        <div className="ct-code__row"><span className="ct-line ct-line--md" /></div>
+        <div className="ct-code__row is-add"><span className="ct-line ct-line--lg ct-line--accent" /></div>
+        <div className="ct-code__row"><span className="ct-line ct-line--sm" /></div>
+      </div>;
+    case 'resizable':
+      return <div className="ct-split">
+        <span className="ct-split__pane is-a" />
+        <span className="ct-split__handle" />
+        <span className="ct-split__pane is-b" />
+      </div>;
     case 'table':
     case 'data-table':
       return <div className="ct-table">

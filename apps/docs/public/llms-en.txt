@@ -7,7 +7,7 @@
 - Latest confirmed release: 26.12.3 (https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release)
 - Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
 - Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
-- Entries: 72 (57 components + 15 page primitives)
+- Entries: 74 (57 components + 17 page primitives)
 - Patterns: 8
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -2720,4 +2720,77 @@ Behavior and accessibility:
 - ARIA · Radix: Uses Radix ScrollArea to preserve native scrolling accessibility while styling the scrollbar track and thumb.
 - Known limitations · RadishUI: Requires maxHeight, maxWidth, or a bounded parent container to activate overflow scrolling.
 
-Related: Card, Drawer
+Related: Card, Drawer, CodeBlock
+
+### CodeBlock
+
+- Page: https://ui.radishx.com/#/components/code-block
+- Site status: preview
+- Summary: Zero-highlighter code and diff primitive with file header, tabular line numbers, line highlights, collapsible overflow, and icon-swap copy.
+- Import:
+
+```ts
+import { CodeBlock } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `code` — type `string`; required — Source code string used for rendering, line counts, and one-click copy.
+- `language` — type `string` — Optional language badge shown in the header bar (such as tsx, json, or diff).
+- `title` — type `string` — Optional title or file path shown in the header bar.
+- `diff` — type `boolean`; default `false` — Highlights leading + and - lines as additions or deletions and shows summary counts.
+- `showLineNumbers` — type `boolean`; default `false` — Displays tabular line numbers along the left gutter.
+- `highlightLines` — type `readonly number[]` — 1-based line numbers to emphasize with an accent indicator.
+- `copyable` — type `boolean`; default `true` — Displays the one-click copy button in the header bar.
+- `maxLines` — type `number` — Collapses code beyond this visible line limit with an expand/collapse toggle.
+- `defaultExpanded` — type `boolean`; default `false` — Starts expanded when code exceeds maxLines.
+- `wrapLines` — type `boolean`; default `false` — Wraps long lines instead of scrolling horizontally.
+- `actions` — type `ReactNode` — Optional extra action controls placed on the right side of the header bar.
+- `renderLine` — type `(line: string, lineNumber: number) => ReactNode` — Custom renderer for each line so callers can plug in external syntax highlighters.
+- `className` — type `string`; default `''` — Adds a class name to the CodeBlock root.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: The code pre element is focusable (tabIndex=0) for keyboard horizontal scrolling; copy and collapse buttons are keyboard operable via Tab and Enter / Space.
+- ARIA · RadishUI: Line numbers are marked aria-hidden; the copy button updates its accessible label, the toggle exposes aria-expanded, and diff counts carry an accessible summary.
+- Known limitations · RadishUI: Ships with zero syntax highlighter dependencies; plug in Shiki or Prism through the renderLine slot when full token highlighting is needed.
+
+Related: Typography, ScrollArea, Card
+
+### Resizable
+
+- Page: https://ui.radishx.com/#/components/resizable
+- Site status: preview
+- Summary: Draggable split-pane container supporting horizontal and vertical layouts, arrow-key and Shift fine stepping, double-click reset, and narrow-container stacking.
+- Import:
+
+```ts
+import { Resizable } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `primary` — type `ReactNode`; required — Content rendered inside the primary pane.
+- `secondary` — type `ReactNode`; required — Content rendered inside the secondary pane.
+- `orientation` — type `ResizableOrientation`; default `'horizontal'` — Splits panes horizontally (side by side) or vertically (stacked).
+- `size` — type `number` — Controlled primary pane share as a percentage from 0 to 100.
+- `defaultSize` — type `number`; default `50` — Initial uncontrolled primary pane percentage.
+- `minSize` — type `number`; default `20` — Minimum allowed primary pane percentage.
+- `maxSize` — type `number`; default `80` — Maximum allowed primary pane percentage.
+- `step` — type `number`; default `5` — Percentage step applied on arrow key presses (Shift uses 1%).
+- `onSizeChange` — type `(size: number) => void` — Called with the updated percentage on drag, keyboard step, or double-click reset.
+- `handleLabel` — type `string`; default `'调整分栏比例'` — Accessible label for the separator resize handle.
+- `disabled` — type `boolean`; default `false` — Disables pointer dragging and keyboard resizing.
+- `stackOnNarrow` — type `boolean`; default `true` — Automatically stacks horizontal panes vertically when the container is narrow.
+- `className` — type `string`; default `''` — Adds a class name to the Resizable root.
+- `style` — type `CSSProperties` — Inline styles merged on the root container (such as explicit height).
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: The handle is focusable: arrow keys step by step, Shift nudges by 1%, Home / End jump to min / max bounds, and Enter or double-click resets to defaultSize.
+- ARIA · RadishUI: The handle exposes role="separator", perpendicular aria-orientation, aria-valuenow / min / max / valuetext, and handleLabel.
+- Known limitations · RadishUI: Focused on common two-pane workbench splits; horizontal splits with stackOnNarrow automatically stack vertically below 600px container width.
+
+Related: Card, ScrollArea, Separator

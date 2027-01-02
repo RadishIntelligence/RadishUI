@@ -26,7 +26,7 @@ const groupMembers: Record<string, readonly string[]> = {
   'feedback-status': ['inline-alert', 'empty', 'skeleton', 'toast', 'avatar', 'badge', 'tag', 'kbd', 'status-badge', 'progress', 'spin', 'result'],
   navigation: ['pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu'],
   data: ['table', 'tree', 'data-table', 'timeline', 'statistic', 'sparkline', 'image', 'typography'],
-  primitives: ['card', 'section', 'description-list', 'separator', 'theme', 'config-provider', 'scroll-area'],
+  primitives: ['card', 'section', 'description-list', 'separator', 'theme', 'config-provider', 'scroll-area', 'code-block', 'resizable'],
 };
 
 const componentGroupMap = new Map<string, string>();

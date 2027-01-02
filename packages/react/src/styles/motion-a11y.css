@@ -20,6 +20,8 @@
   .rd-select-content, .rd-select-item, .rd-menu-item, .rd-command__input, .rd-input, .rd-input-group__input, .rd-select,
   .rd-tree__search-input, .rd-color-picker__hex { font-size: var(--rd-font-size-body); }
   .rd-slider__thumb::after { content: ''; position: absolute; inset: -13px; }
+  .rd-resizable--horizontal > .rd-resizable__handle::before { inset-inline: -21px; }
+  .rd-resizable--vertical > .rd-resizable__handle::before { inset-block: -21px; }
   .rd-switch { width: 44px; height: 28px; }
   .rd-switch-thumb { width: 22px; height: 22px; }
   .rd-switch:active:not(:disabled) .rd-switch-thumb { width: 25px; }
@@ -37,7 +39,7 @@
   .rd-calendar__cell, .rd-calendar__panel-cell, .rd-calendar__today-btn, .rd-range-picker__preset,
   .rd-time-picker__cell, .rd-tree__item, .rd-tree__switcher, .rd-tree__switcher svg,
   .rd-datatable__filter-btn, .rd-datatable__card, .rd-transfer__item, .rd-progress-ring__bar, .rd-tab-editable, .rd-tab__close,
-  .rd-tab__add, .rd-nav-menu__item, .rd-nav-menu__caret svg, .rd-icon-swap__layer, .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
+  .rd-tab__add, .rd-nav-menu__item, .rd-nav-menu__caret svg, .rd-icon-swap__layer, .rd-code-block__copy, .rd-code-block__toggle, .rd-code-block__toggle-icon, .rd-resizable__handle, .rd-resizable__grip, .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
   .rd-spin__content, .rd-scroll-area__bar, .rd-scroll-area__thumb,
   .rd-typography__copy, .rd-select, .rd-select > span:last-child svg, .rd-otp__input,
   .rd-checkbox-box, .rd-checkbox-box svg, .rd-checkbox-box path, .rd-radio__item,
@@ -51,6 +53,10 @@
   .rd-input-group__clear:active,
   .rd-input-group__action:active:not(:disabled),
   .rd-typography__copy:active,
+  .rd-code-block__copy:active,
+  .rd-resizable__handle:hover .rd-resizable__grip,
+  .rd-resizable__handle:focus-visible .rd-resizable__grip,
+  .rd-resizable[data-dragging] .rd-resizable__grip,
   .rd-command__clear:active,
   .rd-card--interactive:hover,
   .rd-card--interactive:active,
@@ -151,4 +157,9 @@
   .rd-sparkline__bar--muted { stroke: GrayText; }
   .rd-sparkline__dot--active { fill: Highlight; }
   .rd-sparkline__dot--muted { fill: GrayText; }
+  .rd-code-block, .rd-code-block__header, .rd-code-block__toggle, .rd-resizable { border-color: CanvasText; }
+  .rd-code-block__line[data-highlighted], .rd-code-block__line[data-diff] { border-left-color: Highlight; }
+  .rd-code-block__fade { display: none; }
+  .rd-resizable__handle { background: CanvasText; }
+  .rd-resizable__grip { background: Highlight; }
 }

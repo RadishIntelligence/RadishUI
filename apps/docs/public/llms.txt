@@ -7,7 +7,7 @@
 - 最近确认发行：26.12.3（https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release）
 - 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
 - 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。
-- 条目：72 个（57 个组件 + 15 个页面原语）
+- 条目：74 个（57 个组件 + 17 个页面原语）
 - 模式：8
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -2720,4 +2720,77 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - ARIA · Radix：使用 Radix ScrollArea 保持原生滚动可访问性与惯性，仅视觉替换轨道与滑块。
 - 已知限制 · RadishUI：须通过 maxHeight / maxWidth 或父容器限定尺寸后滚动条才会激活。
 
-相关：Card、Drawer
+相关：Card、Drawer、CodeBlock
+
+### CodeBlock
+
+- 页面：https://ui.radishx.com/#/components/code-block
+- 站内状态：preview
+- 摘要：零高亮器依赖的代码与 Diff 展示原语：支持文件头、等宽行号、高亮行、折叠展开与双层叠化一键复制。
+- 导入：
+
+```ts
+import { CodeBlock } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `code` — 类型 `string`；必填 — 代码正文字符串（同时作为一键复制与行数计算来源）。
+- `language` — 类型 `string` — 语言标识，展示于顶栏标签（如 tsx、json、diff）。
+- `title` — 类型 `string` — 可选标题或文件路径（如 src/Button.tsx）。
+- `diff` — 类型 `boolean`；默认 false — 是否启用 Diff 模式：按行首 + / - 着色增删行并统计增删行数。
+- `showLineNumbers` — 类型 `boolean`；默认 false — 是否显示左侧等宽行号。
+- `highlightLines` — 类型 `readonly number[]` — 需要重点高亮的 1-based 行号列表。
+- `copyable` — 类型 `boolean`；默认 true — 是否显示一键复制按钮。
+- `maxLines` — 类型 `number` — 折叠时最多展示的行数；超出后显示展开 / 收起控制条。
+- `defaultExpanded` — 类型 `boolean`；默认 false — 超过 maxLines 时默认是否展开。
+- `wrapLines` — 类型 `boolean`；默认 false — 是否允许长行自动折行；关闭时保持横向滚动。
+- `actions` — 类型 `ReactNode` — 顶栏右侧可选扩展操作槽。
+- `renderLine` — 类型 `(line: string, lineNumber: number) => ReactNode` — 自定义单行内容渲染（便于消费方按需接入外部语法高亮器，核心包零高亮依赖）。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：代码区 pre 带 tabIndex=0 支持键盘横向滚动；复制与展开/收起按钮均可 Tab 聚焦并用 Enter / Space 触发。
+- ARIA · RadishUI：行号标记 aria-hidden 避免干扰朗读；复制按钮随状态切换可访问名称，折叠按钮维护 aria-expanded，Diff 统计提供语义摘要。
+- 已知限制 · RadishUI：核心包保持零语法高亮器依赖，复杂语法着色可通过 renderLine 槽由消费方按需接入 Shiki / Prism。
+
+相关：Typography、ScrollArea、Card
+
+### Resizable
+
+- 页面：https://ui.radishx.com/#/components/resizable
+- 站内状态：preview
+- 摘要：可拖拽双栏分割容器：支持水平/垂直方向、方向键与 Shift 精细调节、双击重置及窄容器自动纵向折叠。
+- 导入：
+
+```ts
+import { Resizable } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `primary` — 类型 `ReactNode`；必填 — 首栏内容。
+- `secondary` — 类型 `ReactNode`；必填 — 次栏内容。
+- `orientation` — 类型 `ResizableOrientation`；默认 'horizontal' — 分栏方向：horizontal 左右分栏、vertical 上下分栏。
+- `size` — 类型 `number` — 受控首栏占比（百分比 0–100）。
+- `defaultSize` — 类型 `number`；默认 50 — 非受控初始首栏占比（百分比 0–100）。
+- `minSize` — 类型 `number`；默认 20 — 首栏最小占比（百分比）。
+- `maxSize` — 类型 `number`；默认 80 — 首栏最大占比（百分比）。
+- `step` — 类型 `number`；默认 5 — 键盘方向键单步调节百分比（按住 Shift 为 1% 精细调节）。
+- `onSizeChange` — 类型 `(size: number) => void` — 分栏比例变化回调（拖拽、键盘调节或双击重置均触发）。
+- `handleLabel` — 类型 `string`；默认 '调整分栏比例' — 分隔手柄的可访问名称。
+- `disabled` — 类型 `boolean`；默认 false — 禁用拖拽与键盘调节。
+- `stackOnNarrow` — 类型 `boolean`；默认 true — 水平模式下容器过窄时自动折叠为纵向堆叠。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+- `style` — 类型 `CSSProperties` — 附加内联样式（如指定固定高度）。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：分隔手柄进入 Tab 顺序：方向键按 step 调节比例、按住 Shift 以 1% 精细微调、Home / End 跳至最小 / 最大边界、Enter 或双击重置为初始比例。
+- ARIA · RadishUI：手柄声明 role="separator"、aria-orientation（与分栏轴垂直）、aria-valuenow / min / max / valuetext 及 handleLabel。
+- 已知限制 · RadishUI：专注高频双栏工作台分栏；水平模式下容器宽度 ≤ 600px 且 stackOnNarrow 开启时自动退化为纵向堆叠并隐藏拖拽手柄。
+
+相关：Card、ScrollArea、Separator

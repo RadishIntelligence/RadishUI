@@ -29,6 +29,17 @@ import {
   clampHighlightRange,
 } from '../packages/react/src/sparklineLogic.ts';
 import {
+  classifyDiffLine,
+  parseCodeLines,
+  resolveVisibleLines,
+} from '../packages/react/src/codeBlockLogic.ts';
+import {
+  clampResizableSize,
+  computePointerSize,
+  normalizeResizableBounds,
+  stepResizableSize,
+} from '../packages/react/src/resizableLogic.ts';
+import {
   computeCascadeChecks,
   filterTreeNodes,
   flattenTreeLabels,
@@ -821,4 +832,42 @@ test('sparklineLogic computes tick bars, dot matrix, and clamped highlight range
   // index 0 -> 0 dots, index 1 -> 3 dots (inactive), index 2 -> 5 dots (active)
   assert.equal(matrix.dots.filter(dot => dot.active).length, 5);
   assert.equal(matrix.dots.filter(dot => !dot.active).length, 3);
+});
+
+test('codeBlockLogic parses diff lines, headers, highlights, and collapsible slices safely', () => {
+  assert.equal(classifyDiffLine('+added'), 'add');
+  assert.equal(classifyDiffLine('-removed'), 'remove');
+  assert.equal(classifyDiffLine('+++ b/file.ts'), 'context');
+  assert.equal(classifyDiffLine('--- a/file.ts'), 'context');
+  assert.equal(classifyDiffLine(' context'), 'context');
+
+  const parsed = parseCodeLines('--- a/x.ts\r\n+++ b/x.ts\r\n-old\r\n+new1\r\n+new2\r\n', true, [4]);
+  assert.equal(parsed.lines.length, 5);
+  assert.equal(parsed.added, 2);
+  assert.equal(parsed.removed, 1);
+  assert.equal(parsed.lines[3].highlighted, true);
+  assert.equal(parsed.lines[3].diffKind, 'add');
+
+  const collapsed = resolveVisibleLines(parsed.lines, 3, false);
+  assert.equal(collapsed.collapsible, true);
+  assert.equal(collapsed.hiddenCount, 2);
+  assert.equal(collapsed.visibleLines.length, 3);
+  const expanded = resolveVisibleLines(parsed.lines, 3, true);
+  assert.equal(expanded.visibleLines.length, 5);
+});
+
+test('resizableLogic clamps bounds, maps pointer coordinates, and steps keyboard shortcuts', () => {
+  assert.deepEqual(normalizeResizableBounds(75, 25), { min: 25, max: 75 });
+  assert.equal(clampResizableSize(120, 20, 80), 80);
+  assert.equal(clampResizableSize(10, 20, 80), 20);
+  assert.equal(computePointerSize(250, 100, 400, 20, 80), 37.5);
+  assert.equal(computePointerSize(100, 100, 0, 20, 80), 50);
+
+  assert.equal(stepResizableSize({ current: 40, key: 'ArrowRight', orientation: 'horizontal', step: 5 }), 45);
+  assert.equal(stepResizableSize({ current: 40, key: 'ArrowLeft', orientation: 'horizontal', step: 5, shiftKey: true }), 39);
+  assert.equal(stepResizableSize({ current: 40, key: 'ArrowDown', orientation: 'vertical', step: 10 }), 50);
+  assert.equal(stepResizableSize({ current: 40, key: 'ArrowUp', orientation: 'horizontal', step: 5 }), null);
+  assert.equal(stepResizableSize({ current: 40, key: 'Home', orientation: 'horizontal', step: 5, minSize: 25 }), 25);
+  assert.equal(stepResizableSize({ current: 40, key: 'End', orientation: 'horizontal', step: 5, maxSize: 75 }), 75);
+  assert.equal(stepResizableSize({ current: 65, key: 'Enter', orientation: 'horizontal', step: 5, defaultSize: 42 }), 42);
 });

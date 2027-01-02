@@ -487,4 +487,44 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
       textEn: 'ellipsis uses CSS -webkit-line-clamp; interactive expand/collapse toggles can be composed by callers.',
     },
   ],
+  'code-block': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '代码区 pre 带 tabIndex=0 支持键盘横向滚动；复制与展开/收起按钮均可 Tab 聚焦并用 Enter / Space 触发。',
+      textEn: 'The code pre element is focusable (tabIndex=0) for keyboard horizontal scrolling; copy and collapse buttons are keyboard operable via Tab and Enter / Space.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '行号标记 aria-hidden 避免干扰朗读；复制按钮随状态切换可访问名称，折叠按钮维护 aria-expanded，Diff 统计提供语义摘要。',
+      textEn: 'Line numbers are marked aria-hidden; the copy button updates its accessible label, the toggle exposes aria-expanded, and diff counts carry an accessible summary.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '核心包保持零语法高亮器依赖，复杂语法着色可通过 renderLine 槽由消费方按需接入 Shiki / Prism。',
+      textEn: 'Ships with zero syntax highlighter dependencies; plug in Shiki or Prism through the renderLine slot when full token highlighting is needed.',
+    },
+  ],
+  resizable: [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '分隔手柄进入 Tab 顺序：方向键按 step 调节比例、按住 Shift 以 1% 精细微调、Home / End 跳至最小 / 最大边界、Enter 或双击重置为初始比例。',
+      textEn: 'The handle is focusable: arrow keys step by step, Shift nudges by 1%, Home / End jump to min / max bounds, and Enter or double-click resets to defaultSize.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '手柄声明 role="separator"、aria-orientation（与分栏轴垂直）、aria-valuenow / min / max / valuetext 及 handleLabel。',
+      textEn: 'The handle exposes role="separator", perpendicular aria-orientation, aria-valuenow / min / max / valuetext, and handleLabel.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '专注高频双栏工作台分栏；水平模式下容器宽度 ≤ 600px 且 stackOnNarrow 开启时自动退化为纵向堆叠并隐藏拖拽手柄。',
+      textEn: 'Focused on common two-pane workbench splits; horizontal splits with stackOnNarrow automatically stack vertically below 600px container width.',
+    },
+  ],
 };

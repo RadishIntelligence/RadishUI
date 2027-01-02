@@ -161,6 +161,8 @@ const componentAliases = {
   theme: ['主题', '外观', '预设', '圆角', '密度'],
   'config-provider': ['全局配置', '国际化', '语言包', 'locale'],
   'scroll-area': ['滚动区域', '滚动条'],
+  'code-block': ['代码块', '代码', 'diff', '差异对比', '复制代码', 'codeblock'],
+  resizable: ['可拖拽分栏', '分栏', '分割面板', '拖拽面板', 'split', 'resizable'],
   avatar: ['头像', '头像组'],
   badge: ['角标', '徽章', '红点', '未读数'],
   tag: ['标签'],

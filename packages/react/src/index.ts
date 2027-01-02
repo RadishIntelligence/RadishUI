@@ -64,6 +64,8 @@ export { NavMenu, type NavMenuProps, type NavMenuItem } from './NavMenu';
 export { Timeline, type TimelineProps, type TimelineItem } from './Timeline';
 export { Statistic, type StatisticProps, type StatisticTrend, type StatisticSize, type StatisticTrendVariant } from './Statistic';
 export { Sparkline, type SparklineProps, type SparklineVariant, type SparklineTone } from './Sparkline';
+export { CodeBlock, type CodeBlockProps, type CodeBlockDiffKind } from './CodeBlock';
+export { Resizable, type ResizableProps, type ResizableOrientation } from './Resizable';
 export { Result, type ResultProps, type ResultStatus } from './Result';
 export { Image, type ImageProps } from './Image';
 export { Typography, TypographyTitle, TypographyText, TypographyParagraph, type TypographyTone, type TypographyHeadingLevel, type TypographyTitleProps, type TypographyTextProps, type TypographyParagraphProps } from './Typography';

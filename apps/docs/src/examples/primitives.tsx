@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
-  Button, Card, CardBody, CardFooter, CardHeader, ConfigProvider, DescriptionList, Input,
-  Pagination, Popconfirm, ScrollArea, Section, Separator, StatusBadge, Tag, Theme, ToggleGroup,
+  Button, Card, CardBody, CardFooter, CardHeader, CodeBlock, ConfigProvider, DescriptionList, Input,
+  Pagination, Popconfirm, Resizable, ScrollArea, Section, Separator, StatusBadge, Tag, Theme, ToggleGroup,
   enUS, zhCN,
 } from '@radishintelligence/radish-ui-react';
 import type { PilotExample } from '../component-pilot-examples';
@@ -196,6 +196,124 @@ function ScrollAreaBoth() {
       ))}
     </div>
   </ScrollArea>;
+}
+
+const sampleTsxSnippet = `import { Button, Theme } from '@radishintelligence/radish-ui-react';
+
+export function PublishAction() {
+  return (
+    <Theme accent="jade" density="standard">
+      <Button variant="primary">发布候选版本</Button>
+    </Theme>
+  );
+}`;
+
+const sampleDiffSnippet = `--- a/packages/react/src/Button.tsx
++++ b/packages/react/src/Button.tsx
+ export function Button({ variant = 'primary', loading = false }: ButtonProps) {
+-  const activeScale = 0.975;
++  const activeScale = 0.985;
++  const iconScale = 0.96;
+   return <button aria-busy={loading || undefined} />;
+ }`;
+
+const sampleLongConfig = `{
+  "name": "@radishintelligence/radish-ui-react",
+  "version": "26.12.3",
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": "./dist/index.js",
+    "./styles.css": "./dist/styles.css",
+    "./llms.txt": "./dist/llms.txt"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}`;
+
+function CodeBlockBasicExample() {
+  return <CodeBlock
+    title="src/PublishAction.tsx"
+    language="tsx"
+    showLineNumbers
+    highlightLines={[5, 6]}
+    code={sampleTsxSnippet}
+  />;
+}
+
+function CodeBlockDiffExample() {
+  return <CodeBlock
+    title="packages/react/src/Button.tsx"
+    language="diff"
+    diff
+    showLineNumbers
+    code={sampleDiffSnippet}
+  />;
+}
+
+function CodeBlockCollapsibleExample() {
+  return <CodeBlock
+    title="packages/react/package.json"
+    language="json"
+    showLineNumbers
+    maxLines={5}
+    code={sampleLongConfig}
+  />;
+}
+
+function ResizableHorizontalExample() {
+  const [size, setSize] = useState(42);
+  return <div className="doc-example-stack">
+    <Resizable
+      size={size}
+      defaultSize={42}
+      minSize={25}
+      maxSize={75}
+      onSizeChange={setSize}
+      handleLabel="调整对话与预览分栏比例"
+      style={{ height: 180 }}
+      primary={<div style={{ padding: 12 }}>
+        <strong>左栏 · 导航与对话</strong>
+        <p className="doc-example-note">当前占比 {Math.round(size)}%，拖动或聚焦手柄按方向键调节。</p>
+      </div>}
+      secondary={<div style={{ padding: 12 }}>
+        <strong>右栏 · 实时画布</strong>
+        <p className="doc-example-note">双击手柄或按 Enter 快速恢复 42% 初始比例。</p>
+      </div>}
+    />
+  </div>;
+}
+
+function ResizableVerticalExample() {
+  return <Resizable
+    orientation="vertical"
+    defaultSize={45}
+    minSize={25}
+    maxSize={75}
+    handleLabel="调整上下分栏比例"
+    style={{ height: 220 }}
+    primary={<div style={{ padding: 12 }}><strong>上栏 · 编辑器</strong></div>}
+    secondary={<div style={{ padding: 12 }}><strong>下栏 · 终端与检验输出</strong></div>}
+  />;
+}
+
+function ResizableControlledExample() {
+  const [ratio, setRatio] = useState(50);
+  return <div className="doc-example-stack">
+    <div className="doc-example-row">
+      <Button size="sm" variant="secondary" onClick={() => setRatio(30)}>30 / 70</Button>
+      <Button size="sm" variant="secondary" onClick={() => setRatio(50)}>50 / 50</Button>
+      <Button size="sm" variant="secondary" onClick={() => setRatio(70)}>70 / 30</Button>
+      <span className="doc-example-note">当前：{Math.round(ratio)}%</span>
+    </div>
+    <Resizable
+      size={ratio}
+      onSizeChange={setRatio}
+      style={{ height: 140 }}
+      primary={<div style={{ padding: 12 }}><strong>主面板</strong></div>}
+      secondary={<div style={{ padding: 12 }}><strong>辅助面板</strong></div>}
+    />
+  </div>;
 }
 
 function CardBasic() {
@@ -601,6 +719,101 @@ export const primitivesExamples: Record<string, readonly PilotExample[]> = {
   <div style={{ width: 520 }}>...</div>
 </ScrollArea>`,
       preview: <ScrollAreaBoth />,
+    },
+  ],
+  'code-block': [
+    {
+      id: 'basic',
+      title: '文件头、行号与重点高亮',
+      titleEn: 'Header, line numbers, and highlights',
+      description: '零高亮器强依赖，内置文件头、语言标签、等宽行号、重点行强调与双层叠化复制按钮。',
+      descriptionEn: 'Zero-highlighter block with file header, language badge, tabular line numbers, line emphasis, and icon-swap copy.',
+      code: `<CodeBlock
+  title="src/PublishAction.tsx"
+  language="tsx"
+  showLineNumbers
+  highlightLines={[5, 6]}
+  code={snippet}
+/>`,
+      preview: <CodeBlockBasicExample />,
+    },
+    {
+      id: 'diff',
+      title: 'Diff 增删差异对比',
+      titleEn: 'Diff additions and deletions',
+      description: '开启 diff 后自动识别行首 + / - 语义色并在顶栏统计增删行数，适合 Agent 代码审查场景。',
+      descriptionEn: 'Highlights leading + and - lines with semantic tones and summarizes counts in the header for code reviews.',
+      code: `<CodeBlock
+  title="packages/react/src/Button.tsx"
+  language="diff"
+  diff
+  showLineNumbers
+  code={patch}
+/>`,
+      preview: <CodeBlockDiffExample />,
+    },
+    {
+      id: 'collapsible',
+      title: '长代码折叠与展开',
+      titleEn: 'Collapsible overflow',
+      description: '传入 maxLines 后自动在底部呈现柔和渐隐与展开/收起按钮，避免长配置撑爆页面。',
+      descriptionEn: 'Caps visible lines with maxLines, rendering a bottom fade and accessible expand/collapse toggle.',
+      code: `<CodeBlock
+  title="packages/react/package.json"
+  language="json"
+  showLineNumbers
+  maxLines={5}
+  code={packageJson}
+/>`,
+      preview: <CodeBlockCollapsibleExample />,
+    },
+  ],
+  resizable: [
+    {
+      id: 'horizontal',
+      title: '左右可拖拽分栏',
+      titleEn: 'Horizontal split panes',
+      description: '拖拽手柄或聚焦后按方向键调节比例（Shift 1% 微调），双击或按 Enter 恢复初始占比；窄容器自动纵向堆叠。',
+      descriptionEn: 'Drag the handle or use arrow keys (Shift for 1%), double-click or press Enter to reset, and auto-stack on narrow widths.',
+      code: `<Resizable
+  defaultSize={42}
+  minSize={25}
+  maxSize={75}
+  style={{ height: 180 }}
+  primary={<div>左栏</div>}
+  secondary={<div>右栏</div>}
+/>`,
+      preview: <ResizableHorizontalExample />,
+    },
+    {
+      id: 'vertical',
+      title: '上下垂直分栏',
+      titleEn: 'Vertical split panes',
+      description: 'orientation="vertical" 适合编辑器与输出面板的上下分栏编排。',
+      descriptionEn: 'orientation="vertical" fits stacked editor and output console layouts.',
+      code: `<Resizable
+  orientation="vertical"
+  defaultSize={45}
+  style={{ height: 220 }}
+  primary={<div>上栏</div>}
+  secondary={<div>下栏</div>}
+/>`,
+      preview: <ResizableVerticalExample />,
+    },
+    {
+      id: 'controlled',
+      title: '受控比例与预设切换',
+      titleEn: 'Controlled ratio presets',
+      description: '通过 size 与 onSizeChange 受控同步分栏比例，配合预设按钮一键切换布局。',
+      descriptionEn: 'Control pane share with size and onSizeChange to wire layout preset buttons.',
+      code: `<Resizable
+  size={ratio}
+  onSizeChange={setRatio}
+  style={{ height: 140 }}
+  primary={<div>主面板</div>}
+  secondary={<div>辅助面板</div>}
+/>`,
+      preview: <ResizableControlledExample />,
     },
   ],
 };

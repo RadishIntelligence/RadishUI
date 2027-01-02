@@ -392,6 +392,16 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summary: '克制细轨道自定义滚动区域，支持垂直、水平与双向滚动、悬停/常驻显示策略及边缘渐隐遮罩。',
     summaryEn: 'Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling, hover or persistent visibility, and optional edge fade masks.',
   },
+  {
+    id: 'code-block', name: 'CodeBlock', group: 'primitives', status: 'preview', detail: true,
+    summary: '零高亮器依赖的代码与 Diff 展示原语：支持文件头、等宽行号、高亮行、折叠展开与双层叠化一键复制。',
+    summaryEn: 'Zero-highlighter code and diff primitive with file header, tabular line numbers, line highlights, collapsible overflow, and icon-swap copy.',
+  },
+  {
+    id: 'resizable', name: 'Resizable', group: 'primitives', status: 'preview', detail: true,
+    summary: '可拖拽双栏分割容器：支持水平/垂直方向、方向键与 Shift 精细调节、双击重置及窄容器自动纵向折叠。',
+    summaryEn: 'Draggable split-pane container supporting horizontal and vertical layouts, arrow-key and Shift fine stepping, double-click reset, and narrow-container stacking.',
+  },
 ] as const;
 
 export function findComponent(id: string): ComponentEntry | undefined {
