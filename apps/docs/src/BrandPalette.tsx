@@ -3,6 +3,7 @@ import { Card, Section, Theme, ToggleGroup, toast } from '@radishintelligence/ra
 import { Copy, Moon, Sun } from 'lucide-react';
 import { copyText } from './CopyButton';
 import { BrandArt } from './BrandMark';
+import { BrandMotionSpecimen } from './BrandMotionSpecimen';
 import type { Translate } from './model';
 
 // Candidate artwork colors only. No theme or semantic token is written by this preview.
@@ -88,5 +89,6 @@ export function BrandPalette({ t }: { t: Translate }) {
         </button>
       </Card>
     </div>
+    <BrandMotionSpecimen t={t} />
   </Section>;
 }

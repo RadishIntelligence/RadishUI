@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="-25 -28 306 306" stroke-linejoin="round" stroke-linecap="round" width="306" height="306">
+  <g id="ri10b-sisters-dark-mark">
+    <g id="ri10b-sisters-dark-edge">
+      <g id="ri10b-sisters-dark-rim-twin-leaves">
+        <path d="M77 98 C64 80 45 87 32 65 C20 45 44 32 66 51 C54 21 93 15 109 38 Q119 54 128 62 Q114 75 105 98Z" fill="#F3EBDD" stroke="#F3EBDD" stroke-width="19" id="ri10b-sisters-dark-rim-left-leaf" data-side="left" data-part="left-leaf" data-origin="82 176" />
+        <path d="M128 62 C144 56 137 18 181 24 Q186 37 178 52 Q198 34 227 45 C221 71 199 82 185 90 L167 102Z" fill="#F3EBDD" stroke="#F3EBDD" stroke-width="19" id="ri10b-sisters-dark-rim-right-leaf" data-side="right" data-part="right-leaf" data-origin="179 176" />
+      </g>
+      <g id="ri10b-sisters-dark-rim-white-radish" data-side="left" data-part="white-radish" data-origin="82 176">
+        <path d="M124 99 C91 61 30 79 22 123 C13 161 39 189 69 196 Q93 201 111 217 Q119 223 120 212 C122 199 116 176 112 152 Q107 124 124 99Z" fill="#F3EBDD" stroke="#F3EBDD" stroke-width="19" />
+        <path d="M47 155 Q51 164 59 168" fill="none" stroke="#F3EBDD" stroke-width="17" />
+      </g>
+      <g id="ri10b-sisters-dark-rim-carrot" data-side="right" data-part="carrot" data-origin="179 176">
+        <path d="M146 106 C178 68 232 86 235 128 C238 161 205 191 150 222 Q141 227 141 216 C141 184 117 143 146 106Z" fill="#F3EBDD" stroke="#F3EBDD" stroke-width="19" />
+        <path d="M230 149 L206 139 M211 178 L193 170" fill="none" stroke="#F3EBDD" stroke-width="18" />
+      </g>
+    </g>
+    <g id="ri10b-sisters-dark-twin-leaves">
+      <path d="M77 98 C64 80 45 87 32 65 C20 45 44 32 66 51 C54 21 93 15 109 38 Q119 54 128 62 Q114 75 105 98Z" fill="#83AD68" stroke="#29483E" stroke-width="10" id="ri10b-sisters-dark-left-leaf" data-side="left" data-part="left-leaf" data-origin="82 176" />
+      <path d="M128 62 C144 56 137 18 181 24 Q186 37 178 52 Q198 34 227 45 C221 71 199 82 185 90 L167 102Z" fill="#527F69" stroke="#29483E" stroke-width="10" id="ri10b-sisters-dark-right-leaf" data-side="right" data-part="right-leaf" data-origin="179 176" />
+    </g>
+    <g id="ri10b-sisters-dark-white-radish" data-side="left" data-part="white-radish" data-origin="82 176">
+      <path d="M124 99 C91 61 30 79 22 123 C13 161 39 189 69 196 Q93 201 111 217 Q119 223 120 212 C122 199 116 176 112 152 Q107 124 124 99Z" fill="#F3EBDD" stroke="#29483E" stroke-width="10" />
+      <path d="M47 155 Q51 164 59 168" fill="none" stroke="#29483E" stroke-width="8" />
+    </g>
+    <g id="ri10b-sisters-dark-carrot" data-side="right" data-part="carrot" data-origin="179 176">
+      <path d="M146 106 C178 68 232 86 235 128 C238 161 205 191 150 222 Q141 227 141 216 C141 184 117 143 146 106Z" fill="#F28B48" stroke="#29483E" stroke-width="10" />
+      <path d="M230 149 L206 139 M211 178 L193 170" fill="none" stroke="#29483E" stroke-width="9" />
+    </g>
+  </g>
+</svg>

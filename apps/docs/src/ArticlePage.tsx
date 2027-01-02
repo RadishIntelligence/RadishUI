@@ -7,10 +7,11 @@ import {
 import { Check, ChevronLeft, Copy, Info, ListTree, LockKeyhole, Pencil, Share2 } from 'lucide-react';
 import { articleForResource, welcomeArticle } from './document-seed';
 import { formatDate, isArticles, parseArticle, type Article, type Preferences, type Resource, type Translate } from './model';
+import { StateIllustration } from './StateIllustration';
 import { readStored, storageKeys, writeStored } from './storage';
 
 interface ArticlePageProps {
-  resourceId?: string; resources?: Resource[]; resourcesError?: string; preferences: Preferences; section?: string;
+  resourceId?: string; resources?: Resource[]; resourcesError?: string; retry?(): void; preferences: Preferences; section?: string;
   scrollRoot: RefObject<HTMLElement | null>; t: Translate; notify(message: string): void;
   onDirtyChange(dirty: boolean): void; externalChange: boolean;
 }
@@ -36,11 +37,28 @@ export function ArticlePage(props: ArticlePageProps) {
         </div>
       </div>;
     }
+    if (props.resourcesError) {
+      return <div className="resource-state">
+        <StateIllustration kind="save-failed" />
+        <Result
+          status="error"
+          title={props.t('本地资源索引未能读取', 'Local resource index could not be read')}
+          subTitle={props.resourcesError}
+          extra={<>
+            {props.retry && <Button onClick={props.retry}>{props.t('重试读取', 'Retry loading')}</Button>}
+            <Button asChild variant="secondary">
+              <a href="#/resources">{props.t('返回资源库', 'Back to resources')}</a>
+            </Button>
+          </>}
+        />
+      </div>;
+    }
     return <div className="resource-state">
+      <StateIllustration kind="not-found" />
       <Result
         status="404"
-        title={props.t('资源不存在或未能读取', 'This resource is missing or could not be read')}
-        subTitle={props.resourcesError}
+        title={props.t('找不到这份文档', 'Document not found')}
+        subTitle={props.t('该文档可能已从本地移除，或链接指向了不存在的资源。', 'This document may have been removed locally or the link is invalid.')}
         extra={<Button asChild variant="secondary">
           <a href="#/resources">{props.t('返回资源库', 'Back to resources')}</a>
         </Button>}

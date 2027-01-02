@@ -264,7 +264,11 @@ h1 { font-size: var(--rd-font-size-title); line-height: 1.2; font-weight: 680; l
 .resource-attachment-list li { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .resource-attachment-size { margin-left: auto; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .resource-mobile-list { display: none; }
-.resource-state { display: grid; gap: 16px; padding-block: 16px; }
+.resource-state { display: grid; gap: 12px; justify-items: center; padding-block: 16px; }
+.resource-state > .rd-result, .resource-state > .resource-skeleton { width: 100%; }
+.resource-empty-wrap { display: grid; place-items: center; gap: 4px; padding-top: 20px; }
+.state-illustration { display: grid; place-items: center; pointer-events: none; }
+.state-illustration img { display: block; width: auto; max-width: 100%; height: clamp(132px, 22vw, 176px); object-fit: contain; }
 .state-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .resource-form { display: grid; gap: 16px; }
 .document-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-19 -20 300 300" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" width="300" height="300">
+  <g id="ri10b-kada-dark-edge">
+    <g id="ri10b-kada-dark-rim-bud-left" transform="rotate(0 95 90)">
+      <path d="M85 96 Q79 79 65 74 C40 65 39 40 57 31 C81 19 106 35 119 57 Q117 81 104 93Z" fill="#F3EBDD" stroke="#F3EBDD" stroke-width="19" />
+    </g>
+    <g id="ri10b-kada-dark-rim-bud-right" transform="rotate(0 146 88)">
+      <path d="M141 94 C128 87 121 73 119 57 C146 21 174 19 196 21 C196 48 177 67 159 75 Q147 80 147 99Z" fill="#F3EBDD" stroke="#F3EBDD" stroke-width="19" />
+    </g>
+    <g id="ri10b-kada-dark-rim-windup">
+      <rect x="181" y="139" width="55" height="16" rx="8" fill="#F3EBDD" />
+      <path d="M223 147 C218 139 214 134 214 126 A16 16 0 0 1 246 126 C246 134 242 139 237 147 C242 155 246 160 246 168 A16 16 0 0 1 214 168 C214 160 218 155 223 147Z" fill="#F3EBDD" stroke="#F3EBDD" stroke-width="18" />
+      <circle cx="230" cy="126" r="4.5" fill="#F3EBDD" />
+      <circle cx="230" cy="168" r="4.5" fill="#F3EBDD" />
+    </g>
+    <path id="ri10b-kada-dark-rim-shell" d="M34 189 C19 171 17 147 25 124 C37 88 69 78 112 78 C159 78 194 94 201 139 C210 194 166 219 116 219 Q98 219 82 215 Q71 212 62 217 L40 228 Q31 232 33 221 Q40 198 34 189Z" fill="#F3EBDD" stroke="#F3EBDD" stroke-width="19" />
+    <rect x="41" y="105" width="140" height="72" rx="36" fill="#F3EBDD" />
+    <g id="ri10b-kada-dark-rim-eyes">
+      <rect x="72" y="127" width="16" height="28" rx="11" fill="#FFFAF1" />
+      <rect x="134" y="127" width="16" height="28" rx="11" fill="#FFFAF1" />
+      <path d="M103 148 Q111 158 119 148" fill="none" stroke="#FFFAF1" stroke-width="15" />
+    </g>
+    <g id="ri10b-kada-dark-rim-switch">
+      <rect x="99" y="189" width="24" height="11" rx="5.5" fill="#F3EBDD" />
+    </g>
+  </g>
+  <g id="ri10b-kada-dark-bud-left" transform="rotate(0 95 90)">
+    <path d="M85 96 Q79 79 65 74 C40 65 39 40 57 31 C81 19 106 35 119 57 Q117 81 104 93Z" fill="#83AD68" stroke="#29483E" stroke-width="10" />
+  </g>
+  <g id="ri10b-kada-dark-bud-right" transform="rotate(0 146 88)">
+    <path d="M141 94 C128 87 121 73 119 57 C146 21 174 19 196 21 C196 48 177 67 159 75 Q147 80 147 99Z" fill="#527F69" stroke="#29483E" stroke-width="10" />
+  </g>
+  <g id="ri10b-kada-dark-windup">
+    <rect x="181" y="139" width="55" height="16" rx="8" fill="#29483E" />
+    <path d="M223 147 C218 139 214 134 214 126 A16 16 0 0 1 246 126 C246 134 242 139 237 147 C242 155 246 160 246 168 A16 16 0 0 1 214 168 C214 160 218 155 223 147Z" fill="#F28B48" stroke="#29483E" stroke-width="9" />
+    <circle cx="230" cy="126" r="4.5" fill="#29483E" />
+    <circle cx="230" cy="168" r="4.5" fill="#29483E" />
+  </g>
+  <path id="ri10b-kada-dark-shell" d="M34 189 C19 171 17 147 25 124 C37 88 69 78 112 78 C159 78 194 94 201 139 C210 194 166 219 116 219 Q98 219 82 215 Q71 212 62 217 L40 228 Q31 232 33 221 Q40 198 34 189Z" fill="#F3EBDD" stroke="#29483E" stroke-width="10" />
+  <rect x="41" y="105" width="140" height="72" rx="36" fill="#29483E" />
+  <g id="ri10b-kada-dark-switch">
+    <rect x="99" y="189" width="24" height="11" rx="5.5" fill="#F28B48" data-part="switch" />
+  </g>
+</svg>

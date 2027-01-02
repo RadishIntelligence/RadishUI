@@ -5,14 +5,14 @@ projectLifecycle: active
 
 # 当前规划
 
-2027-01-02 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W53.md#26123-正式发行pr-11-合并master-回灌-dev-与转入-maintenance-长期维护线)为 `26.12.3`（合并提交 `dd15c3f710c5e4ec340d44d73a8e8fb0c87d777f`，`v26.12.3-release`），`master → dev` 已完成快进回流。项目处于正式版后的正常持续迭代阶段；`dev` 在发行后已完成 `Tag` / `StatusBadge` 网格防拉伸修复、随包 `llms.txt` 组合约束补齐、随包 `radish-ui` Skill 与 DOM 几何体检 CLI（`radish-ui-audit`）落地及仓库治理契约升级，尚未发起新版本发行。
+2027-01-02 更新。React 19 客户端与 tokens 的最近一次[受限发行](../devlogs/2026-W53.md#26123-正式发行pr-11-合并master-回灌-dev-与转入-maintenance-长期维护线)为 `26.12.3`（合并提交 `dd15c3f710c5e4ec340d44d73a8e8fb0c87d777f`，`v26.12.3-release`），`master → dev` 已完成快进回流。项目处于正式版后的正常持续迭代阶段；`dev` 在发行后已完成 `Tag` / `StatusBadge` 网格防拉伸修复、随包 `llms.txt` 组合约束补齐、随包 `radish-ui` Skill 与 DOM 几何体检 CLI（`radish-ui-audit`）落地、仓库治理契约升级，以及展示站 Phase 2 品牌素材（`10A` / `10B` / `10C`）与 `06CD` 反馈分流接入，详见[2027-W01 周志](../devlogs/2027-W01.md)，尚未发起新版本发行。
 
 ## 接下来的事项
 
 | 顺位与条件 | 可交付结果 | 完成条件 |
 | --- | --- | --- |
 | 持续迭代（消费体验、AI 工程化与组件质量） | [C-02](../features/react-workbench-components.md) 与 [C-03](../features/component-quality.md) 持续深化随包 `radish-ui` Skill、`radish-ui-audit` 几何体检、高频组件能力与缺陷修复；按真实任务评估剩余 14 项 `preview` 组件的采用机会 | 不为凑数强行接入；新增或调整能力配套双语契约、单测、交互/几何回归与无障碍证据 |
-| 家族素材库补齐剩余低优先缺口后 | [E-03](../features/component-site-1.md) 择期接入剩余品牌动效/状态插画缺口 | 新增素材均经来源、许可与 SHA-256 核对，经 P1 授权后入仓 |
+| 本仓展示站 `06E` 收口与剩余尾项 | [E-03](../features/component-site-1.md) 与 [缺口清单](../design/sources/brand-assets-gap-list.md) 推进本仓真机/高对比/读屏验证，待本仓收口后再择期向 RadishX / RadishInk 推广 `11B` 等套件 | 新增素材均经来源、许可与 SHA-256 核对，经 P1 授权后入仓 |
 | 计划下一受限发行批次前 | [G-04](../features/release.md) 核对版本坐标、变更记录、包产物清单、支持矩阵与回滚路径 | 获 P1 发行授权后按发布流程执行，不提前改动包版本 |
 | 获跨仓授权后 | [E-04](../features/product-adoption.md) 评估 RadishX 等产品升级至 `26.12.3` 或后续候选版本的收益、成本与回滚路径 | 比较已采用版本、组件组合、兼容性、验证与回滚，给出是否升级的结论；实际升级另行确认 |
 | 出现真实外部旧版查询或非 Web 试点诉求时 | [E-03](../features/component-site-1.md) 重评[版本化文档](../features/versioned-docs.md)，或按 [P3 Flutter 边界](flutter-boundary.md) 评估非 Web 试点 | 明确独立试点、范围、产物格式与授权后再启动 |

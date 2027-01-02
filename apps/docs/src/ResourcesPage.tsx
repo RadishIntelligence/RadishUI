@@ -11,6 +11,7 @@ import {
   PanelsTopLeft, Plus, RefreshCw, Search, Trash2,
 } from 'lucide-react';
 import { PageHeader } from './PageHeader';
+import { StateIllustration } from './StateIllustration';
 import {
   appendResourceTags, attachmentError, filterResources, formatDate, kindLabel, pageCount,
   resourceAttachmentExtensions, resourceAttachmentLimits, resourceTagError, resourceTagLimits,
@@ -289,6 +290,7 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
     onVersion={() => setVersionTarget(selected)} onDelete={() => { setMutationError(''); setDeleteTarget(selected); }} />;
 
   const content = error ? <div className="resource-state">
+    <StateIllustration kind="save-failed" />
     <Result
       status="error"
       title={t('资源未能载入', 'Resources could not be loaded')}
@@ -349,14 +351,17 @@ export function ResourcesPage({ resources, error, save, retry, t, locale, densit
               }}
             />
           ) : (
-            <Empty
-              fill
-              icon={<Search aria-hidden="true" />}
-              title={resources.length ? t('没有匹配的资源', 'No matching resources') : t('还没有资源', 'No resources yet')}
-              action={<Button variant="secondary" onClick={() => { if (resources.length) clearFilters(); else setCreateOpen(true); }}>
-                {resources.length ? t('清除筛选', 'Clear filters') : t('新建资源', 'New resource')}
-              </Button>}
-            />
+            <div className="resource-empty-wrap">
+              <StateIllustration kind={resources.length ? 'no-results' : 'empty'} />
+              <Empty
+                fill
+                icon={<Search aria-hidden="true" />}
+                title={resources.length ? t('没有匹配的资源', 'No matching resources') : t('还没有资源', 'No resources yet')}
+                action={<Button variant="secondary" onClick={() => { if (resources.length) clearFilters(); else setCreateOpen(true); }}>
+                  {resources.length ? t('清除筛选', 'Clear filters') : t('新建资源', 'New resource')}
+                </Button>}
+              />
+            </div>
           )}
         </div>
         {visible.length > 0 && <Pagination page={currentPage} pageCount={totalPages} pageSize={size} totalItems={filtered.length}

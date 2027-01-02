@@ -63,6 +63,19 @@ export function App() {
   }, [preferences]);
 
   useEffect(() => {
+    const en = preferences.locale === 'en';
+    const image = en
+      ? 'https://ui.radishx.com/social/og-1200x630-en-light.png'
+      : 'https://ui.radishx.com/social/og-1200x630-light.png';
+    const alt = en
+      ? 'RadishUI shared design system. Start with a button.'
+      : 'RadishUI 共享设计系统。从一个按钮开始。';
+    document.querySelector('meta[property="og:image"]')?.setAttribute('content', image);
+    document.querySelector('meta[property="og:image:alt"]')?.setAttribute('content', alt);
+    document.querySelector('meta[name="twitter:image"]')?.setAttribute('content', image);
+  }, [preferences.locale]);
+
+  useEffect(() => {
     if (accent === 'jade') delete document.documentElement.dataset.rdAccent;
     else document.documentElement.dataset.rdAccent = accent;
   }, [accent]);
@@ -266,7 +279,7 @@ export function App() {
       {route.page === 'settings' && <SettingsPage preferences={preferences} save={savePreferences} t={t} onDirtyChange={updateDirty} />}
       {route.page === 'resources' && <ResourcesPage resources={resources} error={resourceError} save={saveResources} retry={() => setLoadAttempt(loadAttempt + 1)} t={t} locale={preferences.locale} density={preferences.density} pageSize={preferences.pageSize} notify={notify} />}
       {route.page === 'document' && <ArticlePage key={route.resourceId ?? 'welcome'} resourceId={route.resourceId} resources={resources} resourcesError={resourceError}
-        preferences={preferences} section={route.section} scrollRoot={main} t={t} notify={notify} onDirtyChange={updateDirty} externalChange={externalChange} />}
+        retry={() => setLoadAttempt(loadAttempt + 1)} preferences={preferences} section={route.section} scrollRoot={main} t={t} notify={notify} onDirtyChange={updateDirty} externalChange={externalChange} />}
     </main>
     <Dialog open={conflictOpen && externalChange} onOpenChange={setConflictOpen} title={t('其他标签页已更新本地数据', 'Local data changed in another tab')}
       description={t('重新载入会放弃当前未保存的更改。', 'Reloading discards unsaved changes.')} closeLabel={t('关闭', 'Close')}
