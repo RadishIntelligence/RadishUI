@@ -4,14 +4,14 @@ test('真实页面采用深化：Badge、ScrollArea、Statistic、Typography、T
   // 1. Shell ScrollArea + catalog Badge & Kbd shortcut cap
   await page.goto('/#/overview');
   await expect(page.locator('.app-rail .rd-scroll-area')).toBeVisible();
-  await expect(page.locator('.app-rail .rail-badge .rd-badge-sup')).toHaveText('78');
+  await expect(page.locator('.app-rail .rail-badge .rd-badge-sup')).toHaveText('80');
   await expect(page.locator('.app-rail .rail-kbd.rd-kbd')).toHaveText('⌘K');
 
   // 2. Overview Bento metrics use shared Statistic
   const stats = page.locator('.bento-metrics .rd-statistic');
   await expect(stats).toHaveCount(3);
-  await expect(stats.nth(0)).toContainText('78');
-  await expect(stats.nth(1)).toContainText('63 / 15');
+  await expect(stats.nth(0)).toContainText('80');
+  await expect(stats.nth(1)).toContainText('65 / 15');
   await expect(stats.nth(2)).toContainText('0');
 
   // 3. Platforms package coordinates use copyable TypographyText, support matrix uses Table, and FAQ uses Accordion

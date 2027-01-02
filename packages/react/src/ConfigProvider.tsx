@@ -182,6 +182,29 @@ export interface RadishLocale {
       done: string;
       rejected: string;
     };
+    toolArgs: string;
+    toolResult: string;
+    toolWaiting: string;
+    toolFailed: string;
+    toolRetry: string;
+    toolCopyArgs: string;
+    toolCopyResult: string;
+    toolShowAll: (hiddenLines: number) => string;
+    toolShowLess: string;
+    toolGroupRunning: (count: number) => string;
+    toolGroupDone: (count: number) => string;
+    toolStatusRunning: (name: string) => string;
+    toolStatusError: (name: string) => string;
+    actionsToolbar: string;
+    actionsCopy: string;
+    actionsCopied: string;
+    actionsRegenerate: string;
+    actionsHelpful: string;
+    actionsUnhelpful: string;
+    actionsFeedbackPrompt: string;
+    actionsPrevVersion: string;
+    actionsNextVersion: string;
+    actionsVersionLabel: (current: number, total: number) => string;
   };
 }
 
@@ -364,6 +387,29 @@ export const zhCN: RadishLocale = {
       done: '已完成',
       rejected: '已取消',
     },
+    toolArgs: '输入参数',
+    toolResult: '返回结果',
+    toolWaiting: '等待返回结果…',
+    toolFailed: '调用失败',
+    toolRetry: '重试',
+    toolCopyArgs: '复制参数',
+    toolCopyResult: '复制结果',
+    toolShowAll: hiddenLines => `展开其余 ${hiddenLines} 行`,
+    toolShowLess: '收起',
+    toolGroupRunning: count => `正在调用 ${count} 个工具…`,
+    toolGroupDone: count => `已调用 ${count} 个工具`,
+    toolStatusRunning: name => `正在调用工具：${name}`,
+    toolStatusError: name => `工具调用失败：${name}`,
+    actionsToolbar: '消息操作',
+    actionsCopy: '复制内容',
+    actionsCopied: '已复制',
+    actionsRegenerate: '重新生成',
+    actionsHelpful: '有帮助',
+    actionsUnhelpful: '没有帮助',
+    actionsFeedbackPrompt: '选择改进原因',
+    actionsPrevVersion: '上一版本',
+    actionsNextVersion: '下一版本',
+    actionsVersionLabel: (current, total) => `第 ${current} 个版本，共 ${total} 个`,
   },
 };
 
@@ -546,6 +592,29 @@ export const enUS: RadishLocale = {
       done: 'Completed',
       rejected: 'Dismissed',
     },
+    toolArgs: 'Arguments',
+    toolResult: 'Result',
+    toolWaiting: 'Waiting for result…',
+    toolFailed: 'Failed',
+    toolRetry: 'Retry',
+    toolCopyArgs: 'Copy arguments',
+    toolCopyResult: 'Copy result',
+    toolShowAll: hiddenLines => `Show ${hiddenLines} more lines`,
+    toolShowLess: 'Show less',
+    toolGroupRunning: count => `Running ${count} ${count === 1 ? 'tool' : 'tools'}…`,
+    toolGroupDone: count => `Used ${count} ${count === 1 ? 'tool' : 'tools'}`,
+    toolStatusRunning: name => `Running tool: ${name}`,
+    toolStatusError: name => `Tool failed: ${name}`,
+    actionsToolbar: 'Message actions',
+    actionsCopy: 'Copy message',
+    actionsCopied: 'Copied',
+    actionsRegenerate: 'Regenerate',
+    actionsHelpful: 'Helpful',
+    actionsUnhelpful: 'Not helpful',
+    actionsFeedbackPrompt: 'Select feedback reason',
+    actionsPrevVersion: 'Previous version',
+    actionsNextVersion: 'Next version',
+    actionsVersionLabel: (current, total) => `Version ${current} of ${total}`,
   },
 };
 

@@ -142,3 +142,108 @@ export function formatElapsedDuration(elapsedMs: number): string {
   const remMinutes = minutes % 60;
   return `${hours}h ${String(remMinutes).padStart(2, '0')}m`;
 }
+
+export interface FormattedToolPayload {
+  text: string;
+  lines: readonly string[];
+  isJson: boolean;
+}
+
+export function formatToolPayload(value: unknown): FormattedToolPayload | null {
+  if (value === undefined) return null;
+  let text: string;
+  let isJson = false;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
+      try {
+        text = JSON.stringify(JSON.parse(trimmed), null, 2);
+        isJson = true;
+      } catch {
+        text = value;
+      }
+    } else {
+      text = value;
+    }
+  } else {
+    try {
+      const serialized = JSON.stringify(value, null, 2);
+      text = serialized ?? String(value);
+      isJson = typeof value === 'object' && value !== null;
+    } catch {
+      text = String(value);
+    }
+  }
+  const normalized = text.replace(/\r\n?/g, '\n');
+  return { text: normalized, lines: normalized.split('\n'), isJson };
+}
+
+export function slicePayloadLines(
+  lines: readonly string[],
+  maxLines: number,
+  expanded: boolean,
+): { visibleText: string; collapsible: boolean; hiddenLines: number } {
+  const limit = Number.isFinite(maxLines) && maxLines >= 1 ? Math.floor(maxLines) : 8;
+  if (lines.length <= limit) {
+    return { visibleText: lines.join('\n'), collapsible: false, hiddenLines: 0 };
+  }
+  const visible = expanded ? lines : lines.slice(0, limit);
+  return {
+    visibleText: visible.join('\n'),
+    collapsible: true,
+    hiddenLines: lines.length - limit,
+  };
+}
+
+export function resolveToolCallAutoOpen(params: {
+  prevStatus: 'running' | 'success' | 'error';
+  nextStatus: 'running' | 'success' | 'error';
+  userInteracted: boolean;
+  controlled: boolean;
+  openOnError?: boolean;
+}): boolean | null {
+  const { prevStatus, nextStatus, userInteracted, controlled, openOnError = true } = params;
+  if (controlled || userInteracted || !openOnError) return null;
+  if (prevStatus !== 'error' && nextStatus === 'error') return true;
+  if (prevStatus === 'error' && nextStatus === 'running') return false;
+  return null;
+}
+
+export function summarizeToolCallStatuses(statuses: readonly ('running' | 'success' | 'error')[]): {
+  total: number;
+  running: number;
+  error: number;
+  success: number;
+} {
+  let running = 0;
+  let error = 0;
+  let success = 0;
+  for (const status of statuses) {
+    if (status === 'running') running += 1;
+    else if (status === 'error') error += 1;
+    else success += 1;
+  }
+  return { total: statuses.length, running, error, success };
+}
+
+export function clampMessageVersion(version: number | undefined, total: number | undefined): {
+  current: number;
+  total: number;
+  visible: boolean;
+  canPrev: boolean;
+  canNext: boolean;
+} {
+  const safeTotal = total !== undefined && Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+  if (safeTotal < 2) {
+    return { current: 1, total: safeTotal, visible: false, canPrev: false, canNext: false };
+  }
+  const raw = version !== undefined && Number.isFinite(version) ? Math.floor(version) : safeTotal;
+  const current = Math.min(Math.max(1, raw), safeTotal);
+  return {
+    current,
+    total: safeTotal,
+    visible: true,
+    canPrev: current > 1,
+    canNext: current < safeTotal,
+  };
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Avatar, Button, Card, CodeBlock, Conversation, Message, PlanCard, PromptInput,
-  ReasoningSteps, Resizable, ScrollArea, StatusBadge, Tag, toast,
+  Avatar, Button, Card, CodeBlock, Conversation, Message, MessageActions, PlanCard, PromptInput,
+  ReasoningSteps, Resizable, ScrollArea, StatusBadge, Tag, ToolCall, toast,
 } from '@radishintelligence/radish-ui-react';
 import { ArrowUpRight, RotateCcw, Sparkles } from 'lucide-react';
 import { buildPromptCommands, buildQuickPrompts, resolveAssistantTurn, type AssistantTurn } from './assistant-engine';
@@ -108,14 +108,36 @@ export function AssistantPage({
           author={t('Radish 组件助手', 'Radish Assistant')}
           avatar={<Avatar size="sm" name="R" />}
           timestamp={turn.timestamp}
-          actions={<Button size="sm" variant="ghost" onClick={() => setActiveTurnId(turn.id)}>
-            {activeTurn?.id === turn.id ? t('画布已同步', 'Shown on canvas') : t('在右侧画布查看', 'Show on canvas')}
-          </Button>}>
+          actions={<MessageActions
+            copyText={turn.reply}
+            onFeedback={(val, reason) => {
+              if (!val) return;
+              toast.info(val === 'up'
+                ? t('已记录正向反馈', 'Positive feedback recorded')
+                : reason
+                  ? t(`已记录反馈：${reason}`, `Feedback recorded: ${reason}`)
+                  : t('已记录改进反馈', 'Feedback recorded'));
+            }}
+            feedbackReasons={locale === 'en'
+              ? ['Needs more detail', 'Wrong component']
+              : ['希望更详细', '组件匹配偏差']}
+            extra={<Button size="sm" variant="ghost" onClick={() => setActiveTurnId(turn.id)}>
+              {activeTurn?.id === turn.id ? t('画布已同步', 'Shown on canvas') : t('在右侧画布查看', 'Show on canvas')}
+            </Button>}
+          />}>
           <ReasoningSteps
             steps={turn.reasoning}
             status="done"
             summary={t('已检索本地目录', 'Searched local catalog')}
             duration={turn.duration}
+          />
+          <ToolCall
+            name={turn.toolCall.name}
+            summary={turn.toolCall.summary}
+            status="success"
+            duration={turn.toolCall.duration}
+            args={turn.toolCall.args}
+            result={turn.toolCall.result}
           />
           <p>{turn.reply}</p>
           {turn.plan && <PlanCard

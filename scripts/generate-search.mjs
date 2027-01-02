@@ -174,6 +174,8 @@ const componentAliases = {
   conversation: ['对话流', '聊天消息', '消息流', 'chat', 'message', 'ai', 'agent'],
   'reasoning-steps': ['思考步骤', '推理过程', '思维链', 'reasoning', 'trace', 'ai', 'agent'],
   'plan-card': ['执行计划', '审批卡片', '任务计划', 'plan', 'approve', 'ai', 'agent'],
+  'tool-call': ['工具调用', '函数调用', '工具卡片', 'json', 'tool', 'toolcall', 'ai', 'agent'],
+  'message-actions': ['消息操作', '复制反馈', '重新生成', '版本切换', 'actions', 'feedback', 'ai', 'agent'],
   avatar: ['头像', '头像组'],
   badge: ['角标', '徽章', '红点', '未读数'],
   tag: ['标签'],

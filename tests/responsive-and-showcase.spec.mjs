@@ -109,9 +109,9 @@ test('F-05 Phase 6：Bento 实景首页、Theme Studio、可视缩略图目录�
   await page.keyboard.press('Escape');
   await expect(studio).toBeHidden();
 
-  // 3. Visual catalog thumbnails on all 78 cards
+  // 3. Visual catalog thumbnails on all 80 cards
   await page.goto('/#/catalog');
-  await expect(page.locator('.catalog-card__thumb')).toHaveCount(78);
+  await expect(page.locator('.catalog-card__thumb')).toHaveCount(80);
 
   // 4. Component detail interactive Props Playground
   const btnRoot = await openComponent(page, 'button');

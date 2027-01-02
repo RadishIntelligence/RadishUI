@@ -4,16 +4,20 @@ import {
   Button,
   Conversation,
   Message,
+  MessageActions,
   PlanCard,
   PromptInput,
   ReasoningSteps,
   Tag,
+  ToolCall,
+  type MessageFeedbackValue,
   type MessageStatus,
   type PlanCardRisk,
   type PlanCardStatus,
   type PromptCommand,
   type PromptInputVariant,
   type PromptMenuPlacement,
+  type ToolCallStatus,
 } from '@radishintelligence/radish-ui-react';
 import type { Locale } from '../model';
 import { propsToJsx, type PlaygroundSpec, type PlaygroundState } from './types';
@@ -41,6 +45,25 @@ function PromptInputStage({ state, locale }: { state: PlaygroundState; locale: L
       placeholder={locale === 'en' ? 'Type / for commands…' : '输入 / 体验快捷命令…'}
     />
   </div>;
+}
+
+function MessageActionsStage({ state, locale }: { state: PlaygroundState; locale: Locale }) {
+  const [version, setVersion] = useState(2);
+  const [feedback, setFeedback] = useState<MessageFeedbackValue>(null);
+  return <MessageActions
+    copyText={locale === 'en' ? 'Sample assistant reply' : '示例助手回复文本'}
+    regenerating={Boolean(state.regenerating)}
+    onRegenerate={() => {}}
+    quiet={Boolean(state.quiet)}
+    version={Boolean(state.showVersions) ? version : undefined}
+    versionCount={Boolean(state.showVersions) ? 3 : undefined}
+    onVersionChange={setVersion}
+    feedback={feedback}
+    onFeedback={val => setFeedback(val)}
+    feedbackReasons={Boolean(state.withReasons)
+      ? (locale === 'en' ? ['Inaccurate', 'Too verbose', 'Off-topic'] : ['内容不准确', '篇幅过长', '偏离指令'])
+      : undefined}
+  />;
 }
 
 export const agentPlaygrounds: Record<string, PlaygroundSpec> = {
@@ -202,6 +225,64 @@ export const agentPlaygrounds: Record<string, PlaygroundSpec> = {
         ['loading', Boolean(state.loading), false],
       ]);
       return `<PlanCard${attrs} tasks={tasks} onApprove={handleApprove} />`;
+    },
+  },
+  'tool-call': {
+    defaults: { status: 'success', open: true, showResult: true, maxLines: 6 },
+    controls: [
+      {
+        key: 'status', kind: 'select', zh: '调用状态', en: 'Status',
+        options: ['running', 'success', 'error'].map(v => ({ value: v, label: v })),
+      },
+      { key: 'open', kind: 'boolean', zh: '展开详情', en: 'Expanded' },
+      { key: 'showResult', kind: 'boolean', zh: '包含返回结果', en: 'Include result' },
+      { key: 'maxLines', kind: 'number', zh: '最大折叠行数', en: 'Max lines', min: 3, max: 12, step: 1 },
+    ],
+    render: (state, setState, locale) => <div style={{ width: '100%', maxWidth: 460 }}>
+      <ToolCall
+        name="catalog.search"
+        summary={locale === 'en' ? 'table + filter' : '表格与筛选'}
+        status={state.status as ToolCallStatus}
+        duration={state.status === 'running' ? undefined : '0.3s'}
+        open={Boolean(state.open)}
+        onOpenChange={next => setState({ open: next })}
+        maxLines={Number(state.maxLines)}
+        args={{ query: 'table filter', limit: 4, includePreview: false }}
+        result={Boolean(state.showResult) && state.status !== 'running'
+          ? { indexed: 80, matches: ['data-table', 'input', 'select', 'pagination'], rules: ['DR-15', 'DR-17'] }
+          : undefined}
+        error={state.status === 'error'
+          ? (locale === 'en' ? 'Catalog query timed out.' : '目录检索超时，请点击重试。')
+          : undefined}
+        onRetry={() => setState({ status: 'success' })}
+      />
+    </div>,
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['name', 'catalog.search'],
+        ['status', String(state.status), 'success'],
+        ['maxLines', Number(state.maxLines), 8],
+      ]);
+      return `<ToolCall${attrs} args={args}${Boolean(state.showResult) ? ' result={result}' : ''} />`;
+    },
+  },
+  'message-actions': {
+    defaults: { quiet: false, regenerating: false, showVersions: true, withReasons: true },
+    controls: [
+      { key: 'quiet', kind: 'boolean', zh: '桌面静默态', en: 'Quiet mode' },
+      { key: 'regenerating', kind: 'boolean', zh: '重新生成中', en: 'Regenerating' },
+      { key: 'showVersions', kind: 'boolean', zh: '显示版本切换', en: 'Version switcher' },
+      { key: 'withReasons', kind: 'boolean', zh: '点踩原因胶囊', en: 'Feedback reasons' },
+    ],
+    render: (state, _setState, locale) => <MessageActionsStage state={state} locale={locale} />,
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['quiet', Boolean(state.quiet), false],
+        ['regenerating', Boolean(state.regenerating), false],
+      ]);
+      const verAttr = Boolean(state.showVersions) ? ' version={2} versionCount={3} onVersionChange={setVersion}' : '';
+      const reasonsAttr = Boolean(state.withReasons) ? ' feedbackReasons={reasons}' : '';
+      return `<MessageActions copyText={reply}${attrs}${verAttr}${reasonsAttr} onRegenerate={handleRegenerate} onFeedback={handleFeedback} />`;
     },
   },
 };

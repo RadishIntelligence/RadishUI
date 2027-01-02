@@ -81,7 +81,7 @@ test('Node SSR 环境无浏览器全局对象，且 dist 按模块精确区分 u
   assert.ok(clientCount >= 38, `客户端模块数量不足：${clientCount}`);
 });
 
-test('全部 78 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
+test('全部 80 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
   const noop = () => {};
   const treeNodes = [{ key: 'root', label: 'RadishUI', children: [{ key: 'react', label: 'React' }] }];
   const tableColumns = [
@@ -172,6 +172,8 @@ test('全部 78 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
     ['conversation', h(UI.Conversation, { label: '对话' }, h(UI.Message, { role: 'assistant', author: '助手', streaming: true }, '正在分析'))],
     ['reasoning-steps', h(UI.ReasoningSteps, { status: 'thinking', steps: [{ id: '1', title: '检索目录', status: 'running' }] })],
     ['plan-card', h(UI.PlanCard, { title: '切换主题', status: 'pending', tasks: [{ id: '1', label: '应用暗色', status: 'todo' }], onApprove: noop })],
+    ['tool-call', h(UI.ToolCallGroup, { duration: '0.4s' }, h(UI.ToolCall, { name: 'catalog.search', status: 'success', args: { query: 'table' }, result: { count: 4 } }))],
+    ['message-actions', h(UI.MessageActions, { copyText: '测试内容', version: 2, versionCount: 3, onVersionChange: noop, onRegenerate: noop, onFeedback: noop, feedbackReasons: ['不准确'] })],
   ];
 
   for (const [id, element] of cases) {
@@ -326,4 +328,37 @@ test('全部 78 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
   assert.match(agentEnHtml, /rd-prompt-input__attachments/);
   assert.match(agentEnHtml, /data-placement="bottom"/);
   assert.match(agentEnHtml, /aria-label="Send prompt"/);
+
+  // Verify ToolCall / ToolCallGroup and MessageActions SSR HTML semantics in enUS
+  const phase3EnHtml = renderStrict(
+    h(UI.ConfigProvider, { locale: UI.enUS },
+      h(UI.ToolCallGroup, { duration: '0.5s' },
+        h(UI.ToolCall, {
+          name: 'tokens.audit',
+          status: 'error',
+          args: { level: 'AA' },
+          error: 'Timed out',
+          onRetry: noop,
+        }),
+      ),
+      h(UI.MessageActions, {
+        copyText: 'Reply body',
+        version: 2,
+        versionCount: 3,
+        onVersionChange: noop,
+        onRegenerate: noop,
+        onFeedback: noop,
+        feedbackReasons: ['Inaccurate'],
+        quiet: true,
+      }),
+    ),
+  );
+  assert.match(phase3EnHtml, /Used 1 tool/);
+  assert.match(phase3EnHtml, /Arguments/);
+  assert.match(phase3EnHtml, /Timed out/);
+  assert.match(phase3EnHtml, /rd-tool-call__retry/);
+  assert.match(phase3EnHtml, /role="toolbar"/);
+  assert.match(phase3EnHtml, /aria-label="Message actions"/);
+  assert.match(phase3EnHtml, /2 \/ 3/);
+  assert.match(phase3EnHtml, /rd-message-actions" data-quiet=""/);
 });

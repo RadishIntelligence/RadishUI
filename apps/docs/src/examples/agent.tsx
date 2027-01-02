@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import {
-  Avatar, Button, Conversation, Message, PlanCard, PromptInput, ReasoningSteps,
-  Tag, type PlanCardStatus, type PlanTask, type PromptCommand,
+  Avatar, Button, Conversation, Message, MessageActions, PlanCard, PromptInput, ReasoningSteps,
+  Tag, ToolCall, ToolCallGroup, type MessageFeedbackValue, type PlanCardStatus, type PlanTask,
+  type PromptCommand, type ToolCallStatus,
 } from '@radishintelligence/radish-ui-react';
 import { Sparkles } from 'lucide-react';
 import type { PilotExample } from '../component-pilot-examples';
@@ -60,7 +61,7 @@ function PromptInputStreamingExample() {
 
 function ConversationBasicExample() {
   return <Conversation style={{ height: 220 }} label="基础对话示例">
-    <Message role="system">已连接本地组件目录（78 项）</Message>
+    <Message role="system">已连接本地组件目录（80 项）</Message>
     <Message role="user" timestamp="19:10"><p>推荐一个带筛选和分页的资源列表组合。</p></Message>
     <Message role="assistant" author="Radish 助手" avatar={<Avatar size="sm" name="R" />} timestamp="19:10">
       <p>建议组合 DataTable、Input、Select、Pagination 与 Drawer，窄屏自动切为卡片与抽屉详情。</p>
@@ -198,6 +199,117 @@ function PlanCardDoneExample() {
       { id: '2', label: '通过 Node SSR 烟雾测试', status: 'done' },
     ]}
   />;
+}
+
+function ToolCallJsonExample() {
+  return <ToolCall
+    name="catalog.search"
+    summary="table + filter"
+    status="success"
+    duration="0.2s"
+    defaultOpen
+    args={{ query: 'table filter', limit: 4, includePreview: false }}
+    result={{
+      indexed: 80,
+      matches: ['data-table', 'input', 'select', 'pagination'],
+      rules: ['DR-15', 'DR-17'],
+    }}
+  />;
+}
+
+function ToolCallRetryExample() {
+  const [status, setStatus] = useState<ToolCallStatus>('error');
+  const retry = () => {
+    setStatus('running');
+    window.setTimeout(() => setStatus('success'), 600);
+  };
+  return <div className="doc-example-stack">
+    <ToolCall
+      name="tokens.verify_contrast"
+      summary="dark · cobalt"
+      status={status}
+      duration={status === 'success' ? '0.6s' : undefined}
+      args={{ theme: 'dark', accent: 'cobalt', level: 'WCAG-AA' }}
+      result={status === 'success' ? { checkedPairs: 224, passed: 224 } : undefined}
+      error={status === 'error' ? '对比度校验超时，请点击重试。' : undefined}
+      onRetry={retry}
+    />
+    {status === 'success' && <div className="doc-example-row">
+      <Button size="sm" variant="ghost" onClick={() => setStatus('error')}>重现失败态</Button>
+    </div>}
+  </div>;
+}
+
+function ToolCallGroupExample() {
+  return <ToolCallGroup duration="0.7s" defaultOpen>
+    <ToolCall
+      name="catalog.search"
+      summary="approval workflow"
+      status="success"
+      duration="0.2s"
+      args={{ query: 'approval' }}
+      result={{ count: 4 }}
+    />
+    <ToolCall
+      name="patch.preview_diff"
+      summary="base-forms.css"
+      status="success"
+      duration="0.5s"
+      args={{ file: 'base-forms.css' }}
+      result={{ additions: 3, deletions: 1 }}
+    />
+  </ToolCallGroup>;
+}
+
+function MessageActionsBasicExample() {
+  const [regenerating, setRegenerating] = useState(false);
+  const [feedback, setFeedback] = useState<MessageFeedbackValue>(null);
+  return <MessageActions
+    copyText="建议组合 DataTable、Input、Select 与 Drawer。"
+    regenerating={regenerating}
+    onRegenerate={() => {
+      setRegenerating(true);
+      window.setTimeout(() => setRegenerating(false), 700);
+    }}
+    feedback={feedback}
+    onFeedback={value => setFeedback(value)}
+  />;
+}
+
+function MessageActionsVersionsExample() {
+  const [version, setVersion] = useState(2);
+  const [lastReason, setLastReason] = useState('');
+  const drafts = [
+    '版本 1：直接使用 Table 展示基础列表。',
+    '版本 2：组合 DataTable、Input 与 Drawer 兼顾桌面与窄屏。',
+    '版本 3：进一步加入 Pagination 与 URL 筛选同步。',
+  ];
+  return <div className="doc-example-stack">
+    <p className="doc-example-note">{drafts[version - 1]}</p>
+    <MessageActions
+      copyText={drafts[version - 1]}
+      version={version}
+      versionCount={drafts.length}
+      onVersionChange={setVersion}
+      onFeedback={(_value, reason) => { if (reason) setLastReason(reason); }}
+      feedbackReasons={['内容不准确', '偏离指令', '篇幅过长']}
+    />
+    {lastReason && <span className="doc-example-note">已记录原因：{lastReason}</span>}
+  </div>;
+}
+
+function MessageActionsQuietExample() {
+  return <Message
+    role="assistant"
+    author="Radish 助手"
+    actions={<MessageActions
+      quiet
+      copyText="悬停或键盘聚焦此消息时显示完整操作栏。"
+      onFeedback={() => {}}
+      extra={<Button size="sm" variant="ghost">在画布查看</Button>}
+    />}>
+    <p>桌面端平时保持克制静默，悬停消息或聚焦进入时显现操作栏；触屏设备始终清晰可见。</p>
+  </Message>;
 }
 
 export const agentExamples: Record<string, readonly PilotExample[]> = {
@@ -370,6 +482,97 @@ export const agentExamples: Record<string, readonly PilotExample[]> = {
   tasks={completedTasks}
 />`,
       preview: <PlanCardDoneExample />,
+    },
+  ],
+  'tool-call': [
+    {
+      id: 'json',
+      title: '格式化参数、结果与一键复制',
+      titleEn: 'Formatted JSON args, result, and copy',
+      description: '自动美化对象或 JSON 字符串，参数与结果各自配备双层图标复制与超长行数折叠。',
+      descriptionEn: 'Pretty-prints object or JSON payloads with per-section copy buttons and automatic line folding.',
+      code: `<ToolCall
+  name="catalog.search"
+  summary="table + filter"
+  status="success"
+  duration="0.2s"
+  args={{ query: 'table filter', limit: 4 }}
+  result={{ indexed: 80, matches: ['data-table', 'select'] }}
+/>`,
+      preview: <ToolCallJsonExample />,
+    },
+    {
+      id: 'retry',
+      title: '报错自动展开与原地重试',
+      titleEn: 'Error auto-expand and retry',
+      description: 'status="error" 默认自动展开露出失败原因与重试按钮，触发重试进入 running 后自动收敛。',
+      descriptionEn: 'Automatically expands on error to surface failure details and retry, collapsing back once retrying.',
+      code: `<ToolCall
+  name="tokens.verify_contrast"
+  status={status}
+  error="对比度校验超时，请点击重试。"
+  onRetry={handleRetry}
+/>`,
+      preview: <ToolCallRetryExample />,
+    },
+    {
+      id: 'group',
+      title: 'ToolCallGroup 多调用聚合',
+      titleEn: 'ToolCallGroup multi-call aggregation',
+      description: '将同轮多次工具调用收纳为单行摘要胶囊，运行态带微光扫过、完成后显示调用总数。',
+      descriptionEn: 'Aggregates multiple tool calls under one timed summary pill with shimmer feedback while running.',
+      code: `<ToolCallGroup duration="0.7s">
+  <ToolCall name="catalog.search" status="success" duration="0.2s" />
+  <ToolCall name="patch.preview_diff" status="success" duration="0.5s" />
+</ToolCallGroup>`,
+      preview: <ToolCallGroupExample />,
+    },
+  ],
+  'message-actions': [
+    {
+      id: 'basic',
+      title: '复制、重新生成与正负反馈',
+      titleEn: 'Copy, regenerate, and feedback',
+      description: '复制按钮内置双层图标叠化反馈，重新生成支持旋转加载防重入，赞/踩维护 aria-pressed。',
+      descriptionEn: 'Combines icon-swap copy feedback, spinning regenerate guard, and aria-pressed thumbs buttons.',
+      code: `<MessageActions
+  copyText={reply}
+  regenerating={regenerating}
+  onRegenerate={handleRegenerate}
+  feedback={feedback}
+  onFeedback={setFeedback}
+/>`,
+      preview: <MessageActionsBasicExample />,
+    },
+    {
+      id: 'versions',
+      title: '版本切换与点踩原因胶囊',
+      titleEn: 'Version switcher and feedback reasons',
+      description: '传入 versionCount >= 2 自动呈现等宽版本切换器，点踩后平滑展开原因胶囊且支持 Esc 回焦。',
+      descriptionEn: 'Displays a tabular version switcher when versionCount >= 2 and expands reason pills on thumbs down.',
+      code: `<MessageActions
+  copyText={draft}
+  version={version}
+  versionCount={3}
+  onVersionChange={setVersion}
+  onFeedback={handleFeedback}
+  feedbackReasons={['内容不准确', '偏离指令', '篇幅过长']}
+/>`,
+      preview: <MessageActionsVersionsExample />,
+    },
+    {
+      id: 'quiet',
+      title: '桌面静默与触屏常显策略',
+      titleEn: 'Quiet on desktop, visible on touch',
+      description: '搭配 Message 使用 quiet 模式平时保持视觉克制，悬停或聚焦立即全显，触屏设备始终可见。',
+      descriptionEn: 'Pairs with Message in quiet mode for calm desktop threads while remaining fully visible on touch.',
+      code: `<Message
+  role="assistant"
+  actions={<MessageActions quiet copyText={reply} extra={<Button size="sm" variant="ghost">在画布查看</Button>} />}
+>
+  <p>{reply}</p>
+</Message>`,
+      preview: <MessageActionsQuietExample />,
     },
   ],
 };

@@ -28,7 +28,7 @@ const groupMembers: Record<string, readonly string[]> = {
   navigation: ['pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu'],
   data: ['table', 'tree', 'data-table', 'timeline', 'statistic', 'sparkline', 'image', 'typography'],
   primitives: ['card', 'section', 'description-list', 'separator', 'theme', 'config-provider', 'scroll-area', 'code-block', 'resizable'],
-  agent: ['prompt-input', 'conversation', 'reasoning-steps', 'plan-card'],
+  agent: ['prompt-input', 'conversation', 'reasoning-steps', 'plan-card', 'tool-call', 'message-actions'],
 };
 
 const componentGroupMap = new Map<string, string>();

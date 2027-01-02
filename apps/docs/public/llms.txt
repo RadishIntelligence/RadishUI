@@ -7,7 +7,7 @@
 - 最近确认发行：26.12.3（https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release）
 - 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
 - 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。
-- 条目：78 个（60 个组件 + 18 个页面原语）
+- 条目：80 个（62 个组件 + 18 个页面原语）
 - 模式：9
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -177,6 +177,43 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 键盘 · 浏览器原生：disabled 使用原生 disabled，不进入 Tab 顺序。
 
 相关：Button、Tooltip
+
+### MessageActions
+
+- 页面：https://ui.radishx.com/#/components/message-actions
+- 站内状态：stable
+- 摘要：AI 消息底栏操作原语：集成双层图标复制、重新生成、版本切换、赞/踩原因胶囊与桌面静默/触屏常显策略。
+- 导入：
+
+```ts
+import { MessageActions } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `MessageActions.copyText` — 类型 `string` — 待复制的纯文本内容；提供后展示一键复制按钮。
+- `MessageActions.onCopy` — 类型 `() => void` — 复制时触发的可选回调（未传 copyText 时可完全由调用方接管复制）。
+- `MessageActions.onRegenerate` — 类型 `() => void` — 重新生成回调；提供后展示重新生成按钮。
+- `MessageActions.regenerating` — 类型 `boolean`；默认 false — 是否处于重新生成中（旋转图标并防重入）。
+- `MessageActions.feedback` — 类型 `MessageFeedbackValue` — 受控正负反馈值。
+- `MessageActions.defaultFeedback` — 类型 `MessageFeedbackValue`；默认 null — 非受控初始反馈值。
+- `MessageActions.onFeedback` — 类型 `(value: MessageFeedbackValue, reason?: string) => void` — 反馈变化回调；提供后展示赞 / 踩按钮，点击原因胶囊时携带 reason。
+- `MessageActions.feedbackReasons` — 类型 `readonly string[]` — 点踩后展开的快捷原因胶囊列表。
+- `MessageActions.version` — 类型 `number` — 当前消息版本序号（1-based）；需配合 versionCount >= 2 使用。
+- `MessageActions.versionCount` — 类型 `number` — 总版本数；>= 2 时呈现 ‹ current / total › 版本切换器。
+- `MessageActions.onVersionChange` — 类型 `(nextVersion: number) => void` — 切换版本回调（接收 1-based 目标序号）。
+- `MessageActions.quiet` — 类型 `boolean`；默认 false — 桌面端默认静默降低透明度，悬停消息或聚焦时显现；触屏设备始终可见。
+- `MessageActions.extra` — 类型 `ReactNode` — 工具栏末尾附加自定义操作槽。
+- `MessageActions.className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：内部复制、重新生成、版本切换与赞/踩均为原生按钮并支持 44px 触屏热区；点踩展开的原因胶囊行支持 Escape 收起并将焦点送回点踩按钮。
+- ARIA · RadishUI：操作栏声明 role="toolbar"，赞/踩维护 aria-pressed，点踩展开原因时维护 aria-expanded / aria-controls 与闭合态 inert；复制与版本切换通过 aria-live="polite" 播报。
+- 已知限制 · RadishUI：适用 AI 对话消息底栏的轻量交互操作（桌面可用 quiet 降噪、触屏自动常显）；不托管版本存储或反馈上报接口，普通表单或表格操作栏请使用 Button / IconButton。
+
+相关：Conversation、PromptInput、Button、Toast
 
 ## 字段（Fields）
 
@@ -2090,6 +2127,53 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：适用需人工审批或追踪进度的 Agent 执行计划（支持 risk 风险分层、Promise 异步锁定与单步 onRetryStep）；简单破坏性二次确认请改用 ConfirmDialog 或 Popconfirm，调度逻辑留在消费方。
 
 相关：Conversation、ReasoningSteps、CodeBlock、ConfirmDialog
+
+### ToolCall
+
+- 页面：https://ui.radishx.com/#/components/tool-call
+- 站内状态：stable
+- 摘要：Agent 工具调用与多调用聚合卡片：自动格式化 JSON 参数与结果、超长渐隐折叠、一键复制与失败自动展开重试。
+- 导入：
+
+```ts
+import { ToolCall, ToolCallGroup } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `ToolCall.name` — 类型 `string`；必填 — 工具名称或函数标识（如 catalog.search）。
+- `ToolCall.summary` — 类型 `string` — 可选人类可读目标摘要。
+- `ToolCall.status` — 类型 `ToolCallStatus`；默认 'success' — 工具调用状态：running 执行中、success 已完成、error 失败。
+- `ToolCall.icon` — 类型 `ReactNode` — 可选前置自定义图标；未传时展示默认工具图标。
+- `ToolCall.duration` — 类型 `string` — 可选耗时文案（如 '0.4s'），使用等宽数字展示。
+- `ToolCall.startedAt` — 类型 `number` — 开始执行时间戳（毫秒）；running 态未传 duration 时自动按秒节流计时。
+- `ToolCall.args` — 类型 `unknown` — 工具输入参数；对象或 JSON 字符串将自动缩进格式化，传入前请先脱敏敏感字段。
+- `ToolCall.result` — 类型 `unknown` — 工具返回结果；对象或 JSON 字符串将自动缩进格式化。
+- `ToolCall.error` — 类型 `string` — 失败原因说明（status="error" 时展示）。
+- `ToolCall.onRetry` — 类型 `() => void` — 失败时的重试回调；提供后渲染重试按钮。
+- `ToolCall.maxLines` — 类型 `number`；默认 8 — 参数或结果块折叠前的最大展示行数（默认 8）。
+- `ToolCall.open` — 类型 `boolean` — 受控展开状态。
+- `ToolCall.defaultOpen` — 类型 `boolean` — 非受控初始展开状态；未传时默认收起，error 态配合 openOnError 自动展开。
+- `ToolCall.openOnError` — 类型 `boolean`；默认 true — 非受控且未手动操作时，进入 error 态自动展开、重试进入 running 时自动收起。
+- `ToolCall.onOpenChange` — 类型 `(open: boolean) => void` — 展开 / 收起回调。
+- `ToolCall.className` — 类型 `string`；默认 '' — 附加类名。
+- `ToolCallGroup.children` — 类型 `ReactNode`；必填 — 一组 ToolCall 子元素。
+- `ToolCallGroup.label` — 类型 `string` — 完成态自定义折叠标题；未传时按子项数量自动生成。
+- `ToolCallGroup.runningLabel` — 类型 `string` — 进行态自定义折叠标题。
+- `ToolCallGroup.duration` — 类型 `string` — 可选聚合总耗时（等宽数字）。
+- `ToolCallGroup.open` — 类型 `boolean` — 受控展开状态。
+- `ToolCallGroup.defaultOpen` — 类型 `boolean` — 非受控初始展开状态；未传时在含运行或报错子项时展开，全部成功时折叠。
+- `ToolCallGroup.onOpenChange` — 类型 `(open: boolean) => void` — 展开 / 收起回调。
+- `ToolCallGroup.className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：卡片头部、参数/结果复制、超长展开与重试均为原生按钮；非受控且未手动操作时，进入 error 自动展开、重试进入 running 自动收起。
+- ARIA · RadishUI：折叠头维护 aria-expanded 与 aria-controls 指向 role="region" 详情区，折叠态使用 inert 隔离隐藏焦点，状态切为运行或失败时通过 aria-live="polite" 播报并适配 44px 触屏热区。
+- 已知限制 · RadishUI：适用展示 Agent 工具调用的结构化参数与结果（传入 args/result 前请先脱敏密钥或凭据）；纯轻量文字步骤请使用 ReasoningSteps，不耦合任何模型运行时协议。
+
+相关：ReasoningSteps、CodeBlock、Conversation、PlanCard
 
 ## 导航（Navigation）
 

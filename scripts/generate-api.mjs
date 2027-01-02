@@ -177,6 +177,13 @@ const typeMap = {
     { component: 'PlanCard', type: 'PlanCardProps' },
     { component: 'PlanTask', type: 'PlanTask' },
   ],
+  'tool-call': [
+    { component: 'ToolCall', type: 'ToolCallProps' },
+    { component: 'ToolCallGroup', type: 'ToolCallGroupProps' },
+  ],
+  'message-actions': [
+    { component: 'MessageActions', type: 'MessageActionsProps' },
+  ],
 };
 
 const files = ts.sys.readDirectory(sourceRoot, ['.ts', '.tsx']);

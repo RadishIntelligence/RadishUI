@@ -21,9 +21,15 @@
   .rd-prompt-input__action { position: relative; }
   .rd-prompt-input__action::after { content: ''; position: absolute; inset: -7px; }
   .rd-conversation__jump::after { content: ''; position: absolute; inset: -7px 0; }
-  .rd-reasoning__trigger, .rd-plan-card__more, .rd-plan-card__retry { position: relative; }
-  .rd-reasoning__trigger::after, .rd-plan-card__more::after, .rd-plan-card__retry::after { content: ''; position: absolute; inset: -10px 0; }
-  .rd-message__actions[data-quiet] { opacity: 1; }
+  .rd-reasoning__trigger, .rd-plan-card__more, .rd-plan-card__retry,
+  .rd-tool-group__trigger, .rd-tool-call__copy, .rd-tool-call__expand, .rd-tool-call__retry,
+  .rd-message-actions__btn, .rd-message-actions__reason { position: relative; }
+  .rd-reasoning__trigger::after, .rd-plan-card__more::after, .rd-plan-card__retry::after,
+  .rd-tool-group__trigger::after, .rd-tool-call__copy::after, .rd-tool-call__expand::after,
+  .rd-tool-call__retry::after, .rd-message-actions__reason::after { content: ''; position: absolute; inset: -10px 0; }
+  .rd-message-actions__btn::after { content: ''; position: absolute; inset: -8px; }
+  .rd-tool-call__trigger { min-height: var(--rd-touch-height); }
+  .rd-message__actions[data-quiet], .rd-message-actions[data-quiet] { opacity: 1; }
   .rd-select-content, .rd-select-item, .rd-menu-item, .rd-command__input, .rd-input, .rd-input-group__input, .rd-select,
   .rd-tree__search-input, .rd-color-picker__hex { font-size: var(--rd-font-size-body); }
   .rd-slider__thumb::after { content: ''; position: absolute; inset: -13px; }
@@ -51,6 +57,9 @@
   .rd-resizable__handle, .rd-resizable__grip,
   .rd-prompt-input__surface, .rd-prompt-input__action, .rd-prompt-input__command,
   .rd-conversation__jump, .rd-message__actions[data-quiet], .rd-reasoning__trigger, .rd-reasoning__caret, .rd-reasoning__collapse,
+  .rd-tool-call__trigger, .rd-tool-call__caret, .rd-tool-call__collapse, .rd-tool-call__copy,
+  .rd-tool-group__trigger, .rd-tool-group__caret, .rd-tool-group__collapse,
+  .rd-message-actions[data-quiet], .rd-message-actions__btn, .rd-message-actions__reasons-wrap, .rd-message-actions__reason,
   .rd-plan-card__more-icon,
   .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
   .rd-spin__content, .rd-scroll-area__bar, .rd-scroll-area__thumb,
@@ -69,6 +78,7 @@
   .rd-code-block__copy:active,
   .rd-prompt-input__action[data-ready]:active,
   .rd-prompt-input__action--stop:active:not(:disabled),
+  .rd-message-actions__btn:active:not(:disabled):not([aria-disabled="true"]),
   .rd-resizable__handle:hover .rd-resizable__grip,
   .rd-resizable__handle:focus-visible .rd-resizable__grip,
   .rd-resizable[data-dragging] .rd-resizable__grip,
@@ -94,9 +104,13 @@
   .rd-message__cursor, .rd-reasoning[data-status="thinking"] .rd-reasoning__indicator,
   .rd-reasoning[data-status="thinking"] .rd-reasoning__summary,
   .rd-reasoning__item[data-step-status="running"] .rd-reasoning__dot,
+  .rd-tool-call__spinner, .rd-tool-group[data-status="running"] .rd-tool-group__indicator,
+  .rd-tool-group[data-status="running"] .rd-tool-group__label,
+  .rd-message-actions__btn[data-regenerating] .rd-message-actions__spin-icon,
   .rd-plan-card__task[data-task-status="running"] .rd-plan-card__task-mark,
   .rd-prompt-input__menu { animation: none; }
-  .rd-reasoning[data-status="thinking"] .rd-reasoning__summary { background: none; color: var(--rd-text-primary); }
+  .rd-reasoning[data-status="thinking"] .rd-reasoning__summary,
+  .rd-tool-group[data-status="running"] .rd-tool-group__label { background: none; color: var(--rd-text-primary); }
   .rd-dialog-overlay[data-state="open"], .rd-dialog-overlay[data-state="closed"],
   .rd-dialog[data-state="open"], .rd-dialog[data-state="closed"],
   .rd-command-dialog[data-state="open"], .rd-command-dialog[data-state="closed"],
@@ -183,7 +197,10 @@
   .rd-code-block__fade { display: none; }
   .rd-resizable__handle { background: CanvasText; }
   .rd-resizable__grip { background: Highlight; }
-  .rd-prompt-input__surface, .rd-prompt-input__menu, .rd-plan-card, .rd-plan-card__tasks, .rd-reasoning__trigger { border-color: CanvasText; }
-  .rd-message[data-status="error"] .rd-message__content, .rd-plan-card__retry { border-color: Highlight; }
+  .rd-prompt-input__surface, .rd-prompt-input__menu, .rd-plan-card, .rd-plan-card__tasks, .rd-reasoning__trigger,
+  .rd-tool-call, .rd-tool-call__code-wrap, .rd-tool-group__trigger, .rd-message-actions__reason { border-color: CanvasText; }
+  .rd-tool-call__fade { display: none; }
+  .rd-message[data-status="error"] .rd-message__content, .rd-plan-card__retry,
+  .rd-tool-call[data-status="error"], .rd-tool-call__error, .rd-tool-call__retry { border-color: Highlight; }
   .rd-prompt-input__command[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; }
 }

@@ -422,6 +422,16 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summary: 'Agent 执行计划与人工审批卡片：嵌套待办清单与计数折叠、详情展开及支持 ⌘↵ 快捷键的确认审批底栏。',
     summaryEn: 'Agent execution plan and approval card with nested task checklist, expandable details, and ⌘↵ keyboard approval actions.',
   },
+  {
+    id: 'tool-call', name: 'ToolCall', group: 'feedback', status: 'stable', detail: true,
+    summary: 'Agent 工具调用与多调用聚合卡片：自动格式化 JSON 参数与结果、超长渐隐折叠、一键复制与失败自动展开重试。',
+    summaryEn: 'Agent tool-call card and ToolCallGroup with formatted JSON args/results, line folding, copy actions, and error auto-expand retry.',
+  },
+  {
+    id: 'message-actions', name: 'MessageActions', group: 'actions', status: 'stable', detail: true,
+    summary: 'AI 消息底栏操作原语：集成双层图标复制、重新生成、版本切换、赞/踩原因胶囊与桌面静默/触屏常显策略。',
+    summaryEn: 'Compact AI message action bar combining icon-swap copy, regenerate, version switching, thumbs feedback reasons, and quiet touch-aware visibility.',
+  },
 ] as const;
 
 export function findComponent(id: string): ComponentEntry | undefined {

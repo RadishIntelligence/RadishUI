@@ -390,6 +390,24 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
   await expect(lastReasoning).toHaveAttribute('aria-expanded', 'true');
   await expect(lastCollapse).not.toHaveAttribute('inert', '');
 
+  // Expand latest ToolCall and verify JSON payload + inert toggle
+  const lastToolCall = lastTurn.locator('.rd-tool-call');
+  await expect(lastToolCall.locator('.rd-tool-call__collapse')).toHaveAttribute('inert', '');
+  await lastToolCall.locator('.rd-tool-call__trigger').click();
+  await expect(lastToolCall.locator('.rd-tool-call__collapse')).not.toHaveAttribute('inert', '');
+  await expect(lastToolCall.locator('.rd-tool-call__pre').first()).toContainText('"theme": "dark"');
+
+  // Verify MessageActions thumbs-down unfolds feedback reasons and Escape restores focus
+  const lastMsgActions = lastTurn.locator('.rd-message-actions');
+  const thumbsDown = lastMsgActions.getByRole('button', { name: '没有帮助' });
+  await thumbsDown.click();
+  await expect(thumbsDown).toHaveAttribute('aria-expanded', 'true');
+  const firstReason = lastMsgActions.locator('.rd-message-actions__reason').first();
+  await firstReason.focus();
+  await page.keyboard.press('Escape');
+  await expect(thumbsDown).toHaveAttribute('aria-expanded', 'false');
+  await expect(thumbsDown).toBeFocused();
+
   // Approve theme switch PlanCard and verify real theme update + focus recovery onto card
   const latestPlan = lastTurn.locator('.rd-plan-card');
   await latestPlan.getByRole('button', { name: /批准执行/ }).click();
@@ -402,12 +420,13 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
   await page.locator('.assistant-preset-chip', { hasText: '/diff button' }).click();
   await expect(page.locator('.assistant-canvas .rd-code-block__stat--add')).toContainText('+3');
 
-  // 4. Verify 4 new AI component detail pages render cleanly as internal stable with interactive Playgrounds
-  for (const id of ['prompt-input', 'conversation', 'reasoning-steps', 'plan-card']) {
+  // 4. Verify all 6 AI component detail pages render cleanly as internal stable with interactive Playgrounds
+  for (const id of ['prompt-input', 'conversation', 'reasoning-steps', 'plan-card', 'tool-call', 'message-actions']) {
     await page.goto(`/#/components/${id}`);
     await expect(page.locator(`.component-doc[data-component="${id}"] .component-doc__status`)).toHaveText('内部稳定');
     await expect(page.locator(`[data-playground="${id}"]`)).toBeVisible();
   }
+  await page.goto('/#/components/plan-card');
   const planPg = page.locator('[data-playground="plan-card"]');
   await planPg.getByRole('button', { name: '查看详情' }).click();
   await expect(planPg.getByRole('button', { name: '收起详情' })).toHaveAttribute('aria-expanded', 'true');

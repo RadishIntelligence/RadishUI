@@ -11,6 +11,14 @@ export interface AssistantActionSpec {
   code?: string;
 }
 
+export interface AssistantToolCallSpec {
+  name: string;
+  summary: string;
+  duration: string;
+  args: Record<string, unknown>;
+  result: Record<string, unknown>;
+}
+
 export interface AssistantTurn {
   id: string;
   prompt: string;
@@ -18,6 +26,7 @@ export interface AssistantTurn {
   reply: string;
   duration: string;
   reasoning: readonly ReasoningStep[];
+  toolCall: AssistantToolCallSpec;
   matched: readonly ComponentEntry[];
   codeTitle: string;
   codeLanguage: string;
@@ -110,6 +119,13 @@ export function resolveAssistantTurn(rawPrompt: string, locale: Locale, id: stri
         { id: 'r1', title: en ? 'Parse target appearance & accent tokens' : '解析目标外观与主题主轴 Token', detail: `theme=${targetTheme}, accent=${targetAccent}`, status: 'done' },
         { id: 'r2', title: en ? 'Verify WCAG 2.1 contrast pairs' : '核对 224 组 WCAG 2.1 明暗对比度', detail: en ? 'All semantic foreground/background tokens pass AA.' : '语义前背景色均已通过 AA 对比度校验。', status: 'done' },
       ],
+      toolCall: {
+        name: 'tokens.verify_contrast',
+        summary: `${targetTheme} · ${targetAccent}`,
+        duration: '0.2s',
+        args: { theme: targetTheme, accent: targetAccent, level: 'WCAG-AA' },
+        result: { checkedPairs: 224, passed: 224, failed: 0 },
+      },
       matched,
       codeTitle: 'src/ThemeSetup.tsx',
       codeLanguage: 'tsx',
@@ -153,6 +169,13 @@ export function WorkspaceShell() {
         { id: 'r1', title: en ? 'Inspect Button active press curve' : '检查 Button 按压阻尼与圆角规则', detail: 'packages/react/src/styles/base-forms.css', status: 'done' },
         { id: 'r2', title: en ? 'Build minimal diff patch' : '生成最小增量 Diff 补丁', detail: '+3 / -1 lines', status: 'done' },
       ],
+      toolCall: {
+        name: 'patch.preview_diff',
+        summary: 'base-forms.css',
+        duration: '0.3s',
+        args: { file: 'packages/react/src/styles/base-forms.css', target: 'active-scale' },
+        result: { additions: 3, deletions: 1, reducedMotionGuard: true },
+      },
       matched,
       codeTitle: 'packages/react/src/styles/base-forms.css',
       codeLanguage: 'diff',
@@ -197,6 +220,13 @@ export function WorkspaceShell() {
         { id: 'r2', title: en ? 'Check DR-12 & single-primary-action rules' : '校验 DR-12 层级与单主操作约束', detail: en ? 'Keep one primary Approve CTA per card footer.' : '每张计划卡底栏仅保留 1 个主操作按钮。', status: 'done' },
         { id: 'r3', title: en ? 'Generate zero-runtime React snippet' : '生成零模型运行时耦合的组合代码', status: 'done' },
       ],
+      toolCall: {
+        name: 'catalog.compose_workflow',
+        summary: 'ai-agent-workspace',
+        duration: '0.4s',
+        args: { pattern: 'ai-agent-workspace', rules: ['DR-02', 'DR-12'] },
+        result: { primitives: ['Resizable', 'Conversation', 'ReasoningSteps', 'ToolCall', 'PlanCard', 'MessageActions'], steps: 5 },
+      },
       matched,
       codeTitle: 'src/ApprovalWorkspace.tsx',
       codeLanguage: 'tsx',
@@ -248,11 +278,18 @@ export function ApprovalWorkspace() {
     duration: '0.5s',
     reply: en
       ? `Found ${rawMatches.length > 0 ? rawMatches.length : matched.length} relevant shared components for “${query || 'workspace'}”. Click any card on the right to open its full docs.`
-      : `在站内 78 项共享目录中为「${query || '工作台'}」匹配到 ${rawMatches.length > 0 ? rawMatches.length : matched.length} 个相关组件，已在右侧画布列出推荐组合与导入代码。`,
+      : `在站内 ${componentCatalog.length} 项共享目录中为「${query || '工作台'}」匹配到 ${rawMatches.length > 0 ? rawMatches.length : matched.length} 个相关组件，已在右侧画布列出推荐组合与导入代码。`,
     reasoning: [
       { id: 'r1', title: en ? 'Query local component catalog' : '检索站内共享组件目录', detail: `${componentCatalog.length} entries indexed`, status: 'done' },
       { id: 'r2', title: en ? 'Rank top matches by role & summary' : '按职责分组与中英摘要排序', detail: importNames, status: 'done' },
     ],
+    toolCall: {
+      name: 'catalog.search',
+      summary: query || 'workspace',
+      duration: '0.2s',
+      args: { query: query || 'workspace', limit: 4 },
+      result: { indexed: componentCatalog.length, matches: matched.map(item => item.id) },
+    },
     matched,
     codeTitle: 'src/RecommendedImports.tsx',
     codeLanguage: 'tsx',

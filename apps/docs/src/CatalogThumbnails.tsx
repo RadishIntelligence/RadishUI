@@ -200,6 +200,18 @@ function renderThumb(id: string, group: ComponentGroupId): ReactNode {
         <div className="ct-row-tight"><span className="ct-line ct-line--md" /><span className="ct-chip ct-chip--success" /></div>
         <div className="ct-plan__box"><span className="ct-line ct-line--lg" /><span className="ct-line ct-line--sm" /></div>
       </div>;
+    case 'tool-call':
+      return <div className="ct-box ct-stack-xs">
+        <div className="ct-row-tight"><span className="ct-dot ct-dot--success" /><span className="ct-line ct-line--md" /><span className="ct-line ct-line--sm" /></div>
+        <div className="ct-plan__box"><span className="ct-line ct-line--lg" /><span className="ct-line ct-line--md" /></div>
+      </div>;
+    case 'message-actions':
+      return <div className="ct-row">
+        <span className="ct-chip ct-chip--accent" />
+        <span className="ct-dot ct-dot--info" />
+        <span className="ct-dot ct-dot--success" />
+        <span className="ct-dot ct-dot--warn" />
+      </div>;
     case 'table':
     case 'data-table':
       return <div className="ct-table">

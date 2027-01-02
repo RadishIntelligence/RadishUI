@@ -7,7 +7,7 @@
 - Latest confirmed release: 26.12.3 (https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release)
 - Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
 - Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
-- Entries: 78 (60 components + 18 page primitives)
+- Entries: 80 (62 components + 18 page primitives)
 - Patterns: 9
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -177,6 +177,43 @@ Behavior and accessibility:
 - Keyboard · Browser-native: disabled uses the native disabled attribute and stays out of the Tab order.
 
 Related: Button, Tooltip
+
+### MessageActions
+
+- Page: https://ui.radishx.com/#/components/message-actions
+- Site status: stable
+- Summary: Compact AI message action bar combining icon-swap copy, regenerate, version switching, thumbs feedback reasons, and quiet touch-aware visibility.
+- Import:
+
+```ts
+import { MessageActions } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `MessageActions.copyText` — type `string` — Plain text copied when the copy button is activated.
+- `MessageActions.onCopy` — type `() => void` — Optional callback fired on copy (can also handle copying when copyText is omitted).
+- `MessageActions.onRegenerate` — type `() => void` — Optional regenerate callback; renders a regenerate button when supplied.
+- `MessageActions.regenerating` — type `boolean`; default `false` — Spins the regenerate icon and guards against repeated activation while active.
+- `MessageActions.feedback` — type `MessageFeedbackValue` — Controlled thumbs feedback value (up, down, or null).
+- `MessageActions.defaultFeedback` — type `MessageFeedbackValue`; default `null` — Initial uncontrolled feedback value.
+- `MessageActions.onFeedback` — type `(value: MessageFeedbackValue, reason?: string) => void` — Called when feedback changes or when a negative feedback reason pill is chosen.
+- `MessageActions.feedbackReasons` — type `readonly string[]` — Optional reason pills unfolded below the bar after clicking thumbs down.
+- `MessageActions.version` — type `number` — Current 1-based reply version shown in the version switcher.
+- `MessageActions.versionCount` — type `number` — Total available versions; renders the version switcher when at least 2.
+- `MessageActions.onVersionChange` — type `(nextVersion: number) => void` — Called with the next 1-based version index when stepping versions.
+- `MessageActions.quiet` — type `boolean`; default `false` — Lowers opacity on desktop until hovered or focused while staying fully visible on touch.
+- `MessageActions.extra` — type `ReactNode` — Optional trailing slot for custom message controls.
+- `MessageActions.className` — type `string`; default `''` — Adds a class name to the MessageActions wrapper.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Copy, regenerate, version controls, and thumbs toggles are native buttons with 44px touch targets; Escape dismisses the unfolded feedback reasons row and returns focus to thumbs down.
+- ARIA · RadishUI: Uses role="toolbar", aria-pressed on thumbs buttons, aria-expanded / aria-controls with collapsed inert on feedback reasons, and polite live announcements for copy and version changes.
+- Known limitations · RadishUI: Use for compact AI message footers (quiet dims on desktop while staying visible on touch); callers own version persistence and feedback APIs, and standard toolbars should use Button or IconButton.
+
+Related: Conversation, PromptInput, Button, Toast
 
 ## Fields
 
@@ -2090,6 +2127,53 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Use for human-in-the-loop Agent plans (supporting risk tiers, Promise locking, and per-step onRetryStep); use ConfirmDialog or Popconfirm for simple one-shot confirmations while keeping orchestration in the caller.
 
 Related: Conversation, ReasoningSteps, CodeBlock, ConfirmDialog
+
+### ToolCall
+
+- Page: https://ui.radishx.com/#/components/tool-call
+- Site status: stable
+- Summary: Agent tool-call card and ToolCallGroup with formatted JSON args/results, line folding, copy actions, and error auto-expand retry.
+- Import:
+
+```ts
+import { ToolCall, ToolCallGroup } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `ToolCall.name` — type `string`; required — Tool name or function identifier such as catalog.search.
+- `ToolCall.summary` — type `string` — Optional concise human-readable target summary beside the name.
+- `ToolCall.status` — type `ToolCallStatus`; default `'success'` — Tool execution state: running, success, or error.
+- `ToolCall.icon` — type `ReactNode` — Optional custom leading icon; falls back to the built-in wrench glyph.
+- `ToolCall.duration` — type `string` — Optional elapsed duration string formatted with tabular-nums.
+- `ToolCall.startedAt` — type `number` — Start timestamp in milliseconds; ticks elapsed seconds while running when duration is omitted.
+- `ToolCall.args` — type `unknown` — Tool input arguments; objects and JSON strings are automatically pretty-printed (redact secrets before passing).
+- `ToolCall.result` — type `unknown` — Tool output payload; objects and JSON strings are automatically pretty-printed.
+- `ToolCall.error` — type `string` — Failure message rendered when status is error.
+- `ToolCall.onRetry` — type `() => void` — Optional retry callback rendered as a Retry button on error.
+- `ToolCall.maxLines` — type `number`; default `8` — Maximum payload lines shown before folding behind an expand toggle (default 8).
+- `ToolCall.open` — type `boolean` — Controlled expanded state.
+- `ToolCall.defaultOpen` — type `boolean` — Initial uncontrolled expanded state (auto-expands on error when openOnError is enabled).
+- `ToolCall.openOnError` — type `boolean`; default `true` — Auto-expands on error and collapses when retrying unless the user manually toggled the card.
+- `ToolCall.onOpenChange` — type `(open: boolean) => void` — Called whenever the expanded state changes.
+- `ToolCall.className` — type `string`; default `''` — Adds a class name to the ToolCall card.
+- `ToolCallGroup.children` — type `ReactNode`; required — One or more ToolCall child elements.
+- `ToolCallGroup.label` — type `string` — Custom collapsed summary label once idle.
+- `ToolCallGroup.runningLabel` — type `string` — Custom summary label while any child tool is running.
+- `ToolCallGroup.duration` — type `string` — Optional aggregate duration string formatted with tabular-nums.
+- `ToolCallGroup.open` — type `boolean` — Controlled expanded state for the tool group.
+- `ToolCallGroup.defaultOpen` — type `boolean` — Initial uncontrolled expanded state (open while running or errored).
+- `ToolCallGroup.onOpenChange` — type `(open: boolean) => void` — Called when the group expands or collapses.
+- `ToolCallGroup.className` — type `string`; default `''` — Adds a class name to the ToolCallGroup root.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Header toggle, copy buttons, line expansion, and retry controls are native buttons; unless manually toggled, error auto-expands and retrying collapses back.
+- ARIA · RadishUI: Links aria-expanded and aria-controls to the role="region" body, isolates collapsed content with inert, politely announces running/error states, and meets 44px coarse-pointer targets.
+- Known limitations · RadishUI: Use to inspect structured tool inputs and outputs (redact secrets before passing args/result); use ReasoningSteps for lightweight text traces without coupling to any agent runtime.
+
+Related: ReasoningSteps, CodeBlock, Conversation, PlanCard
 
 ## Navigation
 

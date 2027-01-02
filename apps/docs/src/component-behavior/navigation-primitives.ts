@@ -607,4 +607,44 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
       textEn: 'Use for human-in-the-loop Agent plans (supporting risk tiers, Promise locking, and per-step onRetryStep); use ConfirmDialog or Popconfirm for simple one-shot confirmations while keeping orchestration in the caller.',
     },
   ],
+  'tool-call': [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '卡片头部、参数/结果复制、超长展开与重试均为原生按钮；非受控且未手动操作时，进入 error 自动展开、重试进入 running 自动收起。',
+      textEn: 'Header toggle, copy buttons, line expansion, and retry controls are native buttons; unless manually toggled, error auto-expands and retrying collapses back.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '折叠头维护 aria-expanded 与 aria-controls 指向 role="region" 详情区，折叠态使用 inert 隔离隐藏焦点，状态切为运行或失败时通过 aria-live="polite" 播报并适配 44px 触屏热区。',
+      textEn: 'Links aria-expanded and aria-controls to the role="region" body, isolates collapsed content with inert, politely announces running/error states, and meets 44px coarse-pointer targets.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '适用展示 Agent 工具调用的结构化参数与结果（传入 args/result 前请先脱敏密钥或凭据）；纯轻量文字步骤请使用 ReasoningSteps，不耦合任何模型运行时协议。',
+      textEn: 'Use to inspect structured tool inputs and outputs (redact secrets before passing args/result); use ReasoningSteps for lightweight text traces without coupling to any agent runtime.',
+    },
+  ],
+  'message-actions': [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '内部复制、重新生成、版本切换与赞/踩均为原生按钮并支持 44px 触屏热区；点踩展开的原因胶囊行支持 Escape 收起并将焦点送回点踩按钮。',
+      textEn: 'Copy, regenerate, version controls, and thumbs toggles are native buttons with 44px touch targets; Escape dismisses the unfolded feedback reasons row and returns focus to thumbs down.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '操作栏声明 role="toolbar"，赞/踩维护 aria-pressed，点踩展开原因时维护 aria-expanded / aria-controls 与闭合态 inert；复制与版本切换通过 aria-live="polite" 播报。',
+      textEn: 'Uses role="toolbar", aria-pressed on thumbs buttons, aria-expanded / aria-controls with collapsed inert on feedback reasons, and polite live announcements for copy and version changes.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '适用 AI 对话消息底栏的轻量交互操作（桌面可用 quiet 降噪、触屏自动常显）；不托管版本存储或反馈上报接口，普通表单或表格操作栏请使用 Button / IconButton。',
+      textEn: 'Use for compact AI message footers (quiet dims on desktop while staying visible on touch); callers own version persistence and feedback APIs, and standard toolbars should use Button or IconButton.',
+    },
+  ],
 };

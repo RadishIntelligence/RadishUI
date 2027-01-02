@@ -40,14 +40,19 @@ import {
   stepResizableSize,
 } from '../packages/react/src/resizableLogic.ts';
 import {
+  clampMessageVersion,
   computeAutoTextareaHeight,
   filterPromptCommands,
   formatElapsedDuration,
+  formatToolPayload,
   isNearScrollBottom,
   resolveReasoningAutoOpen,
+  resolveToolCallAutoOpen,
   resolveVisiblePlanTasks,
+  slicePayloadLines,
   stepPromptCommandIndex,
   summarizePlanTasks,
+  summarizeToolCallStatuses,
 } from '../packages/react/src/agentLogic.ts';
 import {
   computeCascadeChecks,
@@ -952,4 +957,38 @@ test('agentLogic filters slash commands, detects scroll pinning, and summarizes 
   assert.equal(formatElapsedDuration(12_400), '12s');
   assert.equal(formatElapsedDuration(75_000), '1m 15s');
   assert.equal(formatElapsedDuration(3_720_000), '1h 02m');
+
+  // ToolCall payload formatting, line slicing, auto-open & status aggregation
+  assert.equal(formatToolPayload(undefined), null);
+  const objPayload = formatToolPayload({ query: 'table', limit: 4 });
+  assert.equal(objPayload?.isJson, true);
+  assert.ok(objPayload && objPayload.lines.length === 4);
+  const jsonStrPayload = formatToolPayload('{"ok":true}');
+  assert.equal(jsonStrPayload?.isJson, true);
+  assert.equal(jsonStrPayload?.text, '{\n  "ok": true\n}');
+  const plainPayload = formatToolPayload('plain output');
+  assert.equal(plainPayload?.isJson, false);
+  assert.equal(plainPayload?.text, 'plain output');
+
+  const sliced = slicePayloadLines(['l1', 'l2', 'l3', 'l4', 'l5'], 3, false);
+  assert.equal(sliced.collapsible, true);
+  assert.equal(sliced.hiddenLines, 2);
+  assert.equal(sliced.visibleText, 'l1\nl2\nl3');
+  assert.equal(slicePayloadLines(['l1', 'l2', 'l3', 'l4', 'l5'], 3, true).visibleText, 'l1\nl2\nl3\nl4\nl5');
+
+  assert.equal(resolveToolCallAutoOpen({ prevStatus: 'running', nextStatus: 'error', userInteracted: false, controlled: false }), true);
+  assert.equal(resolveToolCallAutoOpen({ prevStatus: 'error', nextStatus: 'running', userInteracted: false, controlled: false }), false);
+  assert.equal(resolveToolCallAutoOpen({ prevStatus: 'running', nextStatus: 'error', userInteracted: true, controlled: false }), null);
+  assert.equal(resolveToolCallAutoOpen({ prevStatus: 'running', nextStatus: 'error', userInteracted: false, controlled: true }), null);
+  assert.equal(resolveToolCallAutoOpen({ prevStatus: 'running', nextStatus: 'error', userInteracted: false, controlled: false, openOnError: false }), null);
+
+  assert.deepEqual(summarizeToolCallStatuses(['success', 'running', 'error', 'success']), {
+    total: 4, running: 1, error: 1, success: 2,
+  });
+
+  // MessageActions version clamping
+  assert.deepEqual(clampMessageVersion(1, 1), { current: 1, total: 1, visible: false, canPrev: false, canNext: false });
+  assert.deepEqual(clampMessageVersion(2, 3), { current: 2, total: 3, visible: true, canPrev: true, canNext: true });
+  assert.deepEqual(clampMessageVersion(0, 3), { current: 1, total: 3, visible: true, canPrev: false, canNext: true });
+  assert.deepEqual(clampMessageVersion(9, 3), { current: 3, total: 3, visible: true, canPrev: true, canNext: false });
 });
