@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Popover as PopoverPrimitive } from 'radix-ui';
-import { ChevronDownIcon, ChevronRightIcon } from './Icons';
+import { ChevronRightIcon } from './Icons';
 
 export interface NavMenuItem {
   /** 导航项唯一键。 */
@@ -179,7 +179,7 @@ export function NavMenu({
         {item.icon && <span className="rd-nav-menu__icon" aria-hidden="true">{item.icon}</span>}
         <span className="rd-nav-menu__label">{item.label}</span>
         <span className="rd-nav-menu__caret" aria-hidden="true">
-          {isOpen ? <ChevronDownIcon size={14} /> : <ChevronRightIcon size={14} />}
+          <ChevronRightIcon size={14} />
         </span>
       </button>
       {isOpen && (

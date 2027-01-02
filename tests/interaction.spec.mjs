@@ -1167,7 +1167,9 @@ test('M3-A 组件补全：Theme、Toaster 堆叠队列、Popover、Separator 与
   const stacked = page.locator('.rd-toaster-viewport .rd-toast--stacked');
   await expect(stacked).toHaveCount(2);
   await expect(stacked.nth(0)).toHaveAttribute('data-tone', 'success');
+  await expect(stacked.nth(0)).toHaveAttribute('data-depth', '1');
   await expect(stacked.nth(1)).toHaveAttribute('data-tone', 'danger');
+  await expect(stacked.nth(1)).toHaveAttribute('data-depth', '0');
   const actionEx = example(toastRoot, 'action');
   await actionEx.getByRole('button', { name: '归档资源' }).click();
   const undoBtn = page.locator('.rd-toaster-viewport').getByRole('button', { name: '撤销' });

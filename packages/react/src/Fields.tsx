@@ -479,7 +479,10 @@ export function PasswordInput({
       aria-pressed={isVisible}
       aria-label={isVisible ? (hideLabel ?? locale.password.hide) : (showLabel ?? locale.password.show)}
       onClick={toggleVisibility}>
-      {isVisible ? <EyeOffIcon size={15} /> : <EyeIcon size={15} />}
+      <span className="rd-icon-swap" aria-hidden="true">
+        <span className="rd-icon-swap__layer" data-active={isVisible ? 'false' : 'true'}><EyeIcon size={15} /></span>
+        <span className="rd-icon-swap__layer" data-active={isVisible ? 'true' : 'false'}><EyeOffIcon size={15} /></span>
+      </span>
     </button>
   ) : undefined;
 

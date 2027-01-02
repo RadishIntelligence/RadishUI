@@ -297,11 +297,13 @@ function ToastToneIcon({ tone }: { tone: ToastTone }) {
 
 function StackedToastItem({
   item,
+  depth,
   defaultDuration,
   closeLabel,
   viewportRef,
 }: {
   item: ToastRecord;
+  depth?: number;
   defaultDuration: number;
   closeLabel: string;
   viewportRef: { current: HTMLOListElement | null };
@@ -324,6 +326,7 @@ function StackedToastItem({
     type={item.tone === 'danger' ? 'foreground' : 'background'}
     className="rd-toast rd-toast--stacked"
     data-tone={item.tone}
+    data-depth={depth}
     data-paused={paused ? '' : undefined}
     onPause={() => setPaused(true)}
     onResume={() => setPaused(false)}
@@ -421,8 +424,14 @@ export function Toaster({
     ? ({ '--rd-toaster-offset': typeof offset === 'number' ? `${offset}px` : offset } as CSSProperties)
     : undefined;
 
+  const openIds = items.filter(item => item.open).map(item => item.id);
+
   return <ToastPrimitive.Provider duration={duration} label={label} swipeDirection={swipeDirection}>
-    {items.map(item => <StackedToastItem key={item.id} item={item} defaultDuration={duration} closeLabel={closeLabel} viewportRef={viewport} />)}
+    {items.map(item => {
+      const openIndex = openIds.indexOf(item.id);
+      const depth = openIndex === -1 ? undefined : openIds.length - 1 - openIndex;
+      return <StackedToastItem key={item.id} item={item} depth={depth} defaultDuration={duration} closeLabel={closeLabel} viewportRef={viewport} />;
+    })}
     <ToastPrimitive.Viewport
       ref={viewport}
       className="rd-toaster-viewport"

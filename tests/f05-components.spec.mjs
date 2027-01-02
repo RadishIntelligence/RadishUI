@@ -93,9 +93,12 @@ test('F-05 Phase 2-A：Input.Password、showCount、CheckboxGroup、Form 布局�
   const secretInput = pwEx.getByLabel('访问密钥');
   await expect(secretInput).toHaveAttribute('type', 'password');
   const toggleBtn = pwEx.getByRole('button', { name: '显示密码' }).first();
+  await expect(toggleBtn.locator('.rd-icon-swap__layer').nth(0)).toHaveAttribute('data-active', 'true');
   await toggleBtn.click();
   await expect(secretInput).toHaveAttribute('type', 'text');
-  await expect(pwEx.getByRole('button', { name: '隐藏密码' }).first()).toHaveAttribute('aria-pressed', 'true');
+  const hideBtn = pwEx.getByRole('button', { name: '隐藏密码' }).first();
+  await expect(hideBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(hideBtn.locator('.rd-icon-swap__layer').nth(1)).toHaveAttribute('data-active', 'true');
   await pwEx.getByRole('button', { name: '显示密码' }).click();
   await expect(pwEx).toContainText('明文可见');
 
@@ -323,6 +326,7 @@ test('F-05 Phase 4：Tree、TreeSelect、DataTable 与 Transfer', async ({ page 
   // 3. DataTable sorting, header filtering, filtered select-all preservation, and expandable tree rows
   const dtRoot = await openComponent(page, 'data-table');
   const dtEngine = example(dtRoot, 'engine');
+  await expect(dtEngine.locator('.rd-datatable__scroll')).not.toHaveCSS('border-top-left-radius', '0px');
   await dtEngine.getByRole('button', { name: '组件数' }).click();
   await expect(dtEngine.locator('tbody tr').first()).toContainText('Calendar / Picker');
   // Filter to 日期 (hiding pre-selected r1), toggle Select All, and verify hidden r1 is preserved

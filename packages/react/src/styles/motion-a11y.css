@@ -37,22 +37,32 @@
   .rd-calendar__cell, .rd-calendar__panel-cell, .rd-calendar__today-btn, .rd-range-picker__preset,
   .rd-time-picker__cell, .rd-tree__item, .rd-tree__switcher, .rd-tree__switcher svg,
   .rd-datatable__filter-btn, .rd-datatable__card, .rd-transfer__item, .rd-progress-ring__bar, .rd-tab-editable, .rd-tab__close,
-  .rd-tab__add, .rd-nav-menu__item, .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
+  .rd-tab__add, .rd-nav-menu__item, .rd-nav-menu__caret svg, .rd-icon-swap__layer, .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
   .rd-spin__content, .rd-scroll-area__bar, .rd-scroll-area__thumb,
   .rd-typography__copy, .rd-select, .rd-select > span:last-child svg, .rd-otp__input,
   .rd-checkbox-box, .rd-checkbox-box svg, .rd-checkbox-box path, .rd-radio__item,
   .rd-switch, .rd-switch-thumb,
   .rd-tab, .rd-toggle-group__item, .rd-segmented-thumb, .rd-tabs-list[data-sliding="animated"] > .rd-segmented-thumb, .rd-toggle-group[data-sliding="animated"] > .rd-segmented-thumb,
   .rd-select-item, .rd-menu-item, .rd-command__item, .rd-command__clear, .rd-slider__thumb, .rd-progress__indicator, .rd-accordion__trigger, .rd-toc a, .rd-breadcrumb__link, .rd-table__sort,
-  .rd-upload__dropzone, .rd-upload__item, .rd-upload__progress-bar, .rd-input-number__controls button, .rd-table td, .rd-card--interactive { transition: none; }
+  .rd-upload__dropzone, .rd-upload__icon, .rd-upload__item, .rd-upload__progress-bar, .rd-toast--stacked, .rd-input-number__controls button, .rd-table td, .rd-card--interactive { transition: none; }
   .rd-button:active:not(:disabled):not([aria-disabled="true"]),
+  .rd-icon-button:active:not(:disabled):not([aria-disabled="true"]),
+  .rd-form-list__action:active:not(:disabled),
+  .rd-input-group__clear:active,
+  .rd-input-group__action:active:not(:disabled),
+  .rd-typography__copy:active,
+  .rd-command__clear:active,
   .rd-card--interactive:hover,
+  .rd-card--interactive:active,
+  .rd-upload__dropzone:hover .rd-upload__icon,
+  .rd-upload__dropzone[data-dragging] .rd-upload__icon,
   .rd-slider__thumb:hover:not([data-disabled]),
   .rd-slider__thumb:active:not([data-disabled]),
   .rd-radio__item:active:not(:disabled),
   .rd-checkbox:active:has(input:not(:disabled)) .rd-checkbox-box,
   .rd-rate:not([data-disabled]):not([data-readonly]) .rd-rate__star:hover,
   .rd-color-picker__preset:hover { transform: none; }
+  .rd-toaster-viewport:not(:hover):not(:focus-within) .rd-toast--stacked[data-depth] { scale: none; }
   .rd-switch:active:not(:disabled) .rd-switch-thumb { width: 16px; }
   .rd-switch[data-state="checked"]:active:not(:disabled) .rd-switch-thumb { transform: translateX(16px); }
   @media (pointer: coarse), (pointer: none) {
@@ -74,7 +84,7 @@
   .rd-popover[data-state="open"], .rd-popover[data-state="closed"],
   .rd-hover-card[data-state="open"], .rd-hover-card[data-state="closed"],
   .rd-tooltip[data-state$="open"], .rd-tooltip[data-state="closed"] { animation: none; }
-  .rd-toast[data-state="open"], .rd-toast[data-state="closed"], .rd-toast-ring-progress,
+  .rd-toast[data-state="open"], .rd-toast[data-state="closed"], .rd-toast-ring-progress, .rd-upload__item,
   .rd-toaster-viewport[data-position^="bottom"] .rd-toast--stacked[data-state="open"],
   .rd-toaster-viewport[data-position^="bottom"] .rd-toast--stacked[data-state="closed"] { animation: none; }
 }
@@ -109,6 +119,7 @@
   .rd-pagination__number[aria-current="page"]:hover:not([aria-disabled="true"]) { outline: 2px solid Highlight; outline-offset: -2px; }
   .rd-separator { background: CanvasText; opacity: 0.4; }
   .rd-popover, .rd-hover-card, .rd-toast--stacked, .rd-command-dialog { border-color: CanvasText; }
+  .rd-upload__dropzone[data-dragging] { border-color: Highlight; background-image: none; }
   .rd-badge-sup, .rd-badge-dot { border: 1px solid CanvasText; }
   .rd-scroll-area__thumb { background: CanvasText; }
   .rd-slider__track, .rd-progress { border: 1px solid CanvasText; }

@@ -56,7 +56,7 @@
 .rd-cascader__option {
   display: flex; align-items: center; justify-content: space-between; gap: var(--rd-space-2);
   width: 100%; min-height: 34px; padding: 6px var(--rd-space-2); border: 0;
-  border-radius: var(--rd-radius-small); background: transparent; color: var(--rd-text-primary);
+  border-radius: max(0px, calc(var(--rd-radius-panel) - 4px)); background: transparent; color: var(--rd-text-primary);
   font-family: var(--rd-font-sans); font-size: var(--rd-font-size-sm); text-align: left; cursor: pointer;
   transition: background-color var(--rd-motion-fast) var(--rd-ease-enter), color var(--rd-motion-fast) var(--rd-ease-enter);
 }
@@ -135,7 +135,7 @@
   width: 28px; height: 28px; flex-shrink: 0; border-radius: var(--rd-radius-small);
   border: 1px solid rgba(0, 0, 0, .14);
 }
-.rd-color-picker__hex { min-height: 32px; padding-block: 4px; font-family: var(--rd-font-mono); text-transform: uppercase; }
+.rd-color-picker__hex { min-height: 32px; padding-block: 4px; font-family: var(--rd-font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; }
 .rd-color-picker__presets { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
 .rd-color-picker__preset {
   width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid rgba(0, 0, 0, .14);
@@ -191,7 +191,7 @@
 .rd-calendar {
   box-sizing: border-box; display: grid; gap: var(--rd-space-2);
   width: min(296px, 100%); padding: var(--rd-space-3);
-  border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-card);
+  border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-panel);
   background: var(--rd-bg-surface); color: var(--rd-text-primary);
 }
 .rd-calendar--embedded { width: 100%; border: 0; border-radius: 0; background: transparent; }
@@ -209,7 +209,7 @@
 .rd-calendar__title-btn {
   padding: 4px 8px; border: 0; border-radius: var(--rd-radius-small); background: transparent;
   color: var(--rd-text-primary); font-family: var(--rd-font-sans); font-size: var(--rd-font-size-sm); font-weight: 600;
-  cursor: pointer; transition: background-color var(--rd-motion-fast) var(--rd-ease-enter);
+  font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--rd-motion-fast) var(--rd-ease-enter);
 }
 .rd-calendar__title-btn:hover { background: var(--rd-bg-muted); }
 .rd-calendar__title-btn:focus-visible { outline: 2px solid var(--rd-focus-ring); outline-offset: 1px; }

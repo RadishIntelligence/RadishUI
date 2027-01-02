@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useRadishConfig } from './ConfigProvider';
 import { CheckIcon, CopyIcon } from './Icons';
 
@@ -66,6 +66,11 @@ function ellipsisStyle(ellipsis?: boolean | number): CSSProperties | undefined {
 function CopyAction({ text }: { text: string }) {
   const { locale } = useRadishConfig();
   const [copied, setCopied] = useState(false);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
 
   async function handleCopy() {
     try {
@@ -74,7 +79,11 @@ function CopyAction({ text }: { text: string }) {
       // Fallback gracefully when clipboard permissions are unavailable.
     }
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      setCopied(false);
+    }, 1800);
   }
 
   return <button
@@ -83,7 +92,10 @@ function CopyAction({ text }: { text: string }) {
     data-copied={copied ? '' : undefined}
     aria-label={copied ? locale.typography.copied : locale.typography.copy}
     onClick={handleCopy}>
-    {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+    <span className="rd-icon-swap" aria-hidden="true">
+      <span className="rd-icon-swap__layer" data-active={copied ? 'false' : 'true'}><CopyIcon size={13} /></span>
+      <span className="rd-icon-swap__layer" data-active={copied ? 'true' : 'false'}><CheckIcon size={13} /></span>
+    </span>
   </button>;
 }
 

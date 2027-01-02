@@ -58,8 +58,12 @@ test('F-05 Phase 5：Steps、NavMenu、Timeline、Statistic、Result、Image、T
   // 6. Typography copyable feedback
   const typoRoot = await openComponent(page, 'typography');
   const typoCopy = example(typoRoot, 'copyable');
-  await typoCopy.getByRole('button', { name: '复制文本' }).click();
-  await expect(typoCopy.getByRole('button', { name: '已复制' })).toBeVisible();
+  const copyBtn = typoCopy.getByRole('button', { name: '复制文本' });
+  await expect(copyBtn.locator('.rd-icon-swap__layer').nth(0)).toHaveAttribute('data-active', 'true');
+  await copyBtn.click();
+  const copiedBtn = typoCopy.getByRole('button', { name: '已复制' });
+  await expect(copiedBtn).toBeVisible();
+  await expect(copiedBtn.locator('.rd-icon-swap__layer').nth(1)).toHaveAttribute('data-active', 'true');
 
   // 7. Progress circle/dashboard, Tabs editable, and Drawer 4-side
   const progRoot = await openComponent(page, 'progress');
