@@ -40,6 +40,10 @@ import {
   stepResizableSize,
 } from '../packages/react/src/resizableLogic.ts';
 import {
+  computeRelativePlateBox,
+  computeSlidingThumbGeometry,
+} from '../packages/react/src/slidingLogic.ts';
+import {
   clampMessageVersion,
   computeAutoTextareaHeight,
   filterPromptCommands,
@@ -744,14 +748,14 @@ test('generate-tokens enforces WCAG 2.1 contrast ratios across all themes and ac
   assert.equal(contrastRatio('#777777', '#777777'), 1);
 
   const tokenSource = JSON.parse(readFileSync(new URL('../packages/tokens/src/tokens.json', import.meta.url), 'utf8'));
-  assert.equal(validateTokenContrast(tokenSource), 224);
+  assert.equal(validateTokenContrast(tokenSource), 272);
 
   const degraded = structuredClone(tokenSource);
   degraded.accents.cobalt.light['text-action'] = '#9BB8EC';
   assert.throws(() => validateTokenContrast(degraded), /light\/cobalt text-action on bg-surface/);
 
   const { files, contrastCount } = buildTokenArtifacts(tokenSource);
-  assert.equal(contrastCount, 224);
+  assert.equal(contrastCount, 272);
   assert.match(files['tailwind.css'], /@theme \{[\s\S]*--color-rd-action-primary: var\(--rd-action-primary\);/);
   const dtcg = JSON.parse(files['tokens.dtcg.json']);
   assert.equal(dtcg.light['action-primary'].$type, 'color');
@@ -991,4 +995,45 @@ test('agentLogic filters slash commands, detects scroll pinning, and summarizes 
   assert.deepEqual(clampMessageVersion(2, 3), { current: 2, total: 3, visible: true, canPrev: true, canNext: true });
   assert.deepEqual(clampMessageVersion(0, 3), { current: 1, total: 3, visible: true, canPrev: false, canNext: true });
   assert.deepEqual(clampMessageVersion(9, 3), { current: 3, total: 3, visible: true, canPrev: true, canNext: false });
+});
+
+test('slidingLogic resolves horizontal/vertical indicator geometry and scroll-aware hover plates', () => {
+  const rowItems = [
+    { left: 4, top: 4, width: 60, height: 28 },
+    { left: 66, top: 4, width: 72, height: 28 },
+    { left: 140, top: 4, width: 64, height: 28 },
+  ];
+  assert.deepEqual(computeSlidingThumbGeometry(rowItems, 1, 'auto'), {
+    x: 66, y: 4, width: 72, height: 28, orientation: 'horizontal',
+  });
+  assert.equal(computeSlidingThumbGeometry(rowItems, 1, 'vertical'), null);
+
+  const colItems = [
+    { left: 6, top: 6, width: 40, height: 36 },
+    { left: 6, top: 44, width: 40, height: 36 },
+    { left: 6, top: 82, width: 40, height: 36 },
+  ];
+  assert.deepEqual(computeSlidingThumbGeometry(colItems, 2, 'auto'), {
+    x: 6, y: 82, width: 40, height: 36, orientation: 'vertical',
+  });
+  assert.equal(computeSlidingThumbGeometry(colItems, 2, 'horizontal'), null);
+
+  // Wrapped multi-row/multi-column layout returns null safely
+  const wrapped = [
+    { left: 4, top: 4, width: 60, height: 28 },
+    { left: 66, top: 4, width: 60, height: 28 },
+    { left: 4, top: 36, width: 60, height: 28 },
+  ];
+  assert.equal(computeSlidingThumbGeometry(wrapped, 0, 'auto'), null);
+  assert.equal(computeSlidingThumbGeometry([{ left: 0, top: 0, width: 40, height: 28 }], 0, 'auto'), null);
+
+  // Relative plate box includes scroll offset and rejects zero-sized boxes
+  assert.deepEqual(
+    computeRelativePlateBox({ left: 120, top: 240, width: 200, height: 36 }, { left: 100, top: 200, scrollLeft: 0, scrollTop: 48 }),
+    { x: 20, y: 88, width: 200, height: 36 },
+  );
+  assert.equal(
+    computeRelativePlateBox({ left: 0, top: 0, width: 0, height: 36 }, { left: 0, top: 0 }),
+    null,
+  );
 });

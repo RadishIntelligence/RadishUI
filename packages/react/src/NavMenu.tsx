@@ -1,6 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Popover as PopoverPrimitive } from 'radix-ui';
 import { ChevronRightIcon } from './Icons';
+import { useHoverPlate } from './useHoverPlate';
+import { useSlidingIndicator } from './useSlidingIndicator';
 
 export interface NavMenuItem {
   /** 导航项唯一键。 */
@@ -63,6 +65,15 @@ export function NavMenu({
   const [internalOpen, setInternalOpen] = useState<string[]>(() => [...defaultOpenKeys]);
   const [openPopoverKey, setOpenPopoverKey] = useState<string | null>(null);
   const groupTriggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const { containerRef: navRef, thumbRef } = useSlidingIndicator<HTMLElement>(
+    '.rd-nav-menu__item',
+    '.rd-nav-menu__item.is-selected, .rd-nav-menu__item.is-branch-active',
+    collapsed && items.length > 1,
+    'vertical',
+  );
+  const { plateRef, onPointerMove, onPointerLeave } = useHoverPlate<HTMLElement>(navRef, {
+    itemSelector: '.rd-nav-menu__item',
+  });
 
   const currentSelected = selectedKey !== undefined ? selectedKey : internalSelected;
   const currentOpen = openKeys !== undefined ? openKeys : internalOpen;
@@ -191,9 +202,14 @@ export function NavMenu({
   }
 
   return <nav
+    ref={navRef}
     aria-label={label}
     data-collapsed={collapsed ? '' : undefined}
-    className={`rd-nav-menu ${className}`.trim()}>
+    className={`rd-nav-menu ${className}`.trim()}
+    onPointerMove={onPointerMove}
+    onPointerLeave={onPointerLeave}>
+    <span ref={plateRef} className="rd-hover-plate rd-nav-menu__plate" aria-hidden="true" />
+    <span ref={thumbRef} className="rd-segmented-thumb rd-nav-menu__thumb" aria-hidden="true" />
     <ul className="rd-nav-menu__list">
       {items.map(item => renderNode(item, 0))}
     </ul>

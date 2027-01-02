@@ -5,12 +5,18 @@ const root = new URL('../', import.meta.url);
 
 export const CONTRAST_PAIRS = [
   ['text-primary', 'bg-app', 4.5],
+  ['text-primary', 'bg-canvas', 4.5],
   ['text-primary', 'bg-surface', 4.5],
   ['text-primary', 'bg-muted', 4.5],
   ['text-primary', 'bg-elevated', 4.5],
+  ['text-primary', 'surface-frosted', 4.5],
+  ['text-primary', 'surface-well', 4.5],
   ['text-secondary', 'bg-app', 4.5],
+  ['text-secondary', 'bg-canvas', 4.5],
   ['text-secondary', 'bg-surface', 4.5],
   ['text-secondary', 'bg-muted', 4.5],
+  ['text-secondary', 'surface-frosted', 4.5],
+  ['text-secondary', 'surface-well', 4.5],
   ['text-tertiary', 'bg-surface', 3.0],
   ['text-action', 'bg-surface', 4.5],
   ['text-action', 'bg-app', 4.5],

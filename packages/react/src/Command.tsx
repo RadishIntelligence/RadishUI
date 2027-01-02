@@ -4,6 +4,7 @@ import { CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from './Icons';
 import { Kbd } from './Kbd';
 import { useFieldContext, useFormContext, type FieldSurface } from './Fields';
 import { resolveSelectionDisabled } from './formControlLogic';
+import { useHoverPlate } from './useHoverPlate';
 
 export interface CommandItem {
   /** 稳定标识。 */
@@ -178,6 +179,10 @@ export function SearchableList<T extends SearchableEntry>({
   const listId = `${baseId}-list`;
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const { plateRef } = useHoverPlate(listRef, {
+    itemSelector: '.rd-command__item',
+    trackedSelector: '.rd-command__item[data-highlighted]',
+  });
 
   const filtered = useMemo(() => entries.filter(entry => matchesQuery(entry, query)), [entries, query]);
   const grouped = useMemo(() => groupEntries(filtered), [filtered]);
@@ -267,6 +272,7 @@ export function SearchableList<T extends SearchableEntry>({
       </button>}
     </div>
     <div ref={listRef} id={listId} className="rd-command__list" role="listbox" aria-multiselectable={multiSelect || undefined} aria-label={label}>
+      <span ref={plateRef} className="rd-hover-plate rd-command__plate" aria-hidden="true" />
       {filtered.length === 0
         ? <div className="rd-command__empty" role="status">{emptyText}</div>
         : grouped.map((section, groupIndex) => {

@@ -26,12 +26,18 @@ export type SharedTokenName =
   | 'space-5'
   | 'space-6'
   | 'space-8'
+  | 'motion-press'
   | 'motion-fast'
   | 'motion-base'
   | 'motion-slow'
+  | 'motion-spring'
+  | 'motion-morph'
   | 'ease-enter'
   | 'ease-spring'
+  | 'ease-spring-soft'
+  | 'ease-spring-tactile'
   | 'ease-exit'
+  | 'blur-frosted'
   | 'control-height'
   | 'control-height-sm'
   | 'control-height-lg'
@@ -42,10 +48,14 @@ export type SharedTokenName =
   | 'icon-size';
 export type SemanticTokenName =
   | 'bg-app'
+  | 'bg-canvas'
   | 'bg-surface'
   | 'bg-elevated'
   | 'bg-muted'
   | 'bg-muted-hover'
+  | 'surface-frosted'
+  | 'surface-frosted-solid'
+  | 'surface-well'
   | 'control-surface-filled'
   | 'bg-selected'
   | 'text-primary'
@@ -86,7 +96,10 @@ export type SemanticTokenName =
   | 'overlay'
   | 'shadow-xs'
   | 'shadow-raised'
-  | 'shadow-popup';
+  | 'shadow-popup'
+  | 'shadow-floating'
+  | 'shadow-well'
+  | 'shadow-press';
 export type TokenName = SharedTokenName | SemanticTokenName;
 export type RadiusPresetName =
   | 'none'

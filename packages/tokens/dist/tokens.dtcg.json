@@ -105,6 +105,10 @@
       "$type": "dimension",
       "$value": "32px"
     },
+    "motion-press": {
+      "$type": "duration",
+      "$value": "55ms"
+    },
     "motion-fast": {
       "$type": "duration",
       "$value": "120ms"
@@ -117,6 +121,14 @@
       "$type": "duration",
       "$value": "240ms"
     },
+    "motion-spring": {
+      "$type": "duration",
+      "$value": "240ms"
+    },
+    "motion-morph": {
+      "$type": "duration",
+      "$value": "320ms"
+    },
     "ease-enter": {
       "$type": "cubicBezier",
       "$value": "cubic-bezier(0.2, 0.8, 0.2, 1)"
@@ -125,9 +137,21 @@
       "$type": "cubicBezier",
       "$value": "cubic-bezier(0.22, 1.12, 0.36, 1)"
     },
+    "ease-spring-soft": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.22, 1.15, 0.36, 1)"
+    },
+    "ease-spring-tactile": {
+      "$type": "cubicBezier",
+      "$value": "cubic-bezier(0.22, 1.28, 0.36, 1)"
+    },
     "ease-exit": {
       "$type": "cubicBezier",
       "$value": "cubic-bezier(0.4, 0, 1, 1)"
+    },
+    "blur-frosted": {
+      "$type": "dimension",
+      "$value": "14px"
     },
     "control-height": {
       "$type": "dimension",
@@ -167,6 +191,10 @@
       "$type": "color",
       "$value": "#F7F9F8"
     },
+    "bg-canvas": {
+      "$type": "color",
+      "$value": "#EAEFEA"
+    },
     "bg-surface": {
       "$type": "color",
       "$value": "#FFFFFF"
@@ -182,6 +210,18 @@
     "bg-muted-hover": {
       "$type": "color",
       "$value": "#E5ECE9"
+    },
+    "surface-frosted": {
+      "$type": "color",
+      "$value": "rgba(244, 247, 245, 0.88)"
+    },
+    "surface-frosted-solid": {
+      "$type": "color",
+      "$value": "#F4F7F5"
+    },
+    "surface-well": {
+      "$type": "color",
+      "$value": "rgba(17, 28, 24, 0.05)"
     },
     "control-surface-filled": {
       "$type": "color",
@@ -346,12 +386,28 @@
     "shadow-popup": {
       "$type": "shadow",
       "$value": "0 4px 12px rgba(10, 24, 18, 0.08), 0 20px 44px -8px rgba(10, 24, 18, 0.14)"
+    },
+    "shadow-floating": {
+      "$type": "shadow",
+      "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 1px 0 0 rgba(255, 255, 255, 0.55), 0 0 0 1px rgba(15, 31, 25, 0.14), 0 4px 12px rgba(10, 24, 18, 0.08), 0 18px 38px -6px rgba(10, 24, 18, 0.14)"
+    },
+    "shadow-well": {
+      "$type": "shadow",
+      "$value": "inset 0 1px 2px rgba(10, 24, 18, 0.09), 0 1px 0 rgba(255, 255, 255, 0.85)"
+    },
+    "shadow-press": {
+      "$type": "shadow",
+      "$value": "inset 0 1.5px 3px rgba(10, 24, 18, 0.14)"
     }
   },
   "dark": {
     "bg-app": {
       "$type": "color",
       "$value": "#0D1110"
+    },
+    "bg-canvas": {
+      "$type": "color",
+      "$value": "#090D0C"
     },
     "bg-surface": {
       "$type": "color",
@@ -368,6 +424,18 @@
     "bg-muted-hover": {
       "$type": "color",
       "$value": "#232D29"
+    },
+    "surface-frosted": {
+      "$type": "color",
+      "$value": "rgba(24, 32, 29, 0.86)"
+    },
+    "surface-frosted-solid": {
+      "$type": "color",
+      "$value": "#18201D"
+    },
+    "surface-well": {
+      "$type": "color",
+      "$value": "rgba(0, 0, 0, 0.24)"
     },
     "control-surface-filled": {
       "$type": "color",
@@ -532,6 +600,18 @@
     "shadow-popup": {
       "$type": "shadow",
       "$value": "0 8px 24px rgba(0, 0, 0, 0.56), 0 24px 56px -8px rgba(0, 0, 0, 0.65)"
+    },
+    "shadow-floating": {
+      "$type": "shadow",
+      "$value": "inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 1px 0 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(220, 242, 232, 0.14), 0 6px 16px rgba(0, 0, 0, 0.42), 0 20px 44px -8px rgba(0, 0, 0, 0.62)"
+    },
+    "shadow-well": {
+      "$type": "shadow",
+      "$value": "inset 0 1px 2px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.06)"
+    },
+    "shadow-press": {
+      "$type": "shadow",
+      "$value": "inset 0 1.5px 4px rgba(0, 0, 0, 0.45)"
     }
   },
   "radii": {

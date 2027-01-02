@@ -61,7 +61,7 @@
 .rd-toggle-group[data-sliding] > .rd-segmented-thumb { display: block; }
 .rd-tabs-list[data-sliding="animated"] > .rd-segmented-thumb,
 .rd-toggle-group[data-sliding="animated"] > .rd-segmented-thumb {
-  transition: transform var(--rd-motion-slow) var(--rd-ease-spring), width var(--rd-motion-slow) var(--rd-ease-spring), height var(--rd-motion-slow) var(--rd-ease-spring);
+  transition: transform var(--rd-motion-spring) var(--rd-ease-spring-soft), width var(--rd-motion-spring) var(--rd-ease-spring-soft), height var(--rd-motion-spring) var(--rd-ease-spring-soft);
 }
 .rd-toggle-group[data-shape="rounded"] > .rd-segmented-thumb { border-radius: var(--rd-radius-segmented-item); }
 .rd-tabs-list[data-size="sm"], .rd-toggle-group[data-size="sm"] {
@@ -128,9 +128,9 @@
 .rd-card--pad-none { padding: 0; }
 .rd-card--pad-sm { padding: var(--rd-space-3); }
 .rd-card--pad-md { padding: var(--rd-space-4); }
-.rd-card--interactive { text-decoration: none; transition: border-color var(--rd-motion-fast) var(--rd-ease-enter), box-shadow var(--rd-motion-fast) var(--rd-ease-enter), transform var(--rd-motion-fast) var(--rd-ease-spring); }
+.rd-card--interactive { text-decoration: none; transition: border-color var(--rd-motion-fast) var(--rd-ease-enter), box-shadow var(--rd-motion-fast) var(--rd-ease-enter), transform var(--rd-motion-spring) var(--rd-ease-spring-soft); }
 .rd-card--interactive:hover { border-color: var(--rd-brand-soft-border); box-shadow: var(--rd-specular-surface), var(--rd-shadow-raised); transform: translateY(-1px); }
-.rd-card--interactive:active { transform: scale(.992); }
+.rd-card--interactive:active { transition-duration: var(--rd-motion-press); transform: scale(.99); }
 .rd-card--interactive:focus-visible { outline: 2px solid var(--rd-focus-ring); outline-offset: 2px; }
 .rd-card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--rd-space-3); padding: var(--rd-space-3) var(--rd-space-4); border-bottom: 1px solid var(--rd-border-soft); }
 .rd-card__header-main { display: grid; gap: 2px; min-width: 0; }

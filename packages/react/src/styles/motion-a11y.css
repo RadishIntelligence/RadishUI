@@ -43,6 +43,13 @@
 }
 /* Chrome selects keep the 13px chrome label size on touch; form selects use the 16px touch text size. */
 .rd-select[data-size="sm"], .rd-select-content[data-size="sm"], .rd-select-content[data-size="sm"] .rd-select-item { font-size: var(--rd-font-size-sm); }
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-rd-theme="light"], [data-rd-theme="dark"] {
+    --rd-surface-frosted: var(--rd-surface-frosted-solid);
+    --rd-blur-frosted: 0px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rd-button, .rd-input, .rd-input-group, .rd-input-group__clear, .rd-input-group__action,
   .rd-form-list__action, .rd-form-list__add, .rd-multiselect__trigger,
@@ -66,7 +73,9 @@
   .rd-typography__copy, .rd-select, .rd-select > span:last-child svg, .rd-otp__input,
   .rd-checkbox-box, .rd-checkbox-box svg, .rd-checkbox-box path, .rd-radio__item,
   .rd-switch, .rd-switch-thumb,
-  .rd-tab, .rd-toggle-group__item, .rd-segmented-thumb, .rd-tabs-list[data-sliding="animated"] > .rd-segmented-thumb, .rd-toggle-group[data-sliding="animated"] > .rd-segmented-thumb,
+  .rd-tab, .rd-toggle-group__item, .rd-segmented-thumb, .rd-hover-plate,
+  .rd-tabs-list[data-sliding="animated"] > .rd-segmented-thumb, .rd-toggle-group[data-sliding="animated"] > .rd-segmented-thumb,
+  .rd-nav-menu[data-sliding="animated"] > .rd-segmented-thumb,
   .rd-select-item, .rd-menu-item, .rd-command__item, .rd-command__clear, .rd-slider__thumb, .rd-progress__indicator, .rd-accordion__trigger, .rd-toc a, .rd-breadcrumb__link, .rd-table__sort,
   .rd-upload__dropzone, .rd-upload__icon, .rd-upload__item, .rd-upload__progress-bar, .rd-toast--stacked, .rd-input-number__controls button, .rd-table td, .rd-card--interactive { transition: none; }
   .rd-button:active:not(:disabled):not([aria-disabled="true"]),
@@ -135,7 +144,7 @@
    because filling a text run with Highlight/HighlightText is not reliably
    painted as glyphs in Chromium's forced-colors emulation. */
 @media (forced-colors: active) {
-  .rd-segmented-thumb { display: none !important; }
+  .rd-segmented-thumb, .rd-hover-plate { display: none !important; }
   .rd-select-item[data-highlighted],
   .rd-menu-item[data-highlighted],
   .rd-command__item[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; transition: none; }

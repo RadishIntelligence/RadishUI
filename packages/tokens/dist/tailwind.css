@@ -1,10 +1,14 @@
 /* Generated from src/tokens.json for Tailwind CSS v4 @theme. Run npm run tokens:generate. */
 @theme {
   --color-rd-bg-app: var(--rd-bg-app);
+  --color-rd-bg-canvas: var(--rd-bg-canvas);
   --color-rd-bg-surface: var(--rd-bg-surface);
   --color-rd-bg-elevated: var(--rd-bg-elevated);
   --color-rd-bg-muted: var(--rd-bg-muted);
   --color-rd-bg-muted-hover: var(--rd-bg-muted-hover);
+  --color-rd-surface-frosted: var(--rd-surface-frosted);
+  --color-rd-surface-frosted-solid: var(--rd-surface-frosted-solid);
+  --color-rd-surface-well: var(--rd-surface-well);
   --color-rd-control-surface-filled: var(--rd-control-surface-filled);
   --color-rd-bg-selected: var(--rd-bg-selected);
   --color-rd-text-primary: var(--rd-text-primary);
@@ -44,6 +48,9 @@
   --shadow-rd-xs: var(--rd-shadow-xs);
   --shadow-rd-raised: var(--rd-shadow-raised);
   --shadow-rd-popup: var(--rd-shadow-popup);
+  --shadow-rd-floating: var(--rd-shadow-floating);
+  --shadow-rd-well: var(--rd-shadow-well);
+  --shadow-rd-press: var(--rd-shadow-press);
   --font-rd-sans: var(--rd-font-sans);
   --font-rd-mono: var(--rd-font-mono);
   --text-rd-xs: var(--rd-font-size-xs);
@@ -72,5 +79,7 @@
   --spacing-rd-8: var(--rd-space-8);
   --ease-rd-enter: var(--rd-ease-enter);
   --ease-rd-spring: var(--rd-ease-spring);
+  --ease-rd-spring-soft: var(--rd-ease-spring-soft);
+  --ease-rd-spring-tactile: var(--rd-ease-spring-tactile);
   --ease-rd-exit: var(--rd-ease-exit);
 }

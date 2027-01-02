@@ -55,17 +55,17 @@
     background-color var(--rd-motion-fast) var(--rd-ease-enter),
     color var(--rd-motion-fast) var(--rd-ease-enter),
     box-shadow var(--rd-motion-fast) var(--rd-ease-enter),
-    transform var(--rd-motion-fast) var(--rd-ease-spring);
+    transform var(--rd-motion-spring) var(--rd-ease-spring-tactile);
 }
 .rd-prompt-input__action[data-ready] {
   background: var(--rd-action-primary); color: var(--rd-text-on-action); cursor: pointer;
   box-shadow: var(--rd-specular-action), var(--rd-shadow-xs);
 }
 .rd-prompt-input__action[data-ready]:hover { background: var(--rd-action-hover); }
-.rd-prompt-input__action[data-ready]:active { transform: scale(.94); }
+.rd-prompt-input__action[data-ready]:active { transition-duration: var(--rd-motion-press); transform: scale(.92) translateY(1px); }
 .rd-prompt-input__action--stop { background: var(--rd-danger-solid); color: var(--rd-text-on-danger); cursor: pointer; }
 .rd-prompt-input__action--stop:hover:not(:disabled) { background: var(--rd-danger-solid-hover); }
-.rd-prompt-input__action--stop:active:not(:disabled) { transform: scale(.94); }
+.rd-prompt-input__action--stop:active:not(:disabled) { transition-duration: var(--rd-motion-press); transform: scale(.92) translateY(1px); }
 .rd-prompt-input__action:focus-visible { outline: 2px solid var(--rd-focus-ring); outline-offset: 2px; }
 .rd-prompt-input__menu {
   position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 40;
@@ -427,10 +427,10 @@
   transition:
     background-color var(--rd-motion-fast) var(--rd-ease-enter),
     color var(--rd-motion-fast) var(--rd-ease-enter),
-    transform var(--rd-motion-fast) var(--rd-ease-spring);
+    transform var(--rd-motion-spring) var(--rd-ease-spring-tactile);
 }
 .rd-message-actions__btn:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--rd-bg-muted); color: var(--rd-text-primary); }
-.rd-message-actions__btn:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(.92); }
+.rd-message-actions__btn:active:not(:disabled):not([aria-disabled="true"]) { transition-duration: var(--rd-motion-press); transform: scale(.92) translateY(1px); box-shadow: var(--rd-shadow-press); }
 .rd-message-actions__btn:disabled, .rd-message-actions__btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .rd-message-actions__btn[data-copied] { color: var(--rd-state-success); }
 .rd-message-actions__btn[data-active] { background: var(--rd-action-soft); color: var(--rd-text-action); }

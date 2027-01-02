@@ -37,6 +37,7 @@ const serverSafeModules = new Set([
   'index.js',
   'pagination.js',
   'resizableLogic.js',
+  'slidingLogic.js',
   'sparklineLogic.js',
   'transferLogic.js',
   'treeLogic.js',
