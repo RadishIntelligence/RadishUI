@@ -151,3 +151,76 @@ test('资源库实战采用：DataTable 批量操作与列显隐、DateRangePick
   await expect(wizard).toBeHidden();
   await expect(table.locator('tbody')).toContainText('向导新建规范');
 });
+
+test('展示站 Phase 2 品牌素材：10A 双语 OG、10B 动效标本与减少动效回退', async ({ page }) => {
+  // 1. 10A English OG asset is served cleanly
+  const ogRes = await page.request.get('/social/og-1200x630-en-light.png');
+  expect(ogRes.status()).toBe(200);
+
+  // 2. 10B Kada 6-state visor & Sisters leaf-touch specimen on Foundations page
+  await page.goto('/#/foundations');
+  await expect(page.locator('.brand-kada-shell svg')).toBeVisible();
+  await expect(page.locator('.brand-sisters-svg svg')).toBeVisible();
+  await page.getByRole('button', { name: '找找' }).click();
+  await expect(page.locator('.brand-motion-meta').first()).toContainText('找找');
+  await page.getByRole('button', { name: '播放碰叶' }).click();
+
+  // 3. Respects prefers-reduced-motion: stays settled without frame playback
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: '打盹' }).click();
+  await expect(page.locator('.brand-motion-meta').first()).toContainText('打盹');
+  await expect(page.locator('.brand-motion-meta').first()).not.toContainText('/40');
+  await page.getByRole('button', { name: '播放碰叶' }).click();
+  await expect(page.locator('.brand-motion-meta').nth(1)).toContainText('已遵循系统减少动效偏好');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  // 4. Switching locale to English updates og:image / og:image:alt / twitter:image
+  await page.goto('/#/settings');
+  await page.getByRole('radio', { name: 'English' }).click();
+  await page.locator('form.settings-form button[type="submit"]').click();
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'https://ui.radishx.com/social/og-1200x630-en-light.png',
+  );
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+    'content',
+    'RadishUI shared design system. Start with a button.',
+  );
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    'content',
+    'https://ui.radishx.com/social/og-1200x630-en-light.png',
+  );
+});
+
+test('06CD 反馈分流与 10C 状态插画：文档 404 与本地索引读取失败分离及重试恢复', async ({ page }) => {
+  const expectDecodedIllustration = async (selector) => {
+    const img = page.locator(selector);
+    await expect(img).toBeVisible();
+    await expect.poll(async () => img.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+  };
+
+  // 1. Genuine missing document shows 404 + not-found illustration (decorative)
+  await page.goto('/#/document/missing-resource-id');
+  await expect(page.locator('.resource-state .state-illustration')).toHaveAttribute('aria-hidden', 'true');
+  await expectDecodedIllustration('.resource-state .state-illustration img');
+  await expect(page.locator('.resource-state .rd-result__title')).toHaveText('找不到这份文档');
+
+  // 2. Corrupted localStorage shows error split (not 404) + save-failed illustration + Retry
+  await page.evaluate(() => localStorage.setItem('radishui.resources.v1', '{broken-json'));
+  await page.reload();
+  await expectDecodedIllustration('.resource-state .state-illustration img');
+  await expect(page.locator('.resource-state .rd-result__title')).toHaveText('本地资源索引未能读取');
+  await expect(page.locator('.resource-state .rd-result__code')).toHaveCount(0);
+
+  // 3. Clearing corrupted storage and clicking Retry recovers cleanly to 404
+  await page.evaluate(() => localStorage.removeItem('radishui.resources.v1'));
+  await page.getByRole('button', { name: '重试读取' }).click();
+  await expect(page.locator('.resource-state .rd-result__title')).toHaveText('找不到这份文档');
+
+  // 4. Empty search result in ResourcesPage shows no-results illustration and clears back to rows
+  await page.goto('/#/resources');
+  await page.locator('#resource-search').fill('___no_such_resource___');
+  await expectDecodedIllustration('.resource-empty-wrap .state-illustration img');
+  await page.getByRole('button', { name: '清除筛选' }).click();
+  await expect(page.locator('.resource-table tbody tr').first()).toBeVisible();
+});

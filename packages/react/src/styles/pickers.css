@@ -45,7 +45,7 @@
 .rd-multiselect__trigger[data-state="open"] .rd-multiselect__chevron svg,
 .rd-cascader__trigger[data-state="open"] .rd-multiselect__chevron svg { transform: rotate(180deg); }
 .rd-cascader__value { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rd-cascader__content { width: auto; max-width: calc(100vw - 24px); padding: 0; overflow: hidden; }
+.rd-cascader__content { width: auto; max-width: calc(100vw - 24px); padding: 0; overflow-x: hidden; overflow-y: auto; }
 .rd-cascader__menus { display: flex; max-width: 100%; overflow-x: auto; outline: none; }
 .rd-cascader__menus:focus-visible { box-shadow: inset 0 0 0 2px var(--rd-focus-ring); }
 .rd-cascader__column {
@@ -186,7 +186,7 @@
 .rd-picker__toggle:disabled { cursor: not-allowed; opacity: .6; }
 .rd-picker__icon { display: inline-flex; flex-shrink: 0; color: var(--rd-text-secondary); }
 .rd-picker__value { flex: 1 1 auto; min-width: 0; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rd-picker__popover { width: min(296px, calc(100vw - 24px)); padding: 0; overflow: hidden; }
+.rd-picker__popover { width: min(296px, calc(100vw - 24px)); padding: 0; overflow-x: hidden; overflow-y: auto; }
 
 .rd-calendar {
   box-sizing: border-box; display: grid; gap: var(--rd-space-2);
@@ -255,7 +255,7 @@
 .rd-range-picker__segments { flex: 1 1 auto; display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
 .rd-range-picker__segments .rd-picker__value { flex: 0 1 auto; }
 .rd-range-picker__sep { flex-shrink: 0; color: var(--rd-text-tertiary); font-size: var(--rd-font-size-xs); }
-.rd-range-picker__popover { width: auto; max-width: calc(100vw - 24px); padding: 0; overflow: hidden; }
+.rd-range-picker__popover { width: auto; max-width: calc(100vw - 24px); padding: 0; overflow-x: hidden; overflow-y: auto; }
 .rd-range-picker__body { display: flex; max-width: 100%; }
 .rd-range-picker__presets {
   display: flex; flex-direction: column; gap: 2px; min-width: 112px; padding: var(--rd-space-2);

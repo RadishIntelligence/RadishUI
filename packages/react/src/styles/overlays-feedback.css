@@ -52,7 +52,11 @@
 @media (min-width: 481px) {
   .rd-drawer--bottom { left: 50%; right: auto; width: min(560px, calc(100vw - 32px)); transform: translateX(-50%); }
 }
-.rd-menu { min-width: 190px; max-width: calc(100vw - 24px); }
+.rd-menu {
+  min-width: 190px; max-width: calc(100vw - 24px);
+  max-height: min(var(--radix-popper-available-height, calc(100dvh - 24px)), calc(100dvh - 24px));
+  overflow-y: auto; overscroll-behavior: contain;
+}
 .rd-menu-item { justify-content: flex-start; text-decoration: none; color: inherit; }
 .rd-menu-item--danger { color: var(--rd-state-danger); }
 .rd-menu-label { padding: 6px var(--rd-space-2); font-size: var(--rd-font-size-xs); color: var(--rd-text-secondary); }
@@ -74,6 +78,10 @@
   box-shadow: var(--rd-specular-surface), var(--rd-shadow-popup);
   font: 400 var(--rd-font-size-sm)/1.55 var(--rd-font-sans);
   transform-origin: var(--radix-popover-content-transform-origin, center);
+}
+.rd-popover:not(:has(.rd-popover-arrow)) {
+  max-height: min(var(--radix-popover-content-available-height, calc(100dvh - 24px)), calc(100dvh - 24px));
+  overflow-y: auto; overscroll-behavior: contain;
 }
 .rd-popover:focus-visible { outline: 2px solid var(--rd-focus-ring); outline-offset: 2px; }
 .rd-popover[data-state="open"] { animation: rd-layer-in var(--rd-motion-base) var(--rd-ease-spring); }

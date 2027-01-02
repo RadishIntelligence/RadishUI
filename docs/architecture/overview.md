@@ -47,7 +47,7 @@ flowchart LR
 
 - React 19 客户端提供按模块 ESM（带模块级 `'use client'` 边界）、类型声明和 `@layer radish` 样式。Node 24 `renderToString` 烟雾门禁（`npm run test:ssr`）覆盖全部 70 项组件条目；目录的内部稳定状态由[站内页面导入检查](../../scripts/component-catalog.test.mjs)约束，详情页和演练场可以承载预览能力。React 18 及完整框架级 SSR / RSC 水合流式渲染尚未验证。
 - 2026-12-23 [全量复验](../features/antd-parity-roadmap.md#2026-12-23-f-05-全量里程碑三端复验chrome--safari--firefox)与 12 月 26 日 [Firefox / Safari 定向增量复验](../devlogs/2026-W52.md#26122-发版前置整理版本化文档决策与-safari--firefox-定向增量复验)分别对应当时的候选。
-- [12 月 25 日的 44 项检查](../devlogs/2026-W52.md#2026-12-25-增量跨端复验与真实-200-整页缩放实测)覆盖高像素密度、等效小视口重排和操作可达性。原生 200% 页面缩放、实体设备、真实屏幕阅读器与 Windows 高对比仍缺直接证据。
+- [12 月 25 日的 44 项检查](../devlogs/2026-W52.md#2026-12-25-增量跨端复验与真实-200-整页缩放实测)覆盖高像素密度、等效小视口重排和操作可达性；[2027-01-02 原生 200% 整页缩放实测](../devlogs/2027-W01.md#phase-2-正式交互回归接入与-chrome-原生-200-整页缩放实测修补)在 Chrome 159 通过原生默认缩放（`chrome.settingsPrivate.setDefaultZoom(2.0)`）实测 `1920×1080`、`1440×900`、`1280×720` 三档窗口（66 组明暗页面 + 15 项浮层可达性全绿），并修补无箭头 `.rd-popover`、`.rd-menu` 与选择器浮层在 200% 矮视口下的底缘裁切。实体移动设备、真实屏幕阅读器（VoiceOver / NVDA）与 Windows 真实高对比仍缺直接证据（暂缓）。
 - [RadishX 全站重构](../features/radishx-refactor-plan.md)仅验证受控产物 `da7d505` 的具体采用组合。后续版本、全目录与其他消费环境各自需要证据。
 - Flutter：按所有者决定暂缓启动，仅在[边界规划](../planning/flutter-boundary.md)记录范围，不提前创建空壳代码目录，也未安装 SDK、创建 pub 包或宣称组件可用。
 - egui、Root 与 Godot：根据真实采用需求提供适配，不进入当前运行依赖。
