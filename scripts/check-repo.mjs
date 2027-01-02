@@ -72,6 +72,7 @@ const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const FRONTMATTER_KEY_RE = /^([A-Za-z_][A-Za-z0-9_-]*):(.*)$/;
 const ALLOWED_FRONTMATTER_MAINTENANCE = new Set(['frozen', 'living', 'normative']);
 const ALLOWED_FRONTMATTER_STATUS = new Set(['open', 'partial', 'done', 'blocked', 'closed']);
+const ALLOWED_FRONTMATTER_PROJECT_LIFECYCLE = new Set(['active', 'maintenance', 'paused', 'frozen']);
 
 function parseFrontmatterValue(raw) {
   const trimmed = raw.trim();
@@ -137,6 +138,27 @@ export function checkDocFrontmatter(file, source, collector, fields = extractFro
       fields.authority === 'reference',
       `${file}：frontmatter authority 值无效（${fields.authority || '<empty>'}），允许值：reference`,
     );
+  }
+  const hasLifecycle = Object.hasOwn(fields, 'projectLifecycle');
+  const hasLifecycleNote = Object.hasOwn(fields, 'lifecycleNote');
+  const lifecycle = hasLifecycle ? fields.projectLifecycle : '';
+  const lifecycleNote = hasLifecycleNote ? fields.lifecycleNote : '';
+  if (hasLifecycle) {
+    target.check(
+      ALLOWED_FRONTMATTER_PROJECT_LIFECYCLE.has(lifecycle),
+      `${file}：frontmatter projectLifecycle 值无效（${lifecycle || '<empty>'}），允许值：active / maintenance / paused / frozen`,
+    );
+  }
+  if (hasLifecycleNote) {
+    target.check(hasLifecycle, `${file}：frontmatter 存在 lifecycleNote 时必须同时声明 projectLifecycle`);
+  }
+  if (lifecycle === 'paused' || lifecycle === 'frozen') {
+    target.check(
+      Boolean(lifecycleNote),
+      `${file}：frontmatter projectLifecycle 为 ${lifecycle} 时必须提供非空 lifecycleNote`,
+    );
+  } else if (hasLifecycleNote) {
+    target.check(Boolean(lifecycleNote), `${file}：frontmatter lifecycleNote 不能为空`);
   }
   return target.errors;
 }

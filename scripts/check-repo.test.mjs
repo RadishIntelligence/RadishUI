@@ -49,6 +49,8 @@ test('文档 Frontmatter 校验放行存量与合法受控值，并通过错误�
     '---\nmaintenance: living\nstatus: partial\nstatusNote: 等待上游确认\n---\n',
     '---\nmaintenance: "living" # 注释\nstatus: \'blocked\'\nstatusNote: "等待依赖 #2"\nauthority: reference\ntitle: 其他字段\n---\n',
     '---\nstatus: open\nstatusNote: 补充背景说明\n---\n',
+    '---\nmaintenance: living\nprojectLifecycle: active\n---\n',
+    '---\nmaintenance: living\nprojectLifecycle: paused\nlifecycleNote: 等待外部阻塞解除\n---\n',
   ]) {
     assert.deepEqual(checkDocFrontmatter('docs/valid.md', valid), [], valid);
   }
@@ -63,6 +65,11 @@ test('文档 Frontmatter 校验放行存量与合法受控值，并通过错误�
     ['---\nstatusNote: 孤立说明\n---\n', /同时声明 status/],
     ['---\nstatus: open\nstatusNote:\n---\n', /statusNote 不能为空/],
     ['---\nauthority: official\n---\n', /authority/],
+    ['---\nprojectLifecycle: archived\n---\n', /projectLifecycle 值无效/],
+    ['---\nprojectLifecycle: paused\n---\n', /lifecycleNote/],
+    ['---\nprojectLifecycle: frozen\nlifecycleNote: ""\n---\n', /lifecycleNote/],
+    ['---\nlifecycleNote: 孤立说明\n---\n', /同时声明 projectLifecycle/],
+    ['---\nprojectLifecycle: active\nlifecycleNote:\n---\n', /lifecycleNote 不能为空/],
   ]) {
     const errors = checkDocFrontmatter('docs/invalid.md', invalid);
     assert.ok(errors.length > 0, `expected error for:\n${invalid}`);
