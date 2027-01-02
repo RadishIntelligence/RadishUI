@@ -16,7 +16,13 @@
   .rd-icon-button::after { content: ''; position: absolute; inset: calc((var(--rd-touch-height) - var(--rd-control-height) + 2px) / -2); }
   .rd-select-item, .rd-menu-item, .rd-command__item,
   .rd-cascader__option, .rd-tree__item, .rd-nav-menu__item,
-  .rd-range-picker__preset, .rd-time-picker__cell { min-height: var(--rd-touch-height); }
+  .rd-range-picker__preset, .rd-time-picker__cell,
+  .rd-prompt-input__command { min-height: var(--rd-touch-height); }
+  .rd-prompt-input__action { position: relative; }
+  .rd-prompt-input__action::after { content: ''; position: absolute; inset: -7px; }
+  .rd-conversation__jump::after { content: ''; position: absolute; inset: -7px 0; }
+  .rd-reasoning__trigger, .rd-plan-card__more { position: relative; }
+  .rd-reasoning__trigger::after, .rd-plan-card__more::after { content: ''; position: absolute; inset: -10px 0; }
   .rd-select-content, .rd-select-item, .rd-menu-item, .rd-command__input, .rd-input, .rd-input-group__input, .rd-select,
   .rd-tree__search-input, .rd-color-picker__hex { font-size: var(--rd-font-size-body); }
   .rd-slider__thumb::after { content: ''; position: absolute; inset: -13px; }
@@ -43,7 +49,8 @@
   .rd-code-block__copy, .rd-code-block__toggle, .rd-code-block__toggle-icon,
   .rd-resizable__handle, .rd-resizable__grip,
   .rd-prompt-input__surface, .rd-prompt-input__action, .rd-prompt-input__command,
-  .rd-conversation__jump, .rd-reasoning__trigger, .rd-reasoning__caret, .rd-plan-card__more-icon,
+  .rd-conversation__jump, .rd-reasoning__trigger, .rd-reasoning__caret, .rd-reasoning__collapse,
+  .rd-plan-card__more-icon,
   .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
   .rd-spin__content, .rd-scroll-area__bar, .rd-scroll-area__thumb,
   .rd-typography__copy, .rd-select, .rd-select > span:last-child svg, .rd-otp__input,

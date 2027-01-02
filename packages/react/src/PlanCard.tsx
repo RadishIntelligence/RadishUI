@@ -1,6 +1,6 @@
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from './Button';
-import { useRadishConfig } from './ConfigProvider';
+import { enUS, useRadishConfig, zhCN } from './ConfigProvider';
 import { StatusBadge, type StatusBadgeProps } from './Controls';
 import { CheckIcon, ChevronDownIcon, CircleXIcon } from './Icons';
 import { Kbd } from './Kbd';
@@ -74,9 +74,15 @@ export function PlanCard({
   className = '',
 }: PlanCardProps) {
   const { locale } = useRadishConfig();
-  const isEnglish = locale.typography.copy === 'Copy';
+  const agentLocale = locale.agent ?? (locale.code === 'en' ? enUS.agent : zhCN.agent);
   const [tasksExpanded, setTasksExpanded] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const cardRef = useRef<HTMLElement>(null);
+  const prevStatusRef = useRef(status);
+  const interactedInsideRef = useRef(false);
+  const tasksId = useId();
+  const detailsId = useId();
 
   const stats = useMemo(() => summarizePlanTasks(tasks), [tasks]);
   const { visible, collapsible, hiddenCount } = useMemo(
@@ -84,25 +90,50 @@ export function PlanCard({
     [tasks, maxVisibleTasks, tasksExpanded],
   );
 
-  const statusText: Record<PlanCardStatus, string> = isEnglish
-    ? { pending: 'Awaiting approval', approved: 'Approved', running: 'Running', done: 'Completed', rejected: 'Dismissed' }
-    : { pending: '待确认', approved: '已批准', running: '执行中', done: '已完成', rejected: '已取消' };
+  const statusText = agentLocale.planStatus;
 
   const showActions = status === 'pending' && Boolean(onApprove || onReject);
-  const resolvedApprove = approveLabel ?? (isEnglish ? 'Approve' : '批准执行');
-  const resolvedReject = rejectLabel ?? (isEnglish ? 'Dismiss' : '取消');
+  const resolvedApprove = approveLabel ?? agentLocale.planApprove;
+  const resolvedReject = rejectLabel ?? agentLocale.planReject;
+
+  useEffect(() => {
+    const prev = prevStatusRef.current;
+    if (prev === status) return;
+    prevStatusRef.current = status;
+    setAnnouncement(`${title}: ${statusText[status]}`);
+    if (prev === 'pending' && status !== 'pending' && typeof document !== 'undefined') {
+      const shouldRecoverFocus = interactedInsideRef.current || document.activeElement === document.body;
+      if (shouldRecoverFocus) {
+        cardRef.current?.focus({ preventScroll: true });
+      }
+      interactedInsideRef.current = false;
+    }
+  }, [status, title, statusText]);
+
+  function handleApprove() {
+    if (!onApprove || loading) return;
+    interactedInsideRef.current = true;
+    onApprove();
+  }
+
+  function handleReject() {
+    if (!onReject || loading) return;
+    interactedInsideRef.current = true;
+    onReject();
+  }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (status === 'pending' && onApprove && !loading && (event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
-      onApprove();
+      handleApprove();
     }
   }
 
   return <section
+    ref={cardRef}
     className={`rd-plan-card ${className}`.trim()}
     data-status={status}
-    tabIndex={showActions ? 0 : undefined}
+    tabIndex={showActions ? 0 : -1}
     aria-label={title}
     onKeyDown={handleKeyDown}>
     <header className="rd-plan-card__header">
@@ -117,13 +148,17 @@ export function PlanCard({
     </header>
     {tasks.length > 0 && <div className="rd-plan-card__tasks">
       <div className="rd-plan-card__tasks-head">
-        <span>{isEnglish ? 'Execution checklist' : '执行步骤'}</span>
+        <span>{agentLocale.planChecklist}</span>
         <span className="rd-plan-card__count">{stats.done} / {stats.total}</span>
       </div>
-      <ol className="rd-plan-card__list">
+      <ol id={tasksId} className="rd-plan-card__list">
         {visible.map(task => {
           const taskStatus = task.status ?? 'todo';
-          return <li key={task.id} className="rd-plan-card__task" data-task-status={taskStatus}>
+          return <li
+            key={task.id}
+            className="rd-plan-card__task"
+            data-task-status={taskStatus}
+            aria-current={taskStatus === 'running' ? 'step' : undefined}>
             <span className="rd-plan-card__task-mark" aria-hidden="true">
               {taskStatus === 'done' && <CheckIcon size={11} />}
               {taskStatus === 'error' && <CircleXIcon size={12} />}
@@ -136,27 +171,36 @@ export function PlanCard({
         type="button"
         className="rd-plan-card__more"
         aria-expanded={tasksExpanded}
+        aria-controls={tasksId}
         onClick={() => setTasksExpanded(prev => !prev)}>
         <ChevronDownIcon size={13} className="rd-plan-card__more-icon" aria-hidden="true" />
         <span>{tasksExpanded
-          ? (isEnglish ? 'Show fewer steps' : '收起步骤')
-          : (isEnglish ? `${hiddenCount} more steps` : `展开其余 ${hiddenCount} 项`)}</span>
+          ? agentLocale.planShowFewer
+          : agentLocale.planMoreSteps(hiddenCount)}</span>
       </button>}
     </div>}
-    {details && detailsOpen && <div className="rd-plan-card__details">{details}</div>}
+    {details && detailsOpen && <div id={detailsId} className="rd-plan-card__details">{details}</div>}
     {(showActions || details) && <footer className="rd-plan-card__footer">
       <div className="rd-plan-card__footer-start">
-        {details && <Button size="sm" variant="ghost" onClick={() => setDetailsOpen(prev => !prev)}>
-          {detailsOpen ? (isEnglish ? 'Hide details' : '收起详情') : (isEnglish ? 'View details' : '查看详情')}
+        {details && <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={detailsOpen}
+          aria-controls={detailsOpen ? detailsId : undefined}
+          onClick={() => setDetailsOpen(prev => !prev)}>
+          {detailsOpen ? agentLocale.planHideDetails : agentLocale.planShowDetails}
         </Button>}
       </div>
       {showActions && <div className="rd-plan-card__footer-end">
-        {onReject && <Button size="sm" variant="secondary" disabled={loading} onClick={onReject}>{resolvedReject}</Button>}
-        {onApprove && <Button size="sm" variant="primary" loading={loading} onClick={onApprove}>
+        {onReject && <Button size="sm" variant="secondary" disabled={loading} onClick={handleReject}>{resolvedReject}</Button>}
+        {onApprove && <Button size="sm" variant="primary" loading={loading} onClick={handleApprove}>
           <span>{resolvedApprove}</span>
           {approveShortcut && <Kbd size="sm" className="rd-plan-card__kbd">{approveShortcut}</Kbd>}
         </Button>}
       </div>}
     </footer>}
+    <span className="rd-sr-only" role="status" aria-live="polite" aria-atomic="true">
+      {announcement}
+    </span>
   </section>;
 }

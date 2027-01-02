@@ -1,6 +1,7 @@
-import { useId, useState } from 'react';
-import { useRadishConfig } from './ConfigProvider';
+import { useEffect, useId, useRef, useState } from 'react';
+import { enUS, useRadishConfig, zhCN } from './ConfigProvider';
 import { CheckIcon, ChevronDownIcon, CircleXIcon } from './Icons';
+import { resolveReasoningAutoOpen } from './agentLogic';
 
 export type ReasoningStepStatus = 'pending' | 'running' | 'done' | 'error';
 
@@ -45,20 +46,50 @@ export function ReasoningSteps({
   className = '',
 }: ReasoningStepsProps) {
   const { locale } = useRadishConfig();
-  const isEnglish = locale.typography.copy === 'Copy';
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(() => defaultOpen ?? status === 'thinking');
+  const agentLocale = locale.agent ?? (locale.code === 'en' ? enUS.agent : zhCN.agent);
+  const hasError = steps.some(step => step.status === 'error');
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(() => defaultOpen ?? (status === 'thinking' || hasError));
+  const userInteractedRef = useRef(false);
+  const prevStatusRef = useRef(status);
+  const prevHasErrorRef = useRef(hasError);
   const regionId = useId();
   const isOpen = open !== undefined ? open : uncontrolledOpen;
 
+  useEffect(() => {
+    const autoNext = resolveReasoningAutoOpen({
+      prevStatus: prevStatusRef.current,
+      nextStatus: status,
+      prevHasError: prevHasErrorRef.current,
+      hasError,
+      userInteracted: userInteractedRef.current,
+      controlled: open !== undefined,
+    });
+    prevStatusRef.current = status;
+    prevHasErrorRef.current = hasError;
+    if (autoNext !== null) {
+      setUncontrolledOpen(autoNext);
+    }
+  }, [status, hasError, open]);
+
   function toggle() {
+    userInteractedRef.current = true;
     const next = !isOpen;
     if (open === undefined) setUncontrolledOpen(next);
     onOpenChange?.(next);
   }
 
   const defaultSummary = status === 'thinking'
-    ? (isEnglish ? 'Reasoning…' : '正在分析…')
-    : (isEnglish ? 'Thought process' : '已完成思考');
+    ? agentLocale.reasoningThinking
+    : agentLocale.reasoningDone;
+  const resolvedSummary = summary ?? defaultSummary;
+
+  const activeErrorStep = steps.find(step => step.status === 'error');
+  const activeRunningStep = status === 'thinking' ? steps.find(step => step.status === 'running') : undefined;
+  const liveAnnouncement = activeErrorStep
+    ? agentLocale.reasoningFailed(activeErrorStep.title)
+    : activeRunningStep
+      ? agentLocale.reasoningRunning(activeRunningStep.title)
+      : '';
 
   return <div
     className={`rd-reasoning ${className}`.trim()}
@@ -71,30 +102,45 @@ export function ReasoningSteps({
       aria-controls={regionId}
       onClick={toggle}>
       <span className="rd-reasoning__indicator" aria-hidden="true" />
-      <span className="rd-reasoning__summary">{summary ?? defaultSummary}</span>
+      <span className="rd-reasoning__summary">{resolvedSummary}</span>
       {duration && <span className="rd-reasoning__duration">{duration}</span>}
       <ChevronDownIcon size={14} className="rd-reasoning__caret" aria-hidden="true" />
     </button>
-    {isOpen && <div
-      id={regionId}
-      role="region"
-      aria-label={summary ?? defaultSummary}
-      className="rd-reasoning__panel">
-      <ol className="rd-reasoning__list">
-        {steps.map(step => {
-          const stepStatus = step.status ?? (status === 'done' ? 'done' : 'pending');
-          return <li key={step.id} className="rd-reasoning__item" data-step-status={stepStatus}>
-            <span className="rd-reasoning__dot" aria-hidden="true">
-              {stepStatus === 'done' && <CheckIcon size={11} />}
-              {stepStatus === 'error' && <CircleXIcon size={12} />}
-            </span>
-            <div className="rd-reasoning__item-body">
-              <div className="rd-reasoning__item-title">{step.title}</div>
-              {step.detail && <div className="rd-reasoning__item-detail">{step.detail}</div>}
-            </div>
-          </li>;
-        })}
-      </ol>
-    </div>}
+    <div
+      className="rd-reasoning__collapse"
+      data-open={isOpen ? '' : undefined}
+      aria-hidden={!isOpen || undefined}
+      inert={!isOpen || undefined}>
+      <div className="rd-reasoning__collapse-inner">
+        <div
+          id={regionId}
+          role="region"
+          aria-label={resolvedSummary}
+          className="rd-reasoning__panel">
+          <ol className="rd-reasoning__list">
+            {steps.map(step => {
+              const stepStatus = step.status ?? (status === 'done' ? 'done' : 'pending');
+              return <li
+                key={step.id}
+                className="rd-reasoning__item"
+                data-step-status={stepStatus}
+                aria-current={stepStatus === 'running' ? 'step' : undefined}>
+                <span className="rd-reasoning__dot" aria-hidden="true">
+                  {stepStatus === 'done' && <CheckIcon size={11} />}
+                  {stepStatus === 'error' && <CircleXIcon size={12} />}
+                </span>
+                <div className="rd-reasoning__item-body">
+                  <div className="rd-reasoning__item-title">{step.title}</div>
+                  {step.detail && <div className="rd-reasoning__item-detail">{step.detail}</div>}
+                </div>
+              </li>;
+            })}
+          </ol>
+        </div>
+      </div>
+    </div>
+    <span className="rd-sr-only" role="status" aria-live="polite" aria-atomic="true">
+      {liveAnnouncement}
+    </span>
   </div>;
 }

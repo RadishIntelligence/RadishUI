@@ -971,8 +971,8 @@ Props:
 
 Behavior and accessibility:
 
-- Keyboard · RadishUI: Enter submits and Shift+Enter inserts a newline (respecting IME composition); when the / menu is open, arrow keys, Enter / Tab, and Escape navigate it.
-- ARIA · RadishUI: With commands supplied, the textarea exposes combobox, aria-expanded, aria-controls, and aria-activedescendant; submit and stop actions carry explicit labels.
+- Keyboard · RadishUI: Enter submits and Shift+Enter inserts a newline (respecting IME composition while auto-growing up to max height); the / menu supports arrows, Home / End, Enter / Tab, Escape, or outside click, and clicking blank surface space focuses the textarea.
+- ARIA · RadishUI: With commands supplied, the textarea exposes combobox, aria-expanded, aria-controls, and aria-activedescendant; submit and stop actions carry explicit labels localized via ConfigProvider with 44px coarse-pointer hit targets.
 - Known limitations · RadishUI: Pure UI input and slash-command protocol without bundled LLM HTTP clients or voice SDKs; compose uploads or selectors via leading / trailing slots.
 
 Related: Conversation, Command, Textarea
@@ -2035,8 +2035,8 @@ Props:
 
 Behavior and accessibility:
 
-- Keyboard · Browser-native: The summary header is a native button operable with Tab and Enter / Space.
-- ARIA · RadishUI: Maintains aria-expanded and aria-controls linked to the role="region" panel; shimmer motion disables automatically under prefers-reduced-motion.
+- Keyboard · Browser-native: The summary header is a native button supporting Tab, Enter / Space, and a 44px touch target; unless manually toggled, it auto-collapses on thinking → done and auto-expands when a step errors.
+- ARIA · RadishUI: Links aria-expanded and aria-controls to the role="region" panel, sets inert while collapsed, marks active steps with aria-current="step", politely announces running/error updates, and respects prefers-reduced-motion.
 - Known limitations · RadishUI: Handles structured step presentation and collapse state only without coupling to any backend reasoning stream protocol.
 
 Related: Conversation, PlanCard, Timeline
@@ -2075,8 +2075,8 @@ Props:
 
 Behavior and accessibility:
 
-- Keyboard · RadishUI: Pending cards are focusable and trigger onApprove on Cmd/Ctrl+Enter; checklist expansion, detail toggles, and action buttons are keyboard accessible.
-- ARIA · RadishUI: Pairs leading title with trailing StatusBadge per DR-12, formats task counts with tabular-nums, and exposes aria-expanded on the task toggle.
+- Keyboard · RadishUI: Pending cards are focusable and trigger onApprove on Cmd/Ctrl+Enter; once resolved and action buttons unmount, focus safely moves to the card, and all toggles and actions remain keyboard accessible.
+- ARIA · RadishUI: Pairs leading title with trailing StatusBadge per DR-12, formats counts with tabular-nums, exposes aria-expanded / aria-controls on checklist and details toggles, marks running tasks with aria-current="step", and politely announces status changes.
 - Known limitations · RadishUI: Presents checklists and approval callbacks without built-in auto-execution timers or backend job orchestration.
 
 Related: Conversation, ReasoningSteps, CodeBlock, ConfirmDialog
@@ -2956,8 +2956,8 @@ Props:
 
 Behavior and accessibility:
 
-- Keyboard · Browser-native: The message viewport is focusable (tabIndex=0) for keyboard scrolling, and the floating back-to-latest button is keyboard operable.
-- ARIA · RadishUI: The viewport uses role="log", aria-live="polite", and aria-relevant="additions text"; streaming messages set aria-busy="true".
+- Keyboard · Browser-native: The viewport is focusable (tabIndex=0) for keyboard scrolling, uses ResizeObserver to stay pinned during streaming growth, and keeps the back-to-latest button keyboard operable with a 44px touch target.
+- ARIA · RadishUI: The viewport uses role="log", aria-live="polite", and aria-relevant="additions" (avoiding token-by-token screen reader chatter); streaming messages set aria-busy="true".
 - Known limitations · RadishUI: Does not bundle streaming transports, Markdown parsing, or virtualization; embed CodeBlock, ReasoningSteps, or PlanCard inside Message as needed.
 
 Related: PromptInput, ReasoningSteps, PlanCard, ScrollArea

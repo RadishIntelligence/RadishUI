@@ -531,14 +531,14 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
     {
       topic: 'keyboard',
       source: 'radish',
-      text: 'Enter 提交、Shift+Enter 换行（尊重中文输入法 isComposing）；输入 / 展开命令菜单后支持方向键、Enter / Tab 选中与 Escape 关闭。',
-      textEn: 'Enter submits and Shift+Enter inserts a newline (respecting IME composition); when the / menu is open, arrow keys, Enter / Tab, and Escape navigate it.',
+      text: 'Enter 提交、Shift+Enter 换行（尊重中文输入法 isComposing 且输入区自动撑高至上限）；输入 / 展开命令菜单后支持方向键、Home / End、Enter / Tab 选中、Escape 或点击外部关闭，点击输入表面空白处自动聚焦。',
+      textEn: 'Enter submits and Shift+Enter inserts a newline (respecting IME composition while auto-growing up to max height); the / menu supports arrows, Home / End, Enter / Tab, Escape, or outside click, and clicking blank surface space focuses the textarea.',
     },
     {
       topic: 'aria',
       source: 'radish',
-      text: '配置 commands 时输入框声明 combobox / aria-expanded / aria-controls / aria-activedescendant，提交与停止按钮具独立可访问名称。',
-      textEn: 'With commands supplied, the textarea exposes combobox, aria-expanded, aria-controls, and aria-activedescendant; submit and stop actions carry explicit labels.',
+      text: '配置 commands 时输入框声明 combobox / aria-expanded / aria-controls / aria-activedescendant，提交与停止按钮具独立可访问名称；默认文案跟随 ConfigProvider 国际化字典并适配触屏 44px 热区。',
+      textEn: 'With commands supplied, the textarea exposes combobox, aria-expanded, aria-controls, and aria-activedescendant; submit and stop actions carry explicit labels localized via ConfigProvider with 44px coarse-pointer hit targets.',
     },
     {
       topic: 'limitation',
@@ -551,14 +551,14 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
     {
       topic: 'keyboard',
       source: 'native',
-      text: '消息滚区带 tabIndex=0 支持键盘翻阅；滚离底部浮现的「回到底部」按钮可 Tab 聚焦并回车激活。',
-      textEn: 'The message viewport is focusable (tabIndex=0) for keyboard scrolling, and the floating back-to-latest button is keyboard operable.',
+      text: '消息滚区带 tabIndex=0 支持键盘翻阅；通过 ResizeObserver 跟随流式高度增长贴底，滚离底部浮现的「回到底部」按钮支持键盘激活与 44px 触屏热区。',
+      textEn: 'The viewport is focusable (tabIndex=0) for keyboard scrolling, uses ResizeObserver to stay pinned during streaming growth, and keeps the back-to-latest button keyboard operable with a 44px touch target.',
     },
     {
       topic: 'aria',
       source: 'radish',
-      text: '消息滚区声明 role="log"、aria-live="polite" 与 aria-relevant="additions text"；流式消息标注 aria-busy="true"。',
-      textEn: 'The viewport uses role="log", aria-live="polite", and aria-relevant="additions text"; streaming messages set aria-busy="true".',
+      text: '消息滚区声明 role="log"、aria-live="polite" 与 aria-relevant="additions"（避免流式逐字打断读屏）；流式消息标注 aria-busy="true"。',
+      textEn: 'The viewport uses role="log", aria-live="polite", and aria-relevant="additions" (avoiding token-by-token screen reader chatter); streaming messages set aria-busy="true".',
     },
     {
       topic: 'limitation',
@@ -571,14 +571,14 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
     {
       topic: 'keyboard',
       source: 'native',
-      text: '折叠头为原生 button，支持 Tab 聚焦与 Enter / Space 展开或收起推理面板。',
-      textEn: 'The summary header is a native button operable with Tab and Enter / Space.',
+      text: '折叠头为原生 button，支持 Tab 聚焦、Enter / Space 切换与 44px 触屏热区；未手动干预时 thinking → done 自动收敛、步骤报错自动展开。',
+      textEn: 'The summary header is a native button supporting Tab, Enter / Space, and a 44px touch target; unless manually toggled, it auto-collapses on thinking → done and auto-expands when a step errors.',
     },
     {
       topic: 'aria',
       source: 'radish',
-      text: '折叠按钮维护 aria-expanded 与 aria-controls 关联至 role="region" 推理面板；微光脉冲遵循 prefers-reduced-motion 自动静止。',
-      textEn: 'Maintains aria-expanded and aria-controls linked to the role="region" panel; shimmer motion disables automatically under prefers-reduced-motion.',
+      text: '折叠按钮维护 aria-expanded 与 aria-controls 关联至 role="region" 推理面板，折叠态使用 inert 隔离隐藏焦点，运行中步骤标注 aria-current="step" 并礼貌播报活跃/失败状态；微光与折叠过渡遵循 prefers-reduced-motion。',
+      textEn: 'Links aria-expanded and aria-controls to the role="region" panel, sets inert while collapsed, marks active steps with aria-current="step", politely announces running/error updates, and respects prefers-reduced-motion.',
     },
     {
       topic: 'limitation',
@@ -591,14 +591,14 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
     {
       topic: 'keyboard',
       source: 'radish',
-      text: '待审批状态下卡片可聚焦，按 Cmd / Ctrl + Enter 触发批准；展开剩余任务、查看详情与批准/取消按钮均支持键盘操作。',
-      textEn: 'Pending cards are focusable and trigger onApprove on Cmd/Ctrl+Enter; checklist expansion, detail toggles, and action buttons are keyboard accessible.',
+      text: '待审批状态下卡片可聚焦，按 Cmd / Ctrl + Enter 触发批准；审批完成底栏移除时自动将焦点承接回卡片，展开任务、查看详情与审批按钮均支持键盘操作。',
+      textEn: 'Pending cards are focusable and trigger onApprove on Cmd/Ctrl+Enter; once resolved and action buttons unmount, focus safely moves to the card, and all toggles and actions remain keyboard accessible.',
     },
     {
       topic: 'aria',
       source: 'radish',
-      text: '主标题居左、StatusBadge 居右满足 DR-12，待办进度使用等宽数字，任务展开按钮维护 aria-expanded。',
-      textEn: 'Pairs leading title with trailing StatusBadge per DR-12, formats task counts with tabular-nums, and exposes aria-expanded on the task toggle.',
+      text: '主标题居左、StatusBadge 居右满足 DR-12，待办进度使用等宽数字；任务折叠与详情按钮均维护 aria-expanded / aria-controls，进行中任务标注 aria-current="step" 且状态变化礼貌播报。',
+      textEn: 'Pairs leading title with trailing StatusBadge per DR-12, formats counts with tabular-nums, exposes aria-expanded / aria-controls on checklist and details toggles, marks running tasks with aria-current="step", and politely announces status changes.',
     },
     {
       topic: 'limitation',

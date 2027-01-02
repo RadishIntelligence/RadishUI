@@ -1,5 +1,5 @@
 import { Children, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { useRadishConfig } from './ConfigProvider';
+import { enUS, useRadishConfig, zhCN } from './ConfigProvider';
 import { ArrowDownIcon } from './Icons';
 import { isNearScrollBottom } from './agentLogic';
 
@@ -82,8 +82,9 @@ export function Conversation({
   style,
 }: ConversationProps) {
   const { locale } = useRadishConfig();
-  const isEnglish = locale.typography.copy === 'Copy';
+  const agentLocale = locale.agent ?? (locale.code === 'en' ? enUS.agent : zhCN.agent);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef(true);
   const [showJump, setShowJump] = useState(false);
 
@@ -116,15 +117,30 @@ export function Conversation({
     }
   }, [autoFollow, count, isEmpty, scrollToBottom, syncScrollState]);
 
-  const resolvedLabel = label ?? (isEnglish ? 'Conversation' : '对话消息流');
-  const resolvedJump = scrollToBottomLabel ?? (isEnglish ? 'Back to latest' : '回到底部');
+  useEffect(() => {
+    if (!autoFollow || isEmpty) return;
+    const listEl = listRef.current;
+    if (!listEl || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (pinnedRef.current) {
+        scrollToBottom(false);
+      } else {
+        syncScrollState();
+      }
+    });
+    observer.observe(listEl);
+    return () => observer.disconnect();
+  }, [autoFollow, isEmpty, scrollToBottom, syncScrollState]);
+
+  const resolvedLabel = label ?? agentLocale.conversationLabel;
+  const resolvedJump = scrollToBottomLabel ?? agentLocale.scrollToBottom;
 
   return <div className={`rd-conversation ${className}`.trim()} style={style}>
     <div
       ref={viewportRef}
       role="log"
       aria-live="polite"
-      aria-relevant="additions text"
+      aria-relevant="additions"
       aria-label={resolvedLabel}
       tabIndex={0}
       className="rd-conversation__viewport"
@@ -132,7 +148,7 @@ export function Conversation({
       {isEmpty ? (
         empty ? <div className="rd-conversation__empty">{empty}</div> : null
       ) : (
-        <div className="rd-conversation__list">{children}</div>
+        <div ref={listRef} className="rd-conversation__list">{children}</div>
       )}
     </div>
     {autoFollow && showJump && !isEmpty && <button

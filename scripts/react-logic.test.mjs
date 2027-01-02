@@ -40,9 +40,12 @@ import {
   stepResizableSize,
 } from '../packages/react/src/resizableLogic.ts';
 import {
+  computeAutoTextareaHeight,
   filterPromptCommands,
   isNearScrollBottom,
+  resolveReasoningAutoOpen,
   resolveVisiblePlanTasks,
+  stepPromptCommandIndex,
   summarizePlanTasks,
 } from '../packages/react/src/agentLogic.ts';
 import {
@@ -899,4 +902,39 @@ test('agentLogic filters slash commands, detects scroll pinning, and summarizes 
   assert.equal(folded.hiddenCount, 2);
   assert.deepEqual(folded.visible, [1, 2, 3]);
   assert.deepEqual(resolveVisiblePlanTasks([1, 2, 3, 4, 5], 3, true).visible, [1, 2, 3, 4, 5]);
+
+  // Slash command keyboard stepping (ArrowDown/ArrowUp/Home/End)
+  assert.equal(stepPromptCommandIndex(0, 3, 'ArrowDown'), 1);
+  assert.equal(stepPromptCommandIndex(2, 3, 'ArrowDown'), 0);
+  assert.equal(stepPromptCommandIndex(0, 3, 'ArrowUp'), 2);
+  assert.equal(stepPromptCommandIndex(1, 3, 'Home'), 0);
+  assert.equal(stepPromptCommandIndex(1, 3, 'End'), 2);
+  assert.equal(stepPromptCommandIndex(0, 3, 'Enter'), null);
+  assert.equal(stepPromptCommandIndex(0, 0, 'ArrowDown'), null);
+
+  // Auto-growing textarea height clamping & overflow detection
+  assert.deepEqual(computeAutoTextareaHeight(20, 28, 96), { height: 28, overflow: false });
+  assert.deepEqual(computeAutoTextareaHeight(64, 28, 96), { height: 64, overflow: false });
+  assert.deepEqual(computeAutoTextareaHeight(140, 28, 96), { height: 96, overflow: true });
+  assert.deepEqual(computeAutoTextareaHeight(Number.NaN, 48, 180), { height: 48, overflow: false });
+
+  // ReasoningSteps auto-collapse on done, auto-expand on error, and user/controlled precedence
+  assert.equal(resolveReasoningAutoOpen({
+    prevStatus: 'thinking', nextStatus: 'done', prevHasError: false, hasError: false, userInteracted: false, controlled: false,
+  }), false);
+  assert.equal(resolveReasoningAutoOpen({
+    prevStatus: 'thinking', nextStatus: 'done', prevHasError: false, hasError: true, userInteracted: false, controlled: false,
+  }), true);
+  assert.equal(resolveReasoningAutoOpen({
+    prevStatus: 'thinking', nextStatus: 'thinking', prevHasError: false, hasError: true, userInteracted: false, controlled: false,
+  }), true);
+  assert.equal(resolveReasoningAutoOpen({
+    prevStatus: 'done', nextStatus: 'thinking', prevHasError: false, hasError: false, userInteracted: false, controlled: false,
+  }), true);
+  assert.equal(resolveReasoningAutoOpen({
+    prevStatus: 'thinking', nextStatus: 'done', prevHasError: false, hasError: false, userInteracted: true, controlled: false,
+  }), null);
+  assert.equal(resolveReasoningAutoOpen({
+    prevStatus: 'thinking', nextStatus: 'done', prevHasError: false, hasError: false, userInteracted: false, controlled: true,
+  }), null);
 });

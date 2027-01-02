@@ -272,7 +272,36 @@ test('全部 78 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
     ),
   );
   assert.match(agentHtml, /role="log"/);
+  assert.match(agentHtml, /aria-relevant="additions"/);
   assert.match(agentHtml, /aria-busy="true"/);
   assert.match(agentHtml, /rd-reasoning__duration/);
+  assert.match(agentHtml, /inert=""/);
   assert.match(agentHtml, /rd-plan-card__title/);
+
+  // Verify AI Agent primitives propagate ConfigProvider enUS locale and running step aria-current
+  const agentEnHtml = renderStrict(
+    h(UI.ConfigProvider, { locale: UI.enUS },
+      h(UI.Conversation, null,
+        h(UI.Message, { role: 'assistant' },
+          h(UI.ReasoningSteps, { status: 'thinking', steps: [{ id: '1', title: 'Read catalog', status: 'running' }] }),
+          h(UI.PlanCard, {
+            title: 'Apply theme',
+            status: 'pending',
+            tasks: [{ id: '1', label: 'Switch dark', status: 'running' }],
+            details: h('p', null, 'Details'),
+            onApprove: noop,
+            onReject: noop,
+          }),
+        ),
+      ),
+      h(UI.PromptInput, null),
+    ),
+  );
+  assert.match(agentEnHtml, /aria-label="Conversation"/);
+  assert.match(agentEnHtml, /Reasoning…/);
+  assert.match(agentEnHtml, /aria-current="step"/);
+  assert.match(agentEnHtml, /Awaiting approval/);
+  assert.match(agentEnHtml, /Execution checklist/);
+  assert.match(agentEnHtml, /aria-expanded="false"/);
+  assert.match(agentEnHtml, /aria-label="Send prompt"/);
 });

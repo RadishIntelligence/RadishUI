@@ -145,6 +145,33 @@ export interface RadishLocale {
     add: string;
     remove: (label: string) => string;
   };
+  agent: {
+    promptPlaceholder: string;
+    promptLabel: string;
+    promptSubmit: string;
+    promptStop: string;
+    promptCommandsLabel: string;
+    conversationLabel: string;
+    scrollToBottom: string;
+    reasoningThinking: string;
+    reasoningDone: string;
+    reasoningRunning: (title: string) => string;
+    reasoningFailed: (title: string) => string;
+    planChecklist: string;
+    planShowFewer: string;
+    planMoreSteps: (count: number) => string;
+    planShowDetails: string;
+    planHideDetails: string;
+    planApprove: string;
+    planReject: string;
+    planStatus: {
+      pending: string;
+      approved: string;
+      running: string;
+      done: string;
+      rejected: string;
+    };
+  };
 }
 
 export const zhCN: RadishLocale = {
@@ -289,6 +316,33 @@ export const zhCN: RadishLocale = {
     add: '新增标签页',
     remove: label => `关闭 ${label}`,
   },
+  agent: {
+    promptPlaceholder: '输入指令或问题，输入 / 查看快捷命令…',
+    promptLabel: '指令输入',
+    promptSubmit: '发送指令',
+    promptStop: '停止生成',
+    promptCommandsLabel: '快捷命令',
+    conversationLabel: '对话消息流',
+    scrollToBottom: '回到底部',
+    reasoningThinking: '正在分析…',
+    reasoningDone: '已完成思考',
+    reasoningRunning: title => `正在执行：${title}`,
+    reasoningFailed: title => `步骤失败：${title}`,
+    planChecklist: '执行步骤',
+    planShowFewer: '收起步骤',
+    planMoreSteps: count => `展开其余 ${count} 项`,
+    planShowDetails: '查看详情',
+    planHideDetails: '收起详情',
+    planApprove: '批准执行',
+    planReject: '取消',
+    planStatus: {
+      pending: '待确认',
+      approved: '已批准',
+      running: '执行中',
+      done: '已完成',
+      rejected: '已取消',
+    },
+  },
 };
 
 export const enUS: RadishLocale = {
@@ -432,6 +486,33 @@ export const enUS: RadishLocale = {
   tabs: {
     add: 'Add tab',
     remove: label => `Close ${label}`,
+  },
+  agent: {
+    promptPlaceholder: 'Ask anything, / for commands…',
+    promptLabel: 'Prompt input',
+    promptSubmit: 'Send prompt',
+    promptStop: 'Stop generating',
+    promptCommandsLabel: 'Prompt commands',
+    conversationLabel: 'Conversation',
+    scrollToBottom: 'Back to latest',
+    reasoningThinking: 'Reasoning…',
+    reasoningDone: 'Thought process',
+    reasoningRunning: title => `Running: ${title}`,
+    reasoningFailed: title => `Step failed: ${title}`,
+    planChecklist: 'Execution checklist',
+    planShowFewer: 'Show fewer steps',
+    planMoreSteps: count => `${count} more steps`,
+    planShowDetails: 'View details',
+    planHideDetails: 'Hide details',
+    planApprove: 'Approve',
+    planReject: 'Dismiss',
+    planStatus: {
+      pending: 'Awaiting approval',
+      approved: 'Approved',
+      running: 'Running',
+      done: 'Completed',
+      rejected: 'Dismissed',
+    },
   },
 };
 

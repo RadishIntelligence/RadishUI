@@ -356,6 +356,19 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
   const dock = page.locator('[data-overview-assistant]');
   await expect(dock).toBeVisible();
   const dockInput = dock.getByRole('combobox', { name: '首页组件助手快捷指令输入' });
+  const initialHeight = await dockInput.evaluate(el => el.getBoundingClientRect().height);
+  await dockInput.fill('第一行\n第二行\n第三行');
+  const grownHeight = await dockInput.evaluate(el => el.getBoundingClientRect().height);
+  expect(grownHeight).toBeGreaterThan(initialHeight);
+  await dockInput.fill('/');
+  const cmdMenu = dock.getByRole('listbox', { name: '快捷命令' });
+  await expect(cmdMenu).toBeVisible();
+  await dockInput.press('End');
+  await expect(cmdMenu.getByRole('option').last()).toHaveAttribute('aria-selected', 'true');
+  await dockInput.press('Home');
+  await expect(cmdMenu.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+  await page.locator('h1').first().click();
+  await expect(cmdMenu).toHaveCount(0);
   await dockInput.fill('/th');
   await expect(dock.getByRole('listbox', { name: '快捷命令' })).toBeVisible();
   await dockInput.press('Enter');
@@ -367,16 +380,21 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
   await expect(page.locator('.assistant-split.rd-resizable')).toBeVisible();
   await expect(page.locator('.assistant-canvas .rd-code-block')).toBeVisible();
 
-  // Expand latest ReasoningSteps
-  const lastReasoning = page.locator('.assistant-turn').last().locator('.rd-reasoning__trigger');
+  // Expand latest ReasoningSteps and verify inert toggles cleanly
+  const lastTurn = page.locator('.assistant-turn').last();
+  const lastReasoning = lastTurn.locator('.rd-reasoning__trigger');
+  const lastCollapse = lastTurn.locator('.rd-reasoning__collapse');
   await expect(lastReasoning).toHaveAttribute('aria-expanded', 'false');
+  await expect(lastCollapse).toHaveAttribute('inert', '');
   await lastReasoning.click();
   await expect(lastReasoning).toHaveAttribute('aria-expanded', 'true');
+  await expect(lastCollapse).not.toHaveAttribute('inert', '');
 
-  // Approve theme switch PlanCard and verify real theme & accent update on documentElement
-  const latestPlan = page.locator('.assistant-turn').last().locator('.rd-plan-card');
+  // Approve theme switch PlanCard and verify real theme update + focus recovery onto card
+  const latestPlan = lastTurn.locator('.rd-plan-card');
   await latestPlan.getByRole('button', { name: /批准执行/ }).click();
   await expect(latestPlan).toHaveAttribute('data-status', 'done');
+  await expect(latestPlan).toBeFocused();
   await expect(page.locator('html')).toHaveAttribute('data-rd-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-rd-accent', 'cobalt');
 

@@ -74,3 +74,55 @@ export function resolveVisiblePlanTasks<T>(
     hiddenCount: tasks.length - limit,
   };
 }
+
+export function stepPromptCommandIndex(
+  current: number,
+  total: number,
+  key: string,
+): number | null {
+  if (total <= 0) return null;
+  const safe = Math.min(Math.max(0, Math.floor(current)), total - 1);
+  if (key === 'ArrowDown') return (safe + 1) % total;
+  if (key === 'ArrowUp') return (safe - 1 + total) % total;
+  if (key === 'Home') return 0;
+  if (key === 'End') return total - 1;
+  return null;
+}
+
+export function computeAutoTextareaHeight(
+  scrollHeight: number,
+  minHeight: number,
+  maxHeight: number,
+): { height: number; overflow: boolean } {
+  const safeMin = Number.isFinite(minHeight) && minHeight > 0 ? minHeight : 28;
+  const safeMax = Number.isFinite(maxHeight) && maxHeight >= safeMin ? maxHeight : safeMin;
+  if (!Number.isFinite(scrollHeight) || scrollHeight <= 0) {
+    return { height: safeMin, overflow: false };
+  }
+  const height = Math.min(Math.max(scrollHeight, safeMin), safeMax);
+  return { height, overflow: scrollHeight > safeMax + 1 };
+}
+
+export interface ReasoningAutoOpenInput {
+  prevStatus: 'thinking' | 'done';
+  nextStatus: 'thinking' | 'done';
+  prevHasError: boolean;
+  hasError: boolean;
+  userInteracted: boolean;
+  controlled: boolean;
+}
+
+export function resolveReasoningAutoOpen({
+  prevStatus,
+  nextStatus,
+  prevHasError,
+  hasError,
+  userInteracted,
+  controlled,
+}: ReasoningAutoOpenInput): boolean | null {
+  if (controlled || userInteracted) return null;
+  if (!prevHasError && hasError) return true;
+  if (prevStatus === 'thinking' && nextStatus === 'done' && !hasError) return false;
+  if (prevStatus === 'done' && nextStatus === 'thinking') return true;
+  return null;
+}

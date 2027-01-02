@@ -134,7 +134,16 @@
 }
 
 /* ReasoningSteps */
-.rd-reasoning { display: grid; gap: 6px; min-width: 0; }
+.rd-reasoning { display: grid; gap: 0; min-width: 0; }
+.rd-reasoning__collapse {
+  display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: 0;
+  transition:
+    grid-template-rows var(--rd-motion-base) var(--rd-ease-enter),
+    opacity var(--rd-motion-fast) var(--rd-ease-enter),
+    margin-top var(--rd-motion-fast) var(--rd-ease-enter);
+}
+.rd-reasoning__collapse[data-open] { grid-template-rows: 1fr; opacity: 1; margin-top: 6px; }
+.rd-reasoning__collapse-inner { min-height: 0; overflow: hidden; }
 .rd-reasoning__trigger {
   display: inline-flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%;
   padding: 4px 10px 4px 8px; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-pill);

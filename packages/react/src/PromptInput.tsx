@@ -1,8 +1,16 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { useRadishConfig } from './ConfigProvider';
+import {
+  useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
+  type KeyboardEvent, type MouseEvent, type ReactNode,
+} from 'react';
+import { enUS, useRadishConfig, zhCN } from './ConfigProvider';
 import { ArrowUpIcon, SquareIcon } from './Icons';
 import { Kbd } from './Kbd';
-import { filterPromptCommands, type PromptCommandItem } from './agentLogic';
+import {
+  computeAutoTextareaHeight, filterPromptCommands, stepPromptCommandIndex,
+  type PromptCommandItem,
+} from './agentLogic';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export type PromptCommand = PromptCommandItem;
 export type PromptInputVariant = 'pill' | 'panel';
@@ -67,10 +75,11 @@ export function PromptInput({
   className = '',
 }: PromptInputProps) {
   const { locale } = useRadishConfig();
-  const isEnglish = locale.typography.copy === 'Copy';
+  const agentLocale = locale.agent ?? (locale.code === 'en' ? enUS.agent : zhCN.agent);
   const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const [highlighted, setHighlighted] = useState(0);
   const [dismissedQuery, setDismissedQuery] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listId = useId();
 
@@ -81,6 +90,33 @@ export function PromptInput({
   const commandState = useMemo(() => filterPromptCommands(commands, current), [commands, current]);
   const menuOpen = !disabled && commandState.active && commandState.items.length > 0 && dismissedQuery !== current;
   const safeHighlighted = menuOpen ? Math.min(highlighted, commandState.items.length - 1) : 0;
+
+  useIsomorphicLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    const fallbackMin = variant === 'panel' ? 48 : 28;
+    const fallbackMax = variant === 'panel' ? 180 : 96;
+    const styles = typeof window !== 'undefined' ? window.getComputedStyle(el) : null;
+    const parsedMin = styles ? Number.parseFloat(styles.minHeight) : Number.NaN;
+    const parsedMax = styles ? Number.parseFloat(styles.maxHeight) : Number.NaN;
+    const minHeight = Number.isFinite(parsedMin) && parsedMin > 0 ? parsedMin : fallbackMin;
+    const maxHeight = Number.isFinite(parsedMax) && parsedMax >= minHeight ? parsedMax : fallbackMax;
+    el.style.height = 'auto';
+    const { height, overflow } = computeAutoTextareaHeight(el.scrollHeight, minHeight, maxHeight);
+    el.style.height = `${height}px`;
+    el.style.overflowY = overflow ? 'auto' : 'hidden';
+  }, [current, variant]);
+
+  useEffect(() => {
+    if (!menuOpen || typeof document === 'undefined') return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setDismissedQuery(current);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [menuOpen, current]);
 
   function setValue(next: string) {
     if (value === undefined) setUncontrolled(next);
@@ -108,14 +144,10 @@ export function PromptInput({
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (menuOpen) {
-      if (event.key === 'ArrowDown') {
+      const nextIndex = stepPromptCommandIndex(safeHighlighted, commandState.items.length, event.key);
+      if (nextIndex !== null) {
         event.preventDefault();
-        setHighlighted(prev => (prev + 1) % commandState.items.length);
-        return;
-      }
-      if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        setHighlighted(prev => (prev - 1 + commandState.items.length) % commandState.items.length);
+        setHighlighted(nextIndex);
         return;
       }
       if (event.key === 'Enter' || event.key === 'Tab') {
@@ -136,10 +168,18 @@ export function PromptInput({
     }
   }
 
-  const resolvedPlaceholder = placeholder ?? (isEnglish ? 'Ask anything, / for commands…' : '输入指令或问题，输入 / 查看快捷命令…');
-  const resolvedLabel = label ?? (isEnglish ? 'Prompt input' : '指令输入');
-  const resolvedSubmit = submitLabel ?? (isEnglish ? 'Send prompt' : '发送指令');
-  const resolvedStop = stopLabel ?? (isEnglish ? 'Stop generating' : '停止生成');
+  function handleSurfaceClick(event: MouseEvent<HTMLDivElement>) {
+    if (disabled) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button, a, input, select, textarea, [role="button"], [role="option"]')) return;
+    if (typeof window !== 'undefined' && window.getSelection()?.type === 'Range') return;
+    inputRef.current?.focus();
+  }
+
+  const resolvedPlaceholder = placeholder ?? agentLocale.promptPlaceholder;
+  const resolvedLabel = label ?? agentLocale.promptLabel;
+  const resolvedSubmit = submitLabel ?? agentLocale.promptSubmit;
+  const resolvedStop = stopLabel ?? agentLocale.promptStop;
 
   const actionButton = streaming
     ? <button
@@ -161,13 +201,14 @@ export function PromptInput({
     </button>;
 
   return <div
+    ref={rootRef}
     className={`rd-prompt-input rd-prompt-input--${variant} ${className}`.trim()}
     data-disabled={disabled ? '' : undefined}
     data-streaming={streaming ? '' : undefined}>
     {menuOpen && <div
       id={listId}
       role="listbox"
-      aria-label={isEnglish ? 'Prompt commands' : '快捷命令'}
+      aria-label={agentLocale.promptCommandsLabel}
       className="rd-prompt-input__menu">
       {commandState.items.map((command, index) => <button
         key={command.id}
@@ -186,7 +227,7 @@ export function PromptInput({
         {command.shortcut && <Kbd size="sm">{command.shortcut}</Kbd>}
       </button>)}
     </div>}
-    <div className="rd-prompt-input__surface">
+    <div className="rd-prompt-input__surface" onClick={handleSurfaceClick}>
       <div className="rd-prompt-input__row">
         {badge && <span className="rd-prompt-input__badge">{badge}</span>}
         {leading && <span className="rd-prompt-input__slot">{leading}</span>}
