@@ -32,7 +32,7 @@ test('真实页面采用深化：Badge、ScrollArea、Statistic、Typography、T
   await expect(page.locator('.changelog-timeline.rd-timeline')).toBeVisible();
   await expect(page.locator('.changelog-timeline .rd-timeline__item')).toHaveCount(5);
   await expect(page.locator('.changelog-pagination .rd-pagination')).toBeVisible();
-  await expect(page.locator('.changelog-pagination .rd-pagination__summary')).toHaveText('共 18 条记录');
+  await expect(page.locator('.changelog-pagination .rd-pagination__summary')).toHaveText('共 19 条记录');
   await expect(page.locator('.changelog-note.rd-typography-paragraph')).toBeVisible();
   const changelogText = await page.locator('.changelog-timeline').innerText();
   expect(changelogText).not.toMatch(/F-04|F-05|P5-⑧|DR-18/);

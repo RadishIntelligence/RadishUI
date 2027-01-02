@@ -136,7 +136,7 @@ npx radish-ui-audit \
   --themes light,dark
 ```
 
-脚本自动核查以下 8 项并在发现异常时输出具体 DOM 选择器与实测像素值（传 `--strict` 可将 `WARN` 一并转为非零退出；组件展示画廊等有意陈列多变体的局部容器可标记 `data-rd-audit-ignore` 豁免）：
+脚本自动核查以下 9 项并在发现异常时输出具体 DOM 选择器与实测像素值（传 `--strict` 可将 `WARN` 一并转为非零退出；组件展示画廊等有意陈列多变体的局部容器可标记 `data-rd-audit-ignore` 豁免）：
 
 1. **页面横向溢出（`layout-overflow`）**：`scrollWidth > innerWidth + 1`。
 2. **DR-17 同排控件高度对齐（`DR-17/toolbar-height-mismatch`）**：同一水平行内相邻 `.rd-toggle-group` / `.rd-tabs-list` / `.rd-input` / `.rd-input-group` / `.rd-select` / `.rd-button` 高度差超出容差。
@@ -146,5 +146,6 @@ npx radish-ui-audit \
 6. **DR-02 单区域多主按钮（`DR-02/multiple-primary-actions`）**：同一工具栏、卡片或弹层底栏内并排出现 `≥ 2` 个可见 `.rd-button--primary`。
 7. **DR-06 卡片套卡片（`DR-06/nested-card`）**：可见 `.rd-card` 嵌套在另一个可见 `.rd-card` 内部。
 8. **文字意外裁切（`layout/text-clipped`）**：标题、按钮或标签内容横向溢出容器（`scrollWidth > clientWidth + 2`）且被 `overflow: hidden / clip` 截断而未配置省略号。
+9. **控件实测对比度（`color/low-contrast-control`）**：非禁用 `.rd-button` / `.rd-tag` / `.rd-badge` 合成实际背景后的实测 WCAG 2.1 对比度低于 AA 门槛（正文 `4.5:1`，大号 `3.0:1`），自动拦截未分层 CSS 复位覆盖 `@layer radish` 导致的深底深字等问题。
 
 核查通过并对照第 2 步数据盘点清单确认无误后，清理自启的本地预览进程，再交付变更结果。

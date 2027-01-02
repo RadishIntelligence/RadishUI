@@ -393,7 +393,16 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
   await page.locator('[data-playground="plan-card"]').getByRole('button', { name: /批准执行/ }).click();
   await expect(page.locator('[data-playground="plan-card"] .doc-playground__code')).toContainText('status="done"');
 
-  // 5. Verify 9th official pattern ai-agent-workspace
+  // 5. Verify 9th official pattern ai-agent-workspace & newly added core Playgrounds (scroll-area, toast, select)
+  await page.goto('/#/components/scroll-area');
+  const saPg = page.locator('[data-playground="scroll-area"]');
+  await expect(saPg).toBeVisible();
+  await expect(saPg.locator('.doc-playground__code')).toContainText('fade');
+  await page.goto('/#/components/toast');
+  const toastPg = page.locator('[data-playground="toast"]');
+  await expect(toastPg).toBeVisible();
+  await expect(toastPg.locator('.doc-playground__code')).toContainText('toast.promise');
+
   await page.goto('/#/patterns/ai-agent-workspace');
   const aiPattern = page.locator('[data-pattern="ai-agent-workspace"]');
   await expect(aiPattern).toBeVisible();
@@ -408,6 +417,7 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
     await page.waitForTimeout(100);
     for (const theme of ['light', 'dark']) {
       await page.evaluate(mode => { document.documentElement.dataset.rdTheme = mode; }, theme);
+      await page.waitForTimeout(220);
       const findings = (await auditPage(page)).filter(item => item.rule !== 'Q05/min-font-size');
       expect(findings, `${route} (${theme} 1440x900) geometry audit`).toEqual([]);
       if (route === '/#/overview' && theme === 'light') {
@@ -438,6 +448,7 @@ test('随包 radish-ui-audit 几何体检：检出多主按钮、卡片嵌套、
     </section>
     <h3 class="rd-card__title" style="width:72px;white-space:nowrap;overflow:hidden;font-size:16px">这是一段没有省略号会被直接截断的长标题</h3>
     <h3 class="rd-card__title" style="width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px">这是一段配置了省略号的正常截断标题</h3>
+    <a class="rd-button rd-button--primary" style="display:inline-flex;align-items:center;height:34px;padding:0 12px;background:#157A5B;color:#111C18;margin-top:12px">深底深字误覆盖</a>
     <div data-rd-audit-ignore>
       <div class="rd-dialog__footer" style="display:flex;gap:8px">
         <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px">豁免按钮一</button>
@@ -452,22 +463,26 @@ test('随包 radish-ui-audit 几何体检：检出多主按钮、卡片嵌套、
   expect(rules).toContain('DR-02/multiple-primary-actions');
   expect(rules).toContain('DR-06/nested-card');
   expect(rules).toContain('layout/text-clipped');
+  expect(rules).toContain('color/low-contrast-control');
   expect(findings.filter((item) => item.rule === 'DR-02/multiple-primary-actions')).toHaveLength(1);
   expect(findings.filter((item) => item.rule === 'DR-06/nested-card')).toHaveLength(1);
+  const contrastFinding = findings.find((item) => item.rule === 'color/low-contrast-control');
+  expect(contrastFinding?.severity).toBe('error');
+  expect(contrastFinding?.message).toContain('深底深字误覆盖');
   const clipFinding = findings.find((item) => item.rule === 'layout/text-clipped');
   expect(clipFinding?.message).toContain('没有省略号');
   expect(clipFinding?.message).not.toContain('配置了省略号');
 
   // Clean layout with separate regions each having a single primary button produces 0 findings
-  await page.setContent(`<!doctype html><html><body style="margin:24px;font:14px/1.4 sans-serif">
+  await page.setContent(`<!doctype html><html><body style="margin:24px;font:14px/1.4 sans-serif;background:#fff;color:#111C18">
     <header style="display:flex;gap:8px;margin-bottom:24px">
-      <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px">新建</button>
-      <button class="rd-button rd-button--ghost" style="height:34px;padding:0 12px">导出</button>
+      <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px;background:#157A5B;color:#FFFFFF">新建</button>
+      <button class="rd-button rd-button--ghost" style="height:34px;padding:0 12px;background:transparent;color:#52625B">导出</button>
     </header>
     <section class="rd-card" style="padding:16px">
       <h3 style="margin:0;font-size:16px">资源总览</h3>
       <footer class="rd-card__footer" style="margin-top:12px">
-        <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px">保存</button>
+        <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px;background:#157A5B;color:#FFFFFF">保存</button>
       </footer>
     </section>
   </body></html>`);

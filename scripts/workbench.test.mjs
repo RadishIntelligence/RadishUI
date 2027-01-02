@@ -110,7 +110,7 @@ test('changelog records stay sorted and link to existing pages', () => {
   assert.equal(new Set(dates).size, dates.length, '变更记录日期不重复');
   const standaloneHrefs = new Set([
     '#/overview', '#/catalog', '#/playground', '#/patterns', '#/platforms',
-    '#/changelog', '#/resources', '#/settings', '#/document', '#/foundations', '#/search',
+    '#/changelog', '#/resources', '#/settings', '#/document', '#/foundations', '#/search', '#/assistant',
   ]);
   for (const entry of changelog) {
     assert.match(entry.date, /^\d{4}-\d{2}-\d{2}$/, entry.date);
@@ -124,6 +124,8 @@ test('changelog records stay sorted and link to existing pages', () => {
         const component = componentCatalog.find(entry => entry.id === parts[1]);
         assert.ok(component?.detail, `${entry.date} 链接到未迁移组件：${item.href}`);
         if (parts[2] !== undefined) assert.match(parts[2], /^doc-[a-z-]+$/, item.href);
+      } else if (parts[0] === 'patterns' && parts[1]) {
+        assert.ok(patternCatalog.some(pattern => pattern.id === parts[1]), `${entry.date} 链接到未知模式：${item.href}`);
       } else {
         assert.ok(standaloneHrefs.has(item.href), `${entry.date} 链接目标不存在：${item.href}`);
       }

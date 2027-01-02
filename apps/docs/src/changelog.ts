@@ -29,6 +29,51 @@ export interface ChangelogEntry {
  */
 export const changelog: readonly ChangelogEntry[] = [
   {
+    date: '2027-01-02',
+    kind: 'components',
+    title: {
+      zh: 'AI Agent 纯 UI 原语、微交互精修、随包 Skill / 体检 CLI 与级联层加固',
+      en: 'AI Agent UI primitives, micro-interaction polish, bundled Skill / audit CLI & cascade-layer hardening',
+    },
+    items: [
+      {
+        zh: '新增 CodeBlock（零高亮器 Diff / 行号 / 折叠 / 复制）、Resizable（可拖拽分栏与键盘步进）'
+          + '及 4 项纯 UI AI Agent 原语（PromptInput、Conversation / Message、ReasoningSteps、PlanCard），'
+          + '均接入展示站 #/assistant 组件助手工作台与首页快捷入口并晋级 stable（目录增至 78 项：63 内部稳定 / 15 预览）。',
+        en: 'Added CodeBlock (zero-highlighter diff, line numbers, collapse, copy), Resizable (pointer and keyboard split panes), '
+          + 'and 4 pure-UI AI Agent primitives (PromptInput, Conversation/Message, ReasoningSteps, PlanCard), '
+          + 'adopted in the #/assistant workbench and overview quick dock and promoted to stable (78 entries: 63 stable / 15 preview).',
+        href: '#/assistant',
+      },
+      {
+        zh: '精修全站同心圆角、微压阻尼、双层图标叠化（.rd-icon-swap）、Toast 纵深堆叠与 toast.promise() 异步流转、'
+          + 'ScrollArea 边缘渐隐遮罩（fade）与 Upload 拖入纹理反馈；修复 6 处未定义样式 token，'
+          + '并在组件包样式入口前置声明 @layer reset, base, radish;，根治未分层全局复位覆盖按钮链接颜色与字重问题。',
+        en: 'Polished concentric radii, damped press feedback, dual-layer icon swaps (.rd-icon-swap), stacked Toast depth '
+          + 'with toast.promise(), ScrollArea edge fade masks, and Upload drag feedback; fixed 6 undefined CSS tokens '
+          + 'and prepended @layer reset, base, radish; so element resets never clobber component styles.',
+        href: '#/components/toast',
+      },
+      {
+        zh: '模式目录扩充至 9 项（新增 ai-agent-workspace 协同与审批工作台），交互式 Props Playground 扩充至 58 项'
+          + '（覆盖全部 15 项预览组件、4 项 AI 原语与 12 项高频核心组件）；'
+          + '随包提供离线 llms.txt、skills/radish-ui/SKILL.md 与内置 9 项规则（含实测 WCAG 对比度检查）的 radish-ui-audit CLI。',
+        en: 'Expanded patterns to 9 scenarios (adding ai-agent-workspace) and interactive Props Playgrounds to 58 entries '
+          + '(covering all 15 preview components, 4 AI primitives, and 12 core components); '
+          + 'bundled offline llms.txt, skills/radish-ui/SKILL.md, and the 9-rule radish-ui-audit CLI with rendered WCAG contrast auditing.',
+        href: '#/patterns/ai-agent-workspace',
+      },
+      {
+        zh: '展示站接入 Phase 2 精选品牌素材（英文 OG 同步、10B 动效标本、10C/10C-states 独立状态插画与 06CD 错误分流），'
+          + '补齐 Chrome 159 原生 200% 整页缩放实测（81/81）并加固浮层可用高度滚动约束，视觉回归基线扩展至 8 代表页 / 32 份标本。',
+        en: 'Integrated Phase 2 showcase brand assets (English OG sync, 10B motion specimens, 10C state illustrations, and 06CD error splitting), '
+          + 'passed native Chrome 159 200% zoom testing (81/81) with viewport-clamped popovers, '
+          + 'and expanded visual baselines to 8 pages / 32 specimens.',
+        href: '#/foundations',
+      },
+    ],
+  },
+  {
     date: '2026-12-31',
     kind: 'components',
     title: {

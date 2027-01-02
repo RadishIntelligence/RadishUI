@@ -399,7 +399,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 155 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 156 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('4 个结果');
@@ -449,20 +449,20 @@ test('变更记录页展示当前版本并链接到组件页', async ({ page }) 
   await expect(releaseLink).toBeFocused();
   const entries = page.locator('.changelog-entry');
   await expect(entries).toHaveCount(5);
-  await expect(entries.first()).toContainText('2026-12-31');
+  await expect(entries.first()).toContainText('2027-01-02');
   const pagination = page.locator('.changelog-pagination .rd-pagination');
   await expect(pagination).toBeVisible();
-  await expect(pagination.locator('.rd-pagination__summary')).toHaveText('共 18 条记录');
+  await expect(pagination.locator('.rd-pagination__summary')).toHaveText('共 19 条记录');
   await pagination.getByRole('button', { name: '第 2 页' }).click();
   await expect(entries).toHaveCount(5);
-  await expect(entries.first()).toContainText('2026-12-22');
+  await expect(entries.first()).toContainText('2026-12-23');
   await pagination.getByRole('button', { name: '第 4 页' }).click();
-  await expect(entries).toHaveCount(3);
+  await expect(entries).toHaveCount(4);
   await expect(entries.last()).toContainText('2026-11-17');
   await pagination.getByRole('combobox', { name: '每页条数' }).click();
   await page.getByRole('option', { name: '10 条/页' }).click();
   await expect(entries).toHaveCount(10);
-  await expect(entries.first()).toContainText('2026-12-31');
+  await expect(entries.first()).toContainText('2027-01-02');
   const componentLink = page.locator('.changelog-entry a[href="#/components/data-table"]').first();
   await expect(componentLink).toBeVisible();
   await componentLink.click();
@@ -822,7 +822,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('155 entries');
+  await expect(page.locator('.search-count')).toHaveText('156 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(6);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();

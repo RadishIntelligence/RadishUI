@@ -14,6 +14,8 @@ export const representativePages = [
   { id: 'foundations', route: '#/foundations', readySelector: '#brand-palette' },
   { id: 'catalog', route: '#/catalog', readySelector: '.catalog-card__thumb' },
   { id: 'patterns', route: '#/patterns', readySelector: '.pattern-card__thumb' },
+  { id: 'pattern-ai-agent', route: '#/patterns/ai-agent-workspace', readySelector: '[data-pattern="ai-agent-workspace"]' },
+  { id: 'assistant', route: '#/assistant', readySelector: '[data-assistant-workbench]' },
   { id: 'resources', route: '#/resources', readySelector: '.resource-table' },
   { id: 'component-data-table', route: '#/components/data-table', readySelector: '[data-component="data-table"] .rd-datatable' },
 ];

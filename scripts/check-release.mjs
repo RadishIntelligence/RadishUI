@@ -112,6 +112,7 @@ for (const name of distJsFiles) {
 assert(totalJsBytes < 450000, `JS 产物总大小大于预期（${totalJsBytes} B），可能误打包依赖`);
 const styles = read('packages/react/dist/styles.css');
 assert.equal(styles.split('\n').find((line) => line.trim()).trim(), "@import '@radishintelligence/radish-ui-tokens/tokens.css';");
+assert(styles.includes('@layer reset, base, radish;'), 'dist/styles.css 必须前置声明 @layer reset, base, radish; 防止复位层覆盖组件');
 assert(styles.includes('@layer radish {'), 'dist/styles.css 必须将组件样式收敛在 @layer radish 内');
 assert(read('packages/tokens/dist/tokens.css').includes('--rd-action-primary'));
 assert(existsSync(resolve(root, 'packages/react/dist/index.d.ts')));

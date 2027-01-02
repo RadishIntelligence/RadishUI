@@ -388,6 +388,92 @@ export async function auditPage(page) {
       });
     }
 
+    // 9. WCAG 2.1 AA rendered contrast check for buttons, tags, and status badges
+    const parseColor = (raw) => {
+      if (!raw || raw === 'transparent') return null;
+      const rgb = raw.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)/i);
+      if (rgb) {
+        const aRaw = rgb[4];
+        const a = aRaw === undefined ? 1 : aRaw.endsWith('%') ? parseFloat(aRaw) / 100 : parseFloat(aRaw);
+        return [parseFloat(rgb[1]), parseFloat(rgb[2]), parseFloat(rgb[3]), Number.isFinite(a) ? a : 1];
+      }
+      const srgb = raw.match(/color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)/i);
+      if (srgb) {
+        const aRaw = srgb[4];
+        const a = aRaw === undefined ? 1 : aRaw.endsWith('%') ? parseFloat(aRaw) / 100 : parseFloat(aRaw);
+        return [parseFloat(srgb[1]) * 255, parseFloat(srgb[2]) * 255, parseFloat(srgb[3]) * 255, Number.isFinite(a) ? a : 1];
+      }
+      return null;
+    };
+    const compositeOver = (fg, bg) => {
+      const a = fg[3];
+      return [
+        fg[0] * a + bg[0] * (1 - a),
+        fg[1] * a + bg[1] * (1 - a),
+        fg[2] * a + bg[2] * (1 - a),
+        1,
+      ];
+    };
+    const resolveEffectiveBg = (el) => {
+      const layers = [];
+      let cur = el;
+      while (cur) {
+        const c = parseColor(getComputedStyle(cur).backgroundColor);
+        if (c && c[3] > 0.001) {
+          layers.push(c);
+          if (c[3] >= 0.999) break;
+        }
+        cur = cur.parentElement;
+      }
+      const isDark = document.documentElement.dataset.rdTheme === 'dark';
+      let base = isDark ? [13, 17, 16, 1] : [255, 255, 255, 1];
+      for (let i = layers.length - 1; i >= 0; i -= 1) {
+        base = compositeOver(layers[i], base);
+      }
+      return base;
+    };
+    const relLuminance = ([r, g, b]) => {
+      const ch = [r, g, b].map((v) => {
+        const s = Math.max(0, Math.min(255, v)) / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    };
+    const contrastRatio = (c1, c2) => {
+      const l1 = relLuminance(c1);
+      const l2 = relLuminance(c2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+
+    const lowContrastSamples = [];
+    for (const el of document.querySelectorAll('.rd-button, .rd-tag, .rd-badge')) {
+      if (!isVisible(el)) continue;
+      if (el.matches(':disabled, [aria-disabled="true"]')) continue;
+      if (!(el.innerText || '').trim()) continue;
+      const style = getComputedStyle(el);
+      if (Number(style.opacity) < 0.9) continue;
+      const fgRaw = parseColor(style.color);
+      if (!fgRaw) continue;
+      const bg = resolveEffectiveBg(el);
+      const fg = fgRaw[3] < 0.999 ? compositeOver(fgRaw, bg) : fgRaw;
+      const fontSize = parseFloat(style.fontSize) || 14;
+      const fontWeight = parseInt(style.fontWeight, 10) || 400;
+      const isLarge = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+      const minRatio = isLarge ? 3.0 : 4.5;
+      const ratio = contrastRatio(fg, bg);
+      if (ratio < minRatio) {
+        lowContrastSamples.push(`${describeEl(el)}(${ratio.toFixed(2)}:1<${minRatio}:1)`);
+        if (lowContrastSamples.length >= 5) break;
+      }
+    }
+    if (lowContrastSamples.length > 0) {
+      findings.push({
+        severity: 'error',
+        rule: 'color/low-contrast-control',
+        message: `检测到按钮/标签实测对比度低于 WCAG AA 门槛（常见于未分层 CSS 复位覆盖 @layer radish）: ${lowContrastSamples.join(', ')}`,
+      });
+    }
+
     return findings;
   });
 }
