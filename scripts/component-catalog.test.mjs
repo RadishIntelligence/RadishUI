@@ -36,7 +36,7 @@ test('component status follows real-page adoption', () => {
   // workbench adoption: exclude them so only real site pages (workbench, document,
   // foundations, chrome) decide whether a component is internally stable.
   const sourceDir = new URL('../apps/docs/src/', import.meta.url);
-  const documentationOnly = new Set(['component-pilot-examples.tsx', 'ComponentDetailPage.tsx', 'ComponentPlayground.tsx', 'PlaygroundPage.tsx', 'pattern-examples.tsx', 'PatternsPage.tsx', 'PatternDetailPage.tsx']);
+  const documentationOnly = new Set(['component-pilot-examples.tsx', 'ComponentDetailPage.tsx', 'ComponentPlayground.tsx', 'PlaygroundPage.tsx', 'pattern-examples.tsx', 'pattern-agent-preview.tsx', 'PatternsPage.tsx', 'PatternDetailPage.tsx']);
   const pageImports = new Set();
   for (const file of readdirSync(sourceDir)) {
     if (!file.endsWith('.tsx') || documentationOnly.has(file)) continue;
@@ -59,7 +59,7 @@ test('component status follows real-page adoption', () => {
 });
 
 test('pattern catalog composes stable components and keeps bilingual copy', () => {
-  assert.equal(patternCatalog.length, 8);
+  assert.equal(patternCatalog.length, 9);
   assert.deepEqual(patternCatalog.map(pattern => pattern.id), [
     'resource-browser',
     'settings-form',
@@ -69,6 +69,7 @@ test('pattern catalog composes stable components and keeps bilingual copy', () =
     'inline-draft-safeguard',
     'batch-table-actions',
     'multi-step-wizard',
+    'ai-agent-workspace',
   ]);
   assert.equal(new Set(patternCatalog.map(pattern => pattern.id)).size, patternCatalog.length);
   assert.ok(patternGroups.length >= 3);
@@ -92,7 +93,7 @@ test('pattern catalog composes stable components and keeps bilingual copy', () =
       assert.notEqual(id, pattern.id);
     }
     for (const item of pattern.adoptedIn) {
-      assert.ok(item.href === '#/resources' || item.href === '#/settings' || /^#\/document\/[a-z0-9-]+$/.test(item.href), item.href);
+      assert.ok(item.href === '#/resources' || item.href === '#/settings' || item.href === '#/assistant' || /^#\/document\/[a-z0-9-]+$/.test(item.href), item.href);
     }
     assert.equal(findPattern(pattern.id), pattern);
   }
@@ -111,7 +112,7 @@ test('pattern catalog composes stable components and keeps bilingual copy', () =
   }
 
   const source = readFileSync(new URL('../apps/docs/src/pattern-examples.tsx', import.meta.url), 'utf8');
-  const componentSubparts = new Set(['TabsList', 'TabsContent']);
+  const componentSubparts = new Set(['TabsList', 'TabsContent', 'Message']);
   for (const match of source.matchAll(/import\s+\{([^}]*)\}\s+from\s+'@radishintelligence\/radish-ui-react'/g)) {
     for (const raw of match[1].split(',')) {
       const imported = raw.trim();

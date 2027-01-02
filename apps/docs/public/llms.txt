@@ -8,7 +8,7 @@
 - 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
 - 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。
 - 条目：78 个（60 个组件 + 18 个页面原语）
-- 模式：8
+- 模式：9
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
 
@@ -98,6 +98,14 @@
 - 组合：Steps、Dialog、FormField、Input、Select、TagInput、Checkbox、DescriptionList、Button
 - 采用：资源库 · 分步新建向导（#/resources）
 - 相关模式：新建资源对话框、设置表单
+
+### AI 协同与审批工作台
+
+- 页面：https://ui.radishx.com/#/patterns/ai-agent-workspace
+- 摘要：用 Resizable 双栏组织 AI 对话流与代码画布：整合思考折叠、待审批计划卡、/ 快捷命令输入与 Diff 预览，全链路保持纯 UI 协议与人工确认。
+- 组合：Resizable、Conversation、ReasoningSteps、PlanCard、PromptInput、CodeBlock、Toast、Button
+- 采用：组件助手工作台（#/assistant）
+- 相关模式：破坏性确认、异步加载与异常恢复、资源浏览
 
 ## 操作（Actions）
 

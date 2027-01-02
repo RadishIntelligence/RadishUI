@@ -138,6 +138,25 @@ function renderPatternThumb(id: PatternId): ReactNode {
           <span className="ct-btn ct-btn--primary pt-btn-xs" />
         </div>
       </div>;
+    case 'ai-agent-workspace':
+      return <div className="pt-panel pt-browser">
+        <div className="pt-browser__main">
+          <div className="ct-stack-xs">
+            <span className="ct-chat__msg is-user" />
+            <span className="ct-chat__msg is-ai" />
+          </div>
+          <div className="ct-prompt">
+            <span className="ct-prompt__badge" />
+            <span className="ct-line ct-line--sm" />
+            <span className="ct-prompt__send" />
+          </div>
+        </div>
+        <div className="pt-browser__detail">
+          <span className="ct-line ct-line--sm ct-line--accent" />
+          <span className="ct-line ct-line--lg" />
+          <span className="ct-line ct-line--md" />
+        </div>
+      </div>;
   }
 }
 

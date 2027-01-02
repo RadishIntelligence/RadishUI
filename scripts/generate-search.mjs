@@ -99,6 +99,7 @@ const patternAliases = {
   'inline-draft-safeguard': ['气泡确认', '恢复默认', '草稿', 'popconfirm', 'badge', 'draft', 'reset'],
   'batch-table-actions': ['批量', '勾选', '多选', '操作栏', '列显隐', '日期筛选', 'datatable', 'batch', 'bulk'],
   'multi-step-wizard': ['向导', '多步', '分步', '流程', 'steps', 'wizard', 'stepper'],
+  'ai-agent-workspace': ['ai', 'agent', '助手', '对话', '审批', '思考', '指令', 'assistant', 'prompt', 'plan'],
 };
 
 // Component summaries are behavior prose; add a small explicit set of common Chinese aliases

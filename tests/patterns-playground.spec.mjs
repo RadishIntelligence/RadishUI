@@ -384,10 +384,36 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
   await page.locator('.assistant-preset-chip', { hasText: '/diff button' }).click();
   await expect(page.locator('.assistant-canvas .rd-code-block__stat--add')).toContainText('+3');
 
-  // 4. Verify 4 new AI component detail pages render cleanly as internal stable
+  // 4. Verify 4 new AI component detail pages render cleanly as internal stable with interactive Playgrounds
   for (const id of ['prompt-input', 'conversation', 'reasoning-steps', 'plan-card']) {
     await page.goto(`/#/components/${id}`);
     await expect(page.locator(`.component-doc[data-component="${id}"] .component-doc__status`)).toHaveText('内部稳定');
+    await expect(page.locator(`[data-playground="${id}"]`)).toBeVisible();
+  }
+  await page.locator('[data-playground="plan-card"]').getByRole('button', { name: /批准执行/ }).click();
+  await expect(page.locator('[data-playground="plan-card"] .doc-playground__code')).toContainText('status="done"');
+
+  // 5. Verify 9th official pattern ai-agent-workspace
+  await page.goto('/#/patterns/ai-agent-workspace');
+  const aiPattern = page.locator('[data-pattern="ai-agent-workspace"]');
+  await expect(aiPattern).toBeVisible();
+  await expect(aiPattern.locator('.rd-code-block__stat--add')).toContainText('+1');
+  await aiPattern.locator('.rd-plan-card').getByRole('button', { name: /批准执行/ }).click();
+  await expect(aiPattern.locator('.rd-plan-card')).toHaveAttribute('data-status', 'done');
+
+  // 6. Geometry audit & narrow-viewport check on #/assistant and #/overview (light & dark)
+  for (const route of ['/#/assistant', '/#/overview']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(route);
+    await page.waitForTimeout(100);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(mode => { document.documentElement.dataset.rdTheme = mode; }, theme);
+      const findings = (await auditPage(page)).filter(item => item.rule !== 'Q05/min-font-size');
+      expect(findings, `${route} (${theme} 1440x900) geometry audit`).toEqual([]);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${route} (390x844) horizontal overflow`).toBeLessThanOrEqual(1);
   }
 });
 

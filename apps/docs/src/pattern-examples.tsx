@@ -7,6 +7,7 @@ import {
   type UploadFile,
 } from '@radishintelligence/radish-ui-react';
 import { Search } from 'lucide-react';
+import { AiAgentWorkspacePreview } from './pattern-agent-preview';
 import type { PatternId } from './pattern-catalog';
 
 export interface PatternExample {
@@ -791,6 +792,32 @@ export function MultiStepWizard() {
   </>;
 }`,
       preview: <MultiStepWizardExample />,
+    },
+  ],
+  'ai-agent-workspace': [
+    {
+      id: 'split-approval-workspace',
+      title: '双栏对话、思考折叠与计划审批',
+      titleEn: 'Split conversation, reasoning trace, and plan approval',
+      description: '左侧组合 Conversation、ReasoningSteps、PlanCard 与 PromptInput，右侧以 Resizable 并置 CodeBlock Diff 画布，窄容器自动纵向折叠。',
+      descriptionEn: 'Combines Conversation, ReasoningSteps, PlanCard, and PromptInput on the left with a Resizable CodeBlock diff canvas on the right.',
+      code: `import { Conversation, Message, PlanCard, PromptInput, ReasoningSteps, Resizable, CodeBlock } from '@radishintelligence/radish-ui-react';
+
+export function AiAgentWorkspace() {
+  return (
+    <Resizable
+      defaultSize={58}
+      primary={<Conversation>
+        <Message role="assistant" author="Radish 助手">
+          <ReasoningSteps status="done" duration="0.6s" steps={steps} />
+          <PlanCard title="应用按压阻尼微调" status={status} tasks={tasks} onApprove={approve} />
+        </Message>
+      </Conversation>}
+      secondary={<CodeBlock title="src/Button.tsx" language="diff" diff code={patch} />}
+    />
+  );
+}`,
+      preview: <AiAgentWorkspacePreview />,
     },
   ],
 };

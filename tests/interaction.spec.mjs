@@ -17,8 +17,8 @@ const example = (root, id) => root.locator(`[data-example="${id}"]`);
 test('模式目录、详情深链与窄屏目录', async ({ page }) => {
   await page.goto('/#/patterns');
   await expect(page.getByRole('heading', { level: 1, name: '模式' })).toBeVisible();
-  await expect(page.locator('a.catalog-card[href^="#/patterns/"]')).toHaveCount(8);
-  await expect(page.locator('.pattern-card__thumb')).toHaveCount(8);
+  await expect(page.locator('a.catalog-card[href^="#/patterns/"]')).toHaveCount(9);
+  await expect(page.locator('.pattern-card__thumb')).toHaveCount(9);
   await expect(page.locator('.catalog-group')).toHaveCount(3);
   await expect(page.locator('a.catalog-card[href="#/patterns/resource-browser"]')).toBeVisible();
   const cardLayout = await page.evaluate(() => {
@@ -399,7 +399,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 154 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 155 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('4 个结果');
@@ -822,7 +822,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('154 entries');
+  await expect(page.locator('.search-count')).toHaveText('155 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(6);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();

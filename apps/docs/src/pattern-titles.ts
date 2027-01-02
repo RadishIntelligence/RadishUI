@@ -6,7 +6,8 @@ export type PatternId =
   | 'async-state-recovery'
   | 'inline-draft-safeguard'
   | 'batch-table-actions'
-  | 'multi-step-wizard';
+  | 'multi-step-wizard'
+  | 'ai-agent-workspace';
 
 export interface PatternTitle {
   zh: string;
@@ -23,6 +24,7 @@ export const patternTitles: Record<PatternId, PatternTitle> = {
   'inline-draft-safeguard': { zh: '轻量确认与草稿保护', en: 'Inline safeguard & draft reset' },
   'batch-table-actions': { zh: '批量勾选与筛选操作栏', en: 'Batch table actions' },
   'multi-step-wizard': { zh: '多步表单向导', en: 'Multi-step wizard' },
+  'ai-agent-workspace': { zh: 'AI 协同与审批工作台', en: 'AI agent workspace' },
 };
 
 export function findPatternTitle(id: string) {

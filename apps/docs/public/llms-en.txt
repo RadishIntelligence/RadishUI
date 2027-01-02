@@ -8,7 +8,7 @@
 - Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
 - Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
 - Entries: 78 (60 components + 18 page primitives)
-- Patterns: 8
+- Patterns: 9
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
 
@@ -98,6 +98,14 @@ Follow these rules when composing pages with RadishUI so generated screens stay 
 - Composition: Steps, Dialog, FormField, Input, Select, TagInput, Checkbox, DescriptionList, Button
 - Adopted in: Resources · Guided create wizard (#/resources)
 - Related patterns: Create-resource dialog, Settings form
+
+### AI agent workspace
+
+- Page: https://ui.radishx.com/#/patterns/ai-agent-workspace
+- Summary: Pair an AI conversation pane with a live code canvas via Resizable, combining collapsible reasoning traces, approval plan cards, / slash commands, and diff previews without coupling to any LLM runtime.
+- Composition: Resizable, Conversation, ReasoningSteps, PlanCard, PromptInput, CodeBlock, Toast, Button
+- Adopted in: Component assistant (#/assistant)
+- Related patterns: Destructive confirmation, Async loading & recovery, Resource browser
 
 ## Actions
 

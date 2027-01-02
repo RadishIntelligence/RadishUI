@@ -115,6 +115,15 @@ description: >-
 - **禁止**在产品页面 CSS 中覆写 `.rd-button` / `.rd-input` / `.rd-toggle-group` 的 `height`、`padding`、`font-size` 或 `--rd-control-height`、`--rd-segmented-*`。
 - 显式区分加载、空态与错误（`Spin` / `Skeleton` / `Empty` / `Result` / `InlineAlert`），不把请求失败伪装成空列表；剪贴板复制等操作用 `toast()` 同时覆盖成功与失败分支。
 
+### 附加范式 · AI Agent 协同与审批工作台
+
+构建 AI 助手、建模助手或人机协同工作台时，优先复用 RadishUI 的纯 UI 原语组合（零模型 SDK 与运行时耦合，流式传输与后端逻辑留在消费产品侧）：
+
+- **双栏画布**：用 `Resizable`（默认 `56 / 44`，`stackOnNarrow`）并置左侧对话流与右侧预览/代码画布；长代码与 Diff 审查直接使用 `CodeBlock`（支持 `diff`、`showLineNumbers`、`maxLines` 折叠与一键复制）。
+- **对话与思考收敛**：`Conversation` + `Message` 区分 `user` / `assistant` / `system` 角色并自动贴底（用户上翻时不抢滚）；模型思考过程用 `ReasoningSteps`（进行态 `thinking` 展开，完成后 `done` 自动收敛为紧凑耗时胶囊）。
+- **人工确认与异步流转**：涉及主题、配置或数据变更的计划一律用 `PlanCard`（DR-12 标题居左 + 状态居右、单主审批按钮支持 `⌘↵`），执行反馈接入 `toast.promise()` 呈现 `loading → success / error`。
+- **指令输入栏**：底部采用 `PromptInput`（`variant="pill"` 呼应轻盈浮动底栏，`variant="panel"` 适配多行工单），通过 `badge` 标注助手角色、`commands` 提供 `/` 快捷指令、`streaming` 自动切换停止按钮。
+
 ## 4. 交付前必跑：随包 DOM 几何体检 CLI
 
 修改或新建页面后，启动本地预览服务，运行随包提供的几何体检命令（或直接执行 [check-radish-ui-geometry.mjs](./scripts/check-radish-ui-geometry.mjs)）：

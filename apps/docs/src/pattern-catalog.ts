@@ -445,6 +445,78 @@ export const patternCatalog: readonly PatternEntry[] = [
     adoptedIn: [{ href: '#/resources', label: { zh: '资源库 · 分步新建向导', en: 'Resources · Guided create wizard' } }],
     related: ['create-resource-dialog', 'settings-form'],
   },
+  {
+    id: 'ai-agent-workspace',
+    title: patternTitles['ai-agent-workspace'],
+    summary: {
+      zh: '用 Resizable 双栏组织 AI 对话流与代码画布：整合思考折叠、待审批计划卡、/ 快捷命令输入与 Diff 预览，全链路保持纯 UI 协议与人工确认。',
+      en: 'Pair an AI conversation pane with a live code canvas via Resizable, combining collapsible reasoning traces, approval plan cards, / slash commands, and diff previews without coupling to any LLM runtime.',
+    },
+    group: 'feedback',
+    whenToUse: [
+      {
+        zh: '用户需要通过自然语言或 `/` 快捷指令检索资产、生成方案并在执行前人工审查。',
+        en: 'Users issue natural-language or `/` commands to retrieve assets, review plans, and approve actions explicitly.',
+      },
+      {
+        zh: '需要同时呈现左侧对话过程与右侧关联组件、代码或 Diff 变更，且窄屏可自动纵向折叠。',
+        en: 'Both the conversation thread and a companion code or diff canvas should stay visible side by side and stack on narrow viewports.',
+      },
+      {
+        zh: '共享组件层保持纯 UI 协议（Props + Callback），业务模型请求与流式传输留在消费产品侧。',
+        en: 'Shared components stay strictly UI-only (props and callbacks) while LLM requests and streaming transports live in the consuming app.',
+      },
+    ],
+    states: [
+      {
+        title: { zh: '思考中与收敛', en: 'Thinking and collapsed' },
+        text: {
+          zh: 'ReasoningSteps 在进行态展开并呈现微光脉冲，完成后收敛为带等宽耗时的折叠胶囊，避免刷屏。',
+          en: 'ReasoningSteps expands with a subtle shimmer while thinking and collapses into a compact timed pill when done.',
+        },
+      },
+      {
+        title: { zh: '待审批计划', en: 'Pending approval' },
+        text: {
+          zh: 'PlanCard 以主标题居左、状态居右呈现嵌套步骤清单，底栏保留唯一主按钮并支持 ⌘↵ 快捷批准。',
+          en: 'PlanCard follows DR-12 header hierarchy with a nested checklist and a single primary approval CTA supporting ⌘↵.',
+        },
+      },
+      {
+        title: { zh: '执行成功或取消', en: 'Executed or dismissed' },
+        text: {
+          zh: '批准后任务清单更新为 done 并用 toast() 播报结果；取消则标记 rejected 并保留历史记录可追溯。',
+          en: 'Approval marks tasks done and announces the outcome with toast(); dismissal marks the card rejected in history.',
+        },
+      },
+      {
+        title: { zh: '流式与回底控制', en: 'Streaming and scroll pin' },
+        text: {
+          zh: 'PromptInput 在流式态切换为停止按钮；Conversation 在用户上翻历史时停止抢滚并浮现回到底部按钮。',
+          en: 'PromptInput switches into a stop action while streaming; Conversation pauses auto-scroll when scrolled up and offers a jump button.',
+        },
+      },
+    ],
+    keyboard: [
+      {
+        title: { zh: '快捷指令与提交', en: 'Slash commands and submit' },
+        text: {
+          zh: 'PromptInput 支持 Enter 提交、Shift+Enter 换行，输入 `/` 弹出菜单后可用方向键、Enter / Tab 选中与 Escape 关闭。',
+          en: 'PromptInput submits on Enter, inserts newlines on Shift+Enter, and navigates the `/` menu via arrow keys, Enter/Tab, and Escape.',
+        },
+      },
+      {
+        title: { zh: '分栏与审批快捷键', en: 'Split pane and approval shortcut' },
+        text: {
+          zh: 'Resizable 分隔手柄支持方向键与 Shift 1% 微调；聚焦待审批 PlanCard 时按 Cmd / Ctrl + Enter 触发批准。',
+          en: 'The Resizable separator supports arrow keys and Shift 1% stepping; focusing a pending PlanCard allows Cmd/Ctrl+Enter approval.',
+        },
+      },
+    ],
+    components: ['resizable', 'conversation', 'reasoning-steps', 'plan-card', 'prompt-input', 'code-block', 'toast', 'button'],
+    adoptedIn: [{ href: '#/assistant', label: { zh: '组件助手工作台', en: 'Component assistant' } }],
+    related: ['destructive-confirmation', 'async-state-recovery', 'resource-browser'],
+  },
 ];
 
 export function findPattern(id: string) {
