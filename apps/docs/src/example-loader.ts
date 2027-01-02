@@ -25,7 +25,7 @@ const groupMembers: Record<string, readonly string[]> = {
   overlays: ['dialog', 'drawer', 'menu', 'popover', 'tooltip', 'popconfirm', 'context-menu', 'hover-card'],
   'feedback-status': ['inline-alert', 'empty', 'skeleton', 'toast', 'avatar', 'badge', 'tag', 'kbd', 'status-badge', 'progress', 'spin', 'result'],
   navigation: ['pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu'],
-  data: ['table', 'tree', 'data-table', 'timeline', 'statistic', 'image', 'typography'],
+  data: ['table', 'tree', 'data-table', 'timeline', 'statistic', 'sparkline', 'image', 'typography'],
   primitives: ['card', 'section', 'description-list', 'separator', 'theme', 'config-provider', 'scroll-area'],
 };
 

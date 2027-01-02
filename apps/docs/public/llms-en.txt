@@ -7,7 +7,7 @@
 - Latest confirmed release: 26.12.3 (https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release)
 - Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
 - Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
-- Entries: 71 (57 components + 14 page primitives)
+- Entries: 72 (57 components + 15 page primitives)
 - Patterns: 8
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -2460,7 +2460,7 @@ Related: Steps, DescriptionList, Badge
 
 - Page: https://ui.radishx.com/#/components/statistic
 - Site status: stable
-- Summary: Metric figure primitive with localized number formatting, precision, affixes, trend pills, and loading skeleton.
+- Summary: Metric figure primitive with localized number formatting, md / lg scales, soft / subtle trend pills, context captions, and footer slots.
 - Import:
 
 ```ts
@@ -2475,8 +2475,12 @@ Props:
 - `precision` — type `number` — Fixed decimal places applied when value is numeric.
 - `prefix` — type `ReactNode` — Leading unit, currency symbol, or icon.
 - `suffix` — type `ReactNode` — Trailing unit or suffix.
+- `size` — type `StatisticSize`; default `'md'` — Numeric scale: md for compact workbenches or lg for dashboard KPI cards.
 - `trend` — type `StatisticTrend` — Trend direction styling: up, down, or neutral.
 - `trendValue` — type `ReactNode` — Delta copy shown inside the trend pill.
+- `trendVariant` — type `StatisticTrendVariant`; default `'soft'` — Trend pill appearance: soft semantic fill or subtle neutral surface with a tinted arrow only.
+- `caption` — type `ReactNode` — Supporting metric context such as time window or comparison baseline.
+- `footer` — type `ReactNode` — Bottom slot for pairing a Sparkline or Progress bar with the metric.
 - `loading` — type `boolean`; default `false` — Displays a Skeleton placeholder in place of the value.
 - `className` — type `string`; default `''` — Adds a class name to the Statistic container.
 
@@ -2486,7 +2490,39 @@ Behavior and accessibility:
 - ARIA · RadishUI: Formats numeric values with tabular-nums and native Intl.NumberFormat per ConfigProvider locale; trends pair icons with explicit delta text.
 - Known limitations · RadishUI: Does not animate number rollups to keep dense dashboards scannable.
 
-Related: Card, Progress, Skeleton
+Related: Sparkline, Card, Progress, Skeleton
+
+### Sparkline
+
+- Page: https://ui.radishx.com/#/components/sparkline
+- Site status: preview
+- Summary: Zero-dependency SVG micro-chart supporting tick bars and dot matrices, focused highlight ranges, period captions, and no-fake-chart empty handling.
+- Import:
+
+```ts
+import { Sparkline } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `data` — type `readonly number[]`; required — Real numeric series; renders nothing when empty to avoid decorative placeholder charts.
+- `label` — type `string`; required — Required accessible name mapped to role="img" and aria-label on the SVG.
+- `variant` — type `SparklineVariant`; default `'tick'` — Visual form: tick bars for trends/peaks or dot matrix for activity density.
+- `tone` — type `SparklineTone`; default `'accent'` — Semantic color token applied to the highlighted data range.
+- `highlightRange` — type `readonly [number, number]` — Inclusive [start, end] index range accented with the tone while remaining points stay muted.
+- `height` — type `number`; default `38` — SVG height in pixels for the tick variant (clamped to 16-120).
+- `rows` — type `number`; default `5` — Vertical dot row count for the dot variant (clamped to 2-10).
+- `caption` — type `ReactNode` — Optional period or granularity note displayed above the chart.
+- `className` — type `string`; default `''` — Adds a class name to the Sparkline container.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Purely presentational chart primitive that stays out of the Tab order; interactive drill-down belongs to surrounding controls.
+- ARIA · RadishUI: Requires label bound to SVG role="img" and aria-label; light, dark, and forced-colors separate highlighted ranges with semantic tokens and system Highlight.
+- Known limitations · RadishUI: Returns null when data is empty so no decorative chart is fabricated; use a dedicated charting library in the consuming app for multi-axis or interactive charts.
+
+Related: Statistic, Progress, Card
 
 ### Image
 

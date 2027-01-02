@@ -153,6 +153,7 @@ const componentAliases = {
   'data-table': ['数据表格', '高级表格', '固定列', '筛选表格'],
   timeline: ['时间轴', '动态记录'],
   statistic: ['统计数值', '指标卡', 'kpi'],
+  sparkline: ['迷你图', '微型趋势图', '趋势图', '点阵图', 'sparkline', 'chart'],
   result: ['结果页', '状态页', '404', '500'],
   image: ['图片', '灯箱', '图片预览'],
   typography: ['排版', '标题', '正文', '复制文本'],

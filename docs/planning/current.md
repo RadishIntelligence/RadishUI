@@ -19,7 +19,7 @@ projectLifecycle: active
 
 ## 当前范围
 
-- [组件目录](../../apps/docs/src/component-catalog.ts)区分站内稳定（57）与预览（14），共 71 项；[模式目录](../../apps/docs/src/pattern-catalog.ts)共 8 项。全部 14 项预览组件均已配备交互式 Props Playground（全站共 39 项），全部 71 个组件详情页均支持一键复制 AI 上下文 Markdown；`@radishintelligence/radish-ui-tokens` 同步导出 CSS 变量、Tailwind CSS v4 `@theme`、W3C DTCG JSON 与 TypeScript 常量；`@radishintelligence/radish-ui-react` 在 `dev` 工作区已随包提供离线 `llms.txt`、`skills/radish-ui/SKILL.md` 与 `radish-ui-audit` 几何体检 CLI。
+- [组件目录](../../apps/docs/src/component-catalog.ts)区分站内稳定（57）与预览（15），共 72 项；[模式目录](../../apps/docs/src/pattern-catalog.ts)共 8 项。全部 15 项预览组件均已配备交互式 Props Playground（全站共 40 项），全部 72 个组件详情页均支持一键复制 AI 上下文 Markdown；`@radishintelligence/radish-ui-tokens` 同步导出 CSS 变量、Tailwind CSS v4 `@theme`、W3C DTCG JSON 与 TypeScript 常量；`@radishintelligence/radish-ui-react` 在 `dev` 工作区已随包提供离线 `llms.txt`、`skills/radish-ui/SKILL.md` 与 `radish-ui-audit` 几何体检 CLI。
 - [RadishX 既有采用](../features/radishx-refactor-plan.md)只覆盖对应受控产物。新增产品试点、Flutter / Tauri、React 18 与完整框架级 SSR / RSC 水合暂缓（Node `renderToString` 烟雾与按模块 `'use client'` 边界已纳入本仓门禁）。
 - [验证边界](../architecture/overview.md#平台边界)保留原生 200% 页面缩放、VoiceOver / NVDA、Windows 真实高对比与实体移动设备缺口。影响目标场景的缺陷仍需处理。
 

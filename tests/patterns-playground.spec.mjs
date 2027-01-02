@@ -291,6 +291,22 @@ test('收口全部预览组件 Props Playground（21/21）与组件详情一键�
   const skPg = page.locator('[data-playground="skeleton"]');
   await expect(skPg).toBeVisible();
   await expect(skPg.locator('.doc-playground__canvas .rd-skeleton')).toHaveCount(3);
+
+  // 5. Sparkline playground + Statistic lg/subtle dashboard example
+  await page.goto('/#/components/sparkline');
+  const spPg = page.locator('[data-playground="sparkline"]');
+  await expect(spPg).toBeVisible();
+  await expect(spPg.locator('.rd-sparkline--tick svg[role="img"]')).toBeVisible();
+  await spPg.getByRole('combobox', { name: '形态' }).click();
+  await page.getByRole('option', { name: 'dot', exact: true }).click();
+  await expect(spPg.locator('.rd-sparkline--dot svg[role="img"]')).toBeVisible();
+  await expect(spPg.locator('.doc-playground__code')).toContainText('variant="dot"');
+
+  await page.goto('/#/components/statistic');
+  const statDash = page.locator('[data-example="dashboard"]');
+  await expect(statDash.locator('.rd-statistic--lg')).toHaveCount(2);
+  await expect(statDash.locator('.rd-statistic__trend--subtle')).toHaveCount(2);
+  await expect(statDash.locator('.rd-sparkline')).toHaveCount(2);
 });
 
 test('随包 radish-ui-audit 几何体检：检出多主按钮、卡片嵌套、文字裁切并尊重豁免标记', async ({ page }) => {

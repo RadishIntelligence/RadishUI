@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Copy, ListChecks, Pencil } from 'lucide-react';
 import {
   Button, Card, DataTable, type DataTableColumn, type DataTableFilterValues, type DataTableSortState,
-  IconButton, Image, Statistic, StatusBadge, Table, TableSelectCheckbox, TableSortButton,
+  IconButton, Image, Sparkline, Statistic, StatusBadge, Table, TableSelectCheckbox, TableSortButton,
   type TableSortDirection, Timeline, type TimelineItem, ToggleGroup, Tree, Typography,
 } from '@radishintelligence/radish-ui-react';
 import type { PilotExample } from '../component-pilot-examples';
@@ -321,7 +321,135 @@ function StatisticLoading() {
   const [loading, setLoading] = useState(true);
   return <div className="doc-example-stack">
     <div><Button size="sm" variant="secondary" onClick={() => setLoading(v => !v)}>{loading ? '显示数值' : '切换骨架态'}</Button></div>
-    <Card padding="sm"><Statistic title="已生成双语 API 行" value={842} loading={loading} /></Card>
+    <Card padding="sm"><Statistic title="已生成双语 API 行" value={880} loading={loading} /></Card>
+  </div>;
+}
+
+const dailyDeploySeries = [14, 18, 12, 22, 19, 28, 24, 31, 29, 36, 42, 38, 45, 41];
+const activityDensitySeries = [2, 4, 3, 6, 5, 8, 7, 10, 9, 12, 11, 8, 6, 9];
+
+function StatisticDashboard() {
+  return <div className="doc-example-row">
+    <Card padding="md">
+      <Statistic
+        title="月度活跃交付"
+        value={1284}
+        size="lg"
+        trend="up"
+        trendValue="+6.4%"
+        trendVariant="subtle"
+        caption="较上月同期 · 统计口径按自然日汇总"
+        footer={<Sparkline
+          data={dailyDeploySeries}
+          variant="tick"
+          tone="accent"
+          highlightRange={[8, 13]}
+          caption="近 14 天日交付趋势（近 6 天聚焦）"
+          label="近 14 天日交付趋势"
+        />}
+      />
+    </Card>
+    <Card padding="md">
+      <Statistic
+        title="异常告警回落"
+        value={19}
+        size="lg"
+        trend="down"
+        trendValue="-21.0%"
+        trendVariant="subtle"
+        caption="较上周同期 · P1 及以上告警"
+        footer={<Sparkline
+          data={activityDensitySeries}
+          variant="dot"
+          tone="success"
+          highlightRange={[6, 11]}
+          caption="近 14 天值班活跃密度"
+          label="近 14 天值班活跃密度"
+        />}
+      />
+    </Card>
+  </div>;
+}
+
+function SparklineTickExample() {
+  return <div className="doc-example-row">
+    <Card padding="sm">
+      <Sparkline
+        data={dailyDeploySeries}
+        variant="tick"
+        tone="accent"
+        highlightRange={[9, 13]}
+        caption="近 14 天发布频次 · 高亮近 5 天"
+        label="近 14 天发布频次竖线图"
+      />
+    </Card>
+    <Card padding="sm">
+      <Sparkline
+        data={[9, 11, 14, 18, 16, 21, 25, 22, 19, 15, 13, 12]}
+        variant="tick"
+        tone="info"
+        highlightRange={[5, 8]}
+        caption="峰值时段（第 6–9 小时）"
+        label="峰值时段竖线图"
+      />
+    </Card>
+  </div>;
+}
+
+function SparklineDotExample() {
+  return <div className="doc-example-row">
+    <Card padding="sm">
+      <Sparkline
+        data={activityDensitySeries}
+        variant="dot"
+        tone="success"
+        highlightRange={[7, 11]}
+        rows={5}
+        caption="构建活跃密度（高亮稳定窗口）"
+        label="构建活跃密度点阵图"
+      />
+    </Card>
+    <Card padding="sm">
+      <Sparkline
+        data={[1, 2, 0, 3, 5, 7, 4, 2, 1, 0, 2, 4]}
+        variant="dot"
+        tone="warning"
+        highlightRange={[4, 6]}
+        rows={5}
+        caption="慢查询集中区间"
+        label="慢查询集中区间点阵图"
+      />
+    </Card>
+  </div>;
+}
+
+function SparklineEmptyGuardExample() {
+  const [hasData, setHasData] = useState(true);
+  return <div className="doc-example-stack">
+    <div>
+      <Button size="sm" variant="secondary" onClick={() => setHasData(v => !v)}>
+        {hasData ? '模拟无序列数据' : '恢复真实序列'}
+      </Button>
+    </div>
+    <Card padding="sm">
+      <Statistic
+        title="周交付批次"
+        value={38}
+        size="lg"
+        trend="up"
+        trendValue="+12%"
+        trendVariant="subtle"
+        caption={hasData ? '已接入近 14 天真实序列' : '暂无历史序列，不绘制装饰性占位图'}
+        footer={<Sparkline
+          data={hasData ? dailyDeploySeries : []}
+          variant="tick"
+          tone="accent"
+          highlightRange={[10, 13]}
+          caption="近 14 天批次趋势"
+          label="近 14 天批次趋势"
+        />}
+      />
+    </Card>
   </div>;
 }
 
@@ -643,8 +771,46 @@ export const dataExamples: Record<string, readonly PilotExample[]> = {
       titleEn: 'Loading skeleton state',
       description: 'loading={true} 自动切换为等高骨架占位避免布局抖动。',
       descriptionEn: 'loading={true} renders a matching Skeleton placeholder to prevent layout shift.',
-      code: `<Statistic title="已生成双语 API 行" value={842} loading={loading} />`,
+      code: `<Statistic title="已生成双语 API 行" value={880} loading={loading} />`,
       preview: <StatisticLoading />,
+    },
+    {
+      id: 'dashboard',
+      title: '总览大数字、克制趋势与迷你图插槽',
+      titleEn: 'Dashboard KPI scale, subtle delta, and footer slot',
+      description: 'size="lg" 拉大核心数字层级，trendVariant="subtle" 保持中性底板仅箭头着色，配合 caption 与 footer 嵌入 Sparkline 满足 DR-14 上下文要求。',
+      descriptionEn: 'Uses size="lg" for KPI hierarchy and trendVariant="subtle" for calm delta pills, paired with caption and footer Sparkline to satisfy DR-14 context rules.',
+      code: `<Statistic title="月度活跃交付" value={1284} size="lg" trend="up" trendValue="+6.4%" trendVariant="subtle" caption="较上月同期" footer={<Sparkline data={series} highlightRange={[8, 13]} caption="近 14 天趋势" label="近 14 天趋势" />} />`,
+      preview: <StatisticDashboard />,
+    },
+  ],
+  sparkline: [
+    {
+      id: 'tick',
+      title: '细竖线趋势图与聚焦区间',
+      titleEn: 'Tick bars with focused highlight range',
+      description: 'variant="tick" 适合单序列峰值与波动趋势；通过 highlightRange 只对关键区间着语义色，其余保持中性灰。',
+      descriptionEn: 'variant="tick" renders compact vertical bars; highlightRange tints the active window while leaving the rest muted.',
+      code: `<Sparkline data={series} variant="tick" tone="accent" highlightRange={[9, 13]} caption="近 14 天发布频次" label="近 14 天发布频次竖线图" />`,
+      preview: <SparklineTickExample />,
+    },
+    {
+      id: 'dot',
+      title: '点阵活动密度图',
+      titleEn: 'Dot matrix activity density',
+      description: 'variant="dot" 按纵向点阵表现时间轴上的活动密度，支持自定义行数 rows 与语义色阶。',
+      descriptionEn: 'variant="dot" plots activity intensity over time in stacked dot columns with configurable rows and semantic tones.',
+      code: `<Sparkline data={activity} variant="dot" tone="success" highlightRange={[7, 11]} rows={5} caption="构建活跃密度" label="构建活跃密度点阵图" />`,
+      preview: <SparklineDotExample />,
+    },
+    {
+      id: 'empty-guard',
+      title: '与 Statistic 组合及空数据零假图保护',
+      titleEn: 'Statistic pairing and empty-data guard',
+      description: 'data 为空数组时 Sparkline 返回 null，杜绝在缺少真实序列时绘制装饰性占位折线。',
+      descriptionEn: 'Returns null when data is empty so no decorative chart is rendered without real series data.',
+      code: `<Statistic title="周交付批次" value={38} size="lg" trendVariant="subtle" footer={<Sparkline data={series} label="近 14 天批次趋势" />} />`,
+      preview: <SparklineEmptyGuardExample />,
     },
   ],
   image: [

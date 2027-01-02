@@ -146,6 +146,11 @@ function renderThumb(id: string, group: ComponentGroupId): ReactNode {
       return <div className="ct-stack-xs ct-w-full"><span className="ct-skel ct-line--lg" /><span className="ct-skel ct-line--md" /></div>;
     case 'statistic':
       return <div className="ct-stat"><strong>99.4%</strong><span className="ct-chip ct-chip--success">+12%</span></div>;
+    case 'sparkline':
+      return <div className="ct-spark" aria-hidden="true">
+        <span style={{ height: '35%' }} /><span style={{ height: '52%' }} /><span style={{ height: '42%' }} />
+        <span className="is-on" style={{ height: '74%' }} /><span className="is-on" style={{ height: '94%' }} /><span className="is-on" style={{ height: '68%' }} />
+      </div>;
     case 'timeline':
       return <div className="ct-tl">
         <div className="ct-tl-row"><span className="ct-dot ct-dot--accent" /><span className="ct-line ct-line--md" /></div>

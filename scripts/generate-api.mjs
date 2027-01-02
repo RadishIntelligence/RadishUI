@@ -147,6 +147,7 @@ const typeMap = {
     { component: 'TimelineItem', type: 'TimelineItem' },
   ],
   statistic: ['StatisticProps'],
+  sparkline: ['SparklineProps'],
   image: ['ImageProps'],
   typography: [
     { component: 'TypographyTitle', type: 'TypographyTitleProps' },

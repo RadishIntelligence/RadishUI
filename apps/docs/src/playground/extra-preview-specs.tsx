@@ -8,10 +8,13 @@ import {
   InputOTP,
   Kbd,
   Skeleton,
+  Sparkline,
   StatusBadge,
   type AccordionItem,
   type KbdSize,
   type MenuItem,
+  type SparklineTone,
+  type SparklineVariant,
 } from '@radishintelligence/radish-ui-react';
 import type { Locale } from '../model';
 import { propsToJsx, type PlaygroundSpec, type PlaygroundState } from './types';
@@ -267,5 +270,39 @@ export const extraPreviewPlaygrounds: Record<string, PlaygroundSpec> = {
     ],
     render: state => <Kbd size={state.size as KbdSize}>{String(state.label || '⌘K')}</Kbd>,
     formatCode: state => `<Kbd${propsToJsx([['size', state.size, 'md']])}>${String(state.label || '⌘K')}</Kbd>`,
+  },
+  sparkline: {
+    defaults: { variant: 'tick', tone: 'accent', highlightFocus: true, showCaption: true },
+    controls: [
+      {
+        key: 'variant', kind: 'select', zh: '形态', en: 'Variant',
+        options: [{ value: 'tick', label: 'tick' }, { value: 'dot', label: 'dot' }],
+      },
+      {
+        key: 'tone', kind: 'select', zh: '语义色', en: 'Tone',
+        options: ['accent', 'success', 'warning', 'danger', 'info'].map(v => ({ value: v, label: v })),
+      },
+      { key: 'highlightFocus', kind: 'boolean', zh: '聚焦区间高亮', en: 'Highlight range' },
+      { key: 'showCaption', kind: 'boolean', zh: '显示周期标注', en: 'Show caption' },
+    ],
+    render: (state, _setState, locale) => <div style={{ width: '100%', maxWidth: 280 }}>
+      <Sparkline
+        data={[12, 16, 14, 21, 19, 28, 26, 33, 30, 38, 42, 39]}
+        variant={state.variant as SparklineVariant}
+        tone={state.tone as SparklineTone}
+        highlightRange={Boolean(state.highlightFocus) ? [7, 11] : undefined}
+        caption={Boolean(state.showCaption) ? (locale === 'en' ? 'Last 12 days · focus on recent 5 days' : '近 12 天趋势 · 聚焦近 5 天') : undefined}
+        label={locale === 'en' ? '12-day activity sparkline' : '近 12 天趋势图'}
+      />
+    </div>,
+    formatCode: state => {
+      const attrs = propsToJsx([
+        ['variant', String(state.variant), 'tick'],
+        ['tone', String(state.tone), 'accent'],
+        ['caption', Boolean(state.showCaption) ? '近 12 天趋势 · 聚焦近 5 天' : undefined],
+      ]);
+      const rangeAttr = Boolean(state.highlightFocus) ? ' highlightRange={[7, 11]}' : '';
+      return `<Sparkline data={series}${attrs}${rangeAttr} label="近 12 天趋势图" />`;
+    },
   },
 };

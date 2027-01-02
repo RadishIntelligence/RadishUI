@@ -23,6 +23,7 @@ const serverSafeModules = new Set([
   'Icons.js',
   'Kbd.js',
   'Result.js',
+  'Sparkline.js',
   'Steps.js',
   'Timeline.js',
   'cascaderLogic.js',
@@ -33,6 +34,7 @@ const serverSafeModules = new Set([
   'formListLogic.js',
   'index.js',
   'pagination.js',
+  'sparklineLogic.js',
   'transferLogic.js',
   'treeLogic.js',
 ]);
@@ -76,7 +78,7 @@ test('Node SSR 环境无浏览器全局对象，且 dist 按模块精确区分 u
   assert.ok(clientCount >= 38, `客户端模块数量不足：${clientCount}`);
 });
 
-test('全部 71 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
+test('全部 72 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
   const noop = () => {};
   const treeNodes = [{ key: 'root', label: 'RadishUI', children: [{ key: 'react', label: 'React' }] }];
   const tableColumns = [
@@ -153,7 +155,8 @@ test('全部 71 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
     ['tree', h(UI.Tree, { nodes: treeNodes, defaultExpandAll: true, label: '目录树' })],
     ['data-table', h(UI.DataTable, { label: '数据表', rowKey: 'id', columns: tableColumns, data: tableData, manual: true, sort: { key: 'name', direction: 'asc' }, filters: { name: ['Button'] }, renderCard: row => h('div', null, row.name) })],
     ['timeline', h(UI.Timeline, { items: [{ time: '10:00', title: '发布' }], pending: '进行中' })],
-    ['statistic', h(UI.Statistic, { title: '组件数', value: 71, trend: 'up', trendValue: '+1' })],
+    ['statistic', h(UI.Statistic, { title: '组件数', value: 72, size: 'lg', trend: 'up', trendValue: '+1', trendVariant: 'subtle', caption: '较昨日' })],
+    ['sparkline', h(UI.Sparkline, { data: [10, 18, 14, 24], variant: 'tick', highlightRange: [2, 3], caption: '近 4 天', label: '近 4 天趋势' })],
     ['image', h(UI.Image, { src: 'data:image/svg+xml,<svg/>', alt: '示例图', width: 120, height: 80 })],
     ['typography', h('div', null, h(UI.Typography.Title, { level: 3 }, '标题'), h(UI.Typography.Text, { code: true, copyable: true }, 'npm run build'), h(UI.Typography.Paragraph, { ellipsis: 2 }, '段落正文'))],
     ['separator', h(UI.Separator, null)],
@@ -214,4 +217,23 @@ test('全部 71 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
   assert.match(formHtml, /readOnly=""/);
   assert.match(formHtml, /rd-picker__input/);
   assert.match(formHtml, /<kbd[^>]*class="rd-kbd rd-kbd--sm"[^>]*>⌘K<\/kbd>/);
+
+  // Verify Statistic lg/subtle/footer + Sparkline tick/dot/empty SSR HTML
+  const statHtml = renderStrict(
+    h(UI.Statistic, {
+      title: '活跃批次',
+      value: 1284,
+      size: 'lg',
+      trend: 'up',
+      trendValue: '+6.4%',
+      trendVariant: 'subtle',
+      caption: '较上月同期',
+      footer: h(UI.Sparkline, { data: [4, 8, 12], variant: 'dot', highlightRange: [1, 2], label: '趋势点阵' }),
+    }),
+  );
+  assert.match(statHtml, /rd-statistic--lg/);
+  assert.match(statHtml, /rd-statistic__trend--subtle/);
+  assert.match(statHtml, /rd-sparkline--dot/);
+  assert.match(statHtml, /role="img" aria-label="趋势点阵"/);
+  assert.equal(renderStrict(h(UI.Sparkline, { data: [], label: '空序列' })), '');
 });

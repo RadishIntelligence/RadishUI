@@ -7,7 +7,7 @@
 - 最近确认发行：26.12.3（https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release）
 - 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
 - 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。
-- 条目：71 个（57 个组件 + 14 个页面原语）
+- 条目：72 个（57 个组件 + 15 个页面原语）
 - 模式：8
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -2460,7 +2460,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 - 页面：https://ui.radishx.com/#/components/statistic
 - 站内状态：stable
-- 摘要：指标数值展示原语：内置本地化千分位与精度控制、前后缀、趋势涨跌胶囊与加载骨架。
+- 摘要：指标数值展示原语：内置本地化千分位、md / lg 尺度、soft / subtle 趋势胶囊、上下文说明与底部插槽。
 - 导入：
 
 ```ts
@@ -2475,8 +2475,12 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `precision` — 类型 `number` — 小数保留位数（仅 value 为数字时生效）。
 - `prefix` — 类型 `ReactNode` — 数值前缀（如货币符号或图标）。
 - `suffix` — 类型 `ReactNode` — 数值后缀（如单位 % / ms）。
+- `size` — 类型 `StatisticSize`；默认 'md' — 数值尺度：md 紧凑工作台档、lg 数据总览大数字档。
 - `trend` — 类型 `StatisticTrend` — 趋势方向：up 上升绿、down 下降红、neutral 中性。
 - `trendValue` — 类型 `ReactNode` — 趋势对比文案（如 '+12.4%'）。
+- `trendVariant` — 类型 `StatisticTrendVariant`；默认 'soft' — 趋势胶囊风格：soft 语义柔色底、subtle 中性底板仅箭头着色。
+- `caption` — 类型 `ReactNode` — 指标上下文说明（如统计周期或比较依据）。
+- `footer` — 类型 `ReactNode` — 底部扩展区（适合放置 Sparkline 迷你图或 Progress 进度条）。
 - `loading` — 类型 `boolean`；默认 false — 加载骨架占位态。
 - `className` — 类型 `string`；默认 '' — 附加类名。
 
@@ -2486,7 +2490,39 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - ARIA · RadishUI：数字采用等宽 tabular-nums 与原生 Intl.NumberFormat 随 ConfigProvider 语言自动格式化；趋势胶囊同时用图标与涨跌文本表达。
 - 已知限制 · RadishUI：不内置数字滚动计数动画，优先保证高密度仪表盘的清晰可读性。
 
-相关：Card、Progress、Skeleton
+相关：Sparkline、Card、Progress、Skeleton
+
+### Sparkline
+
+- 页面：https://ui.radishx.com/#/components/sparkline
+- 站内状态：preview
+- 摘要：零依赖纯 SVG 微型趋势图：支持 tick 竖线与 dot 点阵双形态、聚焦区间语义着色、时间粒度标注与空数据零渲染保护。
+- 导入：
+
+```ts
+import { Sparkline } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `data` — 类型 `readonly number[]`；必填 — 真实数值序列；为空数组时不渲染装饰性占位图。
+- `label` — 类型 `string`；必填 — 图表的可访问名称（必填，映射到 role="img" 与 aria-label）。
+- `variant` — 类型 `SparklineVariant`；默认 'tick' — 形态：tick 细竖线趋势图、dot 点阵活动密度图。
+- `tone` — 类型 `SparklineTone`；默认 'accent' — 聚焦区间的语义色阶。
+- `highlightRange` — 类型 `readonly [number, number]` — 高亮聚焦区间 [起始索引, 结束索引]（闭区间）；区间外退为中性灰。
+- `height` — 类型 `number`；默认 38 — tick 形态的 SVG 高度（像素，范围 16–120）。
+- `rows` — 类型 `number`；默认 5 — dot 形态的纵向点阵行数（范围 2–10）。
+- `caption` — 类型 `ReactNode` — 图表时间范围或粒度说明（如「近 14 天日均」）。
+- `className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：纯数据展示原语，不进入 Tab 顺序；交互式钻取由外层控件承担。
+- ARIA · RadishUI：label 为必填属性并绑定到 SVG 的 role="img" 与 aria-label；明暗与 forced-colors 均通过语义 token 与系统高亮色区分聚焦区间。
+- 已知限制 · RadishUI：data 为空数组时返回 null 不绘制假图；复杂多轴/缩放/提示交互请按需在业务侧接入完整图表库。
+
+相关：Statistic、Progress、Card
 
 ### Image
 

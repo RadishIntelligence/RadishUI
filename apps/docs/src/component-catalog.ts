@@ -354,8 +354,13 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'statistic', name: 'Statistic', group: 'primitives', status: 'stable', detail: true,
-    summary: '指标数值展示原语：内置本地化千分位与精度控制、前后缀、趋势涨跌胶囊与加载骨架。',
-    summaryEn: 'Metric figure primitive with localized number formatting, precision, affixes, trend pills, and loading skeleton.',
+    summary: '指标数值展示原语：内置本地化千分位、md / lg 尺度、soft / subtle 趋势胶囊、上下文说明与底部插槽。',
+    summaryEn: 'Metric figure primitive with localized number formatting, md / lg scales, soft / subtle trend pills, context captions, and footer slots.',
+  },
+  {
+    id: 'sparkline', name: 'Sparkline', group: 'primitives', status: 'preview', detail: true,
+    summary: '零依赖纯 SVG 微型趋势图：支持 tick 竖线与 dot 点阵双形态、聚焦区间语义着色、时间粒度标注与空数据零渲染保护。',
+    summaryEn: 'Zero-dependency SVG micro-chart supporting tick bars and dot matrices, focused highlight ranges, period captions, and no-fake-chart empty handling.',
   },
   {
     id: 'image', name: 'Image', group: 'primitives', status: 'preview', detail: true,

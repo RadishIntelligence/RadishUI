@@ -134,4 +134,8 @@
   .rd-spin__ring { border-color: CanvasText; border-top-color: Highlight; }
   .rd-nav-menu__item.is-selected { outline: 2px solid Highlight; outline-offset: -2px; }
   .rd-steps__item[data-status="process"] .rd-steps__icon, .rd-steps__item[data-status="finish"] .rd-steps__icon { border-color: Highlight; }
+  .rd-sparkline__bar--active { stroke: Highlight; }
+  .rd-sparkline__bar--muted { stroke: GrayText; }
+  .rd-sparkline__dot--active { fill: Highlight; }
+  .rd-sparkline__dot--muted { fill: GrayText; }
 }

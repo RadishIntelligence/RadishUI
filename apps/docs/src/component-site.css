@@ -127,6 +127,9 @@
 .ct-skel { display: block; height: 9px; border-radius: 4px; background: var(--rd-border-default); opacity: .65; }
 .ct-stat { display: inline-flex; align-items: baseline; gap: 6px; }
 .ct-stat strong { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--rd-text-primary); }
+.ct-spark { display: inline-flex; align-items: flex-end; gap: 4px; height: 28px; }
+.ct-spark span { display: block; width: 3px; border-radius: 99px; background: var(--rd-border-default); }
+.ct-spark span.is-on { background: var(--rd-action-primary); }
 .ct-tl { display: grid; gap: 5px; }
 .ct-tl-row { display: flex; align-items: center; gap: 6px; }
 .ct-result-icon { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--rd-state-success-soft); color: var(--rd-state-success); font-size: 13px; font-weight: 700; }

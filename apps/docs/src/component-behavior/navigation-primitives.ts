@@ -427,6 +427,26 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
       textEn: 'Does not animate number rollups to keep dense dashboards scannable.',
     },
   ],
+  sparkline: [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '纯数据展示原语，不进入 Tab 顺序；交互式钻取由外层控件承担。',
+      textEn: 'Purely presentational chart primitive that stays out of the Tab order; interactive drill-down belongs to surrounding controls.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: 'label 为必填属性并绑定到 SVG 的 role="img" 与 aria-label；明暗与 forced-colors 均通过语义 token 与系统高亮色区分聚焦区间。',
+      textEn: 'Requires label bound to SVG role="img" and aria-label; light, dark, and forced-colors separate highlighted ranges with semantic tokens and system Highlight.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: 'data 为空数组时返回 null 不绘制假图；复杂多轴/缩放/提示交互请按需在业务侧接入完整图表库。',
+      textEn: 'Returns null when data is empty so no decorative chart is fabricated; use a dedicated charting library in the consuming app for multi-axis or interactive charts.',
+    },
+  ],
   image: [
     {
       topic: 'keyboard',

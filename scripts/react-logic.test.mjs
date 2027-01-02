@@ -24,6 +24,11 @@ import {
   todayIsoDate,
 } from '../packages/react/src/dateUtils.ts';
 import {
+  buildDotMatrix,
+  buildTickBars,
+  clampHighlightRange,
+} from '../packages/react/src/sparklineLogic.ts';
+import {
   computeCascadeChecks,
   filterTreeNodes,
   flattenTreeLabels,
@@ -795,4 +800,25 @@ test('parseManualDateInput normalizes flexible date inputs and rejects impossibl
   assert.equal(parseManualDateInput('not-a-date'), null);
   assert.equal(parseManualDateInput(''), null);
   assert.equal(parseManualDateInput(null), null);
+});
+
+test('sparklineLogic computes tick bars, dot matrix, and clamped highlight ranges safely', () => {
+  assert.deepEqual(clampHighlightRange(10, [8, 3]), [3, 8]);
+  assert.deepEqual(clampHighlightRange(5, [-2, 99]), [0, 4]);
+  assert.equal(clampHighlightRange(0, [0, 1]), null);
+  assert.equal(clampHighlightRange(5, undefined), null);
+
+  const ticks = buildTickBars([0, 10, 20, -5, Number.NaN], 40, [1, 2]);
+  assert.equal(ticks.height, 40);
+  assert.equal(ticks.bars.length, 5);
+  assert.deepEqual(ticks.bars.map(bar => bar.active), [false, true, true, false, false]);
+  assert.equal(ticks.bars[2].y2, 0); // peak reaches full height
+  assert.equal(ticks.bars[3].value, 0); // negative sanitized to 0
+  assert.equal(ticks.bars[4].value, 0); // NaN sanitized to 0
+
+  const matrix = buildDotMatrix([0, 5, 10], 5, [2, 2]);
+  assert.equal(matrix.height, 35);
+  // index 0 -> 0 dots, index 1 -> 3 dots (inactive), index 2 -> 5 dots (active)
+  assert.equal(matrix.dots.filter(dot => dot.active).length, 5);
+  assert.equal(matrix.dots.filter(dot => !dot.active).length, 3);
 });

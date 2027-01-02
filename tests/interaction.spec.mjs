@@ -130,7 +130,7 @@ test('模式示例：新建资源对话框与破坏性确认', async ({ page }) 
 
 async function componentIds(page) {
   await page.goto('/#/catalog');
-  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 71);
+  await page.waitForFunction(() => document.querySelectorAll('a.catalog-card[href^="#/components/"]').length === 72);
   const hrefs = await page.locator('a.catalog-card[href^="#/components/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
   return [...new Set(hrefs.map(href => href.replace('#/components/', '')))];
 }
@@ -267,7 +267,7 @@ test.describe('强制颜色', () => {
 test('全部组件页可加载，结构、行为表与高亮齐全', async ({ page }) => {
   test.setTimeout(120_000);
   const ids = await componentIds(page);
-  expect(ids.length).toBe(71);
+  expect(ids.length).toBe(72);
   const failures = [];
   for (const id of ids) {
     const errors = [];
@@ -399,7 +399,7 @@ test('站点搜索按类型分组、可跳转并在窄屏保持无溢出', async
   await page.goto('/#/search');
   await expect(page.getByRole('heading', { level: 1, name: '搜索' })).toBeVisible();
   await expect(page.locator('.search-summary-card')).toHaveCount(5);
-  await expect(page.locator('.search-count')).toHaveText('共 146 个条目');
+  await expect(page.locator('.search-count')).toHaveText('共 147 个条目');
   const input = page.getByLabel('搜索站点');
   await input.fill('button');
   await expect(page.locator('.search-count')).toHaveText('4 个结果');
@@ -550,7 +550,7 @@ test('Empty 组件页与目录 / 资源空态采用', async ({ page }) => {
   await page.getByLabel('搜索组件').fill('没有这个组件');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的组件。');
   await page.getByRole('button', { name: '清空输入' }).click();
-  await expect(page.locator('a.catalog-card')).toHaveCount(71);
+  await expect(page.locator('a.catalog-card')).toHaveCount(72);
   await page.goto('/#/resources');
   await page.getByLabel('搜索资源').fill('没有这个资源');
   await expect(page.locator('.rd-empty__title')).toHaveText('没有匹配的资源');
@@ -564,7 +564,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(previewCard.locator('.catalog-card__status')).toHaveText('预览');
   await expect(page.locator('a.catalog-card[href="#/components/button"] .catalog-card__status')).toHaveCount(0);
   await expect(page.locator('.catalog-footnote')).toContainText('57 个条目已由站内真实页面采用');
-  await expect(page.locator('.catalog-footnote')).toContainText('14 个条目仅有组件页示例');
+  await expect(page.locator('.catalog-footnote')).toContainText('15 个条目仅有组件页示例');
   const stable = await openComponent(page, 'button');
   await expect(stable.locator('.component-doc__status')).toHaveText('内部稳定');
   await expect(stable.locator('.component-doc__status-note')).toHaveCount(0);
@@ -573,7 +573,7 @@ test('组件状态标注区分内部稳定与预览', async ({ page }) => {
   await expect(preview.locator('.component-doc__status-note')).toContainText('仅有组件页示例');
   await page.goto('/#/changelog');
   await expect(page.locator('.changelog-version')).toContainText('57 个内部稳定');
-  await expect(page.locator('.changelog-version')).toContainText('14 个预览');
+  await expect(page.locator('.changelog-version')).toContainText('15 个预览');
 });
 
 test('InputNumber 方向键、失焦钳制与 Tab 顺序', async ({ page }) => {
@@ -822,7 +822,7 @@ test('英文语言下目录、组件页与搜索使用英文文案', async ({ pa
   await expect(page.locator('.icons-usage .doc-code code .tok-k').first()).toBeVisible();
 
   await page.goto('/#/search');
-  await expect(page.locator('.search-count')).toHaveText('146 entries');
+  await expect(page.locator('.search-count')).toHaveText('147 entries');
   await page.getByLabel('Search the site').fill('button');
   await expect(page.locator('.search-result')).toHaveCount(6);
   const descriptions = await page.locator('.search-result-desc').allInnerTexts();
@@ -921,7 +921,7 @@ test('目录分组筛选、多角色代码高亮与色块点击复制', async ({
   await expect(page.locator('.catalog-count')).toHaveText('2 个组件');
   await expect(page.locator('.catalog-card')).toHaveCount(2);
   await page.getByRole('button', { name: '清除', exact: true }).click();
-  await expect(page.locator('.catalog-count')).toHaveText('71 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('72 个组件');
 
   const buttonRoot = await openComponent(page, 'button');
   await expect(buttonRoot.locator('.doc-code code .tok-t').first()).toBeVisible();
@@ -1303,7 +1303,7 @@ test('M3-C 既有组件增强：Input 前后缀清除、Select 分组图标、Ta
   await page.getByRole('button', { name: '清空输入' }).click();
   await expect(catalogInput).toHaveValue('');
   await expect(catalogInput).toBeFocused();
-  await expect(page.locator('.catalog-count')).toHaveText('71 个组件');
+  await expect(page.locator('.catalog-count')).toHaveText('72 个组件');
 
   // 2. Select groups & leading icons
   const selectRoot = await openComponent(page, 'select');

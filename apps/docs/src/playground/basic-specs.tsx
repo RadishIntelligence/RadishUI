@@ -250,27 +250,35 @@ export const basicPlaygrounds: Record<string, PlaygroundSpec> = {
   },
 
   statistic: {
-    defaults: { value: 98420, precision: 0, trend: 'up', trendValue: '+18.4%', loading: false },
+    defaults: { value: 98420, precision: 0, size: 'md', trend: 'up', trendValue: '+18.4%', trendVariant: 'soft', loading: false },
     controls: [
       { key: 'value', kind: 'number', zh: '数值', en: 'Value', min: 0, max: 100000, step: 120 },
       { key: 'precision', kind: 'select', zh: '小数位', en: 'Precision', options: [{ value: '0', label: '0' }, { value: '1', label: '1' }, { value: '2', label: '2' }] },
+      { key: 'size', kind: 'select', zh: '数值尺度', en: 'Size', options: [{ value: 'md', label: 'md' }, { value: 'lg', label: 'lg' }] },
       { key: 'trend', kind: 'select', zh: '趋势', en: 'Trend', options: [{ value: 'up', label: 'up' }, { value: 'down', label: 'down' }, { value: 'neutral', label: 'neutral' }] },
+      { key: 'trendVariant', kind: 'select', zh: '趋势样式', en: 'Trend variant', options: [{ value: 'soft', label: 'soft' }, { value: 'subtle', label: 'subtle' }] },
       { key: 'loading', kind: 'boolean', zh: '加载骨架', en: 'Loading' },
     ],
     render: state => <Statistic
       title="月度活跃请求"
       value={Number(state.value)}
       precision={Number(state.precision)}
+      size={state.size as 'md' | 'lg'}
       trend={state.trend as 'up' | 'down' | 'neutral'}
       trendValue={String(state.trendValue)}
+      trendVariant={state.trendVariant as 'soft' | 'subtle'}
+      caption="较上月同期"
       loading={Boolean(state.loading)}
     />,
     formatCode: s => `<Statistic${propsToJsx([
       ['title', '月度活跃请求'],
       ['value', s.value],
       ['precision', Number(s.precision), 0],
+      ['size', s.size, 'md'],
       ['trend', s.trend],
       ['trendValue', s.trendValue],
+      ['trendVariant', s.trendVariant, 'soft'],
+      ['caption', '较上月同期'],
       ['loading', s.loading, false],
     ])} />`,
   },
