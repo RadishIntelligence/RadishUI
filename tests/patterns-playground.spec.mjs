@@ -410,6 +410,15 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
       await page.evaluate(mode => { document.documentElement.dataset.rdTheme = mode; }, theme);
       const findings = (await auditPage(page)).filter(item => item.rule !== 'Q05/min-font-size');
       expect(findings, `${route} (${theme} 1440x900) geometry audit`).toEqual([]);
+      if (route === '/#/overview' && theme === 'light') {
+        const primaryLink = page.locator('.overview-actions a.rd-button--primary');
+        const softLink = page.locator('.overview-actions a.rd-button--soft');
+        const nativeBtn = page.locator('.bento-controls-row button.rd-button--primary').first();
+        await expect(primaryLink).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await expect(nativeBtn).toHaveCSS('font-weight', '500');
+        const softMatchesBody = await softLink.evaluate(el => getComputedStyle(el).color === getComputedStyle(document.body).color);
+        expect(softMatchesBody).toBe(false);
+      }
     }
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

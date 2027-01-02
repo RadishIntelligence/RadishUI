@@ -1,16 +1,9 @@
-* { box-sizing: border-box; }
 html { color-scheme: light; }
 html[data-rd-theme="dark"] { color-scheme: dark; }
 html[data-density="compact"] { --rd-control-height: var(--rd-control-height-compact); }
 html[data-density="standard"] { --rd-control-height: var(--rd-control-height-standard); }
 html[data-density="spacious"] { --rd-control-height: var(--rd-control-height-spacious); }
 body { margin: 0; overflow: hidden; background: var(--rd-bg-app); color: var(--rd-text-primary); font: 400 var(--rd-font-size-base)/1.6 var(--rd-font-sans); }
-a { color: inherit; text-decoration: none; }
-button { font: inherit; }
-button, input, textarea, select { -webkit-tap-highlight-color: transparent; }
-h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 1px solid var(--rd-focus-ring); outline-offset: 3px; }
-svg { flex-shrink: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .break-word { overflow-wrap: anywhere; }
 .skip-link { position: fixed; top: 8px; left: 16px; z-index: 110; padding: 10px 16px; border-radius: var(--rd-radius-control); background: var(--rd-bg-surface); transform: translateY(-160%); }

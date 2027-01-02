@@ -7,22 +7,26 @@ const distStyles = new URL('../dist/styles.css', import.meta.url);
 const distLlms = new URL('../dist/llms.txt', import.meta.url);
 
 // Inline local relative @import partials into one self-contained @layer radish block
-// while keeping the external @radishintelligence/radish-ui-tokens import first.
+// while keeping external @import rules first and declaring reset/base before radish.
 const entrySource = readFileSync(srcEntry, 'utf8');
 const externalImports = [];
+const layerPreamble = [];
 const layeredParts = [];
 for (const line of entrySource.split('\n')) {
   const localMatch = line.match(/^@import\s+['"](\.\/[^'"]+)['"](?:\s+layer\([^)]+\))?;\s*$/);
   if (localMatch) {
     layeredParts.push(readFileSync(new URL(localMatch[1], srcEntry), 'utf8').trimEnd());
-  } else if (line.trim()) {
+  } else if (/^@import\s+/.test(line.trim())) {
     externalImports.push(line.trimEnd());
+  } else if (line.trim()) {
+    layerPreamble.push(line.trimEnd());
   }
 }
 
 const bundled = [
   ...externalImports,
   '',
+  ...layerPreamble,
   '@layer radish {',
   ...layeredParts,
   '}',

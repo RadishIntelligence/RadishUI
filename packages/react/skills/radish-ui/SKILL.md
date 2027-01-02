@@ -16,7 +16,7 @@ description: >-
 
 1. 查看当前项目的 `package.json` / `package-lock.json` 确认锁定的包版本。
 2. 优先读取随包附带的 `node_modules/@radishintelligence/radish-ui-react/dist/llms.txt`（线上见 `https://ui.radishx.com/llms.txt`）核对组件 props 与默认值，不凭记忆猜测属性名。
-3. 样式入口只保留一份：`import '@radishintelligence/radish-ui-react/styles.css'`（内部已引入 tokens 并收敛在 `@layer radish`）。根壳包裹 `<ConfigProvider locale={zhCN}>` 与 `<Toaster />`。
+3. 样式入口只保留一份：`import '@radishintelligence/radish-ui-react/styles.css'`（内部已引入 tokens 并收敛在 `@layer radish`）。若业务方自定义全局元素复位（如 `a { color: inherit; }`、`button { font: inherit; }`），必须放进在 `radish` 之前声明的级联层（如 `@layer reset, radish;`），避免未分层复位压过 `<Button asChild><a>` 或按钮字重。根壳包裹 `<ConfigProvider locale={zhCN}>` 与 `<Toaster />`。
 
 ## 2. 存量与 AI 生成页面重构 5 步工作流
 
