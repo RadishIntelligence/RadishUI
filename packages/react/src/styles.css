@@ -7,4 +7,5 @@
 @import './styles/data.css' layer(radish);
 @import './styles/display-navigation.css' layer(radish);
 @import './styles/agent.css' layer(radish);
+@import './styles/canvas.css' layer(radish);
 @import './styles/motion-a11y.css' layer(radish);

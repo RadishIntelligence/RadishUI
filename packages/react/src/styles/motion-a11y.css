@@ -28,6 +28,9 @@
   .rd-tool-group__trigger::after, .rd-tool-call__copy::after, .rd-tool-call__expand::after,
   .rd-tool-call__retry::after, .rd-message-actions__reason::after { content: ''; position: absolute; inset: -10px 0; }
   .rd-message-actions__btn::after { content: ''; position: absolute; inset: -8px; }
+  .rd-floating-panel__close { position: relative; }
+  .rd-floating-panel__close::after { content: ''; position: absolute; inset: -8px; }
+  .rd-floating-rail__item { min-width: var(--rd-touch-height); min-height: var(--rd-touch-height); }
   .rd-tool-call__trigger { min-height: var(--rd-touch-height); }
   .rd-message__actions[data-quiet], .rd-message-actions[data-quiet] { opacity: 1; }
   .rd-select-content, .rd-select-item, .rd-menu-item, .rd-command__input, .rd-input, .rd-input-group__input, .rd-select,
@@ -76,6 +79,8 @@
   .rd-tab, .rd-toggle-group__item, .rd-segmented-thumb, .rd-hover-plate,
   .rd-tabs-list[data-sliding="animated"] > .rd-segmented-thumb, .rd-toggle-group[data-sliding="animated"] > .rd-segmented-thumb,
   .rd-nav-menu[data-sliding="animated"] > .rd-segmented-thumb,
+  .rd-floating-rail__surface, .rd-floating-rail__surface[data-sliding="animated"] > .rd-floating-rail__thumb,
+  .rd-floating-rail__item, .rd-floating-rail__pod, .rd-canvas-stage__identity, .rd-floating-panel__close,
   .rd-select-item, .rd-menu-item, .rd-command__item, .rd-command__clear, .rd-slider__thumb, .rd-progress__indicator, .rd-accordion__trigger, .rd-toc a, .rd-breadcrumb__link, .rd-table__sort,
   .rd-upload__dropzone, .rd-upload__icon, .rd-upload__item, .rd-upload__progress-bar, .rd-toast--stacked, .rd-input-number__controls button, .rd-table td, .rd-card--interactive { transition: none; }
   .rd-button:active:not(:disabled):not([aria-disabled="true"]),
@@ -88,6 +93,10 @@
   .rd-prompt-input__action[data-ready]:active,
   .rd-prompt-input__action--stop:active:not(:disabled),
   .rd-message-actions__btn:active:not(:disabled):not([aria-disabled="true"]),
+  .rd-floating-rail__item:active:not(:disabled),
+  .rd-floating-rail__pod:hover,
+  .rd-floating-rail__pod:active,
+  .rd-floating-panel__close:active,
   .rd-resizable__handle:hover .rd-resizable__grip,
   .rd-resizable__handle:focus-visible .rd-resizable__grip,
   .rd-resizable[data-dragging] .rd-resizable__grip,
@@ -117,7 +126,12 @@
   .rd-tool-group[data-status="running"] .rd-tool-group__label,
   .rd-message-actions__btn[data-regenerating] .rd-message-actions__spin-icon,
   .rd-plan-card__task[data-task-status="running"] .rd-plan-card__task-mark,
-  .rd-prompt-input__menu { animation: none; }
+  .rd-prompt-input__menu,
+  .rd-floating-panel,
+  .rd-floating-rail[data-pod-phase="split"] .rd-floating-rail__surface,
+  .rd-floating-rail__pod-slot[data-phase="split"] .rd-floating-rail__neck,
+  .rd-floating-rail__pod-slot[data-phase="split"] .rd-floating-rail__pod,
+  .rd-floating-rail__pod-slot[data-phase="rebind"] .rd-floating-rail__pod { animation: none; }
   .rd-reasoning[data-status="thinking"] .rd-reasoning__summary,
   .rd-tool-group[data-status="running"] .rd-tool-group__label { background: none; color: var(--rd-text-primary); }
   .rd-dialog-overlay[data-state="open"], .rd-dialog-overlay[data-state="closed"],
@@ -207,7 +221,9 @@
   .rd-resizable__handle { background: CanvasText; }
   .rd-resizable__grip { background: Highlight; }
   .rd-prompt-input__surface, .rd-prompt-input__menu, .rd-plan-card, .rd-plan-card__tasks, .rd-reasoning__trigger,
-  .rd-tool-call, .rd-tool-call__code-wrap, .rd-tool-group__trigger, .rd-message-actions__reason { border-color: CanvasText; }
+  .rd-tool-call, .rd-tool-call__code-wrap, .rd-tool-group__trigger, .rd-message-actions__reason,
+  .rd-canvas-stage__frame, .rd-canvas-stage__identity, .rd-floating-rail__surface, .rd-floating-rail__pod,
+  .rd-floating-panel, .rd-panel-well { border: 1px solid CanvasText; }
   .rd-tool-call__fade { display: none; }
   .rd-message[data-status="error"] .rd-message__content, .rd-plan-card__retry,
   .rd-tool-call[data-status="error"], .rd-tool-call__error, .rd-tool-call__retry { border-color: Highlight; }

@@ -150,6 +150,11 @@ export interface RadishLocale {
     expandMore: (count: number) => string;
     diffStats: (added: number, removed: number) => string;
   };
+  canvas: {
+    stageLabel: string;
+    railLabel: string;
+    closePanel: string;
+  };
   agent: {
     promptPlaceholder: string;
     promptLabel: string;
@@ -355,6 +360,11 @@ export const zhCN: RadishLocale = {
     expandMore: count => `展开其余 ${count} 行`,
     diffStats: (added, removed) => `新增 ${added} 行，删除 ${removed} 行`,
   },
+  canvas: {
+    stageLabel: '画布工作台',
+    railLabel: '浮动工具轨',
+    closePanel: '关闭面板',
+  },
   agent: {
     promptPlaceholder: '输入指令或问题，输入 / 查看快捷命令…',
     promptLabel: '指令输入',
@@ -559,6 +569,11 @@ export const enUS: RadishLocale = {
     collapse: 'Collapse code',
     expandMore: count => `Show ${count} more lines`,
     diffStats: (added, removed) => `${added} additions, ${removed} deletions`,
+  },
+  canvas: {
+    stageLabel: 'Canvas workbench',
+    railLabel: 'Floating rail',
+    closePanel: 'Close panel',
   },
   agent: {
     promptPlaceholder: 'Ask anything, / for commands…',

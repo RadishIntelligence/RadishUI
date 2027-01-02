@@ -13,7 +13,7 @@ import { auditApiContract, buildGeneratedApi } from './generate-api.mjs';
 import { buildGeneratedCode, buildHighlightedCode, readExampleMetadata, readExampleSources, buildPatternGeneratedCode, buildPatternHighlightedCode, readPatternExampleMetadata, readPatternExampleSources, buildIconGeneratedCode, buildIconHighlightedCode, buildThemeGeneratedCode, buildThemeHighlightedCode } from './generate-code.mjs';
 
 test('component catalog has unique, routable ids and known groups', () => {
-  assert.equal(componentCatalog.length, 80);
+  assert.equal(componentCatalog.length, 83);
   assert.equal(new Set(componentCatalog.map(component => component.id)).size, componentCatalog.length);
   assert.equal(new Set(componentCatalog.map(component => component.name)).size, componentCatalog.length);
   for (const component of componentCatalog) {
@@ -31,6 +31,7 @@ test('component status follows real-page adoption', () => {
     'input-otp', 'cascader', 'color-picker', 'calendar', 'date-picker',
     'time-picker', 'tree-select', 'checkbox-group', 'rate', 'transfer',
     'hover-card', 'nav-menu', 'tree', 'sparkline', 'image',
+    'canvas-stage', 'floating-rail', 'floating-panel',
   ]);
   // Component pages and interactive playgrounds are documentation showcases, not real
   // workbench adoption: exclude them so only real site pages (workbench, document,
@@ -154,7 +155,7 @@ test('catalog summaries and examples keep English copy in sync', () => {
   }
   const examples = readExampleMetadata();
   assert.equal(examples.size, componentCatalog.length);
-  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 283);
+  assert.equal([...examples.values()].reduce((total, entries) => total + entries.size, 0), 292);
   for (const component of componentCatalog) {
     const entries = examples.get(component.id);
     assert.ok(entries && entries.size >= 3, `${component.id} 的示例少于 3 个`);
@@ -181,7 +182,7 @@ test('pilot entries have API rows and a dedicated page', () => {
     'context-menu', 'hover-card', 'inline-alert', 'empty', 'result', 'skeleton', 'progress', 'spin',
     'toast', 'tooltip', 'pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu',
     'card', 'section', 'description-list', 'table', 'tree', 'data-table', 'timeline', 'statistic',
-    'sparkline', 'image', 'typography', 'separator', 'theme', 'config-provider', 'scroll-area', 'code-block', 'resizable', 'prompt-input', 'conversation', 'reasoning-steps', 'plan-card', 'tool-call', 'message-actions',
+    'sparkline', 'image', 'typography', 'separator', 'theme', 'config-provider', 'scroll-area', 'code-block', 'resizable', 'prompt-input', 'conversation', 'reasoning-steps', 'plan-card', 'tool-call', 'message-actions', 'canvas-stage', 'floating-rail', 'floating-panel',
   ]);
   for (const component of pilots) {
     assert.equal(hasComponentExamples(component.id), true, `${component.id} 缺少 example-loader 懒加载登记`);
@@ -214,8 +215,8 @@ test('API rows and behavior declarations carry English copy', () => {
       assert.notEqual(item.textEn, item.text, `${component.id} 的英文行为声明与中文相同`);
     }
   }
-  assert.equal(apiRows, 1029);
-  assert.equal(behaviorEntries, 310);
+  assert.equal(apiRows, 1083);
+  assert.equal(behaviorEntries, 319);
 });
 
 test('component-api.generated.ts matches component source types', () => {
@@ -517,7 +518,7 @@ test('catalog search filters names, summaries and group labels in both locales',
   // English summaries also match: InputNumber / TagInput / Accordion / Toast mention buttons.
   for (const id of buttonResults) assert.ok(findComponent(id), id);
   assert.deepEqual(filterComponents('表单').map(component => component.id), ['select']);
-  assert.deepEqual(filterComponents('sticky header').map(component => component.id), ['table']);
+  assert.deepEqual(filterComponents('sticky header').map(component => component.id), ['table', 'floating-panel']);
   assert.deepEqual(filterComponents('没有这个组件'), []);
   assert.equal(groupLabel('fields'), '字段');
   assert.equal(groupLabel('fields', 'en'), 'Fields');

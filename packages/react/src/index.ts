@@ -72,6 +72,23 @@ export { ReasoningSteps, type ReasoningStepsProps, type ReasoningStep, type Reas
 export { PlanCard, type PlanCardProps, type PlanCardStatus, type PlanCardRisk, type PlanTask, type PlanTaskStatus } from './PlanCard';
 export { ToolCall, ToolCallGroup, type ToolCallProps, type ToolCallGroupProps, type ToolCallStatus } from './ToolCall';
 export { MessageActions, type MessageActionsProps, type MessageFeedbackValue } from './MessageActions';
+export { CanvasStage, type CanvasStageProps, type CanvasStageVariant, type CanvasInspectorSide } from './CanvasStage';
+export {
+  FloatingRail,
+  type FloatingRailProps,
+  type FloatingRailItem,
+  type FloatingRailPod,
+  type FloatingRailDotTone,
+  type FloatingRailPodTone,
+} from './FloatingRail';
+export {
+  FloatingPanel,
+  PanelWell,
+  type FloatingPanelProps,
+  type FloatingPanelSurface,
+  type FloatingPanelWidth,
+  type PanelWellProps,
+} from './FloatingPanel';
 export { Result, type ResultProps, type ResultStatus } from './Result';
 export { Image, type ImageProps } from './Image';
 export { Typography, TypographyTitle, TypographyText, TypographyParagraph, type TypographyTone, type TypographyHeadingLevel, type TypographyTitleProps, type TypographyTextProps, type TypographyParagraphProps } from './Typography';

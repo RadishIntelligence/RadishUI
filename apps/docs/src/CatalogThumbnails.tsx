@@ -212,6 +212,29 @@ function renderThumb(id: string, group: ComponentGroupId): ReactNode {
         <span className="ct-dot ct-dot--success" />
         <span className="ct-dot ct-dot--warn" />
       </div>;
+    case 'canvas-stage':
+      return <div className="ct-frame">
+        <span className="ct-frame__drawer" style={{ width: '14%' }} />
+        <span className="ct-line ct-line--sm" style={{ position: 'absolute', top: 6, left: 8 }} />
+        <span className="ct-line ct-line--md" style={{ position: 'absolute', right: 8, bottom: 8 }} />
+      </div>;
+    case 'floating-rail':
+      return <div className="ct-row">
+        <div className="ct-pop ct-stack-xs" style={{ width: 24, padding: 3 }}>
+          <span className="ct-dot ct-dot--accent" />
+          <span className="ct-dot ct-dot--info" />
+          <span className="ct-dot ct-dot--warn" />
+        </div>
+        <div className="ct-stack-xs">
+          <span className="ct-line ct-line--md" />
+          <span className="ct-chip ct-chip--warn" />
+        </div>
+      </div>;
+    case 'floating-panel':
+      return <div className="ct-box ct-stack-xs">
+        <div className="ct-row-tight"><span className="ct-line ct-line--md" /><span className="ct-dot ct-dot--accent" /></div>
+        <div className="ct-plan__box"><span className="ct-line ct-line--lg" /><span className="ct-line ct-line--sm" /></div>
+      </div>;
     case 'table':
     case 'data-table':
       return <div className="ct-table">

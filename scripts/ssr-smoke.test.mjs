@@ -27,6 +27,7 @@ const serverSafeModules = new Set([
   'Steps.js',
   'Timeline.js',
   'agentLogic.js',
+  'canvasLogic.js',
   'cascaderLogic.js',
   'codeBlockLogic.js',
   'colorLogic.js',
@@ -82,7 +83,7 @@ test('Node SSR 环境无浏览器全局对象，且 dist 按模块精确区分 u
   assert.ok(clientCount >= 38, `客户端模块数量不足：${clientCount}`);
 });
 
-test('全部 80 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
+test('全部 83 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
   const noop = () => {};
   const treeNodes = [{ key: 'root', label: 'RadishUI', children: [{ key: 'react', label: 'React' }] }];
   const tableColumns = [
@@ -175,6 +176,9 @@ test('全部 80 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
     ['plan-card', h(UI.PlanCard, { title: '切换主题', status: 'pending', tasks: [{ id: '1', label: '应用暗色', status: 'todo' }], onApprove: noop })],
     ['tool-call', h(UI.ToolCallGroup, { duration: '0.4s' }, h(UI.ToolCall, { name: 'catalog.search', status: 'success', args: { query: 'table' }, result: { count: 4 } }))],
     ['message-actions', h(UI.MessageActions, { copyText: '测试内容', version: 2, versionCount: 3, onVersionChange: noop, onRegenerate: noop, onFeedback: noop, feedbackReasons: ['不准确'] })],
+    ['canvas-stage', h(UI.CanvasStage, { identity: h('span', null, 'RadishFlow'), inspectorSide: 'right' }, h('div', null, '画布内容'))],
+    ['floating-rail', h(UI.FloatingRail, { items: [{ key: 'fit', label: '全图', icon: h('span', null, 'F') }], defaultActiveKey: 'fit', pod: { key: 'R101', eyebrow: 'EQUIP', label: 'R101', tone: 'accent' } })],
+    ['floating-panel', h(UI.FloatingPanel, { eyebrow: 'EQUIP · R-101', title: '反应釜', onClose: noop }, h(UI.PanelWell, { title: '工况', meta: 'Design' }, '75.0 °C'))],
   ];
 
   for (const [id, element] of cases) {
@@ -362,4 +366,30 @@ test('全部 80 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
   assert.match(phase3EnHtml, /aria-label="Message actions"/);
   assert.match(phase3EnHtml, /2 \/ 3/);
   assert.match(phase3EnHtml, /rd-message-actions" data-quiet=""/);
+
+  // Verify CanvasStage, FloatingRail, and FloatingPanel SSR HTML semantics in enUS
+  const canvasEnHtml = renderStrict(
+    h(UI.ConfigProvider, { locale: UI.enUS },
+      h(UI.CanvasStage, {
+        inspectorSide: 'left',
+        identity: h('span', null, 'Plant A'),
+        rail: h(UI.FloatingRail, {
+          items: [{ key: 'fit', label: 'Whole plant', icon: h('span', null, 'F') }],
+          defaultActiveKey: 'fit',
+          pod: { key: 'FAIL16', eyebrow: 'FAIL', label: '16', tone: 'danger' },
+        }),
+        inspector: h(UI.FloatingPanel, {
+          eyebrow: 'EQUIP · R-101',
+          title: 'Reactor',
+          onClose: noop,
+        }, h(UI.PanelWell, { title: 'Telemetry', meta: '2' }, '75.0 °C')),
+      }, h('div', null, 'Canvas')),
+    ),
+  );
+  assert.match(canvasEnHtml, /aria-label="Canvas workbench"/);
+  assert.match(canvasEnHtml, /data-identity-hidden=""/);
+  assert.match(canvasEnHtml, /aria-label="Floating rail"/);
+  assert.match(canvasEnHtml, /aria-label="FAIL 16"/);
+  assert.match(canvasEnHtml, /aria-label="Close panel"/);
+  assert.match(canvasEnHtml, /rd-panel-well/);
 });

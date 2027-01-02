@@ -123,6 +123,7 @@ description: >-
 - **对话与思考收敛**：`Conversation` + `Message` 区分 `user` / `assistant` / `system` 角色并借 `ResizeObserver` 自动贴底（用户上翻时不抢滚；勿在流式正文额外包裸 `aria-live`）；异常轮次标 `status="error"`，消息底栏直接组合 `MessageActions`（双层图标复制、重新生成、版本切换、赞/踩原因胶囊与 `quiet` 触屏常显）。轻量思考步骤用 `ReasoningSteps`（支持 `startedAt` 实时计时、单步 `meta`/`duration`，默认 `thinking → done` 自动收敛），需要查看结构化 JSON 参数/结果或失败重试时用 `ToolCall` / `ToolCallGroup`（入参前先脱敏敏感字段）。
 - **人工确认与异步流转**：涉及多步执行与审批的计划用 `PlanCard`（DR-12 标题居左 + 状态居右、单主审批支持 `⌘↵`；高风险操作设 `risk="high"` 切危险确认语义，`onApprove` 返回 `Promise` 自动锁定卡片，失败步骤配 `detail` + `onRetryStep`），全局反馈接入 `toast.promise()` 呈现 `loading → success / error`。简单一次性二次确认用 `ConfirmDialog` / `Popconfirm`，勿用 `PlanCard` 代替。
 - **指令输入栏**：底部采用 `PromptInput`（`variant="pill"` 浮动底栏、`variant="panel"` 多行工单，输入区自动增高），用 `badge` 标注角色、`attachments` 承接上下文/附件芯片、`commands` 提供 `/` 快捷指令、`streaming` 自动切换停止按钮；顶部停靠时务必设 `menuPlacement="bottom"` 并保证父容器 `overflow: visible`。普通表单字段改用 `Input` / `Textarea`。
+- **画布与空间型工作台（preview）**：节点图/流程图/3D 视口类产品可组合 `CanvasStage` + `FloatingRail`（含可物理分离上下文 `pod`）+ `FloatingPanel` / `PanelWell`（磨砂浮层 + 凹陷井槽，自动响应 `prefers-reduced-transparency` 与窄容器底栏自适应）；常规列表与表单后台仍用标准布局与 `NavMenu`。
 
 ## 4. 交付前必跑：随包 DOM 几何体检 CLI
 

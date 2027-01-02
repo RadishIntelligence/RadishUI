@@ -10,6 +10,7 @@ import { navigationExamples } from './examples/navigation';
 import { dataExamples } from './examples/data';
 import { primitivesExamples } from './examples/primitives';
 import { agentExamples } from './examples/agent';
+import { canvasExamples } from './examples/canvas';
 
 export interface PilotExample {
   id: string;
@@ -35,4 +36,5 @@ export const pilotExamples: Record<string, readonly PilotExample[]> = {
   ...dataExamples,
   ...primitivesExamples,
   ...agentExamples,
+  ...canvasExamples,
 };

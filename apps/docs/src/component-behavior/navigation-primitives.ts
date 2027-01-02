@@ -647,4 +647,64 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
       textEn: 'Use for compact AI message footers (quiet dims on desktop while staying visible on touch); callers own version persistence and feedback APIs, and standard toolbars should use Button or IconButton.',
     },
   ],
+  'canvas-stage': [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '各浮动槽内的控件保持自然 Tab 顺序；舞台本身不劫持画布快捷键（缩放、平移、框选等快捷键由业务画布消费方自主绑定）。',
+      textEn: 'Floating slots preserve natural Tab order while the stage never hijacks canvas shortcuts, leaving zoom and pan bindings to the host canvas.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '舞台根容器声明 role="region" 与可访问名称；左侧轨展开或左面板打开时身份胶囊自动隐退并标 aria-hidden，磨砂材质遵循 prefers-reduced-transparency 自动回退实心底色。',
+      textEn: 'Declares role="region" with an accessible name, hides the identity pill with aria-hidden when left chrome opens, and falls back to solid surfaces under prefers-reduced-transparency.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '纯画布布局与浮动槽编排壳，不内置流程图渲染引擎、React Flow 或 WebGL 场景；常规后台表单与列表页请使用标准壳层与 Resizable。',
+      textEn: 'Pure layout and floating-chrome orchestrator without bundling a graph or WebGL engine; use standard shells or Resizable for conventional CRUD pages.',
+    },
+  ],
+  'floating-rail': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '工具项与上下文 Pod 均为原生按钮并支持 44px 触屏热区；抽屉展开状态下按 Escape 可快速收起，非对称按压与弹性滑块遵循 prefers-reduced-motion 自动静止。',
+      textEn: 'Rail items and pods are native buttons with 44px touch targets; Escape collapses an expanded drawer, and spring/press animations disable under prefers-reduced-motion.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '根容器为 nav 地标，当前项声明 aria-current="page"；收起态自动提供 aria-label 与 title，Pod 胶囊自动合成眉标与主值可访问名称。',
+      textEn: 'Renders a nav landmark with aria-current="page" on active items, exposes aria-label/title when collapsed, and composes accessible names for contextual pods.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '专为画布与空间型工作台设计（窄容器自动转为底栏 Dock）；传统多级管理后台侧栏请优先使用 NavMenu。',
+      textEn: 'Tailored for canvas and spatial workbenches (adapting into a bottom dock on narrow stages); use NavMenu for conventional multi-level admin sidebars.',
+    },
+  ],
+  'floating-panel': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '传入 onClose 时右上角关闭按钮可键盘聚焦（带 44px 触屏热区）且在面板内按 Escape 自动关闭；内部滚动区设 overscroll-behavior: contain 防止穿透画布。',
+      textEn: 'When onClose is provided, the close button is keyboard focusable (44px touch target) and Escape closes the panel; body scrolling isolates overscroll from the canvas.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '使用 section 地标绑定标题可访问名称，严格遵循 DR-12 大 → 中 → 细层级；磨砂表面自动响应 prefers-reduced-transparency 与 forced-colors 高对比边框。',
+      textEn: 'Uses a labeled section landmark following DR-12 typography hierarchy, honoring prefers-reduced-transparency and forced-colors borders.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '适用于非阻塞画布浮动检视器与属性卡；需强阻塞背景交互或确认敏感操作时请使用 Dialog / Drawer / ConfirmDialog。',
+      textEn: 'Designed for non-blocking canvas inspectors and property cards; use Dialog, Drawer, or ConfirmDialog when modal blocking or destructive confirmation is required.',
+    },
+  ],
 };

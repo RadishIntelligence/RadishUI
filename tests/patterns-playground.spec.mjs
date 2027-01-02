@@ -438,6 +438,18 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
   await promptPg.getByRole('switch', { name: '上下文附件槽' }).click();
   await expect(promptPg.locator('.rd-prompt-input__attachments')).toBeVisible();
 
+  // Verify 3 new canvas workbench preview primitives render with interactive Playgrounds
+  for (const id of ['canvas-stage', 'floating-rail', 'floating-panel']) {
+    await page.goto(`/#/components/${id}`);
+    await expect(page.locator(`.component-doc[data-component="${id}"] .component-doc__status`)).toHaveText('预览');
+    await expect(page.locator(`[data-playground="${id}"]`)).toBeVisible();
+  }
+  await page.goto('/#/components/floating-rail');
+  const railPg = page.locator('[data-playground="floating-rail"]');
+  await railPg.getByRole('switch', { name: '展开为抽屉' }).click();
+  await expect(railPg.locator('.rd-floating-rail[data-expanded]')).toBeVisible();
+  await expect(railPg.locator('.rd-floating-rail__pod')).toBeVisible();
+
   // 5. Verify 9th official pattern ai-agent-workspace & newly added core Playgrounds (scroll-area, toast, select)
   await page.goto('/#/components/scroll-area');
   const saPg = page.locator('[data-playground="scroll-area"]');

@@ -7,7 +7,7 @@
 - 最近确认发行：26.12.3（https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release）
 - 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
 - 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。
-- 条目：80 个（62 个组件 + 18 个页面原语）
+- 条目：83 个（63 个组件 + 20 个页面原语）
 - 模式：9
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -2403,6 +2403,54 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：Breadcrumb、Menu、Tree
 
+### FloatingRail
+
+- 页面：https://ui.radishx.com/#/components/floating-rail
+- 站内状态：preview
+- 摘要：磨砂浮动工具轨与原位抽屉：内置纵向弹性滑动胶囊、共享悬浮背板与可物理分离/回弹的上下文 Pod 胶囊。
+- 导入：
+
+```ts
+import { FloatingRail } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `FloatingRail.items` — 类型 `readonly FloatingRailItem[]`；必填 — 工具轨条目列表。
+- `FloatingRail.activeKey` — 类型 `string` — 受控当前选中项键。
+- `FloatingRail.defaultActiveKey` — 类型 `string`；默认 '' — 非受控初始选中项键。
+- `FloatingRail.onSelect` — 类型 `(key: string, item: FloatingRailItem) => void` — 点击工具项回调。
+- `FloatingRail.expanded` — 类型 `boolean` — 受控抽屉展开状态（展开时原位 morph 为 272px 磨砂抽屉）。
+- `FloatingRail.defaultExpanded` — 类型 `boolean`；默认 false — 非受控初始展开状态。
+- `FloatingRail.onExpandedChange` — 类型 `(expanded: boolean) => void` — 展开 / 收起变化回调。
+- `FloatingRail.drawerHeader` — 类型 `ReactNode` — 展开态抽屉顶部标题、返回或搜索栏槽。
+- `FloatingRail.drawerContent` — 类型 `ReactNode` — 展开态抽屉自定义内容区；未传时展示完整图文条目列表。
+- `FloatingRail.pod` — 类型 `FloatingRailPod | null`；默认 null — 挂接在主轨下方的可分离上下文胶囊（支持 split / rebind 物理微编舞）。
+- `FloatingRail.label` — 类型 `string` — 工具轨可访问名称。
+- `FloatingRail.className` — 类型 `string`；默认 '' — 附加类名。
+- `FloatingRailItem.key` — 类型 `string`；必填 — 工具项唯一键。
+- `FloatingRailItem.label` — 类型 `string`；必填 — 展示标签（折叠态作为 title 与可访问名称，展开态直接展示）。
+- `FloatingRailItem.icon` — 类型 `ReactNode`；必填 — 图标元素（推荐 16px 线性单色 SVG）。
+- `FloatingRailItem.badge` — 类型 `ReactNode` — 可选右侧角标或计数（展开态展示）。
+- `FloatingRailItem.dotTone` — 类型 `FloatingRailDotTone` — 可选右上角微型状态指示点。
+- `FloatingRailItem.dividerBefore` — 类型 `boolean` — 在该项上方绘制 1px 细分隔线。
+- `FloatingRailItem.disabled` — 类型 `boolean` — 禁用该工具项。
+- `FloatingRailPod.key` — 类型 `string`；必填 — 上下文胶囊稳定键（切换不同键触发 rebind 弹性回弹，无→有触发 split 分离）。
+- `FloatingRailPod.eyebrow` — 类型 `string` — 顶部微型分类眉标（如 EQUIP / STR / FAIL）。
+- `FloatingRailPod.label` — 类型 `string`；必填 — 主值标签（如 R101 / 16，采用等宽数字）。
+- `FloatingRailPod.tone` — 类型 `FloatingRailPodTone` — 语义色调：default / accent / warning / danger。
+- `FloatingRailPod.onClick` — 类型 `() => void` — 点击上下文胶囊回调。
+- `FloatingRailPod.ariaLabel` — 类型 `string` — 可访问名称；未传时由眉标与主值拼接。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：工具项与上下文 Pod 均为原生按钮并支持 44px 触屏热区；抽屉展开状态下按 Escape 可快速收起，非对称按压与弹性滑块遵循 prefers-reduced-motion 自动静止。
+- ARIA · RadishUI：根容器为 nav 地标，当前项声明 aria-current="page"；收起态自动提供 aria-label 与 title，Pod 胶囊自动合成眉标与主值可访问名称。
+- 已知限制 · RadishUI：专为画布与空间型工作台设计（窄容器自动转为底栏 Dock）；传统多级管理后台侧栏请优先使用 NavMenu。
+
+相关：CanvasStage、FloatingPanel、NavMenu、ToggleGroup
+
 ## 页面原语（Page primitives）
 
 ### Card
@@ -3057,3 +3105,78 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：适用结构化 AI 对话流（可内嵌 CodeBlock、ReasoningSteps、PlanCard），不内置网络流传输、Markdown 解析或虚拟滚动；失败消息设 status="error"，次要操作栏可启用 quietActions（触屏自动常显）。
 
 相关：PromptInput、ReasoningSteps、PlanCard、ScrollArea
+
+### CanvasStage
+
+- 页面：https://ui.radishx.com/#/components/canvas-stage
+- 站内状态：preview
+- 摘要：全幅嵌框画布工作台壳：内置身份胶囊、左轨、检视面板、画中画与底栏浮动槽，支持左轨展开自动避让与窄容器底栏自适应。
+- 导入：
+
+```ts
+import { CanvasStage } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `CanvasStage.children` — 类型 `ReactNode`；必填 — 画布主体内容（可挂载任意 2D SVG / Canvas / React Flow / WebGL 视口）。
+- `CanvasStage.identity` — 类型 `ReactNode` — 左上角浮动身份胶囊槽；左轨展开或左侧检视面板打开时自动上飘淡出避让。
+- `CanvasStage.rail` — 类型 `ReactNode` — 左侧垂直居中浮动工具轨槽（推荐搭配 FloatingRail）。
+- `CanvasStage.inspector` — 类型 `ReactNode` — 浮动检视面板槽（推荐搭配 FloatingPanel）。
+- `CanvasStage.inspectorSide` — 类型 `CanvasInspectorSide`；默认 'right' — 检视面板停靠侧：left 或 right（默认 right）。
+- `CanvasStage.bottomBar` — 类型 `ReactNode` — 底部居中浮动视图或空间控制条槽。
+- `CanvasStage.pip` — 类型 `ReactNode` — 角落画中画预览或小地图浮窗槽。
+- `CanvasStage.variant` — 类型 `CanvasStageVariant`；默认 'framed' — 舞台外观模式：framed 带圆角嵌框（默认）、flush 铺满容器。
+- `CanvasStage.inset` — 类型 `number`；默认 6 — framed 模式下舞台四边外留白像素（0–24，默认 6）。
+- `CanvasStage.hideIdentity` — 类型 `boolean`；默认 false — 显式隐藏左上角身份胶囊；不传时仍由 CSS 自动避让展开中的左轨与左面板。
+- `CanvasStage.label` — 类型 `string` — 画布工作台可访问名称。
+- `CanvasStage.className` — 类型 `string`；默认 '' — 附加类名。
+- `CanvasStage.style` — 类型 `CSSProperties` — 附加内联样式（如显式高度）。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：各浮动槽内的控件保持自然 Tab 顺序；舞台本身不劫持画布快捷键（缩放、平移、框选等快捷键由业务画布消费方自主绑定）。
+- ARIA · RadishUI：舞台根容器声明 role="region" 与可访问名称；左侧轨展开或左面板打开时身份胶囊自动隐退并标 aria-hidden，磨砂材质遵循 prefers-reduced-transparency 自动回退实心底色。
+- 已知限制 · RadishUI：纯画布布局与浮动槽编排壳，不内置流程图渲染引擎、React Flow 或 WebGL 场景；常规后台表单与列表页请使用标准壳层与 Resizable。
+
+相关：FloatingRail、FloatingPanel、Resizable、PromptInput
+
+### FloatingPanel
+
+- 页面：https://ui.radishx.com/#/components/floating-panel
+- 站内状态：preview
+- 摘要：画布磨砂浮动检视面板与 PanelWell 凹陷井槽：粘性头、内滚主体、Escape 关闭与低噪分组层次。
+- 导入：
+
+```ts
+import { FloatingPanel, PanelWell } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `FloatingPanel.title` — 类型 `string`；必填 — 面板主标题（遵循 DR-12 大 → 中 → 细层级）。
+- `FloatingPanel.eyebrow` — 类型 `string` — 可选顶部眉标或对象编号（等宽字体，如 EQUIP · R-101）。
+- `FloatingPanel.subtitle` — 类型 `string` — 可选一句事实摘要。
+- `FloatingPanel.headerExtra` — 类型 `ReactNode` — 标题右侧状态徽标或附加操作槽。
+- `FloatingPanel.onClose` — 类型 `() => void` — 关闭回调；提供后渲染右上角关闭按钮并支持 Escape 关闭。
+- `FloatingPanel.closeLabel` — 类型 `string` — 关闭按钮可访问名称。
+- `FloatingPanel.children` — 类型 `ReactNode`；必填 — 面板可滚动主体内容（推荐配合 PanelWell、DescriptionList 等）。
+- `FloatingPanel.footer` — 类型 `ReactNode` — 可选固定底栏操作区。
+- `FloatingPanel.surface` — 类型 `FloatingPanelSurface`；默认 'frosted' — 表面材质：frosted 磨砂浮层（默认）或 solid 实心表面。
+- `FloatingPanel.width` — 类型 `FloatingPanelWidth`；默认 'md' — 预设宽度：sm (280px)、md (340px 默认)、lg (400px)。
+- `FloatingPanel.className` — 类型 `string`；默认 '' — 附加类名。
+- `FloatingPanel.style` — 类型 `CSSProperties` — 附加内联样式。
+- `PanelWell.title` — 类型 `string` — 凹陷井槽分组标题（可选）。
+- `PanelWell.meta` — 类型 `ReactNode` — 标题右侧计数或状态元信息（等宽数字）。
+- `PanelWell.children` — 类型 `ReactNode`；必填 — 井槽内部内容。
+- `PanelWell.className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：传入 onClose 时右上角关闭按钮可键盘聚焦（带 44px 触屏热区）且在面板内按 Escape 自动关闭；内部滚动区设 overscroll-behavior: contain 防止穿透画布。
+- ARIA · RadishUI：使用 section 地标绑定标题可访问名称，严格遵循 DR-12 大 → 中 → 细层级；磨砂表面自动响应 prefers-reduced-transparency 与 forced-colors 高对比边框。
+- 已知限制 · RadishUI：适用于非阻塞画布浮动检视器与属性卡；需强阻塞背景交互或确认敏感操作时请使用 Dialog / Drawer / ConfirmDialog。
+
+相关：CanvasStage、FloatingRail、Card、DescriptionList

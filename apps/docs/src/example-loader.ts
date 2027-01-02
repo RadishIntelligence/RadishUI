@@ -15,6 +15,7 @@ const groupLoaders: Record<string, Loader> = {
   data: () => import('./examples/data').then(m => m.dataExamples),
   primitives: () => import('./examples/primitives').then(m => m.primitivesExamples),
   agent: () => import('./examples/agent').then(m => m.agentExamples),
+  canvas: () => import('./examples/canvas').then(m => m.canvasExamples),
 };
 
 const groupMembers: Record<string, readonly string[]> = {
@@ -29,6 +30,7 @@ const groupMembers: Record<string, readonly string[]> = {
   data: ['table', 'tree', 'data-table', 'timeline', 'statistic', 'sparkline', 'image', 'typography'],
   primitives: ['card', 'section', 'description-list', 'separator', 'theme', 'config-provider', 'scroll-area', 'code-block', 'resizable'],
   agent: ['prompt-input', 'conversation', 'reasoning-steps', 'plan-card', 'tool-call', 'message-actions'],
+  canvas: ['canvas-stage', 'floating-rail', 'floating-panel'],
 };
 
 const componentGroupMap = new Map<string, string>();

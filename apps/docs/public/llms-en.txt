@@ -7,7 +7,7 @@
 - Latest confirmed release: 26.12.3 (https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release)
 - Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
 - Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
-- Entries: 80 (62 components + 18 page primitives)
+- Entries: 83 (63 components + 20 page primitives)
 - Patterns: 9
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -2403,6 +2403,54 @@ Behavior and accessibility:
 
 Related: Breadcrumb, Menu, Tree
 
+### FloatingRail
+
+- Page: https://ui.radishx.com/#/components/floating-rail
+- Site status: preview
+- Summary: Frosted floating tool rail and morphing drawer with a vertical spring indicator, shared hover plate, and physically detaching contextual pod.
+- Import:
+
+```ts
+import { FloatingRail } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `FloatingRail.items` — type `readonly FloatingRailItem[]`; required — Tool rail items rendered as icons when collapsed and full rows when expanded.
+- `FloatingRail.activeKey` — type `string` — Controlled active tool key.
+- `FloatingRail.defaultActiveKey` — type `string`; default `''` — Initial uncontrolled active tool key.
+- `FloatingRail.onSelect` — type `(key: string, item: FloatingRailItem) => void` — Called when an enabled rail item is activated.
+- `FloatingRail.expanded` — type `boolean` — Controlled expanded drawer state (morphs from 50px rail to 272px frosted drawer).
+- `FloatingRail.defaultExpanded` — type `boolean`; default `false` — Initial uncontrolled expanded state.
+- `FloatingRail.onExpandedChange` — type `(expanded: boolean) => void` — Called when the drawer expands or collapses (including via Escape).
+- `FloatingRail.drawerHeader` — type `ReactNode` — Optional header or search bar slot rendered at the top of the expanded drawer.
+- `FloatingRail.drawerContent` — type `ReactNode` — Optional custom drawer body replacing the default expanded item list.
+- `FloatingRail.pod` — type `FloatingRailPod | null`; default `null` — Optional contextual pod detached beneath the rail with split and rebind animations.
+- `FloatingRail.label` — type `string` — Accessible name for the floating navigation rail.
+- `FloatingRail.className` — type `string`; default `''` — Adds a class name to the FloatingRail root.
+- `FloatingRailItem.key` — type `string`; required — Stable unique key for the rail item.
+- `FloatingRailItem.label` — type `string`; required — Visible label when expanded, and tooltip/accessible name when collapsed.
+- `FloatingRailItem.icon` — type `ReactNode`; required — Monochrome stroke icon rendered inside the item.
+- `FloatingRailItem.badge` — type `ReactNode` — Optional trailing count or badge shown when expanded.
+- `FloatingRailItem.dotTone` — type `FloatingRailDotTone` — Optional status dot tone (accent, warning, danger, or success) on the icon.
+- `FloatingRailItem.dividerBefore` — type `boolean` — Draws a subtle horizontal divider above this item.
+- `FloatingRailItem.disabled` — type `boolean` — Disables interaction for this item.
+- `FloatingRailPod.key` — type `string`; required — Stable context key; changing keys triggers the rebind spring transition.
+- `FloatingRailPod.eyebrow` — type `string` — Optional uppercase micro-label above the main pod value.
+- `FloatingRailPod.label` — type `string`; required — Primary monospace value displayed inside the detached pod.
+- `FloatingRailPod.tone` — type `FloatingRailPodTone` — Semantic ring tone: default, accent, warning, or danger.
+- `FloatingRailPod.onClick` — type `() => void` — Called when the user clicks the detached pod.
+- `FloatingRailPod.ariaLabel` — type `string` — Custom accessible name for the pod button.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Rail items and pods are native buttons with 44px touch targets; Escape collapses an expanded drawer, and spring/press animations disable under prefers-reduced-motion.
+- ARIA · RadishUI: Renders a nav landmark with aria-current="page" on active items, exposes aria-label/title when collapsed, and composes accessible names for contextual pods.
+- Known limitations · RadishUI: Tailored for canvas and spatial workbenches (adapting into a bottom dock on narrow stages); use NavMenu for conventional multi-level admin sidebars.
+
+Related: CanvasStage, FloatingPanel, NavMenu, ToggleGroup
+
 ## Page primitives
 
 ### Card
@@ -3057,3 +3105,78 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Use for structured AI threads (embedding CodeBlock, ReasoningSteps, or PlanCard); does not bundle transports, Markdown, or virtualization. Set status="error" for failed turns and quietActions for subtle desktop action rows that remain visible on touch.
 
 Related: PromptInput, ReasoningSteps, PlanCard, ScrollArea
+
+### CanvasStage
+
+- Page: https://ui.radishx.com/#/components/canvas-stage
+- Site status: preview
+- Summary: Full-bleed framed canvas stage with floating identity, rail, inspector, PiP, and bottom-bar slots featuring automatic chrome de-confliction and narrow dock adaptation.
+- Import:
+
+```ts
+import { CanvasStage } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `CanvasStage.children` — type `ReactNode`; required — Primary canvas viewport content (any 2D SVG, Canvas, React Flow, or WebGL scene).
+- `CanvasStage.identity` — type `ReactNode` — Top-left floating identity pill; auto-hides when the left rail expands or a left inspector opens.
+- `CanvasStage.rail` — type `ReactNode` — Left-edge vertically centered floating rail slot (typically FloatingRail).
+- `CanvasStage.inspector` — type `ReactNode` — Floating inspector panel slot (typically FloatingPanel).
+- `CanvasStage.inspectorSide` — type `CanvasInspectorSide`; default `'right'` — Docking side for the inspector panel: left or right (default right).
+- `CanvasStage.bottomBar` — type `ReactNode` — Bottom-centered floating toolbar or view switcher slot.
+- `CanvasStage.pip` — type `ReactNode` — Corner picture-in-picture or minimap floating window slot.
+- `CanvasStage.variant` — type `CanvasStageVariant`; default `'framed'` — Stage framing mode: framed rounded inset (default) or edge-to-edge flush.
+- `CanvasStage.inset` — type `number`; default `6` — Outer framing inset in pixels for framed mode (clamped 0–24, default 6).
+- `CanvasStage.hideIdentity` — type `boolean`; default `false` — Explicitly hides the top-left identity pill in addition to automatic CSS de-confliction.
+- `CanvasStage.label` — type `string` — Accessible name for the canvas stage region.
+- `CanvasStage.className` — type `string`; default `''` — Adds a class name to the CanvasStage container.
+- `CanvasStage.style` — type `CSSProperties` — Inline styles merged onto the stage container (such as explicit height).
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: Floating slots preserve natural Tab order while the stage never hijacks canvas shortcuts, leaving zoom and pan bindings to the host canvas.
+- ARIA · RadishUI: Declares role="region" with an accessible name, hides the identity pill with aria-hidden when left chrome opens, and falls back to solid surfaces under prefers-reduced-transparency.
+- Known limitations · RadishUI: Pure layout and floating-chrome orchestrator without bundling a graph or WebGL engine; use standard shells or Resizable for conventional CRUD pages.
+
+Related: FloatingRail, FloatingPanel, Resizable, PromptInput
+
+### FloatingPanel
+
+- Page: https://ui.radishx.com/#/components/floating-panel
+- Site status: preview
+- Summary: Frosted floating inspector panel with sticky header, Escape dismiss, and recessed PanelWell containers for calm grouped metadata.
+- Import:
+
+```ts
+import { FloatingPanel, PanelWell } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `FloatingPanel.title` — type `string`; required — Primary panel heading following DR-12 hierarchy.
+- `FloatingPanel.eyebrow` — type `string` — Optional monospace eyebrow tag or identifier above the title.
+- `FloatingPanel.subtitle` — type `string` — Optional concise factual summary beneath the title.
+- `FloatingPanel.headerExtra` — type `ReactNode` — Optional trailing header slot for status badges or actions.
+- `FloatingPanel.onClose` — type `() => void` — Optional close callback; renders a close button and binds Escape.
+- `FloatingPanel.closeLabel` — type `string` — Accessible label for the close button.
+- `FloatingPanel.children` — type `ReactNode`; required — Scrollable panel body content, ideal for PanelWell and DescriptionList.
+- `FloatingPanel.footer` — type `ReactNode` — Optional sticky footer bar for panel actions.
+- `FloatingPanel.surface` — type `FloatingPanelSurface`; default `'frosted'` — Surface material: frosted glass (default) or solid card.
+- `FloatingPanel.width` — type `FloatingPanelWidth`; default `'md'` — Preset width tier: sm (280px), md (340px), or lg (400px).
+- `FloatingPanel.className` — type `string`; default `''` — Adds a class name to the FloatingPanel container.
+- `FloatingPanel.style` — type `CSSProperties` — Inline styles merged onto the FloatingPanel container.
+- `PanelWell.title` — type `string` — Optional recessed group heading.
+- `PanelWell.meta` — type `ReactNode` — Optional tabular-nums count or metadata shown opposite the heading.
+- `PanelWell.children` — type `ReactNode`; required — Grouped content inside the recessed well.
+- `PanelWell.className` — type `string`; default `''` — Adds a class name to the PanelWell container.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: When onClose is provided, the close button is keyboard focusable (44px touch target) and Escape closes the panel; body scrolling isolates overscroll from the canvas.
+- ARIA · RadishUI: Uses a labeled section landmark following DR-12 typography hierarchy, honoring prefers-reduced-transparency and forced-colors borders.
+- Known limitations · RadishUI: Designed for non-blocking canvas inspectors and property cards; use Dialog, Drawer, or ConfirmDialog when modal blocking or destructive confirmation is required.
+
+Related: CanvasStage, FloatingRail, Card, DescriptionList

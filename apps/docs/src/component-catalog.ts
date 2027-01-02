@@ -432,6 +432,21 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summary: 'AI 消息底栏操作原语：集成双层图标复制、重新生成、版本切换、赞/踩原因胶囊与桌面静默/触屏常显策略。',
     summaryEn: 'Compact AI message action bar combining icon-swap copy, regenerate, version switching, thumbs feedback reasons, and quiet touch-aware visibility.',
   },
+  {
+    id: 'canvas-stage', name: 'CanvasStage', group: 'primitives', status: 'preview', detail: true,
+    summary: '全幅嵌框画布工作台壳：内置身份胶囊、左轨、检视面板、画中画与底栏浮动槽，支持左轨展开自动避让与窄容器底栏自适应。',
+    summaryEn: 'Full-bleed framed canvas stage with floating identity, rail, inspector, PiP, and bottom-bar slots featuring automatic chrome de-confliction and narrow dock adaptation.',
+  },
+  {
+    id: 'floating-rail', name: 'FloatingRail', group: 'navigation', status: 'preview', detail: true,
+    summary: '磨砂浮动工具轨与原位抽屉：内置纵向弹性滑动胶囊、共享悬浮背板与可物理分离/回弹的上下文 Pod 胶囊。',
+    summaryEn: 'Frosted floating tool rail and morphing drawer with a vertical spring indicator, shared hover plate, and physically detaching contextual pod.',
+  },
+  {
+    id: 'floating-panel', name: 'FloatingPanel', group: 'primitives', status: 'preview', detail: true,
+    summary: '画布磨砂浮动检视面板与 PanelWell 凹陷井槽：粘性头、内滚主体、Escape 关闭与低噪分组层次。',
+    summaryEn: 'Frosted floating inspector panel with sticky header, Escape dismiss, and recessed PanelWell containers for calm grouped metadata.',
+  },
 ] as const;
 
 export function findComponent(id: string): ComponentEntry | undefined {

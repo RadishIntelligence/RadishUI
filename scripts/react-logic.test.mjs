@@ -40,6 +40,11 @@ import {
   stepResizableSize,
 } from '../packages/react/src/resizableLogic.ts';
 import {
+  clampStageInset,
+  resolvePodTransitionPhase,
+  resolveStageIdentityHidden,
+} from '../packages/react/src/canvasLogic.ts';
+import {
   computeRelativePlateBox,
   computeSlidingThumbGeometry,
 } from '../packages/react/src/slidingLogic.ts';
@@ -1036,4 +1041,23 @@ test('slidingLogic resolves horizontal/vertical indicator geometry and scroll-aw
     computeRelativePlateBox({ left: 0, top: 0, width: 0, height: 36 }, { left: 0, top: 0 }),
     null,
   );
+});
+
+test('canvasLogic clamps stage inset, resolves pod phases, and auto-hides identity pill', () => {
+  assert.equal(clampStageInset(undefined), 6);
+  assert.equal(clampStageInset(Number.NaN), 6);
+  assert.equal(clampStageInset(-4), 0);
+  assert.equal(clampStageInset(40), 24);
+  assert.equal(clampStageInset(10.4), 10);
+
+  assert.equal(resolvePodTransitionPhase(null, null), 'idle');
+  assert.equal(resolvePodTransitionPhase('R101', 'R101'), 'idle');
+  assert.equal(resolvePodTransitionPhase(null, 'R101'), 'split');
+  assert.equal(resolvePodTransitionPhase('R101', 'FAIL16'), 'rebind');
+  assert.equal(resolvePodTransitionPhase('FAIL16', null), 'merge');
+
+  assert.equal(resolveStageIdentityHidden({ hideIdentity: true }), true);
+  assert.equal(resolveStageIdentityHidden({ inspectorSide: 'left', hasInspector: true }), true);
+  assert.equal(resolveStageIdentityHidden({ inspectorSide: 'right', hasInspector: true }), false);
+  assert.equal(resolveStageIdentityHidden({ inspectorSide: 'left', hasInspector: false }), false);
 });

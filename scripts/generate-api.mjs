@@ -184,6 +184,18 @@ const typeMap = {
   'message-actions': [
     { component: 'MessageActions', type: 'MessageActionsProps' },
   ],
+  'canvas-stage': [
+    { component: 'CanvasStage', type: 'CanvasStageProps' },
+  ],
+  'floating-rail': [
+    { component: 'FloatingRail', type: 'FloatingRailProps' },
+    { component: 'FloatingRailItem', type: 'FloatingRailItem' },
+    { component: 'FloatingRailPod', type: 'FloatingRailPod' },
+  ],
+  'floating-panel': [
+    { component: 'FloatingPanel', type: 'FloatingPanelProps' },
+    { component: 'PanelWell', type: 'PanelWellProps' },
+  ],
 };
 
 const files = ts.sys.readDirectory(sourceRoot, ['.ts', '.tsx']);
