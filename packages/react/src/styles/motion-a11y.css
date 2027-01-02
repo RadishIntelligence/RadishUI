@@ -69,7 +69,7 @@
     .rd-switch:active:not(:disabled) .rd-switch-thumb { width: 22px; }
     .rd-switch[data-state="checked"]:active:not(:disabled) .rd-switch-thumb { transform: translateX(16px); }
   }
-  .rd-button__spinner, .rd-radio__indicator, .rd-spin__ring, .rd-timeline__spinner { animation: none; }
+  .rd-button__spinner, .rd-radio__indicator, .rd-spin__ring, .rd-timeline__spinner, .rd-toast__spinner { animation: none; }
   .rd-dialog-overlay[data-state="open"], .rd-dialog-overlay[data-state="closed"],
   .rd-dialog[data-state="open"], .rd-dialog[data-state="closed"],
   .rd-command-dialog[data-state="open"], .rd-command-dialog[data-state="closed"],
@@ -122,6 +122,8 @@
   .rd-upload__dropzone[data-dragging] { border-color: Highlight; background-image: none; }
   .rd-badge-sup, .rd-badge-dot { border: 1px solid CanvasText; }
   .rd-scroll-area__thumb { background: CanvasText; }
+  .rd-scroll-area__viewport[data-fade] { mask-image: none; }
+  .rd-toast__spinner { border-color: CanvasText; border-top-color: Highlight; }
   .rd-slider__track, .rd-progress { border: 1px solid CanvasText; }
   .rd-slider__range, .rd-progress__indicator { background: Highlight; }
   .rd-slider__thumb { border-color: Highlight; background: Canvas; }

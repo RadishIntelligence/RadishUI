@@ -298,7 +298,7 @@ function DocumentReader({ resourceId = 'welcome', resource, preferences, section
           try { await navigator.clipboard.writeText(shareUrl); setCopied(true); }
           catch (error) { setCopyError(t('未能自动复制。请选中上方链接手动复制。', 'Could not copy automatically. Select the link above and copy it manually.') + (error instanceof DOMException ? ` (${error.name})` : '')); }
           finally { setCopying(false); }
-        }}>{copied ? <Check /> : <Copy />}{copied ? t('已复制', 'Copied') : t('复制链接', 'Copy link')}</Button>
+        }}><span className="rd-icon-swap" aria-hidden="true"><span className="rd-icon-swap__layer" data-active={copied ? 'false' : 'true'}><Copy /></span><span className="rd-icon-swap__layer" data-active={copied ? 'true' : 'false'}><Check /></span></span>{copied ? t('已复制', 'Copied') : t('复制链接', 'Copy link')}</Button>
         {copyError && <InlineAlert tone="danger">{copyError}</InlineAlert>}
       </div>
     </Dialog>

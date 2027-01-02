@@ -1179,6 +1179,20 @@ test('M3-A 组件补全：Theme、Toaster 堆叠队列、Popover、Separator 与
   await actionEx.getByRole('button', { name: '清空通知' }).click();
   await expect(stacked).toHaveCount(0);
 
+  const promiseEx = example(toastRoot, 'promise');
+  await promiseEx.getByRole('button', { name: '模拟异步成功' }).click();
+  const promiseToast = page.locator('.rd-toaster-viewport .rd-toast--stacked').last();
+  await expect(promiseToast).toHaveAttribute('data-tone', 'loading');
+  await expect(promiseToast).toHaveAttribute('aria-busy', 'true');
+  await expect(promiseToast).toHaveAttribute('data-tone', 'success');
+  await expect(promiseToast).toContainText('已同步至 v26.12.4');
+  await promiseEx.getByRole('button', { name: '模拟异步失败' }).click();
+  const failedToast = page.locator('.rd-toaster-viewport .rd-toast--stacked').last();
+  await expect(failedToast).toHaveAttribute('data-tone', 'danger');
+  await expect(failedToast).toContainText('同步失败：校验超时');
+  await actionEx.getByRole('button', { name: '清空通知' }).click();
+  await expect(stacked).toHaveCount(0);
+
   // 3. Popover: open, arrow, controlled form & Escape focus return + Foundations adoption
   const popRoot = await openComponent(page, 'popover');
   const popBasicTrigger = example(popRoot, 'basic').getByRole('button', { name: '查看状态' });

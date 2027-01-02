@@ -1880,7 +1880,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 - 页面：https://ui.radishx.com/#/components/toast
 - 站内状态：stable
-- 摘要：提供堆叠队列 Toaster 与命令式 toast() API（含语义层级与操作按钮），并保留受控单条 Toast 兼容；F8 进入、关闭回焦并自动消失。
+- 摘要：提供堆叠队列 Toaster、命令式 toast() 与 toast.promise() 异步流转 API（含加载态、语义层级与操作按钮），并保留受控单条 Toast 兼容；F8 进入、关闭回焦并自动消失。
 - 导入：
 
 ```ts
@@ -1902,6 +1902,10 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `ToastOptions.tone` — 类型 `ToastTone` — 语义层级，决定图标与强调色。
 - `ToastOptions.duration` — 类型 `number` — 自动关闭时长（毫秒）；传入 Infinity 时不自动关闭。
 - `ToastOptions.action` — 类型 `ToastAction` — 可选操作按钮。
+- `ToastPromiseOptions.loading` — 类型 `ToastPromiseMessage`；必填 — 进行态文案或配置；默认保持打开直到异步任务结束。
+- `ToastPromiseOptions.success` — 类型 `ToastPromiseMessage | ((data: T) => ToastPromiseMessage)`；必填 — 成功态文案、配置或基于结果的格式化函数。
+- `ToastPromiseOptions.error` — 类型 `ToastPromiseMessage | ((error: unknown) => ToastPromiseMessage)`；必填 — 失败态文案、配置或基于异常的格式化函数。
+- `ToastPromiseOptions.id` — 类型 `string` — 可选稳定标识；传入相同 id 时原地复用该通知条目。
 - `Toast.open` — 类型 `boolean`；必填 — 受控显示状态；挂载后自动计时关闭。
 - `Toast.onOpenChange` — 类型 `(open: boolean) => void`；必填 — 关闭请求回调；超时、Esc 与关闭按钮都会触发。
 - `Toast.message` — 类型 `string`；必填 — 单行提示文案。
@@ -2691,7 +2695,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 - 页面：https://ui.radishx.com/#/components/scroll-area
 - 站内状态：stable
-- 摘要：克制细轨道自定义滚动区域，支持垂直、水平与双向滚动以及悬停/常驻显示策略。
+- 摘要：克制细轨道自定义滚动区域，支持垂直、水平与双向滚动、悬停/常驻显示策略及边缘渐隐遮罩。
 - 导入：
 
 ```ts
@@ -2704,6 +2708,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `children` — 类型 `ReactNode`；必填 — 可滚动内容区域。
 - `orientation` — 类型 `ScrollAreaOrientation`；默认 'vertical' — 启用的滚动条方向。
 - `type` — 类型 `ScrollAreaType`；默认 'hover' — 滚动条显示策略：悬停、滚动时、自动或常驻。
+- `fade` — 类型 `boolean`；默认 false — 启用边缘渐隐遮罩，在可继续滚动的方向自动柔和淡出。
 - `maxHeight` — 类型 `number | string` — 可选最大高度；数字按 px 处理。
 - `maxWidth` — 类型 `number | string` — 可选最大宽度；数字按 px 处理。
 - `className` — 类型 `string`；默认 '' — 附加类名。

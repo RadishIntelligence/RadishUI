@@ -99,6 +99,7 @@ const typeMap = {
   toast: [
     { component: 'Toaster', type: 'ToasterProps' },
     { component: 'ToastOptions', type: 'ToastOptions' },
+    { component: 'ToastPromiseOptions', type: 'ToastPromiseOptions' },
     { component: 'Toast', type: 'ToastProps' },
   ],
   tooltip: ['TooltipProps'],

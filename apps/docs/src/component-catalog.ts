@@ -279,8 +279,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'toast', name: 'Toast', group: 'feedback', status: 'stable', detail: true,
-    summary: '提供堆叠队列 Toaster 与命令式 toast() API（含语义层级与操作按钮），并保留受控单条 Toast 兼容；F8 进入、关闭回焦并自动消失。',
-    summaryEn: 'Provides the stacked Toaster queue and imperative toast() API (with semantic tones and action buttons) alongside the controlled Toast; F8 enters, closing returns focus, and items dismiss automatically.',
+    summary: '提供堆叠队列 Toaster、命令式 toast() 与 toast.promise() 异步流转 API（含加载态、语义层级与操作按钮），并保留受控单条 Toast 兼容；F8 进入、关闭回焦并自动消失。',
+    summaryEn: 'Provides the stacked Toaster queue, imperative toast(), and async toast.promise() flow (with loading states, semantic tones, and action buttons) alongside the controlled Toast; F8 enters, closing returns focus, and items dismiss automatically.',
   },
   {
     id: 'tooltip', name: 'Tooltip', group: 'feedback', status: 'stable', detail: true,
@@ -389,8 +389,8 @@ export const componentCatalog: readonly ComponentEntry[] = [
   },
   {
     id: 'scroll-area', name: 'ScrollArea', group: 'primitives', status: 'stable', detail: true,
-    summary: '克制细轨道自定义滚动区域，支持垂直、水平与双向滚动以及悬停/常驻显示策略。',
-    summaryEn: 'Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling with hover or persistent visibility.',
+    summary: '克制细轨道自定义滚动区域，支持垂直、水平与双向滚动、悬停/常驻显示策略及边缘渐隐遮罩。',
+    summaryEn: 'Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling, hover or persistent visibility, and optional edge fade masks.',
   },
 ] as const;
 

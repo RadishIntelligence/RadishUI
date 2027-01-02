@@ -163,6 +163,21 @@ function ScrollAreaVertical() {
   </ScrollArea>;
 }
 
+function ScrollAreaFade() {
+  return <ScrollArea maxHeight={148} fade className="doc-scroll-demo">
+    <Card padding="sm">
+      <div className="doc-example-stack">
+        {Array.from({ length: 10 }, (_, index) => (
+          <div key={index} className="doc-example-row">
+            <strong>步骤 #{index + 1}</strong>
+            <span className="doc-example-note">边缘随滚动位置自动渐隐，触底自动消隐</span>
+          </div>
+        ))}
+      </div>
+    </Card>
+  </ScrollArea>;
+}
+
 function ScrollAreaHorizontal() {
   return <ScrollArea orientation="horizontal" type="always" maxWidth={360}>
     <div style={{ display: 'flex', gap: 8, paddingBottom: 10, width: 'max-content' }}>
@@ -553,6 +568,17 @@ export const primitivesExamples: Record<string, readonly PilotExample[]> = {
   <Card padding="sm">...</Card>
 </ScrollArea>`,
       preview: <ScrollAreaVertical />,
+    },
+    {
+      id: 'fade',
+      title: '边缘渐隐遮罩',
+      titleEn: 'Edge fade masks',
+      description: '开启 fade 后在可继续滚动的方向呈现柔和遮罩，到顶或到底自动消失，适合日志、目录与推理步骤区。',
+      descriptionEn: 'Enabling fade applies soft edge masks along scrollable directions and clears automatically at boundaries.',
+      code: `<ScrollArea maxHeight={148} fade>
+  <Card padding="sm">...</Card>
+</ScrollArea>`,
+      preview: <ScrollAreaFade />,
     },
     {
       id: 'horizontal',

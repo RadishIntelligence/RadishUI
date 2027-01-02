@@ -84,6 +84,16 @@ test('F-05 Phase 1：ConfigProvider、Badge、AvatarGroup、Spin、Popconfirm、
   // 8. ScrollArea mounts viewport and scrollbar
   const saRoot = await openComponent(page, 'scroll-area');
   await expect(example(saRoot, 'horizontal').locator('.rd-scroll-area__bar')).toHaveCount(1);
+  const fadeViewport = example(saRoot, 'fade').locator('.rd-scroll-area__viewport');
+  await expect(fadeViewport).toHaveAttribute('data-fade', '');
+  await expect(fadeViewport).toHaveAttribute('data-fade-bottom', '');
+  await expect(fadeViewport).not.toHaveAttribute('data-fade-top', '');
+  await fadeViewport.evaluate(el => { el.scrollTop = 48; el.dispatchEvent(new Event('scroll')); });
+  await expect(fadeViewport).toHaveAttribute('data-fade-top', '');
+  await expect(fadeViewport).toHaveAttribute('data-fade-bottom', '');
+  await fadeViewport.evaluate(el => { el.scrollTop = el.scrollHeight; el.dispatchEvent(new Event('scroll')); });
+  await expect(fadeViewport).toHaveAttribute('data-fade-top', '');
+  await expect(fadeViewport).not.toHaveAttribute('data-fade-bottom', '');
 });
 
 test('F-05 Phase 2-A：Input.Password、showCount、CheckboxGroup、Form 布局与 FormList', async ({ page }) => {

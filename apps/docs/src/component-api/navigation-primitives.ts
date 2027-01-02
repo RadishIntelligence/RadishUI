@@ -184,6 +184,7 @@ export const authoredDocsNavigationPrimitives: Record<string, AuthoredPilotDoc> 
       { name: 'children' },
       { name: 'orientation' },
       { name: 'type' },
+      { name: 'fade' },
       { name: 'maxHeight' },
       { name: 'maxWidth' },
       { name: 'className' },

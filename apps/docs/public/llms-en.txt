@@ -1880,7 +1880,7 @@ Related: Progress, Skeleton
 
 - Page: https://ui.radishx.com/#/components/toast
 - Site status: stable
-- Summary: Provides the stacked Toaster queue and imperative toast() API (with semantic tones and action buttons) alongside the controlled Toast; F8 enters, closing returns focus, and items dismiss automatically.
+- Summary: Provides the stacked Toaster queue, imperative toast(), and async toast.promise() flow (with loading states, semantic tones, and action buttons) alongside the controlled Toast; F8 enters, closing returns focus, and items dismiss automatically.
 - Import:
 
 ```ts
@@ -1902,6 +1902,10 @@ Props:
 - `ToastOptions.tone` — type `ToastTone` — Sets the semantic level, which determines the icon and accent color.
 - `ToastOptions.duration` — type `number` — Sets the auto-dismiss duration in milliseconds; pass Infinity to keep the toast open until dismissed.
 - `ToastOptions.action` — type `ToastAction` — Renders an optional action button inside the toast.
+- `ToastPromiseOptions.loading` — type `ToastPromiseMessage`; required — Sets the loading-state message or options; stays open until the promise settles.
+- `ToastPromiseOptions.success` — type `ToastPromiseMessage | ((data: T) => ToastPromiseMessage)`; required — Sets the success message, options, or formatter called with the resolved value.
+- `ToastPromiseOptions.error` — type `ToastPromiseMessage | ((error: unknown) => ToastPromiseMessage)`; required — Sets the error message, options, or formatter called with the rejection reason.
+- `ToastPromiseOptions.id` — type `string` — Sets an optional stable identifier to reuse and update an existing toast in place.
 - `Toast.open` — type `boolean`; required — Sets the controlled visibility; it closes automatically on a timer after mounting.
 - `Toast.onOpenChange` — type `(open: boolean) => void`; required — Calls the close request callback on timeout, Esc, or the close button.
 - `Toast.message` — type `string`; required — Sets the single-line message text.
@@ -2691,7 +2695,7 @@ Related: Theme, Pagination, Popconfirm
 
 - Page: https://ui.radishx.com/#/components/scroll-area
 - Site status: stable
-- Summary: Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling with hover or persistent visibility.
+- Summary: Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling, hover or persistent visibility, and optional edge fade masks.
 - Import:
 
 ```ts
@@ -2704,6 +2708,7 @@ Props:
 - `children` — type `ReactNode`; required — Renders the scrollable content.
 - `orientation` — type `ScrollAreaOrientation`; default `'vertical'` — Enables vertical, horizontal, or both custom scrollbars.
 - `type` — type `ScrollAreaType`; default `'hover'` — Controls scrollbar visibility: hover, scroll, auto, or always.
+- `fade` — type `boolean`; default `false` — Enables soft edge fade masks along directions that can still be scrolled.
 - `maxHeight` — type `number | string` — Sets the maximum viewport height; numbers are treated as px.
 - `maxWidth` — type `number | string` — Sets the maximum viewport width; numbers are treated as px.
 - `className` — type `string`; default `''` — Adds a class name.

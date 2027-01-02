@@ -121,7 +121,10 @@ export function ComponentDetailPage({ id, section, scrollRoot, t, locale }: { id
           variant="secondary"
           data-copy-ai-context=""
           onClick={handleCopyAiContext}>
-          {aiCopied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+          <span className="rd-icon-swap" aria-hidden="true">
+            <span className="rd-icon-swap__layer" data-active={aiCopied ? 'false' : 'true'}><Copy size={14} aria-hidden="true" /></span>
+            <span className="rd-icon-swap__layer" data-active={aiCopied ? 'true' : 'false'}><Check size={14} aria-hidden="true" /></span>
+          </span>
           {aiCopied ? t('已复制 AI 上下文', 'Copied AI context') : t('复制 AI 上下文', 'Copy AI context')}
         </Button>
         <IconButton className="component-doc__outline-trigger" label={t('本页内容', 'On this page')} title={t('本页内容', 'On this page')}

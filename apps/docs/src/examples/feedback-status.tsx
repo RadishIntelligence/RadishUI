@@ -96,6 +96,26 @@ function ToastActionDemo() {
   </div>;
 }
 
+function ToastPromiseDemo() {
+  const runTask = (shouldFail: boolean) => {
+    const task = new Promise<string>((resolve, reject) => {
+      window.setTimeout(() => {
+        if (shouldFail) reject(new Error('校验超时'));
+        else resolve('v26.12.4');
+      }, 280);
+    });
+    toast.promise(task, {
+      loading: '正在同步目录契约…',
+      success: version => `已同步至 ${version}`,
+      error: err => `同步失败：${err instanceof Error ? err.message : '未知错误'}`,
+    }).catch(() => {});
+  };
+  return <div className="doc-example-row">
+    <Button onClick={() => runTask(false)}>模拟异步成功</Button>
+    <Button variant="danger-soft" onClick={() => runTask(true)}>模拟异步失败</Button>
+  </div>;
+}
+
 function ToastBasic() {
   const [open, setOpen] = useState(false);
   return <>
@@ -554,6 +574,21 @@ const [message, setMessage] = useState('');
 })}>归档资源</Button>
 <Button variant="ghost" onClick={() => toast.dismiss()}>清空通知</Button>`,
       preview: <ToastActionDemo />,
+    },
+    {
+      id: 'promise',
+      title: '异步流转 toast.promise()',
+      titleEn: 'Async flow with toast.promise()',
+      description: '自动展示 loading 旋转态并保持不超时，待 Promise 落定后原地切换为 success 或 error。',
+      descriptionEn: 'Shows a persistent loading spinner and updates the same toast in place to success or error once the promise settles.',
+      code: `<Button onClick={() => toast.promise(syncCatalog(), {
+  loading: '正在同步目录契约…',
+  success: version => \`已同步至 \${version}\`,
+  error: err => \`同步失败：\${err instanceof Error ? err.message : '未知错误'}\`,
+})}>
+  同步目录
+</Button>`,
+      preview: <ToastPromiseDemo />,
     },
     {
       id: 'basic',

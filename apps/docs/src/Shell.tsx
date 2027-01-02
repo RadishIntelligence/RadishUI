@@ -110,7 +110,7 @@ export function Shell({
           <span className="rail-label">{t('快捷命令', 'Command')}</span>
           <Kbd size="sm" className="rail-kbd rail-label">⌘K</Kbd>
         </button>
-        <ScrollArea className="rail-scroll" orientation="vertical" type="hover">
+        <ScrollArea className="rail-scroll" orientation="vertical" type="hover" fade>
           <div className="rail-scroll-inner">
             <nav className="rail-navigation" aria-label={t('设计系统', 'Design system')}>
               <span className="rail-group-label rail-label">{t('设计系统', 'Design system')}</span>

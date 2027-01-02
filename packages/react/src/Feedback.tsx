@@ -128,7 +128,7 @@ export function Toast({ open, onOpenChange, message, label = '通知', closeLabe
   </ToastPrimitive.Provider>;
 }
 
-export type ToastTone = 'default' | 'success' | 'info' | 'warning' | 'danger';
+export type ToastTone = 'default' | 'success' | 'info' | 'warning' | 'danger' | 'loading';
 export type ToastPosition = 'bottom-right' | 'bottom-center' | 'top-right' | 'top-center';
 
 export interface ToastAction {
@@ -151,6 +151,19 @@ export interface ToastOptions {
   duration?: number;
   /** 可选操作按钮。 */
   action?: ToastAction;
+}
+
+export type ToastPromiseMessage = string | Omit<ToastOptions, 'id' | 'tone'>;
+
+export interface ToastPromiseOptions<T = unknown> {
+  /** 进行态文案或配置；默认保持打开直到异步任务结束。 */
+  loading: ToastPromiseMessage;
+  /** 成功态文案、配置或基于结果的格式化函数。 */
+  success: ToastPromiseMessage | ((data: T) => ToastPromiseMessage);
+  /** 失败态文案、配置或基于异常的格式化函数。 */
+  error: ToastPromiseMessage | ((error: unknown) => ToastPromiseMessage);
+  /** 可选稳定标识；传入相同 id 时原地复用该通知条目。 */
+  id?: string;
 }
 
 export interface ToasterProps {
@@ -269,12 +282,18 @@ function pushToast(input: string | ToastOptions, toneOverride?: ToastTone): stri
   return id;
 }
 
+function normalizePromiseMessage(message: ToastPromiseMessage): Omit<ToastOptions, 'id' | 'tone'> {
+  return typeof message === 'string' ? { title: message } : message;
+}
+
 export interface ToastFunction {
   (input: string | ToastOptions): string;
   success(title: string, options?: Omit<ToastOptions, 'title' | 'tone'>): string;
   info(title: string, options?: Omit<ToastOptions, 'title' | 'tone'>): string;
   warning(title: string, options?: Omit<ToastOptions, 'title' | 'tone'>): string;
   error(title: string, options?: Omit<ToastOptions, 'title' | 'tone'>): string;
+  loading(title: string, options?: Omit<ToastOptions, 'title' | 'tone'>): string;
+  promise<T>(target: Promise<T> | (() => Promise<T>), options: ToastPromiseOptions<T>): Promise<T>;
   dismiss(id?: string): void;
 }
 
@@ -285,11 +304,38 @@ export const toast: ToastFunction = Object.assign(
     info: (title: string, options?: Omit<ToastOptions, 'title' | 'tone'>) => pushToast({ ...options, title }, 'info'),
     warning: (title: string, options?: Omit<ToastOptions, 'title' | 'tone'>) => pushToast({ ...options, title }, 'warning'),
     error: (title: string, options?: Omit<ToastOptions, 'title' | 'tone'>) => pushToast({ ...options, title }, 'danger'),
+    loading: (title: string, options?: Omit<ToastOptions, 'title' | 'tone'>) =>
+      pushToast({ duration: Number.POSITIVE_INFINITY, ...options, title }, 'loading'),
+    promise: <T,>(target: Promise<T> | (() => Promise<T>), options: ToastPromiseOptions<T>): Promise<T> => {
+      const loadingSpec = normalizePromiseMessage(options.loading);
+      const id = pushToast({ duration: Number.POSITIVE_INFINITY, ...loadingSpec, id: options.id }, 'loading');
+      let task: Promise<T>;
+      try {
+        task = typeof target === 'function' ? target() : target;
+      } catch (error) {
+        const errorSpec = normalizePromiseMessage(typeof options.error === 'function' ? options.error(error) : options.error);
+        pushToast({ ...errorSpec, id }, 'danger');
+        return Promise.reject(error);
+      }
+      return task.then(
+        data => {
+          const successSpec = normalizePromiseMessage(typeof options.success === 'function' ? options.success(data) : options.success);
+          pushToast({ ...successSpec, id }, 'success');
+          return data;
+        },
+        error => {
+          const errorSpec = normalizePromiseMessage(typeof options.error === 'function' ? options.error(error) : options.error);
+          pushToast({ ...errorSpec, id }, 'danger');
+          throw error;
+        },
+      );
+    },
     dismiss: (id?: string) => dismissToast(id),
   },
 );
 
 function ToastToneIcon({ tone }: { tone: ToastTone }) {
+  if (tone === 'loading') return <span className="rd-toast__spinner" aria-hidden="true" />;
   if (tone === 'danger' || tone === 'warning') return <TriangleAlertIcon size={16} aria-hidden="true" />;
   if (tone === 'info') return <InfoIcon size={16} aria-hidden="true" />;
   return <CircleCheckIcon size={16} aria-hidden="true" />;
@@ -328,6 +374,7 @@ function StackedToastItem({
     data-tone={item.tone}
     data-depth={depth}
     data-paused={paused ? '' : undefined}
+    aria-busy={item.tone === 'loading' ? true : undefined}
     onPause={() => setPaused(true)}
     onResume={() => setPaused(false)}
     style={persistent ? undefined : ({ '--rd-toast-duration': `${effectiveDuration}ms` } as CSSProperties)}>

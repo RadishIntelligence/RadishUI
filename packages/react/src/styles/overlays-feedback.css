@@ -135,6 +135,20 @@
 
 .rd-scroll-area { position: relative; overflow: hidden; min-width: 0; }
 .rd-scroll-area__viewport { width: 100%; height: 100%; border-radius: inherit; }
+.rd-scroll-area__viewport[data-fade] {
+  --rd-fade-top: 0px;
+  --rd-fade-bottom: 0px;
+  --rd-fade-left: 0px;
+  --rd-fade-right: 0px;
+  mask-image:
+    linear-gradient(to bottom, transparent 0, #000 var(--rd-fade-top), #000 calc(100% - var(--rd-fade-bottom)), transparent 100%),
+    linear-gradient(to right, transparent 0, #000 var(--rd-fade-left), #000 calc(100% - var(--rd-fade-right)), transparent 100%);
+  mask-composite: intersect;
+}
+.rd-scroll-area__viewport[data-fade-top] { --rd-fade-top: 24px; }
+.rd-scroll-area__viewport[data-fade-bottom] { --rd-fade-bottom: 24px; }
+.rd-scroll-area__viewport[data-fade-left] { --rd-fade-left: 24px; }
+.rd-scroll-area__viewport[data-fade-right] { --rd-fade-right: 24px; }
 .rd-scroll-area__bar { display: flex; user-select: none; touch-action: none; padding: 2px; background: transparent; transition: background-color var(--rd-motion-fast) var(--rd-ease-enter); }
 .rd-scroll-area__bar[data-orientation="vertical"] { width: 8px; }
 .rd-scroll-area__bar[data-orientation="horizontal"] { flex-direction: column; height: 8px; }
@@ -215,6 +229,11 @@
 .rd-toaster-viewport:not(:hover):not(:focus-within) .rd-toast--stacked[data-depth="2"] { scale: .97; opacity: .88; box-shadow: var(--rd-specular-surface), var(--rd-shadow-xs); }
 .rd-toaster-viewport:not(:hover):not(:focus-within) .rd-toast--stacked[data-depth]:not([data-depth="0"]):not([data-depth="1"]):not([data-depth="2"]) { scale: .955; opacity: .82; box-shadow: var(--rd-specular-surface), var(--rd-shadow-xs); }
 .rd-toast__icon { display: inline-flex; flex-shrink: 0; color: var(--rd-text-action); }
+.rd-toast__spinner {
+  display: block; box-sizing: border-box; width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--rd-action-primary) 24%, transparent);
+  border-top-color: var(--rd-action-primary); animation: rd-spin .75s linear infinite;
+}
 .rd-toast--stacked[data-tone="success"] .rd-toast__icon,
 .rd-toast--stacked[data-tone="success"] .rd-toast-ring-progress { color: var(--rd-state-success); stroke: var(--rd-state-success); }
 .rd-toast--stacked[data-tone="info"] .rd-toast__icon,
