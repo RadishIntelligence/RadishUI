@@ -2,9 +2,9 @@
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const opts = {
     url: '',
     routes: ['/'],
@@ -87,7 +87,7 @@ function loadPlaywright() {
   );
 }
 
-function joinUrl(base, route) {
+export function joinUrl(base, route) {
   if (/^https?:\/\//.test(route)) return route;
   const normalizedBase = base.replace(/\/+$/, '');
   if (route.startsWith('#')) return `${normalizedBase}/${route}`;
@@ -95,11 +95,14 @@ function joinUrl(base, route) {
   return `${normalizedBase}/${route}`;
 }
 
-async function auditPage(page) {
+export async function auditPage(page) {
   return page.evaluate(() => {
     const findings = [];
 
+    const isIgnored = (el) => Boolean(el.closest('[data-rd-audit-ignore]'));
+
     const isVisible = (el) => {
+      if (isIgnored(el)) return false;
       const style = getComputedStyle(el);
       if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) {
         return false;
@@ -284,6 +287,107 @@ async function auditPage(page) {
       });
     }
 
+    // 6. DR-02: Multiple primary actions in the same local region / action bar
+    const primaryButtons = [...document.querySelectorAll('.rd-button--primary')].filter(isVisible);
+    const regionSelector = [
+      '.rd-dialog__footer',
+      '.rd-drawer__footer',
+      '.rd-card__footer',
+      '.rd-card__head',
+      '.rd-section__head',
+      '[role="toolbar"]',
+    ].join(', ');
+    const primaryByRegion = new Map();
+    const regionlessPrimary = [];
+
+    for (const btn of primaryButtons) {
+      const region = btn.closest(regionSelector);
+      if (region) {
+        const group = primaryByRegion.get(region) || [];
+        group.push(btn);
+        primaryByRegion.set(region, group);
+      } else {
+        regionlessPrimary.push(btn);
+      }
+    }
+
+    for (const [region, group] of primaryByRegion) {
+      if (group.length < 2) continue;
+      findings.push({
+        severity: 'warn',
+        rule: 'DR-02/multiple-primary-actions',
+        message: `同一操作区域 ${describeEl(region)} 存在 ${group.length} 个 primary 按钮: `
+          + group.slice(0, 3).map(describeEl).join(', '),
+      });
+    }
+
+    const rowParentBuckets = new Map();
+    for (const btn of regionlessPrimary) {
+      const parent = btn.parentElement;
+      if (!parent) continue;
+      const list = rowParentBuckets.get(parent) || [];
+      list.push(btn);
+      rowParentBuckets.set(parent, list);
+    }
+    for (const [parent, group] of rowParentBuckets) {
+      if (group.length < 2) continue;
+      const sameRowGroup = group.filter((btn, idx) => group.some((other, j) => {
+        if (idx === j) return false;
+        const ra = btn.getBoundingClientRect();
+        const rb = other.getBoundingClientRect();
+        return Math.abs((ra.top + ra.height / 2) - (rb.top + rb.height / 2)) <= 12;
+      }));
+      if (sameRowGroup.length < 2) continue;
+      findings.push({
+        severity: 'warn',
+        rule: 'DR-02/multiple-primary-actions',
+        message: `同一水平行 ${describeEl(parent)} 存在 ${sameRowGroup.length} 个 primary 按钮: `
+          + sameRowGroup.slice(0, 3).map(describeEl).join(', '),
+      });
+    }
+
+    // 7. DR-06: Nested Card check (.rd-card inside .rd-card)
+    for (const card of document.querySelectorAll('.rd-card')) {
+      if (!isVisible(card)) continue;
+      const outer = card.parentElement?.closest('.rd-card');
+      if (outer && isVisible(outer)) {
+        findings.push({
+          severity: 'warn',
+          rule: 'DR-06/nested-card',
+          message: `检测到卡片嵌套: ${describeEl(card)} 位于 ${describeEl(outer)} 内部；`
+            + '按 DR-06 避免卡片套卡片，改用留白、Separator 或 DescriptionList 分层',
+        });
+      }
+    }
+
+    // 8. Accidental horizontal text clipping without ellipsis
+    const clippedSamples = [];
+    const clipSelector = 'h1, h2, h3, h4, .rd-button, .rd-card__title, .rd-tag, .rd-badge';
+    for (const el of document.querySelectorAll(clipSelector)) {
+      if (!isVisible(el)) continue;
+      const text = (el.innerText || '').trim();
+      if (!text) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 16 || el.clientWidth <= 0) continue;
+      const style = getComputedStyle(el);
+      const overflowX = style.overflowX;
+      if (overflowX !== 'hidden' && overflowX !== 'clip') continue;
+      if (style.textOverflow === 'ellipsis') continue;
+      if (style.display === '-webkit-box' || (style.webkitLineClamp && style.webkitLineClamp !== 'none')) continue;
+      const clipped = Math.round(el.scrollWidth - el.clientWidth);
+      if (clipped > 2) {
+        clippedSamples.push(`${describeEl(el)}(+${clipped}px)`);
+        if (clippedSamples.length >= 5) break;
+      }
+    }
+    if (clippedSamples.length > 0) {
+      findings.push({
+        severity: 'warn',
+        rule: 'layout/text-clipped',
+        message: `检测到无省略号的横向文字裁切: ${clippedSamples.join(', ')}`,
+      });
+    }
+
     return findings;
   });
 }
@@ -351,7 +455,12 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error?.stack || String(error));
-  process.exitCode = 1;
-});
+const isMain = Boolean(process.argv[1])
+  && pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
+
+if (isMain) {
+  main().catch((error) => {
+    console.error(error?.stack || String(error));
+    process.exitCode = 1;
+  });
+}

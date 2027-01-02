@@ -14,6 +14,7 @@ import { buildGeneratedSearch } from './generate-search.mjs';
 import * as lucideIcons from 'lucide-react';
 import { appendResourceTags, attachmentError, defaultPreferences, filterResources, isArticle, isArticles, isLegacyPreferences, isPreferences, isPreferencesV2, isResources, migratePreferences, migratePreferencesV2, pageCount, parseArticle, parseRoute, resourceAttachmentLimits, resourceTagLimits } from '../apps/docs/src/model.ts';
 import { paginationRange, validatePage } from '../packages/react/src/pagination.ts';
+import { joinUrl, parseArgs } from '../packages/react/skills/radish-ui/scripts/check-radish-ui-geometry.mjs';
 
 const resource = { id: 'release-notes', name: '发布 Release Notes', kind: 'document', status: 'ready', summary: 'Upgrade guide', creator: '示例成员', updatedAt: '2026-11-04T10:00:00Z', version: 'v1', tags: ['发布'] };
 
@@ -296,4 +297,33 @@ test('component AI context builder generates clean bilingual Markdown for coding
   assert.match(en, /## Design & Composition Guardrails/);
   assert.match(en, /## Minimal Example \(Basic usage\)/);
   assert.equal(/[\u4e00-\u9fff]/.test(en), false, 'English AI context should not contain Chinese characters');
+});
+
+test('radish-ui skill documents refactoring workflow and geometry audit CLI parses options', () => {
+  const skill = readFileSync(new URL('../packages/react/skills/radish-ui/SKILL.md', import.meta.url), 'utf8');
+  assert.match(skill, /存量与 AI 生成页面重构 5 步工作流/);
+  assert.match(skill, /先盘点数据与行为契约/);
+  assert.match(skill, /DR-02\/multiple-primary-actions/);
+  assert.match(skill, /DR-06\/nested-card/);
+  assert.match(skill, /layout\/text-clipped/);
+  assert.match(skill, /data-rd-audit-ignore/);
+
+  const parsed = parseArgs([
+    '--url', 'http://127.0.0.1:4510/',
+    '--routes', '#/overview,#/resources',
+    '--viewports', '1440x900,390x844',
+    '--themes', 'light,dark',
+    '--wait-ms', '150',
+    '--strict',
+  ]);
+  assert.equal(parsed.url, 'http://127.0.0.1:4510/');
+  assert.deepEqual(parsed.routes, ['#/overview', '#/resources']);
+  assert.equal(parsed.viewports.length, 2);
+  assert.deepEqual(parsed.themes, ['light', 'dark']);
+  assert.equal(parsed.waitMs, 150);
+  assert.equal(parsed.strict, true);
+
+  assert.equal(joinUrl('http://127.0.0.1:4510/', '#/resources'), 'http://127.0.0.1:4510/#/resources');
+  assert.equal(joinUrl('http://127.0.0.1:4510/', '/about'), 'http://127.0.0.1:4510/about');
+  assert.equal(joinUrl('http://127.0.0.1:4510', 'https://example.com/x'), 'https://example.com/x');
 });

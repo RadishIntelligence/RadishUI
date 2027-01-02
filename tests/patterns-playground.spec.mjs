@@ -1,4 +1,5 @@
 import { test, expect } from './interaction-fixtures.mjs';
+import { auditPage } from '../packages/react/skills/radish-ui/scripts/check-radish-ui-geometry.mjs';
 
 test('新增模式：异步加载与异常恢复（Spin / Empty / Result）全状态切换与恢复', async ({ page }) => {
   await page.goto('/#/patterns/async-state-recovery');
@@ -290,4 +291,53 @@ test('收口全部预览组件 Props Playground（21/21）与组件详情一键�
   const skPg = page.locator('[data-playground="skeleton"]');
   await expect(skPg).toBeVisible();
   await expect(skPg.locator('.doc-playground__canvas .rd-skeleton')).toHaveCount(3);
+});
+
+test('随包 radish-ui-audit 几何体检：检出多主按钮、卡片嵌套、文字裁切并尊重豁免标记', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setContent(`<!doctype html><html><body style="margin:24px;font:14px/1.4 sans-serif">
+    <div class="rd-dialog__footer" style="display:flex;gap:8px">
+      <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px">立即发布</button>
+      <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px">强制覆盖</button>
+    </div>
+    <section class="rd-card" style="padding:16px;margin-top:16px">
+      <div class="rd-card" style="padding:12px">嵌套子卡</div>
+    </section>
+    <h3 class="rd-card__title" style="width:72px;white-space:nowrap;overflow:hidden;font-size:16px">这是一段没有省略号会被直接截断的长标题</h3>
+    <h3 class="rd-card__title" style="width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px">这是一段配置了省略号的正常截断标题</h3>
+    <div data-rd-audit-ignore>
+      <div class="rd-dialog__footer" style="display:flex;gap:8px">
+        <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px">豁免按钮一</button>
+        <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px">豁免按钮二</button>
+      </div>
+      <section class="rd-card"><div class="rd-card">豁免嵌套</div></section>
+    </div>
+  </body></html>`);
+
+  const findings = await auditPage(page);
+  const rules = findings.map((item) => item.rule);
+  expect(rules).toContain('DR-02/multiple-primary-actions');
+  expect(rules).toContain('DR-06/nested-card');
+  expect(rules).toContain('layout/text-clipped');
+  expect(findings.filter((item) => item.rule === 'DR-02/multiple-primary-actions')).toHaveLength(1);
+  expect(findings.filter((item) => item.rule === 'DR-06/nested-card')).toHaveLength(1);
+  const clipFinding = findings.find((item) => item.rule === 'layout/text-clipped');
+  expect(clipFinding?.message).toContain('没有省略号');
+  expect(clipFinding?.message).not.toContain('配置了省略号');
+
+  // Clean layout with separate regions each having a single primary button produces 0 findings
+  await page.setContent(`<!doctype html><html><body style="margin:24px;font:14px/1.4 sans-serif">
+    <header style="display:flex;gap:8px;margin-bottom:24px">
+      <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px">新建</button>
+      <button class="rd-button rd-button--ghost" style="height:34px;padding:0 12px">导出</button>
+    </header>
+    <section class="rd-card" style="padding:16px">
+      <h3 style="margin:0;font-size:16px">资源总览</h3>
+      <footer class="rd-card__footer" style="margin-top:12px">
+        <button class="rd-button rd-button--primary" style="height:34px;padding:0 12px">保存</button>
+      </footer>
+    </section>
+  </body></html>`);
+  const cleanFindings = await auditPage(page);
+  expect(cleanFindings).toEqual([]);
 });
