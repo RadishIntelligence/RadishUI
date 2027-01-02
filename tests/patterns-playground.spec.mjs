@@ -357,3 +357,31 @@ test('随包 radish-ui-audit 几何体检：检出多主按钮、卡片嵌套、
   const cleanFindings = await auditPage(page);
   expect(cleanFindings).toEqual([]);
 });
+
+test('模式页反模式改造对照（Before → After）视图切换与几何合规核对', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/patterns');
+  const section = page.locator('.pattern-refactor');
+  await expect(section).toBeVisible();
+  await expect(section.locator('[data-refactor-panel="before"]')).toBeVisible();
+  await expect(section.locator('[data-refactor-panel="after"]')).toBeVisible();
+
+  // Switch to After only, verify Before hides and After passes audit with 0 DR-17/DR-02/DR-06/DR-12/clip findings
+  await section.getByRole('radio', { name: '改造后' }).click();
+  await expect(section.locator('[data-refactor-panel="before"]')).toHaveCount(0);
+  await expect(section.locator('[data-refactor-panel="after"]')).toBeVisible();
+  const afterFindings = (await auditPage(page)).filter(item => item.rule !== 'Q05/min-font-size');
+  expect(afterFindings).toEqual([]);
+
+  // Switch to Before only, verify anti-pattern specimen renders and stays isolated by data-rd-audit-ignore
+  await section.getByRole('radio', { name: '改造前' }).click();
+  await expect(section.locator('[data-refactor-panel="before"]')).toBeVisible();
+  await expect(section.locator('[data-refactor-panel="after"]')).toHaveCount(0);
+  await expect(section.locator('[data-refactor-panel="before"]')).toHaveAttribute('data-rd-audit-ignore', 'true');
+
+  // Return to side-by-side and verify narrow 390px layout does not overflow horizontally
+  await section.getByRole('radio', { name: '并排对照' }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});

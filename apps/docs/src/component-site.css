@@ -355,6 +355,35 @@
 .pt-spin-sm { width: 18px; height: 18px; border-width: 2px; }
 .pt-empty-sm { width: 18px; height: 18px; }
 
+/* Patterns Before -> After refactoring showcase */
+.pattern-refactor { display: grid; gap: var(--rd-space-3); margin-top: var(--rd-space-6); }
+.pattern-refactor__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rd-space-2) var(--rd-space-3); }
+.pattern-refactor__head h2 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -.015em; color: var(--rd-text-primary); }
+.pattern-refactor__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rd-space-4); align-items: start; }
+.pattern-refactor__grid.is-single { grid-template-columns: minmax(0, 1fr); }
+.pattern-refactor__panel { display: grid; gap: var(--rd-space-3); padding: var(--rd-space-4); border: 1px solid var(--rd-border-default); border-radius: var(--rd-radius-panel); background: var(--rd-bg-surface); min-width: 0; }
+.pattern-refactor__panel--before { border-color: color-mix(in srgb, var(--rd-state-danger) 28%, var(--rd-border-default)); }
+.pattern-refactor__panel--after { border-color: color-mix(in srgb, var(--rd-state-success) 32%, var(--rd-border-default)); }
+.pattern-refactor__panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rd-space-2); }
+.pattern-refactor__panel-head strong { font-size: var(--rd-font-size-sm); font-weight: 600; color: var(--rd-text-primary); }
+.pattern-refactor__canvas { display: grid; gap: var(--rd-space-3); padding: var(--rd-space-3); border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-control); background: var(--rd-bg-app); min-width: 0; }
+.pattern-refactor__mock-head h3 { margin: 0; font-size: var(--rd-font-size-base); font-weight: 600; color: var(--rd-text-primary); }
+.pattern-refactor__mock-head p { margin: 4px 0 0; font-size: var(--rd-font-size-xs); color: var(--rd-text-secondary); line-height: 1.5; }
+.pattern-refactor__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rd-space-2); }
+.pattern-refactor__toolbar .rd-input { flex: 1 1 140px; min-width: 120px; }
+.pattern-refactor__inverted-stack { display: grid; gap: var(--rd-space-2); justify-items: start; }
+.pattern-refactor__inverted-stack h4 { margin: 0; font-size: var(--rd-font-size-base); font-weight: 600; color: var(--rd-text-primary); }
+.pattern-refactor__card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--rd-space-2); margin-bottom: var(--rd-space-2); }
+.pattern-refactor__card-top h4 { margin: 0; font-size: var(--rd-font-size-base); font-weight: 600; color: var(--rd-text-primary); }
+.pattern-refactor__panel--after .rd-card { display: grid; gap: var(--rd-space-3); }
+.pattern-refactor__findings { display: flex; flex-wrap: wrap; gap: 6px; }
+.pattern-refactor__findings code { padding: 3px 8px; border-radius: var(--rd-radius-xs); background: var(--rd-state-danger-soft); color: var(--rd-state-danger); font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); overflow-wrap: anywhere; }
+.pattern-refactor__why dd { text-align: left; }
+
+@media (max-width: 960px) {
+  .pattern-refactor__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* The outline column needs room for code samples and API tables; below 1100px the
    article takes the full content width and the outline moves into a drawer. */
 @media (max-width: 1099px) {
