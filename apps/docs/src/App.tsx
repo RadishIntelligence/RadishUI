@@ -16,6 +16,7 @@ const ChangelogPage = lazy(() => import('./ChangelogPage').then(module => ({ def
 const SearchPage = lazy(() => import('./SearchPage').then(module => ({ default: module.SearchPage })));
 const IconsPage = lazy(() => import('./IconsPage').then(module => ({ default: module.IconsPage })));
 const PlaygroundPage = lazy(() => import('./PlaygroundPage').then(module => ({ default: module.PlaygroundPage })));
+const AssistantPage = lazy(() => import('./AssistantPage').then(module => ({ default: module.AssistantPage })));
 import { FoundationsPage } from './FoundationsPage';
 import { OverviewPage } from './OverviewPage';
 import { PlatformsPage } from './PlatformsPage';
@@ -39,6 +40,7 @@ export function App() {
   const [conflictOpen, setConflictOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [assistantPrompt, setAssistantPrompt] = useState<string | undefined>();
   const [accent, setAccent] = useState<AccentPreset>(() => (typeof document !== 'undefined' ? (document.documentElement.dataset.rdAccent as AccentPreset | undefined) ?? 'jade' : 'jade'));
   const [radius, setRadius] = useState<RadiusPreset>(() => (typeof document !== 'undefined' ? (document.documentElement.dataset.rdRadius as RadiusPreset | undefined) ?? 'md' : 'md'));
   const [dirty, setDirty] = useState(false);
@@ -153,6 +155,7 @@ export function App() {
             icons: t('图标参考', 'Icon reference'),
             search: t('搜索', 'Search'),
             playground: t('综合演练场', 'Enterprise playground'),
+            assistant: t('组件助手工作台', 'Component assistant'),
           }[route.page];
     document.title = `${title} · RadishUI`;
   }, [route.page, route.catalog, route.componentId, route.patternId, preferences.locale, t]);
@@ -211,6 +214,7 @@ export function App() {
       { id: 'page:foundations', group: pageGroup, label: t('视觉基础', 'Foundations'), keywords: ['tokens', 'color', '颜色', '组织标识', '品牌色板', 'brand palette'], onSelect: navigate('#/foundations') },
       { id: 'page:catalog', group: pageGroup, label: t('组件目录', 'Component catalog'), keywords: ['components', '目录'], onSelect: navigate('#/catalog') },
       { id: 'page:playground', group: pageGroup, label: t('综合演练场', 'Enterprise playground'), keywords: ['playground', 'demo', '演练场', '企业级'], onSelect: navigate('#/playground') },
+      { id: 'page:assistant', group: pageGroup, label: t('组件助手工作台', 'Component assistant'), keywords: ['assistant', 'agent', 'ai', '助手', '对话', '指令'], onSelect: navigate('#/assistant') },
       { id: 'page:patterns', group: pageGroup, label: t('模式', 'Patterns'), keywords: ['recipes', '组合'], onSelect: navigate('#/patterns') },
       { id: 'page:icons', group: pageGroup, label: t('图标参考', 'Icon reference'), keywords: ['icons', 'lucide'], onSelect: navigate('#/icons') },
       { id: 'page:changelog', group: pageGroup, label: t('变更记录', 'Changelog'), keywords: ['releases', '版本'], onSelect: navigate('#/changelog') },
@@ -261,13 +265,33 @@ export function App() {
       {preferenceError && <InlineAlert tone="danger" title={t('偏好未能读取或保存', 'Preferences could not be read or saved')}>{preferenceError} <Button variant="secondary" size="sm" onClick={() => {
         const error = savePreferences(preferences); if (error) setPreferenceError(error);
       }}>{t('重新保存当前偏好', 'Save current preferences again')}</Button></InlineAlert>}
-      {route.page === 'overview' && <OverviewPage t={t} locale={preferences.locale} accent={accent} onAccentChange={setAccent} onCommand={() => setCommandOpen(true)} />}
+      {route.page === 'overview' && <OverviewPage
+        t={t}
+        locale={preferences.locale}
+        accent={accent}
+        onAccentChange={setAccent}
+        onCommand={() => setCommandOpen(true)}
+        onLaunchAssistant={prompt => {
+          setAssistantPrompt(prompt);
+          window.location.hash = '#/assistant';
+        }}
+      />}
       <Suspense fallback={<div className="page-loading"><Spin size="sm" tip={t('正在加载组件文档…', 'Loading component docs…')} /></div>}>
         {route.catalog && <CatalogPage t={t} locale={preferences.locale} />}
         {route.page === 'components' && route.componentId && <ComponentDetailPage id={route.componentId} section={route.componentSection} scrollRoot={main} t={t} locale={preferences.locale} />}
         {route.page === 'patterns' && !route.patternId && <PatternsPage t={t} locale={preferences.locale} />}
         {route.page === 'patterns' && route.patternId && <PatternDetailPage id={route.patternId} section={route.patternSection} scrollRoot={main} t={t} locale={preferences.locale} />}
         {route.page === 'playground' && <PlaygroundPage t={t} locale={preferences.locale} />}
+        {route.page === 'assistant' && <AssistantPage
+          t={t}
+          locale={preferences.locale}
+          initialPrompt={assistantPrompt}
+          onInitialPromptConsumed={() => setAssistantPrompt(undefined)}
+          onApplyAppearance={(nextTheme, nextAccent) => {
+            updateQuickPreference('theme', nextTheme, true);
+            setAccent(nextAccent);
+          }}
+        />}
       </Suspense>
       {route.page === 'foundations' && <FoundationsPage t={t} accent={accent} radius={radius} onAccentChange={setAccent} onRadiusChange={setRadius} />}
       {route.page === 'platforms' && <PlatformsPage t={t} locale={preferences.locale} />}

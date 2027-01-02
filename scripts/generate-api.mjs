@@ -161,6 +161,22 @@ const typeMap = {
   'scroll-area': ['ScrollAreaProps'],
   'code-block': ['CodeBlockProps'],
   resizable: ['ResizableProps'],
+  'prompt-input': [
+    { component: 'PromptInput', type: 'PromptInputProps' },
+    { component: 'PromptCommand', type: 'PromptCommandItem' },
+  ],
+  conversation: [
+    { component: 'Conversation', type: 'ConversationProps' },
+    { component: 'Message', type: 'MessageProps' },
+  ],
+  'reasoning-steps': [
+    { component: 'ReasoningSteps', type: 'ReasoningStepsProps' },
+    { component: 'ReasoningStep', type: 'ReasoningStep' },
+  ],
+  'plan-card': [
+    { component: 'PlanCard', type: 'PlanCardProps' },
+    { component: 'PlanTask', type: 'PlanTask' },
+  ],
 };
 
 const files = ts.sys.readDirectory(sourceRoot, ['.ts', '.tsx']);

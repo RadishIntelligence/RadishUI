@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Button, Card, Checkbox, Combobox, Input, Progress, Slider,
+  Button, Card, Checkbox, Combobox, Input, Progress, PromptInput, Slider,
   Statistic, StatusBadge, Switch, Tag, Theme, ToggleGroup,
 } from '@radishintelligence/radish-ui-react';
 import { ArrowRight, ArrowUpRight, Command as CommandIcon, FileText, FolderOpen, Layers, LayoutGrid, Palette, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Locale, Translate } from './model';
+import { buildPromptCommands, buildQuickPrompts } from './assistant-engine';
 import { componentCatalog, groupLabel } from './component-catalog';
 import { accentPresets, type AccentPreset } from './ThemeStudio';
 import { copyText } from './CopyButton';
@@ -23,14 +24,17 @@ export function OverviewPage({
   accent = 'jade',
   onAccentChange,
   onCommand,
+  onLaunchAssistant,
 }: {
   t: Translate;
   locale?: Locale;
   accent?: AccentPreset;
   onAccentChange?: (next: AccentPreset) => void;
   onCommand?: () => void;
+  onLaunchAssistant?: (prompt: string) => void;
 }) {
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
+  const [assistantDraft, setAssistantDraft] = useState('');
   const [bentoProgress, setBentoProgress] = useState<number[]>([72]);
   const [bentoMode, setBentoMode] = useState('solid');
   const [bentoAuto, setBentoAuto] = useState(true);
@@ -93,6 +97,12 @@ export function OverviewPage({
 
   const demo = [
     {
+      href: '#/assistant',
+      icon: Sparkles,
+      title: t('组件助手工作台', 'Component assistant'),
+      text: t('AI Agent 对话流、思考折叠、执行计划审批与实时代码画布（本地演示）。', 'AI Agent conversation, reasoning trace, plan approval, and live code canvas (local demo).'),
+    },
+    {
       href: '#/resources',
       icon: FolderOpen,
       title: t('资源库', 'Resources'),
@@ -111,6 +121,13 @@ export function OverviewPage({
       text: t('外观模式、界面密度、阅读字号与分页条数联动。', 'Appearance, density, reading scale, and pagination page size.'),
     },
   ] as const;
+  const assistantCommands = useMemo(() => buildPromptCommands(locale), [locale]);
+  const assistantPresets = useMemo(() => buildQuickPrompts(locale).slice(0, 3), [locale]);
+  const launchAssistant = (prompt: string) => {
+    setAssistantDraft('');
+    if (onLaunchAssistant) onLaunchAssistant(prompt);
+    else window.location.hash = '#/assistant';
+  };
 
   return <section className="overview-page">
     <div className="overview-hero">
@@ -156,6 +173,36 @@ export function OverviewPage({
           </button>;
         })}</div>
       </Card>
+    </div>
+
+    <div className="overview-assistant-dock" data-overview-assistant>
+      <div className="overview-assistant-dock__head">
+        <div className="overview-assistant-dock__title">
+          <strong>{t('AI Agent 交互原语体验', 'Try AI Agent UI primitives')}</strong>
+          <StatusBadge tone="neutral">{t('本地指令演示', 'Local demo')}</StatusBadge>
+        </div>
+        <a className="overview-link" href="#/assistant">{t('进入助手工作台', 'Open assistant')}<ArrowRight size={15} aria-hidden="true" /></a>
+      </div>
+      <PromptInput
+        variant="pill"
+        value={assistantDraft}
+        onValueChange={setAssistantDraft}
+        onSubmit={launchAssistant}
+        commands={assistantCommands}
+        badge={<><Sparkles size={13} aria-hidden="true" /><span>{t('组件助手', 'Assistant')}</span></>}
+        label={t('首页组件助手快捷指令输入', 'Home component assistant quick command')}
+        placeholder={t('输入组件关键词或 / 命令（如 /theme dark cobalt），回车直达工作台…', 'Search a component or type / (e.g. /theme dark cobalt) to launch…')}
+        submitLabel={t('运行指令', 'Run command')}
+      />
+      <div className="overview-assistant-dock__presets">
+        {assistantPresets.map(preset => <button
+          key={preset}
+          type="button"
+          className="overview-assistant-chip"
+          onClick={() => launchAssistant(preset)}>
+          {preset}
+        </button>)}
+      </div>
     </div>
 
     <div className="overview-section-head">

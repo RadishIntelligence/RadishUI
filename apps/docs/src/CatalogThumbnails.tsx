@@ -179,6 +179,27 @@ function renderThumb(id: string, group: ComponentGroupId): ReactNode {
         <span className="ct-split__handle" />
         <span className="ct-split__pane is-b" />
       </div>;
+    case 'prompt-input':
+      return <div className="ct-prompt">
+        <span className="ct-prompt__badge" />
+        <span className="ct-line ct-line--md" />
+        <span className="ct-prompt__send" />
+      </div>;
+    case 'conversation':
+      return <div className="ct-chat">
+        <span className="ct-chat__msg is-user" />
+        <span className="ct-chat__msg is-ai" />
+      </div>;
+    case 'reasoning-steps':
+      return <div className="ct-stack-xs ct-w-full">
+        <div className="ct-row-tight"><span className="ct-dot ct-dot--accent" /><span className="ct-line ct-line--md" /></div>
+        <div className="ct-reason-body"><span className="ct-line ct-line--lg" /><span className="ct-line ct-line--sm" /></div>
+      </div>;
+    case 'plan-card':
+      return <div className="ct-plan">
+        <div className="ct-row-tight"><span className="ct-line ct-line--md" /><span className="ct-chip ct-chip--success" /></div>
+        <div className="ct-plan__box"><span className="ct-line ct-line--lg" /><span className="ct-line ct-line--sm" /></div>
+      </div>;
     case 'table':
     case 'data-table':
       return <div className="ct-table">

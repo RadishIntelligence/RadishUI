@@ -14,6 +14,7 @@ const groupLoaders: Record<string, Loader> = {
   navigation: () => import('./examples/navigation').then(m => m.navigationExamples),
   data: () => import('./examples/data').then(m => m.dataExamples),
   primitives: () => import('./examples/primitives').then(m => m.primitivesExamples),
+  agent: () => import('./examples/agent').then(m => m.agentExamples),
 };
 
 const groupMembers: Record<string, readonly string[]> = {
@@ -27,6 +28,7 @@ const groupMembers: Record<string, readonly string[]> = {
   navigation: ['pagination', 'table-of-contents', 'breadcrumb', 'command', 'steps', 'nav-menu'],
   data: ['table', 'tree', 'data-table', 'timeline', 'statistic', 'sparkline', 'image', 'typography'],
   primitives: ['card', 'section', 'description-list', 'separator', 'theme', 'config-provider', 'scroll-area', 'code-block', 'resizable'],
+  agent: ['prompt-input', 'conversation', 'reasoning-steps', 'plan-card'],
 };
 
 const componentGroupMap = new Map<string, string>();

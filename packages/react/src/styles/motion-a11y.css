@@ -39,7 +39,12 @@
   .rd-calendar__cell, .rd-calendar__panel-cell, .rd-calendar__today-btn, .rd-range-picker__preset,
   .rd-time-picker__cell, .rd-tree__item, .rd-tree__switcher, .rd-tree__switcher svg,
   .rd-datatable__filter-btn, .rd-datatable__card, .rd-transfer__item, .rd-progress-ring__bar, .rd-tab-editable, .rd-tab__close,
-  .rd-tab__add, .rd-nav-menu__item, .rd-nav-menu__caret svg, .rd-icon-swap__layer, .rd-code-block__copy, .rd-code-block__toggle, .rd-code-block__toggle-icon, .rd-resizable__handle, .rd-resizable__grip, .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
+  .rd-tab__add, .rd-nav-menu__item, .rd-nav-menu__caret svg, .rd-icon-swap__layer,
+  .rd-code-block__copy, .rd-code-block__toggle, .rd-code-block__toggle-icon,
+  .rd-resizable__handle, .rd-resizable__grip,
+  .rd-prompt-input__surface, .rd-prompt-input__action, .rd-prompt-input__command,
+  .rd-conversation__jump, .rd-reasoning__trigger, .rd-reasoning__caret, .rd-plan-card__more-icon,
+  .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
   .rd-spin__content, .rd-scroll-area__bar, .rd-scroll-area__thumb,
   .rd-typography__copy, .rd-select, .rd-select > span:last-child svg, .rd-otp__input,
   .rd-checkbox-box, .rd-checkbox-box svg, .rd-checkbox-box path, .rd-radio__item,
@@ -54,6 +59,8 @@
   .rd-input-group__action:active:not(:disabled),
   .rd-typography__copy:active,
   .rd-code-block__copy:active,
+  .rd-prompt-input__action[data-ready]:active,
+  .rd-prompt-input__action--stop:active:not(:disabled),
   .rd-resizable__handle:hover .rd-resizable__grip,
   .rd-resizable__handle:focus-visible .rd-resizable__grip,
   .rd-resizable[data-dragging] .rd-resizable__grip,
@@ -75,7 +82,13 @@
     .rd-switch:active:not(:disabled) .rd-switch-thumb { width: 22px; }
     .rd-switch[data-state="checked"]:active:not(:disabled) .rd-switch-thumb { transform: translateX(16px); }
   }
-  .rd-button__spinner, .rd-radio__indicator, .rd-spin__ring, .rd-timeline__spinner, .rd-toast__spinner { animation: none; }
+  .rd-button__spinner, .rd-radio__indicator, .rd-spin__ring, .rd-timeline__spinner, .rd-toast__spinner,
+  .rd-message__cursor, .rd-reasoning[data-status="thinking"] .rd-reasoning__indicator,
+  .rd-reasoning[data-status="thinking"] .rd-reasoning__summary,
+  .rd-reasoning__item[data-step-status="running"] .rd-reasoning__dot,
+  .rd-plan-card__task[data-task-status="running"] .rd-plan-card__task-mark,
+  .rd-prompt-input__menu { animation: none; }
+  .rd-reasoning[data-status="thinking"] .rd-reasoning__summary { background: none; color: var(--rd-text-primary); }
   .rd-dialog-overlay[data-state="open"], .rd-dialog-overlay[data-state="closed"],
   .rd-dialog[data-state="open"], .rd-dialog[data-state="closed"],
   .rd-command-dialog[data-state="open"], .rd-command-dialog[data-state="closed"],
@@ -162,4 +175,6 @@
   .rd-code-block__fade { display: none; }
   .rd-resizable__handle { background: CanvasText; }
   .rd-resizable__grip { background: Highlight; }
+  .rd-prompt-input__surface, .rd-prompt-input__menu, .rd-plan-card, .rd-plan-card__tasks, .rd-reasoning__trigger { border-color: CanvasText; }
+  .rd-prompt-input__command[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; }
 }

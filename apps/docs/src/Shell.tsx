@@ -3,7 +3,7 @@ import { Avatar, Badge, IconButton, Kbd, Menu, ScrollArea, Tooltip } from '@radi
 import {
   BookOpen, Boxes, Check, ChevronDown, Compass, FileText, FolderOpen, History, Layers,
   LayoutGrid, LifeBuoy, Package, Palette, PanelLeftClose, PanelLeftOpen, Search, Shapes,
-  SlidersHorizontal, Star, SunMoon,
+  SlidersHorizontal, Sparkles, Star, SunMoon,
 } from 'lucide-react';
 import { componentCatalog } from './component-catalog';
 import { BrandArt } from './BrandMark';
@@ -29,6 +29,7 @@ export function Shell({
     { page: 'platforms', href: '#/platforms', label: t('平台与接入', 'Platforms'), Icon: Package },
   ] as const;
   const links = [
+    { page: 'assistant', href: '#/assistant', label: t('组件助手', 'Assistant'), mobile: t('助手', 'Assistant'), Icon: Sparkles },
     { page: 'resources', href: '#/resources', label: t('资源库', 'Resources'), mobile: t('资源', 'Resources'), Icon: FolderOpen },
     { page: 'document', href: '#/document', label: t('文档', 'Documents'), mobile: t('文档', 'Docs'), Icon: FileText },
     { page: 'settings', href: '#/settings', label: t('偏好设置', 'Preferences'), mobile: t('偏好', 'Settings'), Icon: SlidersHorizontal },

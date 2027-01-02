@@ -348,6 +348,49 @@ test('CodeBlock 与 Resizable：Diff、折叠复制、键盘分栏与 Playground
   await expect(rsCtrl.getByRole('separator')).toHaveAttribute('aria-valuenow', '70');
 });
 
+test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜单、思考折叠与 PlanCard 实效审批', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/overview');
+
+  // 1. Overview RadishFlow-style assistant dock launches #/assistant with live prompt
+  const dock = page.locator('[data-overview-assistant]');
+  await expect(dock).toBeVisible();
+  const dockInput = dock.getByRole('combobox', { name: '首页组件助手快捷指令输入' });
+  await dockInput.fill('/th');
+  await expect(dock.getByRole('listbox', { name: '快捷命令' })).toBeVisible();
+  await dockInput.press('Enter');
+  await expect(dockInput).toHaveValue('/theme dark cobalt');
+  await dockInput.press('Enter');
+
+  // 2. Arrives at #/assistant with Resizable split, Conversation, ReasoningSteps, PlanCard, and CodeBlock
+  await expect(page.locator('[data-assistant-workbench]')).toBeVisible();
+  await expect(page.locator('.assistant-split.rd-resizable')).toBeVisible();
+  await expect(page.locator('.assistant-canvas .rd-code-block')).toBeVisible();
+
+  // Expand latest ReasoningSteps
+  const lastReasoning = page.locator('.assistant-turn').last().locator('.rd-reasoning__trigger');
+  await expect(lastReasoning).toHaveAttribute('aria-expanded', 'false');
+  await lastReasoning.click();
+  await expect(lastReasoning).toHaveAttribute('aria-expanded', 'true');
+
+  // Approve theme switch PlanCard and verify real theme & accent update on documentElement
+  const latestPlan = page.locator('.assistant-turn').last().locator('.rd-plan-card');
+  await latestPlan.getByRole('button', { name: /批准执行/ }).click();
+  await expect(latestPlan).toHaveAttribute('data-status', 'done');
+  await expect(page.locator('html')).toHaveAttribute('data-rd-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-rd-accent', 'cobalt');
+
+  // 3. Trigger /diff preset to verify Diff CodeBlock on right canvas
+  await page.locator('.assistant-preset-chip', { hasText: '/diff button' }).click();
+  await expect(page.locator('.assistant-canvas .rd-code-block__stat--add')).toContainText('+3');
+
+  // 4. Verify 4 new AI component detail pages render cleanly as internal stable
+  for (const id of ['prompt-input', 'conversation', 'reasoning-steps', 'plan-card']) {
+    await page.goto(`/#/components/${id}`);
+    await expect(page.locator(`.component-doc[data-component="${id}"] .component-doc__status`)).toHaveText('内部稳定');
+  }
+});
+
 test('随包 radish-ui-audit 几何体检：检出多主按钮、卡片嵌套、文字裁切并尊重豁免标记', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.setContent(`<!doctype html><html><body style="margin:24px;font:14px/1.4 sans-serif">

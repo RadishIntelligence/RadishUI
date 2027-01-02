@@ -1,4 +1,4 @@
-export type Page = 'overview' | 'resources' | 'settings' | 'document' | 'components' | 'patterns' | 'foundations' | 'platforms' | 'changelog' | 'icons' | 'search' | 'playground';
+export type Page = 'overview' | 'resources' | 'settings' | 'document' | 'components' | 'patterns' | 'foundations' | 'platforms' | 'changelog' | 'icons' | 'search' | 'playground' | 'assistant';
 export type Translate = (chinese: string, english: string) => string;
 /** 站点语言；页面级 `t()` 与字符串型英文数据共用同一取值。 */
 export type Locale = 'zh-CN' | 'en';
@@ -184,7 +184,9 @@ export function parseRoute(hash: string): { page: Page; resourceId?: string; sec
                   ? 'search'
                   : parts[0] === 'playground'
                     ? 'playground'
-                    : parts[0] === 'resources'
+                    : parts[0] === 'assistant'
+                      ? 'assistant'
+                      : parts[0] === 'resources'
                       ? 'resources'
                       : parts[0] === 'settings'
                         ? 'settings'

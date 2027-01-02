@@ -32,6 +32,12 @@ const pageEntries = [
     href: '#/playground', keywords: ['演练场', '综合演示', 'playground', 'enterprise', 'showcase'],
   },
   {
+    id: 'page:assistant', kind: 'page', group: { zh: '演示', en: 'Demo' },
+    title: { zh: '组件助手工作台', en: 'Component assistant' },
+    description: { zh: '纯本地 AI Agent 交互演示工作台，覆盖对话流、思考步骤、执行计划审批与实时代码画布。', en: 'Local deterministic AI Agent UI demo featuring conversation, reasoning trace, plan approval, and live code canvas.' },
+    href: '#/assistant', keywords: ['助手', '对话', '指令', 'ai', 'agent', 'assistant', 'prompt', 'plan'],
+  },
+  {
     id: 'page:patterns', kind: 'page', group: { zh: '文档', en: 'Docs' },
     title: { zh: '模式', en: 'Patterns' },
     description: { zh: `${patternCatalog.length} 个由共享组件组成的真实场景，含组成、状态、键盘与采用位置。`, en: `${patternCatalog.length} real scenarios composed from shared components, with composition, states, keyboard notes, and adoption links.` },
@@ -163,6 +169,10 @@ const componentAliases = {
   'scroll-area': ['滚动区域', '滚动条'],
   'code-block': ['代码块', '代码', 'diff', '差异对比', '复制代码', 'codeblock'],
   resizable: ['可拖拽分栏', '分栏', '分割面板', '拖拽面板', 'split', 'resizable'],
+  'prompt-input': ['提示词输入框', '指令输入', '对话输入', 'ai', 'agent', 'slash', 'prompt'],
+  conversation: ['对话流', '聊天消息', '消息流', 'chat', 'message', 'ai', 'agent'],
+  'reasoning-steps': ['思考步骤', '推理过程', '思维链', 'reasoning', 'trace', 'ai', 'agent'],
+  'plan-card': ['执行计划', '审批卡片', '任务计划', 'plan', 'approve', 'ai', 'agent'],
   avatar: ['头像', '头像组'],
   badge: ['角标', '徽章', '红点', '未读数'],
   tag: ['标签'],

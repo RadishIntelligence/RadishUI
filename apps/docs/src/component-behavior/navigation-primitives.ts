@@ -527,4 +527,84 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
       textEn: 'Focused on common two-pane workbench splits; horizontal splits with stackOnNarrow automatically stack vertically below 600px container width.',
     },
   ],
+  'prompt-input': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: 'Enter 提交、Shift+Enter 换行（尊重中文输入法 isComposing）；输入 / 展开命令菜单后支持方向键、Enter / Tab 选中与 Escape 关闭。',
+      textEn: 'Enter submits and Shift+Enter inserts a newline (respecting IME composition); when the / menu is open, arrow keys, Enter / Tab, and Escape navigate it.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '配置 commands 时输入框声明 combobox / aria-expanded / aria-controls / aria-activedescendant，提交与停止按钮具独立可访问名称。',
+      textEn: 'With commands supplied, the textarea exposes combobox, aria-expanded, aria-controls, and aria-activedescendant; submit and stop actions carry explicit labels.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '纯 UI 输入与命令协议，不内置模型网络请求、鉴权或语音 SDK；附件上传与模型选择通过 leading / trailing 插槽组合。',
+      textEn: 'Pure UI input and slash-command protocol without bundled LLM HTTP clients or voice SDKs; compose uploads or selectors via leading / trailing slots.',
+    },
+  ],
+  conversation: [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '消息滚区带 tabIndex=0 支持键盘翻阅；滚离底部浮现的「回到底部」按钮可 Tab 聚焦并回车激活。',
+      textEn: 'The message viewport is focusable (tabIndex=0) for keyboard scrolling, and the floating back-to-latest button is keyboard operable.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '消息滚区声明 role="log"、aria-live="polite" 与 aria-relevant="additions text"；流式消息标注 aria-busy="true"。',
+      textEn: 'The viewport uses role="log", aria-live="polite", and aria-relevant="additions text"; streaming messages set aria-busy="true".',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '不内置流式网络传输、Markdown 解析或虚拟滚动；消费方可按需在 Message 内嵌 CodeBlock、ReasoningSteps 或 PlanCard。',
+      textEn: 'Does not bundle streaming transports, Markdown parsing, or virtualization; embed CodeBlock, ReasoningSteps, or PlanCard inside Message as needed.',
+    },
+  ],
+  'reasoning-steps': [
+    {
+      topic: 'keyboard',
+      source: 'native',
+      text: '折叠头为原生 button，支持 Tab 聚焦与 Enter / Space 展开或收起推理面板。',
+      textEn: 'The summary header is a native button operable with Tab and Enter / Space.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '折叠按钮维护 aria-expanded 与 aria-controls 关联至 role="region" 推理面板；微光脉冲遵循 prefers-reduced-motion 自动静止。',
+      textEn: 'Maintains aria-expanded and aria-controls linked to the role="region" panel; shimmer motion disables automatically under prefers-reduced-motion.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '仅负责结构化步骤展示与折叠状态，不直接解析或持有后端 Agent 推理流协议。',
+      textEn: 'Handles structured step presentation and collapse state only without coupling to any backend reasoning stream protocol.',
+    },
+  ],
+  'plan-card': [
+    {
+      topic: 'keyboard',
+      source: 'radish',
+      text: '待审批状态下卡片可聚焦，按 Cmd / Ctrl + Enter 触发批准；展开剩余任务、查看详情与批准/取消按钮均支持键盘操作。',
+      textEn: 'Pending cards are focusable and trigger onApprove on Cmd/Ctrl+Enter; checklist expansion, detail toggles, and action buttons are keyboard accessible.',
+    },
+    {
+      topic: 'aria',
+      source: 'radish',
+      text: '主标题居左、StatusBadge 居右满足 DR-12，待办进度使用等宽数字，任务展开按钮维护 aria-expanded。',
+      textEn: 'Pairs leading title with trailing StatusBadge per DR-12, formats task counts with tabular-nums, and exposes aria-expanded on the task toggle.',
+    },
+    {
+      topic: 'limitation',
+      source: 'radish',
+      text: '只表达计划展示与审批回调，不内置自动倒计时执行或后端任务调度；实际执行逻辑由消费方 onApprove 承载。',
+      textEn: 'Presents checklists and approval callbacks without built-in auto-execution timers or backend job orchestration.',
+    },
+  ],
 };

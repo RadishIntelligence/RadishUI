@@ -138,3 +138,19 @@ export function TrendingUpIcon({ size = 16, ...props }: IconProps) {
 export function TrendingDownIcon({ size = 16, ...props }: IconProps) {
   return <svg {...baseProps(size, props)}><polyline points="22 17 13.5 8.5 8.5 13.5 2 7" /><polyline points="16 17 22 17 22 11" /></svg>;
 }
+
+export function ArrowUpIcon({ size = 16, ...props }: IconProps) {
+  return <svg {...baseProps(size, props)}><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg>;
+}
+
+export function ArrowDownIcon({ size = 16, ...props }: IconProps) {
+  return <svg {...baseProps(size, props)}><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>;
+}
+
+export function SquareIcon({ size = 16, ...props }: IconProps) {
+  return <svg {...baseProps(size, props)}><rect width="12" height="12" x="6" y="6" rx="2" fill="currentColor" /></svg>;
+}
+
+export function SparklesIcon({ size = 16, ...props }: IconProps) {
+  return <svg {...baseProps(size, props)}><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /></svg>;
+}

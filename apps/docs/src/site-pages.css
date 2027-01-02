@@ -112,6 +112,25 @@
 .platform-footer-spacer { flex: 1 0 var(--rd-space-6); }
 .platform-footer { display: flex; flex-wrap: wrap; gap: var(--rd-space-3); margin-top: 0; padding-top: var(--rd-space-3); border-top: 1px solid var(--rd-border-soft); color: var(--rd-text-secondary); font-size: var(--rd-font-size-xs); }
 .platform-footer span { display: inline-flex; align-items: center; gap: 4px; }
+.overview-assistant-dock {
+  display: grid; gap: var(--rd-space-3); margin-bottom: var(--rd-space-4); padding: var(--rd-space-4);
+  border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-panel);
+  background-color: var(--rd-bg-app);
+  background-image: radial-gradient(color-mix(in srgb, var(--rd-text-tertiary) 18%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.overview-assistant-dock__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--rd-space-2); }
+.overview-assistant-dock__title { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--rd-space-2); }
+.overview-assistant-dock__title strong { font-size: var(--rd-font-size-body); font-weight: 600; color: var(--rd-text-primary); }
+.overview-assistant-dock__presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.overview-assistant-chip {
+  padding: 3px 10px; border: 1px solid var(--rd-border-soft); border-radius: var(--rd-radius-pill);
+  background: var(--rd-bg-surface); color: var(--rd-text-secondary);
+  font-family: var(--rd-font-mono); font-size: var(--rd-font-size-xs); cursor: pointer;
+  transition: border-color var(--rd-motion-fast) var(--rd-ease-enter), background-color var(--rd-motion-fast) var(--rd-ease-enter), color var(--rd-motion-fast) var(--rd-ease-enter);
+}
+.overview-assistant-chip:hover { border-color: var(--rd-action-soft-border); background: var(--rd-action-soft); color: var(--rd-text-action); }
+.overview-assistant-chip:focus-visible { outline: 2px solid var(--rd-focus-ring); outline-offset: 2px; }
 @media (max-width: 900px) {
   .overview-hero { grid-template-columns: minmax(0, 1fr); gap: var(--rd-space-4); padding: var(--rd-space-2) 0 var(--rd-space-4); }
   .overview-palette { align-self: stretch; }

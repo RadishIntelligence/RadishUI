@@ -393,14 +393,34 @@ export const componentCatalog: readonly ComponentEntry[] = [
     summaryEn: 'Restrained custom scrollbar container supporting vertical, horizontal, and bidirectional scrolling, hover or persistent visibility, and optional edge fade masks.',
   },
   {
-    id: 'code-block', name: 'CodeBlock', group: 'primitives', status: 'preview', detail: true,
+    id: 'code-block', name: 'CodeBlock', group: 'primitives', status: 'stable', detail: true,
     summary: '零高亮器依赖的代码与 Diff 展示原语：支持文件头、等宽行号、高亮行、折叠展开与双层叠化一键复制。',
     summaryEn: 'Zero-highlighter code and diff primitive with file header, tabular line numbers, line highlights, collapsible overflow, and icon-swap copy.',
   },
   {
-    id: 'resizable', name: 'Resizable', group: 'primitives', status: 'preview', detail: true,
+    id: 'resizable', name: 'Resizable', group: 'primitives', status: 'stable', detail: true,
     summary: '可拖拽双栏分割容器：支持水平/垂直方向、方向键与 Shift 精细调节、双击重置及窄容器自动纵向折叠。',
     summaryEn: 'Draggable split-pane container supporting horizontal and vertical layouts, arrow-key and Shift fine stepping, double-click reset, and narrow-container stacking.',
+  },
+  {
+    id: 'prompt-input', name: 'PromptInput', group: 'fields', status: 'stable', detail: true,
+    summary: '面向指令与 AI 对话的组合输入原语：支持 pill / panel 形态、前置助手徽章、/ 快捷命令弹层与流式停止态切换。',
+    summaryEn: 'Command and AI prompt input supporting pill and panel variants, assistant badges, / slash-command menu, and streaming stop state.',
+  },
+  {
+    id: 'conversation', name: 'Conversation', group: 'primitives', status: 'stable', detail: true,
+    summary: '结构化对话消息流容器与 Message 原语：支持用户/助手/系统角色排版、流式状态及不抢滚的智能贴底回底控制。',
+    summaryEn: 'Structured conversation container and Message primitive with role styling, streaming indicators, and non-intrusive smart scroll-to-bottom.',
+  },
+  {
+    id: 'reasoning-steps', name: 'ReasoningSteps', group: 'feedback', status: 'stable', detail: true,
+    summary: 'Agent 思考与工具调用步骤折叠器：进行态微光脉冲与状态点，完成后自动收敛为紧凑耗时折叠头。',
+    summaryEn: 'Collapsible agent reasoning and tool-call trace with shimmer progress while thinking and a compact timed summary when done.',
+  },
+  {
+    id: 'plan-card', name: 'PlanCard', group: 'feedback', status: 'stable', detail: true,
+    summary: 'Agent 执行计划与人工审批卡片：嵌套待办清单与计数折叠、详情展开及支持 ⌘↵ 快捷键的确认审批底栏。',
+    summaryEn: 'Agent execution plan and approval card with nested task checklist, expandable details, and ⌘↵ keyboard approval actions.',
   },
 ] as const;
 

@@ -40,6 +40,12 @@ import {
   stepResizableSize,
 } from '../packages/react/src/resizableLogic.ts';
 import {
+  filterPromptCommands,
+  isNearScrollBottom,
+  resolveVisiblePlanTasks,
+  summarizePlanTasks,
+} from '../packages/react/src/agentLogic.ts';
+import {
   computeCascadeChecks,
   filterTreeNodes,
   flattenTreeLabels,
@@ -870,4 +876,27 @@ test('resizableLogic clamps bounds, maps pointer coordinates, and steps keyboard
   assert.equal(stepResizableSize({ current: 40, key: 'Home', orientation: 'horizontal', step: 5, minSize: 25 }), 25);
   assert.equal(stepResizableSize({ current: 40, key: 'End', orientation: 'horizontal', step: 5, maxSize: 75 }), 75);
   assert.equal(stepResizableSize({ current: 65, key: 'Enter', orientation: 'horizontal', step: 5, defaultSize: 42 }), 42);
+});
+
+test('agentLogic filters slash commands, detects scroll pinning, and summarizes plan tasks', () => {
+  const cmds = [
+    { id: '/find', label: '/find', description: '检索组件' },
+    { id: '/theme', label: '/theme', description: '切换主题' },
+  ];
+  assert.equal(filterPromptCommands(cmds, 'hello').active, false);
+  assert.equal(filterPromptCommands(cmds, '/find table').active, false);
+  assert.equal(filterPromptCommands(cmds, '/').items.length, 2);
+  assert.deepEqual(filterPromptCommands(cmds, '/th').items.map(item => item.id), ['/theme']);
+
+  assert.equal(isNearScrollBottom(0, 200, 180), true);
+  assert.equal(isNearScrollBottom(370, 200, 600, 32), true);
+  assert.equal(isNearScrollBottom(100, 200, 600, 32), false);
+
+  const summary = summarizePlanTasks([{ status: 'done' }, { status: 'running' }, { status: 'error' }, { status: 'todo' }]);
+  assert.deepEqual(summary, { total: 4, done: 1, running: 1, error: 1 });
+  const folded = resolveVisiblePlanTasks([1, 2, 3, 4, 5], 3, false);
+  assert.equal(folded.collapsible, true);
+  assert.equal(folded.hiddenCount, 2);
+  assert.deepEqual(folded.visible, [1, 2, 3]);
+  assert.deepEqual(resolveVisiblePlanTasks([1, 2, 3, 4, 5], 3, true).visible, [1, 2, 3, 4, 5]);
 });

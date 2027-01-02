@@ -26,6 +26,7 @@ const serverSafeModules = new Set([
   'Sparkline.js',
   'Steps.js',
   'Timeline.js',
+  'agentLogic.js',
   'cascaderLogic.js',
   'codeBlockLogic.js',
   'colorLogic.js',
@@ -80,7 +81,7 @@ test('Node SSR 环境无浏览器全局对象，且 dist 按模块精确区分 u
   assert.ok(clientCount >= 38, `客户端模块数量不足：${clientCount}`);
 });
 
-test('全部 74 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
+test('全部 78 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲染', () => {
   const noop = () => {};
   const treeNodes = [{ key: 'root', label: 'RadishUI', children: [{ key: 'react', label: 'React' }] }];
   const tableColumns = [
@@ -167,6 +168,10 @@ test('全部 74 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
     ['scroll-area', h(UI.ScrollArea, { height: 120, fade: true }, h('div', null, '滚动内容'))],
     ['code-block', h(UI.CodeBlock, { title: 'Button.tsx', language: 'diff', diff: true, showLineNumbers: true, code: '-old\n+new' })],
     ['resizable', h(UI.Resizable, { defaultSize: 45, primary: h('div', null, '左栏'), secondary: h('div', null, '右栏') })],
+    ['prompt-input', h(UI.PromptInput, { defaultValue: '/find', badge: '组件助手', commands: [{ id: '/find', label: '/find' }] })],
+    ['conversation', h(UI.Conversation, { label: '对话' }, h(UI.Message, { role: 'assistant', author: '助手', streaming: true }, '正在分析'))],
+    ['reasoning-steps', h(UI.ReasoningSteps, { status: 'thinking', steps: [{ id: '1', title: '检索目录', status: 'running' }] })],
+    ['plan-card', h(UI.PlanCard, { title: '切换主题', status: 'pending', tasks: [{ id: '1', label: '应用暗色', status: 'todo' }], onApprove: noop })],
   ];
 
   for (const [id, element] of cases) {
@@ -254,4 +259,20 @@ test('全部 74 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
   );
   assert.match(splitHtml, /role="separator"/);
   assert.match(splitHtml, /aria-valuenow="42"/);
+
+  // Verify AI Agent primitives SSR HTML semantics
+  const agentHtml = renderStrict(
+    h(UI.ConfigProvider, { locale: UI.zhCN },
+      h(UI.Conversation, { label: '助手对话' },
+        h(UI.Message, { role: 'assistant', author: 'Radish 助手', streaming: true },
+          h(UI.ReasoningSteps, { status: 'done', summary: '已思考', duration: '0.5s', steps: [{ id: '1', title: '检索' }] }),
+          h(UI.PlanCard, { title: '执行计划', status: 'pending', tasks: [{ id: '1', label: '确认步骤' }], onApprove: noop }),
+        ),
+      ),
+    ),
+  );
+  assert.match(agentHtml, /role="log"/);
+  assert.match(agentHtml, /aria-busy="true"/);
+  assert.match(agentHtml, /rd-reasoning__duration/);
+  assert.match(agentHtml, /rd-plan-card__title/);
 });

@@ -7,7 +7,7 @@
 - Latest confirmed release: 26.12.3 (https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release)
 - Version boundary: This workspace may include components, page primitives, or props that have yet to ship. Verify the installed versions of `@radishintelligence/radish-ui-react` and `@radishintelligence/radish-ui-tokens` in the target project’s lockfile before use.
 - Site status describes adoption on real pages of this site. “stable” means adopted internally and “preview” means examples or playgrounds only. Check product adoption and release availability separately.
-- Entries: 74 (57 components + 17 page primitives)
+- Entries: 78 (60 components + 18 page primitives)
 - Patterns: 8
 - Docs: https://ui.radishx.com
 - Chinese: https://ui.radishx.com/llms.txt
@@ -922,6 +922,52 @@ Behavior and accessibility:
 - Known limitations · RadishUI: It does not include upload transport, network requests, chunking, or image processing; the caller owns type, size, count, deduplication, and progress state.
 
 Related: FormField, Button
+
+### PromptInput
+
+- Page: https://ui.radishx.com/#/components/prompt-input
+- Site status: stable
+- Summary: Command and AI prompt input supporting pill and panel variants, assistant badges, / slash-command menu, and streaming stop state.
+- Import:
+
+```ts
+import { PromptInput } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `PromptInput.value` — type `string` — Controlled prompt text; use with onValueChange.
+- `PromptInput.defaultValue` — type `string`; default `''` — Initial uncontrolled prompt text.
+- `PromptInput.onValueChange` — type `(value: string) => void` — Called whenever the input text changes.
+- `PromptInput.onSubmit` — type `(value: string) => void` — Called with trimmed prompt text on Enter or submit click (Shift+Enter inserts a newline).
+- `PromptInput.badge` — type `ReactNode` — Leading mode or assistant badge styled as a soft accent pill.
+- `PromptInput.placeholder` — type `string` — Placeholder copy displayed when the input is empty.
+- `PromptInput.label` — type `string` — Accessible label for the prompt textarea.
+- `PromptInput.commands` — type `readonly PromptCommand[]` — Slash commands surfaced when the input begins with /.
+- `PromptInput.onCommandSelect` — type `(command: PromptCommand) => void` — Called when a slash command is selected; defaults to inserting insertText.
+- `PromptInput.streaming` — type `boolean`; default `false` — Switches the primary submit button into a stop button while generating.
+- `PromptInput.onStop` — type `() => void` — Called when the stop button is clicked during streaming.
+- `PromptInput.disabled` — type `boolean`; default `false` — Disables editing and submission.
+- `PromptInput.leading` — type `ReactNode` — Optional leading action slot inside the input row.
+- `PromptInput.trailing` — type `ReactNode` — Optional trailing slot for shortcuts, tags, or controls.
+- `PromptInput.submitLabel` — type `string` — Accessible label for the submit button.
+- `PromptInput.stopLabel` — type `string` — Accessible label for the stop button.
+- `PromptInput.variant` — type `PromptInputVariant`; default `'pill'` — Visual layout: pill for a single-row dock or panel for a multiline composer.
+- `PromptInput.className` — type `string`; default `''` — Adds a class name to the PromptInput wrapper.
+- `PromptCommand.id` — type `string`; required — Unique identifier for the command.
+- `PromptCommand.label` — type `string`; required — Visible command trigger label.
+- `PromptCommand.description` — type `string` — Optional helper summary describing what the command does.
+- `PromptCommand.shortcut` — type `string` — Optional shortcut key hint shown on the right.
+- `PromptCommand.insertText` — type `string` — Text inserted when selected; defaults to label followed by a space.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Enter submits and Shift+Enter inserts a newline (respecting IME composition); when the / menu is open, arrow keys, Enter / Tab, and Escape navigate it.
+- ARIA · RadishUI: With commands supplied, the textarea exposes combobox, aria-expanded, aria-controls, and aria-activedescendant; submit and stop actions carry explicit labels.
+- Known limitations · RadishUI: Pure UI input and slash-command protocol without bundled LLM HTTP clients or voice SDKs; compose uploads or selectors via leading / trailing slots.
+
+Related: Conversation, Command, Textarea
 
 ## Choice
 
@@ -1952,6 +1998,81 @@ Behavior and accessibility:
 
 Related: Menu, InlineAlert
 
+### ReasoningSteps
+
+- Page: https://ui.radishx.com/#/components/reasoning-steps
+- Site status: stable
+- Summary: Collapsible agent reasoning and tool-call trace with shimmer progress while thinking and a compact timed summary when done.
+- Import:
+
+```ts
+import { ReasoningSteps } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `ReasoningSteps.steps` — type `readonly ReasoningStep[]`; required — Ordered list of reasoning or tool-call steps.
+- `ReasoningSteps.status` — type `'thinking' | 'done'`; default `'done'` — Overall phase: thinking shows a shimmer summary, done collapses to a compact pill.
+- `ReasoningSteps.summary` — type `string` — Custom trigger label; defaults to localized thinking or completed copy.
+- `ReasoningSteps.duration` — type `string` — Optional elapsed time string formatted with tabular-nums.
+- `ReasoningSteps.open` — type `boolean` — Controlled expanded state.
+- `ReasoningSteps.defaultOpen` — type `boolean` — Initial uncontrolled expanded state (open while thinking, collapsed when done).
+- `ReasoningSteps.onOpenChange` — type `(open: boolean) => void` — Called when the user toggles the reasoning panel.
+- `ReasoningSteps.className` — type `string`; default `''` — Adds a class name to the ReasoningSteps root.
+- `ReasoningStep.id` — type `string`; required — Stable identifier for the step.
+- `ReasoningStep.title` — type `string`; required — Step heading describing the action or thought.
+- `ReasoningStep.detail` — type `string` — Optional secondary detail or tool call note.
+- `ReasoningStep.status` — type `ReasoningStepStatus` — Step execution state: pending, running, done, or error.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The summary header is a native button operable with Tab and Enter / Space.
+- ARIA · RadishUI: Maintains aria-expanded and aria-controls linked to the role="region" panel; shimmer motion disables automatically under prefers-reduced-motion.
+- Known limitations · RadishUI: Handles structured step presentation and collapse state only without coupling to any backend reasoning stream protocol.
+
+Related: Conversation, PlanCard, Timeline
+
+### PlanCard
+
+- Page: https://ui.radishx.com/#/components/plan-card
+- Site status: stable
+- Summary: Agent execution plan and approval card with nested task checklist, expandable details, and ⌘↵ keyboard approval actions.
+- Import:
+
+```ts
+import { PlanCard } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `PlanCard.title` — type `string`; required — Primary plan heading.
+- `PlanCard.summary` — type `string` — Optional concise factual summary beneath the title.
+- `PlanCard.status` — type `PlanCardStatus`; default `'pending'` — Approval or execution status: pending, approved, running, done, or rejected.
+- `PlanCard.tasks` — type `readonly PlanTask[]`; required — Nested execution checklist items.
+- `PlanCard.maxVisibleTasks` — type `number`; default `3` — Maximum tasks shown before folding the remainder behind a toggle.
+- `PlanCard.details` — type `ReactNode` — Optional expandable detail section.
+- `PlanCard.onApprove` — type `() => void` — Called when approving a pending plan via button click or Cmd/Ctrl+Enter.
+- `PlanCard.onReject` — type `() => void` — Called when dismissing or rejecting a pending plan.
+- `PlanCard.approveLabel` — type `string` — Custom label for the primary approve button.
+- `PlanCard.rejectLabel` — type `string` — Custom label for the secondary reject button.
+- `PlanCard.approveShortcut` — type `string`; default `'⌘↵'` — Shortcut cap shown inside the approve button (such as ⌘↵).
+- `PlanCard.loading` — type `boolean`; default `false` — Sets loading state on the approve button while executing.
+- `PlanCard.actions` — type `ReactNode` — Optional extra controls placed at the top right next to the status badge.
+- `PlanCard.className` — type `string`; default `''` — Adds a class name to the PlanCard root.
+- `PlanTask.id` — type `string`; required — Stable identifier for the checklist item.
+- `PlanTask.label` — type `string`; required — Task description text.
+- `PlanTask.status` — type `PlanTaskStatus` — Item execution status: todo, running, done, or error.
+
+Behavior and accessibility:
+
+- Keyboard · RadishUI: Pending cards are focusable and trigger onApprove on Cmd/Ctrl+Enter; checklist expansion, detail toggles, and action buttons are keyboard accessible.
+- ARIA · RadishUI: Pairs leading title with trailing StatusBadge per DR-12, formats task counts with tabular-nums, and exposes aria-expanded on the task toggle.
+- Known limitations · RadishUI: Presents checklists and approval callbacks without built-in auto-execution timers or backend job orchestration.
+
+Related: Conversation, ReasoningSteps, CodeBlock, ConfirmDialog
+
 ## Navigation
 
 ### Pagination
@@ -2725,7 +2846,7 @@ Related: Card, Drawer, CodeBlock
 ### CodeBlock
 
 - Page: https://ui.radishx.com/#/components/code-block
-- Site status: preview
+- Site status: stable
 - Summary: Zero-highlighter code and diff primitive with file header, tabular line numbers, line highlights, collapsible overflow, and icon-swap copy.
 - Import:
 
@@ -2761,7 +2882,7 @@ Related: Typography, ScrollArea, Card
 ### Resizable
 
 - Page: https://ui.radishx.com/#/components/resizable
-- Site status: preview
+- Site status: stable
 - Summary: Draggable split-pane container supporting horizontal and vertical layouts, arrow-key and Shift fine stepping, double-click reset, and narrow-container stacking.
 - Import:
 
@@ -2794,3 +2915,41 @@ Behavior and accessibility:
 - Known limitations · RadishUI: Focused on common two-pane workbench splits; horizontal splits with stackOnNarrow automatically stack vertically below 600px container width.
 
 Related: Card, ScrollArea, Separator
+
+### Conversation
+
+- Page: https://ui.radishx.com/#/components/conversation
+- Site status: stable
+- Summary: Structured conversation container and Message primitive with role styling, streaming indicators, and non-intrusive smart scroll-to-bottom.
+- Import:
+
+```ts
+import { Conversation, Message } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+Props:
+
+- `Conversation.children` — type `ReactNode`; required — Message list content, typically composed of Message elements.
+- `Conversation.label` — type `string` — Accessible name for the conversation log region.
+- `Conversation.autoFollow` — type `boolean`; default `true` — Automatically keeps scroll pinned near the bottom and shows a jump button when scrolled up.
+- `Conversation.empty` — type `ReactNode` — Placeholder rendered when there are no messages.
+- `Conversation.scrollToBottomLabel` — type `string` — Label for the floating back-to-latest button.
+- `Conversation.className` — type `string`; default `''` — Adds a class name to the Conversation wrapper.
+- `Conversation.style` — type `CSSProperties` — Inline styles merged on the Conversation root (such as height).
+- `Message.role` — type `MessageRole`; required — Sender role: user pill on the right, assistant block on the left, or centered system notice.
+- `Message.author` — type `string` — Optional author or assistant display name.
+- `Message.avatar` — type `ReactNode` — Optional avatar element shown beside the message.
+- `Message.timestamp` — type `string` — Optional timestamp formatted with tabular-nums.
+- `Message.children` — type `ReactNode`; required — Message body or embedded cards such as ReasoningSteps, PlanCard, or CodeBlock.
+- `Message.actions` — type `ReactNode` — Optional action buttons placed below the message content.
+- `Message.streaming` — type `boolean`; default `false` — Displays a pulsing streaming indicator and sets aria-busy.
+- `Message.className` — type `string`; default `''` — Adds a class name to the Message article.
+
+Behavior and accessibility:
+
+- Keyboard · Browser-native: The message viewport is focusable (tabIndex=0) for keyboard scrolling, and the floating back-to-latest button is keyboard operable.
+- ARIA · RadishUI: The viewport uses role="log", aria-live="polite", and aria-relevant="additions text"; streaming messages set aria-busy="true".
+- Known limitations · RadishUI: Does not bundle streaming transports, Markdown parsing, or virtualization; embed CodeBlock, ReasoningSteps, or PlanCard inside Message as needed.
+
+Related: PromptInput, ReasoningSteps, PlanCard, ScrollArea

@@ -7,7 +7,7 @@
 - 最近确认发行：26.12.3（https://github.com/RadishIntelligence/RadishUI/releases/tag/v26.12.3-release）
 - 版本边界：工作区可能包含尚未发行的组件、页面原语或属性。使用前请核对目标项目锁文件中 `@radishintelligence/radish-ui-react` 和 `@radishintelligence/radish-ui-tokens` 的版本。
 - 站内状态只表示本站真实页面的采用情况。stable 表示内部稳定，preview 表示预览，只有示例或演练场。产品采用和包发行需分别核实。
-- 条目：74 个（57 个组件 + 17 个页面原语）
+- 条目：78 个（60 个组件 + 18 个页面原语）
 - 模式：8
 - 文档：https://ui.radishx.com
 - English: https://ui.radishx.com/llms-en.txt
@@ -922,6 +922,52 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：不内置上传、网络请求、分片或图片处理；类型、大小、数量、去重与进度状态由调用方维护。
 
 相关：FormField、Button
+
+### PromptInput
+
+- 页面：https://ui.radishx.com/#/components/prompt-input
+- 站内状态：stable
+- 摘要：面向指令与 AI 对话的组合输入原语：支持 pill / panel 形态、前置助手徽章、/ 快捷命令弹层与流式停止态切换。
+- 导入：
+
+```ts
+import { PromptInput } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `PromptInput.value` — 类型 `string` — 受控输入内容；与 defaultValue 二选一。
+- `PromptInput.defaultValue` — 类型 `string`；默认 '' — 非受控初始输入内容。
+- `PromptInput.onValueChange` — 类型 `(value: string) => void` — 输入内容变更回调。
+- `PromptInput.onSubmit` — 类型 `(value: string) => void` — 提交回调（Enter 提交或点击发送按钮；Shift+Enter 换行）。
+- `PromptInput.badge` — 类型 `ReactNode` — 前置模式或助手标签（如「组件助手」），展示为柔和品牌徽章。
+- `PromptInput.placeholder` — 类型 `string` — 输入占位提示文案。
+- `PromptInput.label` — 类型 `string` — 输入框可访问名称。
+- `PromptInput.commands` — 类型 `readonly PromptCommand[]` — 输入 `/` 时唤出的快捷命令列表。
+- `PromptInput.onCommandSelect` — 类型 `(command: PromptCommand) => void` — 选择 `/` 命令时的回调；未传时自动将 insertText 填入输入框。
+- `PromptInput.streaming` — 类型 `boolean`；默认 false — 处于流式生成态时主按钮切换为停止按钮。
+- `PromptInput.onStop` — 类型 `() => void` — 流式生成态点击停止按钮时的回调。
+- `PromptInput.disabled` — 类型 `boolean`；默认 false — 禁用输入与提交。
+- `PromptInput.leading` — 类型 `ReactNode` — 输入区左侧附加操作槽。
+- `PromptInput.trailing` — 类型 `ReactNode` — 输入区右侧附加操作槽（如快捷键提示或模型切换）。
+- `PromptInput.submitLabel` — 类型 `string` — 发送按钮可访问名称。
+- `PromptInput.stopLabel` — 类型 `string` — 停止生成按钮可访问名称。
+- `PromptInput.variant` — 类型 `PromptInputVariant`；默认 'pill' — 形态：pill 单行浮动胶囊底栏、panel 多行工作台面板。
+- `PromptInput.className` — 类型 `string`；默认 '' — 附加类名。
+- `PromptCommand.id` — 类型 `string`；必填 — 命令唯一标识（如 '/find'）。
+- `PromptCommand.label` — 类型 `string`；必填 — 展示名称或触发命令。
+- `PromptCommand.description` — 类型 `string` — 可选命令说明文案。
+- `PromptCommand.shortcut` — 类型 `string` — 可选右侧快捷键提示。
+- `PromptCommand.insertText` — 类型 `string` — 选中后自动填入输入框的文本；未传时默认填入 label + 空格。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：Enter 提交、Shift+Enter 换行（尊重中文输入法 isComposing）；输入 / 展开命令菜单后支持方向键、Enter / Tab 选中与 Escape 关闭。
+- ARIA · RadishUI：配置 commands 时输入框声明 combobox / aria-expanded / aria-controls / aria-activedescendant，提交与停止按钮具独立可访问名称。
+- 已知限制 · RadishUI：纯 UI 输入与命令协议，不内置模型网络请求、鉴权或语音 SDK；附件上传与模型选择通过 leading / trailing 插槽组合。
+
+相关：Conversation、Command、Textarea
 
 ## 选择（Choice）
 
@@ -1952,6 +1998,81 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 相关：Menu、InlineAlert
 
+### ReasoningSteps
+
+- 页面：https://ui.radishx.com/#/components/reasoning-steps
+- 站内状态：stable
+- 摘要：Agent 思考与工具调用步骤折叠器：进行态微光脉冲与状态点，完成后自动收敛为紧凑耗时折叠头。
+- 导入：
+
+```ts
+import { ReasoningSteps } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `ReasoningSteps.steps` — 类型 `readonly ReasoningStep[]`；必填 — 思考或工具调用步骤列表。
+- `ReasoningSteps.status` — 类型 `'thinking' | 'done'`；默认 'done' — 整体状态：thinking 进行中（标题带微光扫过）、done 已完成（收敛为可折叠头）。
+- `ReasoningSteps.summary` — 类型 `string` — 折叠头主文案；未传时按状态自动生成。
+- `ReasoningSteps.duration` — 类型 `string` — 可选总耗时文案（如 '1.2s'），使用等宽数字展示。
+- `ReasoningSteps.open` — 类型 `boolean` — 受控展开状态；与 defaultOpen 二选一。
+- `ReasoningSteps.defaultOpen` — 类型 `boolean` — 非受控初始展开状态；未传时 thinking 默认展开、done 默认折叠。
+- `ReasoningSteps.onOpenChange` — 类型 `(open: boolean) => void` — 展开 / 收起变化回调。
+- `ReasoningSteps.className` — 类型 `string`；默认 '' — 附加类名。
+- `ReasoningStep.id` — 类型 `string`；必填 — 步骤稳定标识。
+- `ReasoningStep.title` — 类型 `string`；必填 — 步骤标题。
+- `ReasoningStep.detail` — 类型 `string` — 可选推理摘要或工具执行说明。
+- `ReasoningStep.status` — 类型 `ReasoningStepStatus` — 步骤执行状态。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：折叠头为原生 button，支持 Tab 聚焦与 Enter / Space 展开或收起推理面板。
+- ARIA · RadishUI：折叠按钮维护 aria-expanded 与 aria-controls 关联至 role="region" 推理面板；微光脉冲遵循 prefers-reduced-motion 自动静止。
+- 已知限制 · RadishUI：仅负责结构化步骤展示与折叠状态，不直接解析或持有后端 Agent 推理流协议。
+
+相关：Conversation、PlanCard、Timeline
+
+### PlanCard
+
+- 页面：https://ui.radishx.com/#/components/plan-card
+- 站内状态：stable
+- 摘要：Agent 执行计划与人工审批卡片：嵌套待办清单与计数折叠、详情展开及支持 ⌘↵ 快捷键的确认审批底栏。
+- 导入：
+
+```ts
+import { PlanCard } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `PlanCard.title` — 类型 `string`；必填 — 计划主标题。
+- `PlanCard.summary` — 类型 `string` — 可选一句事实摘要。
+- `PlanCard.status` — 类型 `PlanCardStatus`；默认 'pending' — 计划当前审批 / 执行状态。
+- `PlanCard.tasks` — 类型 `readonly PlanTask[]`；必填 — 嵌套待办步骤清单。
+- `PlanCard.maxVisibleTasks` — 类型 `number`；默认 3 — 折叠时最多直接展示的任务条数；超出后显示展开按钮。
+- `PlanCard.details` — 类型 `ReactNode` — 可选展开查看的详细计划内容。
+- `PlanCard.onApprove` — 类型 `() => void` — 批准执行回调；提供且处于 pending 时渲染主操作按钮。
+- `PlanCard.onReject` — 类型 `() => void` — 取消 / 拒绝回调；提供且处于 pending 时渲染次操作按钮。
+- `PlanCard.approveLabel` — 类型 `string` — 批准按钮文案。
+- `PlanCard.rejectLabel` — 类型 `string` — 取消 / 拒绝按钮文案。
+- `PlanCard.approveShortcut` — 类型 `string`；默认 '⌘↵' — 批准按钮快捷键提示（如 '⌘↵'）；卡片聚焦时支持 Cmd / Ctrl + Enter 触发。
+- `PlanCard.loading` — 类型 `boolean`；默认 false — 批准按钮加载态。
+- `PlanCard.actions` — 类型 `ReactNode` — 顶部右侧可选附加操作槽。
+- `PlanCard.className` — 类型 `string`；默认 '' — 附加类名。
+- `PlanTask.id` — 类型 `string`；必填 — 待办项稳定标识。
+- `PlanTask.label` — 类型 `string`；必填 — 待办项文案。
+- `PlanTask.status` — 类型 `PlanTaskStatus` — 任务执行状态。
+
+行为与可访问性：
+
+- 键盘 · RadishUI：待审批状态下卡片可聚焦，按 Cmd / Ctrl + Enter 触发批准；展开剩余任务、查看详情与批准/取消按钮均支持键盘操作。
+- ARIA · RadishUI：主标题居左、StatusBadge 居右满足 DR-12，待办进度使用等宽数字，任务展开按钮维护 aria-expanded。
+- 已知限制 · RadishUI：只表达计划展示与审批回调，不内置自动倒计时执行或后端任务调度；实际执行逻辑由消费方 onApprove 承载。
+
+相关：Conversation、ReasoningSteps、CodeBlock、ConfirmDialog
+
 ## 导航（Navigation）
 
 ### Pagination
@@ -2725,7 +2846,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### CodeBlock
 
 - 页面：https://ui.radishx.com/#/components/code-block
-- 站内状态：preview
+- 站内状态：stable
 - 摘要：零高亮器依赖的代码与 Diff 展示原语：支持文件头、等宽行号、高亮行、折叠展开与双层叠化一键复制。
 - 导入：
 
@@ -2761,7 +2882,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 ### Resizable
 
 - 页面：https://ui.radishx.com/#/components/resizable
-- 站内状态：preview
+- 站内状态：stable
 - 摘要：可拖拽双栏分割容器：支持水平/垂直方向、方向键与 Shift 精细调节、双击重置及窄容器自动纵向折叠。
 - 导入：
 
@@ -2794,3 +2915,41 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - 已知限制 · RadishUI：专注高频双栏工作台分栏；水平模式下容器宽度 ≤ 600px 且 stackOnNarrow 开启时自动退化为纵向堆叠并隐藏拖拽手柄。
 
 相关：Card、ScrollArea、Separator
+
+### Conversation
+
+- 页面：https://ui.radishx.com/#/components/conversation
+- 站内状态：stable
+- 摘要：结构化对话消息流容器与 Message 原语：支持用户/助手/系统角色排版、流式状态及不抢滚的智能贴底回底控制。
+- 导入：
+
+```ts
+import { Conversation, Message } from '@radishintelligence/radish-ui-react';
+import '@radishintelligence/radish-ui-react/styles.css';
+```
+
+属性：
+
+- `Conversation.children` — 类型 `ReactNode`；必填 — 对话消息流内容（通常由若干 Message 组成）。
+- `Conversation.label` — 类型 `string` — 对话区域可访问名称。
+- `Conversation.autoFollow` — 类型 `boolean`；默认 true — 开启智能贴底跟随：在底部附近时自动跟随新消息，上翻查看历史时不抢滚并显示回底按钮。
+- `Conversation.empty` — 类型 `ReactNode` — 尚无消息时的空态占位内容。
+- `Conversation.scrollToBottomLabel` — 类型 `string` — 悬浮回到底部按钮的文案。
+- `Conversation.className` — 类型 `string`；默认 '' — 附加类名。
+- `Conversation.style` — 类型 `CSSProperties` — 附加内联样式（如限定容器高度）。
+- `Message.role` — 类型 `MessageRole`；必填 — 消息角色：user 居右胶囊、assistant 居左结构化通栏、system 居中轻量提示。
+- `Message.author` — 类型 `string` — 可选角色名称或助手标签。
+- `Message.avatar` — 类型 `ReactNode` — 可选前置头像元素。
+- `Message.timestamp` — 类型 `string` — 可选时间戳文本（等宽 tabular-nums）。
+- `Message.children` — 类型 `ReactNode`；必填 — 消息正文或组合卡片内容。
+- `Message.actions` — 类型 `ReactNode` — 消息底部可选操作区（如复制、重试）。
+- `Message.streaming` — 类型 `boolean`；默认 false — 是否处于流式生成态（呈现脉冲指示并设置 aria-busy）。
+- `Message.className` — 类型 `string`；默认 '' — 附加类名。
+
+行为与可访问性：
+
+- 键盘 · 浏览器原生：消息滚区带 tabIndex=0 支持键盘翻阅；滚离底部浮现的「回到底部」按钮可 Tab 聚焦并回车激活。
+- ARIA · RadishUI：消息滚区声明 role="log"、aria-live="polite" 与 aria-relevant="additions text"；流式消息标注 aria-busy="true"。
+- 已知限制 · RadishUI：不内置流式网络传输、Markdown 解析或虚拟滚动；消费方可按需在 Message 内嵌 CodeBlock、ReasoningSteps 或 PlanCard。
+
+相关：PromptInput、ReasoningSteps、PlanCard、ScrollArea
