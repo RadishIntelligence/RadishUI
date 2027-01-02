@@ -246,7 +246,7 @@ test('全部 78 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
   assert.match(statHtml, /role="img" aria-label="趋势点阵"/);
   assert.equal(renderStrict(h(UI.Sparkline, { data: [], label: '空序列' })), '');
 
-  // Verify CodeBlock & Resizable SSR HTML semantics
+  // Verify CodeBlock & Resizable SSR HTML semantics (including enUS locale propagation)
   const codeHtml = renderStrict(
     h(UI.ConfigProvider, { locale: UI.zhCN },
       h(UI.CodeBlock, { title: 'patch.diff', language: 'diff', diff: true, showLineNumbers: true, code: '-a\n+b' }),
@@ -254,6 +254,13 @@ test('全部 78 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
   );
   assert.match(codeHtml, /rd-code-block__stat--add/);
   assert.match(codeHtml, /data-diff="add"/);
+  const codeEnHtml = renderStrict(
+    h(UI.ConfigProvider, { locale: UI.enUS },
+      h(UI.CodeBlock, { title: 'patch.diff', diff: true, maxLines: 1, code: '-a\n+b' }),
+    ),
+  );
+  assert.match(codeEnHtml, /1 additions, 1 deletions/);
+  assert.match(codeEnHtml, /Show 1 more lines/);
   const splitHtml = renderStrict(
     h(UI.Resizable, { defaultSize: 42, handleLabel: '调整比例', primary: h('div', null, '左'), secondary: h('div', null, '右') }),
   );
@@ -278,30 +285,45 @@ test('全部 78 项组件条目可在无 DOM 的 Node SSR 环境下零报错渲�
   assert.match(agentHtml, /inert=""/);
   assert.match(agentHtml, /rd-plan-card__title/);
 
-  // Verify AI Agent primitives propagate ConfigProvider enUS locale and running step aria-current
+  // Verify AI Agent primitives propagate ConfigProvider enUS locale and Phase 2 attributes
   const agentEnHtml = renderStrict(
     h(UI.ConfigProvider, { locale: UI.enUS },
       h(UI.Conversation, null,
-        h(UI.Message, { role: 'assistant' },
-          h(UI.ReasoningSteps, { status: 'thinking', steps: [{ id: '1', title: 'Read catalog', status: 'running' }] }),
+        h(UI.Message, { role: 'assistant', status: 'error', quietActions: true, actions: h(UI.Button, { size: 'sm' }, 'Retry') },
+          h(UI.ReasoningSteps, {
+            status: 'thinking',
+            startedAt: 1_700_000_000_000,
+            steps: [{ id: '1', title: 'Read catalog', meta: 'catalog.search', duration: '0.3s', status: 'running' }],
+          }),
           h(UI.PlanCard, {
             title: 'Apply theme',
             status: 'pending',
-            tasks: [{ id: '1', label: 'Switch dark', status: 'running' }],
+            risk: 'high',
+            tasks: [{ id: '1', label: 'Switch dark', detail: 'Token check failed', status: 'error' }],
             details: h('p', null, 'Details'),
             onApprove: noop,
             onReject: noop,
+            onRetryStep: noop,
           }),
         ),
       ),
-      h(UI.PromptInput, null),
+      h(UI.PromptInput, { defaultValue: '/', commands: [{ id: '/find', label: '/find' }], menuPlacement: 'bottom', attachments: h(UI.Tag, null, 'tokens.json') }),
     ),
   );
   assert.match(agentEnHtml, /aria-label="Conversation"/);
+  assert.match(agentEnHtml, /data-status="error"/);
+  assert.match(agentEnHtml, /rd-message__actions" data-quiet=""/);
   assert.match(agentEnHtml, /Reasoning…/);
+  assert.match(agentEnHtml, /catalog\.search/);
   assert.match(agentEnHtml, /aria-current="step"/);
+  assert.match(agentEnHtml, /High risk/);
+  assert.match(agentEnHtml, /rd-button--danger/);
+  assert.match(agentEnHtml, /Token check failed/);
+  assert.match(agentEnHtml, /rd-plan-card__retry/);
   assert.match(agentEnHtml, /Awaiting approval/);
   assert.match(agentEnHtml, /Execution checklist/);
   assert.match(agentEnHtml, /aria-expanded="false"/);
+  assert.match(agentEnHtml, /rd-prompt-input__attachments/);
+  assert.match(agentEnHtml, /data-placement="bottom"/);
   assert.match(agentEnHtml, /aria-label="Send prompt"/);
 });

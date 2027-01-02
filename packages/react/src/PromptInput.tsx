@@ -14,6 +14,7 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 
 export type PromptCommand = PromptCommandItem;
 export type PromptInputVariant = 'pill' | 'panel';
+export type PromptMenuPlacement = 'top' | 'bottom';
 
 export interface PromptInputProps {
   /** 受控输入内容；与 defaultValue 二选一。 */
@@ -44,6 +45,10 @@ export interface PromptInputProps {
   leading?: ReactNode;
   /** 输入区右侧附加操作槽（如快捷键提示或模型切换）。 */
   trailing?: ReactNode;
+  /** 输入行上方的附件或上下文芯片槽位。 */
+  attachments?: ReactNode;
+  /** `/` 命令菜单弹出方向；默认向上（top），顶部停靠时可设为 bottom。 */
+  menuPlacement?: PromptMenuPlacement;
   /** 发送按钮可访问名称。 */
   submitLabel?: string;
   /** 停止生成按钮可访问名称。 */
@@ -69,6 +74,8 @@ export function PromptInput({
   disabled = false,
   leading,
   trailing,
+  attachments,
+  menuPlacement = 'top',
   submitLabel,
   stopLabel,
   variant = 'pill',
@@ -209,6 +216,7 @@ export function PromptInput({
       id={listId}
       role="listbox"
       aria-label={agentLocale.promptCommandsLabel}
+      data-placement={menuPlacement}
       className="rd-prompt-input__menu">
       {commandState.items.map((command, index) => <button
         key={command.id}
@@ -228,6 +236,7 @@ export function PromptInput({
       </button>)}
     </div>}
     <div className="rd-prompt-input__surface" onClick={handleSurfaceClick}>
+      {attachments && <div className="rd-prompt-input__attachments">{attachments}</div>}
       <div className="rd-prompt-input__row">
         {badge && <span className="rd-prompt-input__badge">{badge}</span>}
         {leading && <span className="rd-prompt-input__slot">{leading}</span>}

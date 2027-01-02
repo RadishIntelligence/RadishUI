@@ -959,6 +959,8 @@ Props:
 - `PromptInput.disabled` — type `boolean`; default `false` — Disables editing and submission.
 - `PromptInput.leading` — type `ReactNode` — Optional leading action slot inside the input row.
 - `PromptInput.trailing` — type `ReactNode` — Optional trailing slot for shortcuts, tags, or controls.
+- `PromptInput.attachments` — type `ReactNode` — Optional attachment or context chip row rendered above the input line.
+- `PromptInput.menuPlacement` — type `PromptMenuPlacement`; default `'top'` — Slash-command menu direction: top (default) or bottom for top-docked inputs.
 - `PromptInput.submitLabel` — type `string` — Accessible label for the submit button.
 - `PromptInput.stopLabel` — type `string` — Accessible label for the stop button.
 - `PromptInput.variant` — type `PromptInputVariant`; default `'pill'` — Visual layout: pill for a single-row dock or panel for a multiline composer.
@@ -973,7 +975,7 @@ Behavior and accessibility:
 
 - Keyboard · RadishUI: Enter submits and Shift+Enter inserts a newline (respecting IME composition while auto-growing up to max height); the / menu supports arrows, Home / End, Enter / Tab, Escape, or outside click, and clicking blank surface space focuses the textarea.
 - ARIA · RadishUI: With commands supplied, the textarea exposes combobox, aria-expanded, aria-controls, and aria-activedescendant; submit and stop actions carry explicit labels localized via ConfigProvider with 44px coarse-pointer hit targets.
-- Known limitations · RadishUI: Pure UI input and slash-command protocol without bundled LLM HTTP clients or voice SDKs; compose uploads or selectors via leading / trailing slots.
+- Known limitations · RadishUI: Use for AI prompts and conversational commands; use Input or Textarea for regular form fields. Set menuPlacement="bottom" for top-docked inputs with overflow: visible on ancestors, and place context chips in attachments.
 
 Related: Conversation, Command, Textarea
 
@@ -2024,20 +2026,25 @@ Props:
 - `ReasoningSteps.status` — type `'thinking' | 'done'`; default `'done'` — Overall phase: thinking shows a shimmer summary, done collapses to a compact pill.
 - `ReasoningSteps.summary` — type `string` — Custom trigger label; defaults to localized thinking or completed copy.
 - `ReasoningSteps.duration` — type `string` — Optional elapsed time string formatted with tabular-nums.
+- `ReasoningSteps.startedAt` — type `number` — Timestamp in milliseconds; auto-ticks elapsed seconds while thinking when duration is omitted.
 - `ReasoningSteps.open` — type `boolean` — Controlled expanded state.
-- `ReasoningSteps.defaultOpen` — type `boolean` — Initial uncontrolled expanded state (open while thinking, collapsed when done).
+- `ReasoningSteps.defaultOpen` — type `boolean` — Initial uncontrolled expanded state (open while thinking or on error, collapsed when done).
+- `ReasoningSteps.collapseOnDone` — type `boolean`; default `true` — Automatically collapses when status transitions from thinking to done unless manually toggled.
+- `ReasoningSteps.openOnError` — type `boolean`; default `true` — Automatically expands when a step enters error state unless manually toggled.
 - `ReasoningSteps.onOpenChange` — type `(open: boolean) => void` — Called when the user toggles the reasoning panel.
 - `ReasoningSteps.className` — type `string`; default `''` — Adds a class name to the ReasoningSteps root.
 - `ReasoningStep.id` — type `string`; required — Stable identifier for the step.
 - `ReasoningStep.title` — type `string`; required — Step heading describing the action or thought.
 - `ReasoningStep.detail` — type `string` — Optional secondary detail or tool call note.
+- `ReasoningStep.meta` — type `ReactNode` — Optional tool badge or compact metadata tag beside the step title.
+- `ReasoningStep.duration` — type `string` — Optional per-step elapsed time string formatted with tabular-nums.
 - `ReasoningStep.status` — type `ReasoningStepStatus` — Step execution state: pending, running, done, or error.
 
 Behavior and accessibility:
 
 - Keyboard · Browser-native: The summary header is a native button supporting Tab, Enter / Space, and a 44px touch target; unless manually toggled, it auto-collapses on thinking → done and auto-expands when a step errors.
 - ARIA · RadishUI: Links aria-expanded and aria-controls to the role="region" panel, sets inert while collapsed, marks active steps with aria-current="step", politely announces running/error updates, and respects prefers-reduced-motion.
-- Known limitations · RadishUI: Handles structured step presentation and collapse state only without coupling to any backend reasoning stream protocol.
+- Known limitations · RadishUI: Use for concise reasoning and tool-step traces (supporting startedAt live ticking, per-step meta/duration, and collapseOnDone/openOnError); pair with CodeBlock for large code or diff inspection without coupling to backend protocols.
 
 Related: Conversation, PlanCard, Timeline
 
@@ -2058,11 +2065,13 @@ Props:
 - `PlanCard.title` — type `string`; required — Primary plan heading.
 - `PlanCard.summary` — type `string` — Optional concise factual summary beneath the title.
 - `PlanCard.status` — type `PlanCardStatus`; default `'pending'` — Approval or execution status: pending, approved, running, done, or rejected.
+- `PlanCard.risk` — type `PlanCardRisk` — Optional risk level badge (low, medium, high); high switches the primary approve action to danger.
 - `PlanCard.tasks` — type `readonly PlanTask[]`; required — Nested execution checklist items.
 - `PlanCard.maxVisibleTasks` — type `number`; default `3` — Maximum tasks shown before folding the remainder behind a toggle.
 - `PlanCard.details` — type `ReactNode` — Optional expandable detail section.
-- `PlanCard.onApprove` — type `() => void` — Called when approving a pending plan via button click or Cmd/Ctrl+Enter.
-- `PlanCard.onReject` — type `() => void` — Called when dismissing or rejecting a pending plan.
+- `PlanCard.onApprove` — type `() => void | Promise<unknown>` — Called when approving a pending plan via click or Cmd/Ctrl+Enter; returning a Promise locks the card.
+- `PlanCard.onReject` — type `() => void | Promise<unknown>` — Called when dismissing a pending plan; returning a Promise locks the card while pending.
+- `PlanCard.onRetryStep` — type `(task: PlanTask) => void` — Optional per-step retry handler displayed on tasks with status error.
 - `PlanCard.approveLabel` — type `string` — Custom label for the primary approve button.
 - `PlanCard.rejectLabel` — type `string` — Custom label for the secondary reject button.
 - `PlanCard.approveShortcut` — type `string`; default `'⌘↵'` — Shortcut cap shown inside the approve button (such as ⌘↵).
@@ -2071,13 +2080,14 @@ Props:
 - `PlanCard.className` — type `string`; default `''` — Adds a class name to the PlanCard root.
 - `PlanTask.id` — type `string`; required — Stable identifier for the checklist item.
 - `PlanTask.label` — type `string`; required — Task description text.
+- `PlanTask.detail` — type `string` — Optional per-step note or failure reason displayed below the task label.
 - `PlanTask.status` — type `PlanTaskStatus` — Item execution status: todo, running, done, or error.
 
 Behavior and accessibility:
 
 - Keyboard · RadishUI: Pending cards are focusable and trigger onApprove on Cmd/Ctrl+Enter; once resolved and action buttons unmount, focus safely moves to the card, and all toggles and actions remain keyboard accessible.
 - ARIA · RadishUI: Pairs leading title with trailing StatusBadge per DR-12, formats counts with tabular-nums, exposes aria-expanded / aria-controls on checklist and details toggles, marks running tasks with aria-current="step", and politely announces status changes.
-- Known limitations · RadishUI: Presents checklists and approval callbacks without built-in auto-execution timers or backend job orchestration.
+- Known limitations · RadishUI: Use for human-in-the-loop Agent plans (supporting risk tiers, Promise locking, and per-step onRetryStep); use ConfirmDialog or Popconfirm for simple one-shot confirmations while keeping orchestration in the caller.
 
 Related: Conversation, ReasoningSteps, CodeBlock, ConfirmDialog
 
@@ -2951,6 +2961,8 @@ Props:
 - `Message.timestamp` — type `string` — Optional timestamp formatted with tabular-nums.
 - `Message.children` — type `ReactNode`; required — Message body or embedded cards such as ReasoningSteps, PlanCard, or CodeBlock.
 - `Message.actions` — type `ReactNode` — Optional action buttons placed below the message content.
+- `Message.quietActions` — type `boolean`; default `false` — Dims actions at rest on desktop until message hover/focus while staying fully visible on touch devices.
+- `Message.status` — type `MessageStatus`; default `'default'` — Message status: default or error styling for failed turns.
 - `Message.streaming` — type `boolean`; default `false` — Displays a pulsing streaming indicator and sets aria-busy.
 - `Message.className` — type `string`; default `''` — Adds a class name to the Message article.
 
@@ -2958,6 +2970,6 @@ Behavior and accessibility:
 
 - Keyboard · Browser-native: The viewport is focusable (tabIndex=0) for keyboard scrolling, uses ResizeObserver to stay pinned during streaming growth, and keeps the back-to-latest button keyboard operable with a 44px touch target.
 - ARIA · RadishUI: The viewport uses role="log", aria-live="polite", and aria-relevant="additions" (avoiding token-by-token screen reader chatter); streaming messages set aria-busy="true".
-- Known limitations · RadishUI: Does not bundle streaming transports, Markdown parsing, or virtualization; embed CodeBlock, ReasoningSteps, or PlanCard inside Message as needed.
+- Known limitations · RadishUI: Use for structured AI threads (embedding CodeBlock, ReasoningSteps, or PlanCard); does not bundle transports, Markdown, or virtualization. Set status="error" for failed turns and quietActions for subtle desktop action rows that remain visible on touch.
 
 Related: PromptInput, ReasoningSteps, PlanCard, ScrollArea

@@ -8,12 +8,15 @@ import { resolveVisiblePlanTasks, summarizePlanTasks, type PlanTaskState } from 
 
 export type PlanTaskStatus = PlanTaskState;
 export type PlanCardStatus = 'pending' | 'approved' | 'rejected' | 'running' | 'done';
+export type PlanCardRisk = 'low' | 'medium' | 'high';
 
 export interface PlanTask {
   /** 待办项稳定标识。 */
   id: string;
   /** 待办项文案。 */
   label: string;
+  /** 可选单步补充说明或失败原因。 */
+  detail?: string;
   /** 任务执行状态。 */
   status?: PlanTaskStatus;
 }
@@ -25,16 +28,20 @@ export interface PlanCardProps {
   summary?: string;
   /** 计划当前审批 / 执行状态。 */
   status?: PlanCardStatus;
+  /** 可选审批风险等级；high 时主确认按钮采用危险语义。 */
+  risk?: PlanCardRisk;
   /** 嵌套待办步骤清单。 */
   tasks: readonly PlanTask[];
   /** 折叠时最多直接展示的任务条数；超出后显示展开按钮。 */
   maxVisibleTasks?: number;
   /** 可选展开查看的详细计划内容。 */
   details?: ReactNode;
-  /** 批准执行回调；提供且处于 pending 时渲染主操作按钮。 */
-  onApprove?: () => void;
-  /** 取消 / 拒绝回调；提供且处于 pending 时渲染次操作按钮。 */
-  onReject?: () => void;
+  /** 批准执行回调；支持返回 Promise 自动进入锁定加载态。 */
+  onApprove?: () => void | Promise<unknown>;
+  /** 取消 / 拒绝回调；支持返回 Promise 自动进入锁定加载态。 */
+  onReject?: () => void | Promise<unknown>;
+  /** 某项任务处于 error 态时触发的局部重试回调。 */
+  onRetryStep?: (task: PlanTask) => void;
   /** 批准按钮文案。 */
   approveLabel?: string;
   /** 取消 / 拒绝按钮文案。 */
@@ -57,15 +64,23 @@ const statusToneMap: Record<PlanCardStatus, NonNullable<StatusBadgeProps['tone']
   rejected: 'neutral',
 };
 
+const riskToneMap: Record<PlanCardRisk, NonNullable<StatusBadgeProps['tone']>> = {
+  low: 'neutral',
+  medium: 'warning',
+  high: 'danger',
+};
+
 export function PlanCard({
   title,
   summary,
   status = 'pending',
+  risk,
   tasks,
   maxVisibleTasks = 3,
   details,
   onApprove,
   onReject,
+  onRetryStep,
   approveLabel,
   rejectLabel,
   approveShortcut = '⌘↵',
@@ -78,11 +93,15 @@ export function PlanCard({
   const [tasksExpanded, setTasksExpanded] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [pendingAction, setPendingAction] = useState<'approve' | 'reject' | null>(null);
+  const mountedRef = useRef(true);
   const cardRef = useRef<HTMLElement>(null);
   const prevStatusRef = useRef(status);
   const interactedInsideRef = useRef(false);
   const tasksId = useId();
   const detailsId = useId();
+
+  useEffect(() => () => { mountedRef.current = false; }, []);
 
   const stats = useMemo(() => summarizePlanTasks(tasks), [tasks]);
   const { visible, collapsible, hiddenCount } = useMemo(
@@ -91,6 +110,9 @@ export function PlanCard({
   );
 
   const statusText = agentLocale.planStatus;
+  const isBusy = loading || pendingAction !== null;
+  const approveLoading = loading || pendingAction === 'approve';
+  const rejectLoading = pendingAction === 'reject';
 
   const showActions = status === 'pending' && Boolean(onApprove || onReject);
   const resolvedApprove = approveLabel ?? agentLocale.planApprove;
@@ -110,20 +132,29 @@ export function PlanCard({
     }
   }, [status, title, statusText]);
 
-  function handleApprove() {
-    if (!onApprove || loading) return;
+  function runAction(kind: 'approve' | 'reject', callback?: () => void | Promise<unknown>) {
+    if (!callback || isBusy) return;
     interactedInsideRef.current = true;
-    onApprove();
+    const result = callback();
+    if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
+      setPendingAction(kind);
+      Promise.resolve(result).then(
+        () => { if (mountedRef.current) setPendingAction(null); },
+        () => { if (mountedRef.current) setPendingAction(null); },
+      );
+    }
+  }
+
+  function handleApprove() {
+    runAction('approve', onApprove);
   }
 
   function handleReject() {
-    if (!onReject || loading) return;
-    interactedInsideRef.current = true;
-    onReject();
+    runAction('reject', onReject);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (status === 'pending' && onApprove && !loading && (event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+    if (status === 'pending' && onApprove && !isBusy && (event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
       handleApprove();
     }
@@ -133,8 +164,10 @@ export function PlanCard({
     ref={cardRef}
     className={`rd-plan-card ${className}`.trim()}
     data-status={status}
+    data-risk={risk}
     tabIndex={showActions ? 0 : -1}
     aria-label={title}
+    aria-busy={isBusy || undefined}
     onKeyDown={handleKeyDown}>
     <header className="rd-plan-card__header">
       <div className="rd-plan-card__title-wrap">
@@ -142,6 +175,7 @@ export function PlanCard({
         {summary && <p className="rd-plan-card__summary">{summary}</p>}
       </div>
       <div className="rd-plan-card__head-end">
+        {risk && <StatusBadge tone={riskToneMap[risk]}>{agentLocale.planRisk[risk]}</StatusBadge>}
         <StatusBadge tone={statusToneMap[status]}>{statusText[status]}</StatusBadge>
         {actions}
       </div>
@@ -163,7 +197,19 @@ export function PlanCard({
               {taskStatus === 'done' && <CheckIcon size={11} />}
               {taskStatus === 'error' && <CircleXIcon size={12} />}
             </span>
-            <span className="rd-plan-card__task-label">{task.label}</span>
+            <div className="rd-plan-card__task-body">
+              <div className="rd-plan-card__task-row">
+                <span className="rd-plan-card__task-label">{task.label}</span>
+                {taskStatus === 'error' && onRetryStep && <button
+                  type="button"
+                  className="rd-plan-card__retry"
+                  disabled={isBusy}
+                  onClick={() => onRetryStep(task)}>
+                  {agentLocale.planRetryStep}
+                </button>}
+              </div>
+              {task.detail && <div className="rd-plan-card__task-detail">{task.detail}</div>}
+            </div>
           </li>;
         })}
       </ol>
@@ -192,8 +238,18 @@ export function PlanCard({
         </Button>}
       </div>
       {showActions && <div className="rd-plan-card__footer-end">
-        {onReject && <Button size="sm" variant="secondary" disabled={loading} onClick={handleReject}>{resolvedReject}</Button>}
-        {onApprove && <Button size="sm" variant="primary" loading={loading} onClick={handleApprove}>
+        {onReject && <Button
+          size="sm"
+          variant="secondary"
+          loading={rejectLoading}
+          disabled={approveLoading}
+          onClick={handleReject}>{resolvedReject}</Button>}
+        {onApprove && <Button
+          size="sm"
+          variant={risk === 'high' ? 'danger' : 'primary'}
+          loading={approveLoading}
+          disabled={rejectLoading}
+          onClick={handleApprove}>
           <span>{resolvedApprove}</span>
           {approveShortcut && <Kbd size="sm" className="rd-plan-card__kbd">{approveShortcut}</Kbd>}
         </Button>}

@@ -543,8 +543,8 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
     {
       topic: 'limitation',
       source: 'radish',
-      text: '纯 UI 输入与命令协议，不内置模型网络请求、鉴权或语音 SDK；附件上传与模型选择通过 leading / trailing 插槽组合。',
-      textEn: 'Pure UI input and slash-command protocol without bundled LLM HTTP clients or voice SDKs; compose uploads or selectors via leading / trailing slots.',
+      text: '适用 AI 指令与多轮对话输入；纯表单文本请改用 Input / Textarea。组件置于容器顶部时请设 menuPlacement="bottom" 且保持父容器 overflow: visible，附件与引用上下文放入 attachments 槽。',
+      textEn: 'Use for AI prompts and conversational commands; use Input or Textarea for regular form fields. Set menuPlacement="bottom" for top-docked inputs with overflow: visible on ancestors, and place context chips in attachments.',
     },
   ],
   conversation: [
@@ -563,8 +563,8 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
     {
       topic: 'limitation',
       source: 'radish',
-      text: '不内置流式网络传输、Markdown 解析或虚拟滚动；消费方可按需在 Message 内嵌 CodeBlock、ReasoningSteps 或 PlanCard。',
-      textEn: 'Does not bundle streaming transports, Markdown parsing, or virtualization; embed CodeBlock, ReasoningSteps, or PlanCard inside Message as needed.',
+      text: '适用结构化 AI 对话流（可内嵌 CodeBlock、ReasoningSteps、PlanCard），不内置网络流传输、Markdown 解析或虚拟滚动；失败消息设 status="error"，次要操作栏可启用 quietActions（触屏自动常显）。',
+      textEn: 'Use for structured AI threads (embedding CodeBlock, ReasoningSteps, or PlanCard); does not bundle transports, Markdown, or virtualization. Set status="error" for failed turns and quietActions for subtle desktop action rows that remain visible on touch.',
     },
   ],
   'reasoning-steps': [
@@ -583,8 +583,8 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
     {
       topic: 'limitation',
       source: 'radish',
-      text: '仅负责结构化步骤展示与折叠状态，不直接解析或持有后端 Agent 推理流协议。',
-      textEn: 'Handles structured step presentation and collapse state only without coupling to any backend reasoning stream protocol.',
+      text: '适用模型思考与轻量工具步骤摘要（支持 startedAt 节流计时、单步 meta/duration 及 collapseOnDone/openOnError）；需要展示大段源码或 Diff 时请内嵌或配合 CodeBlock，不耦合后端推理协议。',
+      textEn: 'Use for concise reasoning and tool-step traces (supporting startedAt live ticking, per-step meta/duration, and collapseOnDone/openOnError); pair with CodeBlock for large code or diff inspection without coupling to backend protocols.',
     },
   ],
   'plan-card': [
@@ -603,8 +603,8 @@ export const authoredBehaviorNavigationPrimitives: Record<string, readonly Behav
     {
       topic: 'limitation',
       source: 'radish',
-      text: '只表达计划展示与审批回调，不内置自动倒计时执行或后端任务调度；实际执行逻辑由消费方 onApprove 承载。',
-      textEn: 'Presents checklists and approval callbacks without built-in auto-execution timers or backend job orchestration.',
+      text: '适用需人工审批或追踪进度的 Agent 执行计划（支持 risk 风险分层、Promise 异步锁定与单步 onRetryStep）；简单破坏性二次确认请改用 ConfirmDialog 或 Popconfirm，调度逻辑留在消费方。',
+      textEn: 'Use for human-in-the-loop Agent plans (supporting risk tiers, Promise locking, and per-step onRetryStep); use ConfirmDialog or Popconfirm for simple one-shot confirmations while keeping orchestration in the caller.',
     },
   ],
 };

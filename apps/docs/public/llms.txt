@@ -959,6 +959,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `PromptInput.disabled` — 类型 `boolean`；默认 false — 禁用输入与提交。
 - `PromptInput.leading` — 类型 `ReactNode` — 输入区左侧附加操作槽。
 - `PromptInput.trailing` — 类型 `ReactNode` — 输入区右侧附加操作槽（如快捷键提示或模型切换）。
+- `PromptInput.attachments` — 类型 `ReactNode` — 输入行上方的附件或上下文芯片槽位。
+- `PromptInput.menuPlacement` — 类型 `PromptMenuPlacement`；默认 'top' — `/` 命令菜单弹出方向；默认向上（top），顶部停靠时可设为 bottom。
 - `PromptInput.submitLabel` — 类型 `string` — 发送按钮可访问名称。
 - `PromptInput.stopLabel` — 类型 `string` — 停止生成按钮可访问名称。
 - `PromptInput.variant` — 类型 `PromptInputVariant`；默认 'pill' — 形态：pill 单行浮动胶囊底栏、panel 多行工作台面板。
@@ -973,7 +975,7 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 - 键盘 · RadishUI：Enter 提交、Shift+Enter 换行（尊重中文输入法 isComposing 且输入区自动撑高至上限）；输入 / 展开命令菜单后支持方向键、Home / End、Enter / Tab 选中、Escape 或点击外部关闭，点击输入表面空白处自动聚焦。
 - ARIA · RadishUI：配置 commands 时输入框声明 combobox / aria-expanded / aria-controls / aria-activedescendant，提交与停止按钮具独立可访问名称；默认文案跟随 ConfigProvider 国际化字典并适配触屏 44px 热区。
-- 已知限制 · RadishUI：纯 UI 输入与命令协议，不内置模型网络请求、鉴权或语音 SDK；附件上传与模型选择通过 leading / trailing 插槽组合。
+- 已知限制 · RadishUI：适用 AI 指令与多轮对话输入；纯表单文本请改用 Input / Textarea。组件置于容器顶部时请设 menuPlacement="bottom" 且保持父容器 overflow: visible，附件与引用上下文放入 attachments 槽。
 
 相关：Conversation、Command、Textarea
 
@@ -2024,20 +2026,25 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `ReasoningSteps.status` — 类型 `'thinking' | 'done'`；默认 'done' — 整体状态：thinking 进行中（标题带微光扫过）、done 已完成（收敛为可折叠头）。
 - `ReasoningSteps.summary` — 类型 `string` — 折叠头主文案；未传时按状态自动生成。
 - `ReasoningSteps.duration` — 类型 `string` — 可选总耗时文案（如 '1.2s'），使用等宽数字展示。
+- `ReasoningSteps.startedAt` — 类型 `number` — 思考开始时间戳（毫秒）；thinking 态未传 duration 时自动按秒节流计时。
 - `ReasoningSteps.open` — 类型 `boolean` — 受控展开状态；与 defaultOpen 二选一。
-- `ReasoningSteps.defaultOpen` — 类型 `boolean` — 非受控初始展开状态；未传时 thinking 默认展开、done 默认折叠。
+- `ReasoningSteps.defaultOpen` — 类型 `boolean` — 非受控初始展开状态；未传时 thinking 或报错默认展开、done 默认折叠。
+- `ReasoningSteps.collapseOnDone` — 类型 `boolean`；默认 true — 非受控且未手动切换时，thinking 切至 done 后自动折叠。
+- `ReasoningSteps.openOnError` — 类型 `boolean`；默认 true — 非受控且未手动切换时，出现 error 步骤时自动展开。
 - `ReasoningSteps.onOpenChange` — 类型 `(open: boolean) => void` — 展开 / 收起变化回调。
 - `ReasoningSteps.className` — 类型 `string`；默认 '' — 附加类名。
 - `ReasoningStep.id` — 类型 `string`；必填 — 步骤稳定标识。
 - `ReasoningStep.title` — 类型 `string`；必填 — 步骤标题。
 - `ReasoningStep.detail` — 类型 `string` — 可选推理摘要或工具执行说明。
+- `ReasoningStep.meta` — 类型 `ReactNode` — 可选工具标识或元信息标签。
+- `ReasoningStep.duration` — 类型 `string` — 可选单步耗时文案（等宽数字）。
 - `ReasoningStep.status` — 类型 `ReasoningStepStatus` — 步骤执行状态。
 
 行为与可访问性：
 
 - 键盘 · 浏览器原生：折叠头为原生 button，支持 Tab 聚焦、Enter / Space 切换与 44px 触屏热区；未手动干预时 thinking → done 自动收敛、步骤报错自动展开。
 - ARIA · RadishUI：折叠按钮维护 aria-expanded 与 aria-controls 关联至 role="region" 推理面板，折叠态使用 inert 隔离隐藏焦点，运行中步骤标注 aria-current="step" 并礼貌播报活跃/失败状态；微光与折叠过渡遵循 prefers-reduced-motion。
-- 已知限制 · RadishUI：仅负责结构化步骤展示与折叠状态，不直接解析或持有后端 Agent 推理流协议。
+- 已知限制 · RadishUI：适用模型思考与轻量工具步骤摘要（支持 startedAt 节流计时、单步 meta/duration 及 collapseOnDone/openOnError）；需要展示大段源码或 Diff 时请内嵌或配合 CodeBlock，不耦合后端推理协议。
 
 相关：Conversation、PlanCard、Timeline
 
@@ -2058,11 +2065,13 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `PlanCard.title` — 类型 `string`；必填 — 计划主标题。
 - `PlanCard.summary` — 类型 `string` — 可选一句事实摘要。
 - `PlanCard.status` — 类型 `PlanCardStatus`；默认 'pending' — 计划当前审批 / 执行状态。
+- `PlanCard.risk` — 类型 `PlanCardRisk` — 可选审批风险等级；high 时主确认按钮采用危险语义。
 - `PlanCard.tasks` — 类型 `readonly PlanTask[]`；必填 — 嵌套待办步骤清单。
 - `PlanCard.maxVisibleTasks` — 类型 `number`；默认 3 — 折叠时最多直接展示的任务条数；超出后显示展开按钮。
 - `PlanCard.details` — 类型 `ReactNode` — 可选展开查看的详细计划内容。
-- `PlanCard.onApprove` — 类型 `() => void` — 批准执行回调；提供且处于 pending 时渲染主操作按钮。
-- `PlanCard.onReject` — 类型 `() => void` — 取消 / 拒绝回调；提供且处于 pending 时渲染次操作按钮。
+- `PlanCard.onApprove` — 类型 `() => void | Promise<unknown>` — 批准执行回调；支持返回 Promise 自动进入锁定加载态。
+- `PlanCard.onReject` — 类型 `() => void | Promise<unknown>` — 取消 / 拒绝回调；支持返回 Promise 自动进入锁定加载态。
+- `PlanCard.onRetryStep` — 类型 `(task: PlanTask) => void` — 某项任务处于 error 态时触发的局部重试回调。
 - `PlanCard.approveLabel` — 类型 `string` — 批准按钮文案。
 - `PlanCard.rejectLabel` — 类型 `string` — 取消 / 拒绝按钮文案。
 - `PlanCard.approveShortcut` — 类型 `string`；默认 '⌘↵' — 批准按钮快捷键提示（如 '⌘↵'）；卡片聚焦时支持 Cmd / Ctrl + Enter 触发。
@@ -2071,13 +2080,14 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `PlanCard.className` — 类型 `string`；默认 '' — 附加类名。
 - `PlanTask.id` — 类型 `string`；必填 — 待办项稳定标识。
 - `PlanTask.label` — 类型 `string`；必填 — 待办项文案。
+- `PlanTask.detail` — 类型 `string` — 可选单步补充说明或失败原因。
 - `PlanTask.status` — 类型 `PlanTaskStatus` — 任务执行状态。
 
 行为与可访问性：
 
 - 键盘 · RadishUI：待审批状态下卡片可聚焦，按 Cmd / Ctrl + Enter 触发批准；审批完成底栏移除时自动将焦点承接回卡片，展开任务、查看详情与审批按钮均支持键盘操作。
 - ARIA · RadishUI：主标题居左、StatusBadge 居右满足 DR-12，待办进度使用等宽数字；任务折叠与详情按钮均维护 aria-expanded / aria-controls，进行中任务标注 aria-current="step" 且状态变化礼貌播报。
-- 已知限制 · RadishUI：只表达计划展示与审批回调，不内置自动倒计时执行或后端任务调度；实际执行逻辑由消费方 onApprove 承载。
+- 已知限制 · RadishUI：适用需人工审批或追踪进度的 Agent 执行计划（支持 risk 风险分层、Promise 异步锁定与单步 onRetryStep）；简单破坏性二次确认请改用 ConfirmDialog 或 Popconfirm，调度逻辑留在消费方。
 
 相关：Conversation、ReasoningSteps、CodeBlock、ConfirmDialog
 
@@ -2951,6 +2961,8 @@ import '@radishintelligence/radish-ui-react/styles.css';
 - `Message.timestamp` — 类型 `string` — 可选时间戳文本（等宽 tabular-nums）。
 - `Message.children` — 类型 `ReactNode`；必填 — 消息正文或组合卡片内容。
 - `Message.actions` — 类型 `ReactNode` — 消息底部可选操作区（如复制、重试）。
+- `Message.quietActions` — 类型 `boolean`；默认 false — 桌面端默认静默操作区，悬停消息或键盘聚焦时显现；触屏设备始终可见。
+- `Message.status` — 类型 `MessageStatus`；默认 'default' — 消息状态：default 正常态、error 异常提示态。
 - `Message.streaming` — 类型 `boolean`；默认 false — 是否处于流式生成态（呈现脉冲指示并设置 aria-busy）。
 - `Message.className` — 类型 `string`；默认 '' — 附加类名。
 
@@ -2958,6 +2970,6 @@ import '@radishintelligence/radish-ui-react/styles.css';
 
 - 键盘 · 浏览器原生：消息滚区带 tabIndex=0 支持键盘翻阅；通过 ResizeObserver 跟随流式高度增长贴底，滚离底部浮现的「回到底部」按钮支持键盘激活与 44px 触屏热区。
 - ARIA · RadishUI：消息滚区声明 role="log"、aria-live="polite" 与 aria-relevant="additions"（避免流式逐字打断读屏）；流式消息标注 aria-busy="true"。
-- 已知限制 · RadishUI：不内置流式网络传输、Markdown 解析或虚拟滚动；消费方可按需在 Message 内嵌 CodeBlock、ReasoningSteps 或 PlanCard。
+- 已知限制 · RadishUI：适用结构化 AI 对话流（可内嵌 CodeBlock、ReasoningSteps、PlanCard），不内置网络流传输、Markdown 解析或虚拟滚动；失败消息设 status="error"，次要操作栏可启用 quietActions（触屏自动常显）。
 
 相关：PromptInput、ReasoningSteps、PlanCard、ScrollArea

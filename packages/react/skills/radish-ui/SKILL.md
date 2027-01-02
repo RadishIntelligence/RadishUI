@@ -120,9 +120,9 @@ description: >-
 构建 AI 助手、建模助手或人机协同工作台时，优先复用 RadishUI 的纯 UI 原语组合（零模型 SDK 与运行时耦合，流式传输与后端逻辑留在消费产品侧）：
 
 - **双栏画布**：用 `Resizable`（默认 `56 / 44`，`stackOnNarrow`）并置左侧对话流与右侧预览/代码画布；长代码与 Diff 审查直接使用 `CodeBlock`（支持 `diff`、`showLineNumbers`、`maxLines` 折叠与一键复制）。
-- **对话与思考收敛**：`Conversation` + `Message` 区分 `user` / `assistant` / `system` 角色并自动贴底（用户上翻时不抢滚）；模型思考过程用 `ReasoningSteps`（进行态 `thinking` 展开，完成后 `done` 自动收敛为紧凑耗时胶囊）。
-- **人工确认与异步流转**：涉及主题、配置或数据变更的计划一律用 `PlanCard`（DR-12 标题居左 + 状态居右、单主审批按钮支持 `⌘↵`），执行反馈接入 `toast.promise()` 呈现 `loading → success / error`。
-- **指令输入栏**：底部采用 `PromptInput`（`variant="pill"` 呼应轻盈浮动底栏，`variant="panel"` 适配多行工单），通过 `badge` 标注助手角色、`commands` 提供 `/` 快捷指令、`streaming` 自动切换停止按钮。
+- **对话与思考收敛**：`Conversation` + `Message` 区分 `user` / `assistant` / `system` 角色并借 `ResizeObserver` 自动贴底（用户上翻时不抢滚；勿在流式正文额外包裸 `aria-live`）；异常轮次标 `status="error"`，次要消息操作栏用 `quietActions`（桌面悬停/聚焦显现、触屏常显）。模型思考过程用 `ReasoningSteps`（支持 `startedAt` 实时节流计时、单步 `meta`/`duration`，默认 `thinking → done` 自动收敛、出错自动展开）。
+- **人工确认与异步流转**：涉及多步执行与审批的计划用 `PlanCard`（DR-12 标题居左 + 状态居右、单主审批支持 `⌘↵`；高风险操作设 `risk="high"` 切危险确认语义，`onApprove` 返回 `Promise` 自动锁定卡片，失败步骤配 `detail` + `onRetryStep`），全局反馈接入 `toast.promise()` 呈现 `loading → success / error`。简单一次性二次确认用 `ConfirmDialog` / `Popconfirm`，勿用 `PlanCard` 代替。
+- **指令输入栏**：底部采用 `PromptInput`（`variant="pill"` 浮动底栏、`variant="panel"` 多行工单，输入区自动增高），用 `badge` 标注角色、`attachments` 承接上下文/附件芯片、`commands` 提供 `/` 快捷指令、`streaming` 自动切换停止按钮；顶部停靠时务必设 `menuPlacement="bottom"` 并保证父容器 `overflow: visible`。普通表单字段改用 `Input` / `Textarea`。
 
 ## 4. 交付前必跑：随包 DOM 几何体检 CLI
 

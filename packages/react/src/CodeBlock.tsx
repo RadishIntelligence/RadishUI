@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useRadishConfig } from './ConfigProvider';
+import { enUS, useRadishConfig, zhCN } from './ConfigProvider';
 import { CheckIcon, ChevronDownIcon, CopyIcon } from './Icons';
 import { parseCodeLines, resolveVisibleLines } from './codeBlockLogic';
 
@@ -50,7 +50,7 @@ export function CodeBlock({
   className = '',
 }: CodeBlockProps) {
   const { locale } = useRadishConfig();
-  const isEnglish = locale.typography.copy === 'Copy';
+  const codeBlockLocale = locale.codeBlock ?? (locale.code === 'en' ? enUS.codeBlock : zhCN.codeBlock);
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(defaultExpanded);
   const copyTimer = useRef<number | null>(null);
@@ -85,8 +85,8 @@ export function CodeBlock({
   const showDiffStats = diff && (parsed.added > 0 || parsed.removed > 0);
   const hasHeader = Boolean(title || language || showDiffStats || copyable || actions);
   const expandLabel = expanded
-    ? (isEnglish ? 'Collapse code' : '收起代码')
-    : (isEnglish ? `Show ${hiddenCount} more lines` : `展开其余 ${hiddenCount} 行`);
+    ? codeBlockLocale.collapse
+    : codeBlockLocale.expandMore(hiddenCount);
 
   return <div
     className={`rd-code-block ${className}`.trim()}
@@ -97,9 +97,7 @@ export function CodeBlock({
       <div className="rd-code-block__meta">
         {title && <span className="rd-code-block__title">{title}</span>}
         {language && <span className="rd-code-block__lang">{language}</span>}
-        {showDiffStats && <span className="rd-code-block__stats" aria-label={isEnglish
-          ? `${parsed.added} additions, ${parsed.removed} deletions`
-          : `新增 ${parsed.added} 行，删除 ${parsed.removed} 行`}>
+        {showDiffStats && <span className="rd-code-block__stats" aria-label={codeBlockLocale.diffStats(parsed.added, parsed.removed)}>
           {parsed.added > 0 && <span className="rd-code-block__stat rd-code-block__stat--add">+{parsed.added}</span>}
           {parsed.removed > 0 && <span className="rd-code-block__stat rd-code-block__stat--remove">-{parsed.removed}</span>}
         </span>}

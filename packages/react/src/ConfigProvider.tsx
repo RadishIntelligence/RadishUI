@@ -145,6 +145,11 @@ export interface RadishLocale {
     add: string;
     remove: (label: string) => string;
   };
+  codeBlock: {
+    collapse: string;
+    expandMore: (count: number) => string;
+    diffStats: (added: number, removed: number) => string;
+  };
   agent: {
     promptPlaceholder: string;
     promptLabel: string;
@@ -164,6 +169,12 @@ export interface RadishLocale {
     planHideDetails: string;
     planApprove: string;
     planReject: string;
+    planRetryStep: string;
+    planRisk: {
+      low: string;
+      medium: string;
+      high: string;
+    };
     planStatus: {
       pending: string;
       approved: string;
@@ -316,6 +327,11 @@ export const zhCN: RadishLocale = {
     add: '新增标签页',
     remove: label => `关闭 ${label}`,
   },
+  codeBlock: {
+    collapse: '收起代码',
+    expandMore: count => `展开其余 ${count} 行`,
+    diffStats: (added, removed) => `新增 ${added} 行，删除 ${removed} 行`,
+  },
   agent: {
     promptPlaceholder: '输入指令或问题，输入 / 查看快捷命令…',
     promptLabel: '指令输入',
@@ -335,6 +351,12 @@ export const zhCN: RadishLocale = {
     planHideDetails: '收起详情',
     planApprove: '批准执行',
     planReject: '取消',
+    planRetryStep: '重试',
+    planRisk: {
+      low: '低风险',
+      medium: '中风险',
+      high: '高风险',
+    },
     planStatus: {
       pending: '待确认',
       approved: '已批准',
@@ -487,6 +509,11 @@ export const enUS: RadishLocale = {
     add: 'Add tab',
     remove: label => `Close ${label}`,
   },
+  codeBlock: {
+    collapse: 'Collapse code',
+    expandMore: count => `Show ${count} more lines`,
+    diffStats: (added, removed) => `${added} additions, ${removed} deletions`,
+  },
   agent: {
     promptPlaceholder: 'Ask anything, / for commands…',
     promptLabel: 'Prompt input',
@@ -506,6 +533,12 @@ export const enUS: RadishLocale = {
     planHideDetails: 'Hide details',
     planApprove: 'Approve',
     planReject: 'Dismiss',
+    planRetryStep: 'Retry',
+    planRisk: {
+      low: 'Low risk',
+      medium: 'Medium risk',
+      high: 'High risk',
+    },
     planStatus: {
       pending: 'Awaiting approval',
       approved: 'Approved',

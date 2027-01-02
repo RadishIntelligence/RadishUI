@@ -42,6 +42,7 @@ import {
 import {
   computeAutoTextareaHeight,
   filterPromptCommands,
+  formatElapsedDuration,
   isNearScrollBottom,
   resolveReasoningAutoOpen,
   resolveVisiblePlanTasks,
@@ -937,4 +938,18 @@ test('agentLogic filters slash commands, detects scroll pinning, and summarizes 
   assert.equal(resolveReasoningAutoOpen({
     prevStatus: 'thinking', nextStatus: 'done', prevHasError: false, hasError: false, userInteracted: false, controlled: true,
   }), null);
+  assert.equal(resolveReasoningAutoOpen({
+    prevStatus: 'thinking', nextStatus: 'done', prevHasError: false, hasError: false, userInteracted: false, controlled: false, collapseOnDone: false,
+  }), null);
+  assert.equal(resolveReasoningAutoOpen({
+    prevStatus: 'thinking', nextStatus: 'done', prevHasError: false, hasError: true, userInteracted: false, controlled: false, openOnError: false,
+  }), null);
+
+  // Elapsed duration formatting
+  assert.equal(formatElapsedDuration(-100), '0s');
+  assert.equal(formatElapsedDuration(Number.NaN), '0s');
+  assert.equal(formatElapsedDuration(0), '0s');
+  assert.equal(formatElapsedDuration(12_400), '12s');
+  assert.equal(formatElapsedDuration(75_000), '1m 15s');
+  assert.equal(formatElapsedDuration(3_720_000), '1h 02m');
 });

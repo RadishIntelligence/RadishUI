@@ -66,10 +66,10 @@ export { Statistic, type StatisticProps, type StatisticTrend, type StatisticSize
 export { Sparkline, type SparklineProps, type SparklineVariant, type SparklineTone } from './Sparkline';
 export { CodeBlock, type CodeBlockProps, type CodeBlockDiffKind } from './CodeBlock';
 export { Resizable, type ResizableProps, type ResizableOrientation } from './Resizable';
-export { PromptInput, type PromptInputProps, type PromptCommand, type PromptInputVariant } from './PromptInput';
-export { Conversation, Message, type ConversationProps, type MessageProps, type MessageRole } from './Conversation';
+export { PromptInput, type PromptInputProps, type PromptCommand, type PromptInputVariant, type PromptMenuPlacement } from './PromptInput';
+export { Conversation, Message, type ConversationProps, type MessageProps, type MessageRole, type MessageStatus } from './Conversation';
 export { ReasoningSteps, type ReasoningStepsProps, type ReasoningStep, type ReasoningStepStatus } from './ReasoningSteps';
-export { PlanCard, type PlanCardProps, type PlanCardStatus, type PlanTask, type PlanTaskStatus } from './PlanCard';
+export { PlanCard, type PlanCardProps, type PlanCardStatus, type PlanCardRisk, type PlanTask, type PlanTaskStatus } from './PlanCard';
 export { Result, type ResultProps, type ResultStatus } from './Result';
 export { Image, type ImageProps } from './Image';
 export { Typography, TypographyTitle, TypographyText, TypographyParagraph, type TypographyTone, type TypographyHeadingLevel, type TypographyTitleProps, type TypographyTextProps, type TypographyParagraphProps } from './Typography';

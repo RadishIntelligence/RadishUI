@@ -408,8 +408,16 @@ test('AI Agent 原语与组件助手工作台：首页快捷入口、/ 命令菜
     await expect(page.locator(`.component-doc[data-component="${id}"] .component-doc__status`)).toHaveText('内部稳定');
     await expect(page.locator(`[data-playground="${id}"]`)).toBeVisible();
   }
-  await page.locator('[data-playground="plan-card"]').getByRole('button', { name: /批准执行/ }).click();
-  await expect(page.locator('[data-playground="plan-card"] .doc-playground__code')).toContainText('status="done"');
+  const planPg = page.locator('[data-playground="plan-card"]');
+  await planPg.getByRole('button', { name: '查看详情' }).click();
+  await expect(planPg.getByRole('button', { name: '收起详情' })).toHaveAttribute('aria-expanded', 'true');
+  await planPg.getByRole('button', { name: /批准执行/ }).click();
+  await expect(planPg.locator('.doc-playground__code')).toContainText('status="done"');
+
+  await page.goto('/#/components/prompt-input');
+  const promptPg = page.locator('[data-playground="prompt-input"]');
+  await promptPg.getByRole('switch', { name: '上下文附件槽' }).click();
+  await expect(promptPg.locator('.rd-prompt-input__attachments')).toBeVisible();
 
   // 5. Verify 9th official pattern ai-agent-workspace & newly added core Playgrounds (scroll-area, toast, select)
   await page.goto('/#/components/scroll-area');

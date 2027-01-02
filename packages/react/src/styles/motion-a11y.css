@@ -21,8 +21,9 @@
   .rd-prompt-input__action { position: relative; }
   .rd-prompt-input__action::after { content: ''; position: absolute; inset: -7px; }
   .rd-conversation__jump::after { content: ''; position: absolute; inset: -7px 0; }
-  .rd-reasoning__trigger, .rd-plan-card__more { position: relative; }
-  .rd-reasoning__trigger::after, .rd-plan-card__more::after { content: ''; position: absolute; inset: -10px 0; }
+  .rd-reasoning__trigger, .rd-plan-card__more, .rd-plan-card__retry { position: relative; }
+  .rd-reasoning__trigger::after, .rd-plan-card__more::after, .rd-plan-card__retry::after { content: ''; position: absolute; inset: -10px 0; }
+  .rd-message__actions[data-quiet] { opacity: 1; }
   .rd-select-content, .rd-select-item, .rd-menu-item, .rd-command__input, .rd-input, .rd-input-group__input, .rd-select,
   .rd-tree__search-input, .rd-color-picker__hex { font-size: var(--rd-font-size-body); }
   .rd-slider__thumb::after { content: ''; position: absolute; inset: -13px; }
@@ -49,7 +50,7 @@
   .rd-code-block__copy, .rd-code-block__toggle, .rd-code-block__toggle-icon,
   .rd-resizable__handle, .rd-resizable__grip,
   .rd-prompt-input__surface, .rd-prompt-input__action, .rd-prompt-input__command,
-  .rd-conversation__jump, .rd-reasoning__trigger, .rd-reasoning__caret, .rd-reasoning__collapse,
+  .rd-conversation__jump, .rd-message__actions[data-quiet], .rd-reasoning__trigger, .rd-reasoning__caret, .rd-reasoning__collapse,
   .rd-plan-card__more-icon,
   .rd-image__mask, .rd-image-lightbox__img, .rd-image-lightbox__btn, .rd-image-lightbox__scale,
   .rd-spin__content, .rd-scroll-area__bar, .rd-scroll-area__thumb,
@@ -183,5 +184,6 @@
   .rd-resizable__handle { background: CanvasText; }
   .rd-resizable__grip { background: Highlight; }
   .rd-prompt-input__surface, .rd-prompt-input__menu, .rd-plan-card, .rd-plan-card__tasks, .rd-reasoning__trigger { border-color: CanvasText; }
+  .rd-message[data-status="error"] .rd-message__content, .rd-plan-card__retry { border-color: Highlight; }
   .rd-prompt-input__command[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; }
 }

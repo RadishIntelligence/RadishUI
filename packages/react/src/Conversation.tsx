@@ -4,6 +4,7 @@ import { ArrowDownIcon } from './Icons';
 import { isNearScrollBottom } from './agentLogic';
 
 export type MessageRole = 'user' | 'assistant' | 'system';
+export type MessageStatus = 'default' | 'error';
 
 export interface MessageProps {
   /** 消息角色：user 居右胶囊、assistant 居左结构化通栏、system 居中轻量提示。 */
@@ -18,6 +19,10 @@ export interface MessageProps {
   children: ReactNode;
   /** 消息底部可选操作区（如复制、重试）。 */
   actions?: ReactNode;
+  /** 桌面端默认静默操作区，悬停消息或键盘聚焦时显现；触屏设备始终可见。 */
+  quietActions?: boolean;
+  /** 消息状态：default 正常态、error 异常提示态。 */
+  status?: MessageStatus;
   /** 是否处于流式生成态（呈现脉冲指示并设置 aria-busy）。 */
   streaming?: boolean;
   /** 附加类名。 */
@@ -31,6 +36,8 @@ export function Message({
   timestamp,
   children,
   actions,
+  quietActions = false,
+  status = 'default',
   streaming = false,
   className = '',
 }: MessageProps) {
@@ -38,6 +45,7 @@ export function Message({
   return <article
     className={`rd-message rd-message--${role} ${className}`.trim()}
     data-role={role}
+    data-status={status !== 'default' ? status : undefined}
     data-streaming={streaming ? '' : undefined}
     aria-busy={streaming || undefined}>
     {role !== 'system' && avatar && <div className="rd-message__avatar" aria-hidden="true">{avatar}</div>}
@@ -50,7 +58,7 @@ export function Message({
         {children}
         {streaming && <span className="rd-message__cursor" aria-hidden="true" />}
       </div>
-      {actions && <div className="rd-message__actions">{actions}</div>}
+      {actions && <div className="rd-message__actions" data-quiet={quietActions ? '' : undefined}>{actions}</div>}
     </div>
   </article>;
 }
